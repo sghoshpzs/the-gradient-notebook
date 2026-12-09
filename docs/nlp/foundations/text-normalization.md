@@ -140,6 +140,19 @@ flowchart LR
 
 PTB conventions: *doesn't* → *does n't*, *they're* → *they 're*, and punctuation becomes separate tokens. Patterns that compile to a DFA run in \(O(n)\) time.
 
+!!! example "Where rule-based tokenizers still trip (NLTK's Penn Treebank `word_tokenize`)"
+    | Input | Output | Problem |
+    |---|---|---|
+    | `https://www.iitd.ac.in/` | `https` `:` `//www.iitd.ac.in/` | URL rule missing, so the URL is cut at the colon |
+    | `#GreatDay` | `#` `GreatDay` | hashtag split from its text, and the words inside stay glued |
+    | `:)` | `:` `)` | emoticon treated as punctuation |
+    | `New York-New Haven Railroad` | `New` `York-New` `Haven` `Railroad` | the hyphen joins two *different* names |
+
+    Domain-specific tokenizers add rules for their text: NLTK's `TweetTokenizer` keeps `#GreatDay`, `:)` and URLs whole.
+
+!!! note "Multi-word expressions"
+    Some units span several tokens: *New York*, *hot dog* (food, not a warm dog), *kick the bucket*, phrasal verbs (*look up*), and titles like *Let It Be*. Tokenizers split them. They are re-joined later, by a multi-word-expression lexicon (NLTK's `MWETokenizer` turns `New York` into `New_York`), by named entity recognition, or by learned phrases (word2vec's *New_York* phrase detection).
+
 !!! failure "Drawback"
     The rules are **hand-written for one language**. They cannot split scripts without spaces.
 
@@ -174,6 +187,26 @@ flowchart LR
 ```
 
 Both decisions are made **globally**, so a long wrong word can't win just by being long.
+
+The same problem appears in English wherever spaces are missing: **hashtags**, URLs and domain names. A unigram-LM segmenter is a few lines of dynamic programming:
+
+\[
+\hat{w}_{1:k} = \arg\max_{w_1 \dots w_k = s} \sum_{i=1}^{k} \log P(w_i),
+\qquad
+\text{best}[j] = \max_{i < j}\big(\text{best}[i] + \log P(s_{i:j})\big)
+\]
+
+!!! example "Hashtag segmentation: MaxMatch vs unigram Viterbi (dictionary and counts from text8, 71,290 words)"
+    | Hashtag | MaxMatch (greedy) | Unigram Viterbi |
+    |---|---|---|
+    | #greatday | great day | great day |
+    | #nowplaying | now playing | now playing |
+    | #thetabledownthere | **theta bled own there** | the table down there |
+    | #wearethechampions | **wear eth ech amp ions** | we are the champions |
+    | #iloveindia | **ilo vein dia** | i love india |
+    | #newyorknewhaven | new york new haven | new york new haven |
+
+    Greedy longest-match grabs *theta*, *wear* and *ilo* (all real words in text8) and is then stuck. Scoring the **whole** split with word probabilities fixes all three.
 
 ### 1.5 Sentence segmentation
 
@@ -224,7 +257,9 @@ flowchart LR
 | Derivation | **new lexeme**, often new POS | *happy (Adj) → happiness (N)* |
 | Non-concatenative | root-and-pattern | Arabic *k-t-b* → *kataba*, *kitāb* |
 
-Morphologically rich languages (Turkish, Tamil, Finnish) have far more word forms per lemma. Their Heaps curves are steeper, so base forms matter more.
+A morphological parser splits a word into all its morphemes, usually with finite-state rules: *independently* → *in* (prefix, "not") + *depend* (root) + *ent* (adjective suffix) + *ly* (adverb suffix).
+
+Morphologically rich languages (Turkish, Tamil, Finnish, Hindi, Bengali) have far more word forms per lemma. English uses *will go* for every subject. A Hindi verb also marks gender and number: मैं जाऊँगा (*I will go*, male speaker), मैं जाऊँगी (female speaker), वह जाएगा / जाएगी (*he / she will go*), हम जाएँगे (*we will go*). Their Heaps curves are steeper, so base forms matter more.
 
 ### 3.1 Stemming: chop off suffixes with rules
 
@@ -313,6 +348,8 @@ so *fox^s#* → *foxes*, while *cat^s#* → *cats*. FSTs **compose** (\(T = T_{\
 | Irregulars | ✗ | ✓ |
 | Speed | very fast | slower (needs POS tagging) |
 | Best for | search, topic models | MT, QA, rich-morphology languages |
+
+**Why keep stemming when lemmatization is more accurate?** Speed, and no dictionary to maintain: dictionaries go out of date as new words arrive, while suffix rules don't. For search, all that matters is that two forms of the same word reach the **same** key, and a stemmer does that consistently, even when the key (*gener*) is not a word.
 
 !!! failure "Drawback"
     Every language needs its own **lexicon, rules and POS tagger**, which is expensive for low-resource languages. The vocabulary is still **closed**: a new word (*COVID*, a name, a typo) is unknown. And both methods **delete information** (tense, number) that neural models can use.
@@ -486,6 +523,20 @@ Full treatment: Subword Tokenization: BPE, WordPiece & SentencePiece *(next post
 
 ??? question "Q8. Groups {connect, connected, connection}, {universe, universal}, {university}. A stemmer outputs *connect*×3 and *univers*×3. Compute UI and OI."
     Desired merges GDMT = 3 + 1 = 4, all achieved, so GUWT = 0 and **UI = 0**. Desired non-merges GDNT = \(\binom{6}{2} - 4 = 11\). Wrong merges: *university* with *universe* and with *universal*, so GWMT = 2 and **OI = 2/11 ≈ 0.18**. The stemmer over-stems this sample.
+
+??? question "Q9. Segment #iloveindia with MaxMatch and with a unigram LM. Why do they differ?"
+    MaxMatch takes the longest dictionary word at each position: *ilo* (a real word in text8), then *vein*, then *dia*, giving *ilo vein dia*. The unigram Viterbi search scores every complete split by \(\sum \log P(w_i)\); *i + love + india* uses three frequent words and has a much higher total than three rare ones, so it wins. Greedy choices are local; Viterbi is global.
+
+## Further learning
+
+<a class="video-card" href="https://www.youtube.com/watch?v=oVmwxtCoUJw">
+  <img src="https://img.youtube.com/vi/oVmwxtCoUJw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Introduction to Natural Language Processing | Lec 2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">Its tokenization and morphology segments show why spaces and full stops are not enough (URLs, hashtags, long numbers), morphemes and finite-state analysis, stemming vs lemmatization, and morphologically rich languages such as Hindi. This post goes deeper into each step.</span>
+  </span>
+</a>
 
 ## References
 

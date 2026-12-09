@@ -93,7 +93,7 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| What is NLP | [What is NLP?](nlp/foundations/what-is-nlp.md) <span class="pill pill--basic">Draft</span><br><small>NLP & Large Language Models › Foundations</small> |
+| What is NLP | [What is NLP? Ambiguity, Layers & Tasks](nlp/foundations/what-is-nlp.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Foundations</small> |
 | Tokenization, stemming, lemmatization | [Text Normalization: Tokenization, Stemming & Lemmatization](nlp/foundations/text-normalization.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Foundations</small> |
 | N-grams, Word2Vec, GloVe | [N-gram Language Models, Smoothing & Perplexity](nlp/language-models/ngram-language-models.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Statistical Language Models</small><br>[Word2Vec: Skip-gram, CBOW & Negative Sampling](nlp/embeddings/word2vec.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small><br>GloVe & fastText <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Word Representations</small> |
 
@@ -109,7 +109,7 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| Word sense disambiguation | [Semantics & Word Sense Disambiguation](nlp/meaning/word-sense-disambiguation.md) <span class="pill pill--basic">Draft</span><br><small>NLP & Large Language Models › Meaning in Context</small> |
+| Word sense disambiguation | [Semantics & Word Sense Disambiguation](nlp/meaning/word-sense-disambiguation.md) <span class="pill pill--basic">Draft</span><br><small>NLP & Large Language Models › Meaning in Context</small><br>[Thesaurus-based Meaning: WordNet & Word Similarity](nlp/embeddings/thesaurus-wordnet.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small> |
 | Semantic role labeling | Semantic Role Labeling <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Meaning in Context</small> |
 | Coreference resolution | Coreference Resolution <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Meaning in Context</small> |
 
@@ -160,7 +160,7 @@ kind: page
 | Syllabus item | Covered in |
 |---|---|
 | History & evolution of LMs | Evolution of Language Models: N-grams to LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>[N-gram Language Models, Smoothing & Perplexity](nlp/language-models/ngram-language-models.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Statistical Language Models</small> |
-| Word embeddings; neural LMs | [Word2Vec: Skip-gram, CBOW & Negative Sampling](nlp/embeddings/word2vec.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small><br>[Neural Language Models: Fixed-Window, RNNs & BPTT](nlp/sequence/rnn.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Sequence Models</small> |
+| Word embeddings; neural LMs | [Thesaurus-based Meaning: WordNet & Word Similarity](nlp/embeddings/thesaurus-wordnet.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small><br>[Word2Vec: Skip-gram, CBOW & Negative Sampling](nlp/embeddings/word2vec.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small><br>[Neural Language Models: Fixed-Window, RNNs & BPTT](nlp/sequence/rnn.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Sequence Models</small> |
 | Self-attention; encoder-decoder; encoder stack | [Self-Attention: Queries, Keys, Values & Scaled Dot-Product](nlp/transformers/self-attention.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small><br>[Transformer Architecture: Encoder & Decoder](nlp/transformers/transformer.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small> |
 | Position encoding; batch & layer normalization | [Multi-Head Attention & Positional Encoding](nlp/transformers/multihead-positional.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small><br>[Transformer Architecture: Encoder & Decoder](nlp/transformers/transformer.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small><br>Batch Norm vs Layer Norm <span class="pill pill--planned">Planned</span><br><small>ML Foundations › Neural Networks</small> |
 | Teacher forcing; masked attention | [Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search](nlp/sequence/seq2seq.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Sequence Models</small><br>[Transformer Architecture: Encoder & Decoder](nlp/transformers/transformer.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small> |

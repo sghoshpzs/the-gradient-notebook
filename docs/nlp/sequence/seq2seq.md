@@ -438,7 +438,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, 
 <a class="video-card" href="https://www.youtube.com/watch?v=K3onh9eo95A">
   <img src="https://img.youtube.com/vi/K3onh9eo95A/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
   <span class="video-card__body">
-    <span class="video-card__title">Seq2Seq Models, Beam Search &amp; Attention (LCS2 lecture; title unverified)</span>
+    <span class="video-card__title">LLMs | Neural Language Models: Sequence-to-Sequence and Attention | Lec 5.3</span>
     <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
     <span class="video-card__text">Seq2seq as a conditional language model, end-to-end training, greedy and exhaustive decoding, beam search with a worked tree and length normalisation, then the bottleneck and dot-product attention.</span>
   </span>

@@ -55,7 +55,8 @@ flowchart TD
     MK -- "unseen n-grams get<br/>probability 0" --> A1["Add-one / add-k smoothing"]
     A1 -- "steals too much<br/>from frequent n-grams" --> BI["Backoff & interpolation"]
     BI -- "ad-hoc weights" --> GT["Good–Turing discounting"]
-    GT -- "ignores how many<br/>contexts a word appears in" --> KN["Kneser–Ney smoothing<br/>(best n-gram method)"]
+    GT -- "noisy for large counts;<br/>discount ≈ constant anyway" --> AD["Absolute discounting<br/>+ unigram"]
+    AD -- "unigram favours words that<br/>follow only one word (Angeles)" --> KN["Kneser–Ney smoothing<br/>(best n-gram method)"]
     KN -- "no long-range context,<br/>no word similarity" --> NN["Neural language models →"]
 ```
 
@@ -279,53 +280,149 @@ On text8: bigram + unigram interpolation with \(\lambda = 0.7\) gives perplexity
 !!! question "Why needed?"
     Choose the discount from the data, not by hand. Words or n-grams seen **once** are our best guide to how much probability **new** ones deserve.
 
-Let \(N_c\) be the number of n-gram types seen exactly \(c\) times, and \(N\) the total count. Good–Turing re-estimates counts as
+Good–Turing needs one new quantity, the **frequency of frequencies**. Let \(N_c\) be the number of n-gram types seen exactly \(c\) times, and \(N\) the total number of tokens (or n-gram tokens) counted.
+
+!!! example "Frequency of frequencies on a toy corpus"
+    Corpus: *Rohan I am I am Rohan I like to play* (10 tokens).
+
+    | Word | I | am | Rohan | like | to | play |
+    |---|---|---|---|---|---|---|
+    | count \(c\) | 3 | 2 | 2 | 1 | 1 | 1 |
+
+    So \(N_1 = 3\) (*like, to, play*), \(N_2 = 2\) (*am, Rohan*), \(N_3 = 1\) (*I*), and \(N = 3\cdot1 + 2\cdot2 + 1\cdot3 = 10\).
+
+Good–Turing re-estimates every count from the next frequency class up, and gives the unseen the mass of the things seen once:
 
 \[
 c^{*} = (c + 1)\,\frac{N_{c+1}}{N_c},
 \qquad
-P_{\text{GT}}(\text{unseen}) = \frac{N_1}{N}
+P_{\text{GT}}(\text{any unseen item}) = \frac{N_1}{N},
+\qquad
+P_{\text{GT}}(\text{an item seen } c \text{ times}) = \frac{c^{*}}{N}
 \]
 
-!!! example "Fishing example"
-    You catch 10 carp, 3 perch, 2 whitefish, and 1 each of trout, salmon and eel: \(N = 18\), \(N_1 = 3\), \(N_2 = 1\).
+!!! example "Bird-watching in Jim Corbett National Park"
+    You have logged 18 birds: 10 flamingos, 3 kingfishers, 2 Indian rollers, and 1 each of woodpecker, peacock and hornbill. So \(N = 18\), \(N_1 = 3\), \(N_2 = 1\), \(N_3 = 1\).
 
-    - Probability the **next fish is a new species:** \(N_1/N = 3/18 = 0.17\).
-    - Trout was seen once, so its count is re-estimated as \(c^* = 2 \times N_2/N_1 = 2 \times 1/3 = 0.67\), giving \(P = 0.67/18 = 0.037\) instead of \(1/18 = 0.056\). The mass taken from trout, salmon and eel goes to unseen species.
+    | Question | MLE | Good–Turing |
+    |---|---|---|
+    | P(next bird is a **new species**, e.g. a purple heron) | 0 / 18 = **0** | \(N_1/N\) = 3 / 18 = **0.167** |
+    | P(next bird is a woodpecker), seen once | 1 / 18 = 0.056 | \(c^* = 2 \times N_2/N_1 = 2 \times 1/3 = 0.667\) → 0.667 / 18 = **0.037** (= 1/27) |
 
-Church & Gale (1991) found that, on held-out data, n-grams seen \(c\) times (for \(c \ge 2\)) really occur about **\(c - 0.75\)** times. This motivates the simpler **absolute discounting**: subtract a fixed \(d \approx 0.75\) from every count.
+    The woodpecker's probability **drops** from 1/18 to 1/27. That lost mass, summed over the three once-seen species, is exactly what pays for the new species.
 
-### 5.4 Kneser–Ney: the best n-gram smoothing
+??? note "Why does the total still sum to 1?"
+    The items seen \(c\) times together get \(N_c \cdot c^* / N = (c+1) N_{c+1} / N\). Summing over \(c \ge 0\) (with \(N_0 c^*_0 = N_1\) for the unseen):
+
+    \[
+    \sum_{c \ge 0} \frac{(c+1) N_{c+1}}{N} = \frac{\sum_{c' \ge 1} c' N_{c'}}{N} = \frac{N}{N} = 1 .
+    \]
+
+    Each class hands its mass down to the class below it, and class 1 hands its mass to the unseen.
+
+**Does it work on real text?** We split text8 into a 5M-word training half and an equally large, unseen 5M-word half. For each count \(c\), we compare the Good–Turing estimate \(c^*\) with the **actual average count** of those same bigrams in the new half:
+
+!!! example "Good–Turing on text8 bigrams (V = 36,281, 1.39M distinct bigrams seen)"
+    | \(c\) (training) | \(N_c\) | GT \(c^* = (c+1)N_{c+1}/N_c\) | Real average count in the new 5M words | Real discount \(c -\) real |
+    |---|---|---|---|---|
+    | 0 | 1,314,921,849 | 0.00074 | 0.00081 | — |
+    | 1 | 975,199 | 2 × 176,654 / 975,199 = **0.362** | **0.332** | 0.67 |
+    | 2 | 176,654 | 3 × 71,998 / 176,654 = **1.223** | **1.127** | 0.87 |
+    | 3 | 71,998 | 2.173 | 2.022 | 0.98 |
+    | 4 | 39,108 | 3.128 | 2.945 | 1.06 |
+    | 5 | 24,466 | 4.192 | 3.893 | 1.11 |
+
+    Good–Turing also predicts that \(N_1 / N = 975{,}199 / 5{,}000{,}000 =\) **19.5%** of the next bigrams will be new. The real share of unseen bigrams in the new half was **21.3%**: close, from a formula that never looked at the new text.
+
+<figure markdown="span">
+  ![Good–Turing discount vs the real discount on text8](img/good-turing.svg){ width="600" }
+  <figcaption>How much smaller a bigram's count is in new text than in training. Good–Turing (blue) tracks the real discount (orange) but underestimates it a little. Both are roughly a constant 0.7–1.2 for every c ≥ 2, not a fraction of c. That near-constant gap is the idea behind absolute discounting. (Church &amp; Gale's 0.75 came from 22M words of AP news; our smaller, sparser corpus needs a slightly larger discount.)</figcaption>
+</figure>
+
+!!! failure "Drawback"
+    For large \(c\), \(N_{c+1}\) is often **0** (no n-gram was seen exactly 4,312 times), so \(c^*\) collapses. In practice the \(N_c\) curve must first be smoothed (Gale & Sampson's "Simple Good–Turing") and GT is applied only to small \(c\). Since the discount is roughly constant anyway, a simpler method suggests itself.
+
+### 5.4 Absolute discounting: subtract a constant
 
 !!! question "Why needed?"
-    When we back off to the unigram, raw frequency is the wrong guide. *york* is frequent, but almost always after *new*. It is a bad guess after an unseen context like *"I bought new reading ___"*. *glasses* is rarer but follows many different words.
+    The table above says new text sees each seen bigram about \(d\) times less often than training did, whatever its count. So subtract one fixed \(d\) from every non-zero count and give the freed mass to a lower-order model.
 
-!!! example "Continuation counts on text8"
-    | Word | Frequency | Number of **different** words before it |
-    |---|---|---|
-    | york | 1,338 | **27** (mostly *new*) |
-    | glasses | 50 | **34** |
+**Interpolated absolute discounting** (bigram):
 
-    Kneser–Ney ranks *glasses* above *york* as a continuation of a new context, even though *york* is 27× more frequent.
+\[
+P_{\text{AD}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_i) - d,\ 0\big)}{\operatorname{count}(w_{i-1})} + \lambda(w_{i-1})\, P(w_i)
+\]
 
-**Interpolated Kneser–Ney** (bigram) combines absolute discounting with a **continuation probability**:
+where \(P(w_i) = \operatorname{count}(w_i)/N\) is the ordinary **unigram** probability, \(d \approx 0.75\), and \(\lambda(w_{i-1})\) is the mass removed by discounting (defined in §5.5). On text8 this gives perplexity **417**, better than linear interpolation (449).
+
+!!! failure "Drawback: the unigram is the wrong fallback"
+    *"My breakfast is incomplete without a cup of ___"*. Suppose *of coffee* had never been seen, so the model falls back to \(P(w)\). On text8, *angeles* (234 times) is **more frequent** than *coffee* (204 times), so the unigram prefers it. But *angeles* **only ever follows *los***: all 234 times. It is useless as a guess after any other word.
+
+### 5.5 Kneser–Ney: the best n-gram smoothing
+
+!!! question "Why needed?"
+    When we back off to the unigram, we are by definition in a **new context**. The right question is not "how frequent is \(w\)?" but "**how many different words has \(w\) followed?**" A word that completes many different bigrams is a good guess for a new one.
+
+This is the **continuation probability**: the share of all distinct bigram types that \(w\) completes.
+
+\[
+P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) > 0\}\rvert}{\lvert\{(u, x) : \operatorname{count}(u\, x) > 0\}\rvert}
+= \frac{\text{number of distinct words before } w}{\text{number of distinct bigram types}}
+\]
+
+!!! example "Continuation counts on text8 (1,389,112 distinct bigram types)"
+    | Word | Frequency | Distinct words before it | \(P(w)\) unigram | \(P_{\text{cont}}(w)\) |
+    |---|---|---|---|---|
+    | angeles | 234 | **1** (*los*) | 4.7 × 10⁻⁵ | 1 / 1,389,112 = **7.2 × 10⁻⁷** |
+    | coffee | 204 | **105** (*of, the, and, …*) | 4.1 × 10⁻⁵ | 105 / 1,389,112 = **7.6 × 10⁻⁵** |
+    | york | 1,338 | **27** (1,259 of them *new*) | 2.7 × 10⁻⁴ | 1.9 × 10⁻⁵ |
+    | glasses | 50 | **34** | 1.0 × 10⁻⁵ | 2.4 × 10⁻⁵ |
+
+    The unigram ranks *angeles* above *coffee*. The continuation probability ranks *coffee* **105× higher**. In the same way, *glasses* beats *york* even though *york* is 27× more frequent.
+
+**Interpolated Kneser–Ney** (bigram) is absolute discounting with \(P_{\text{cont}}\) in place of the unigram:
 
 \[
 P_{\text{KN}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_i) - d,\ 0\big)}{\operatorname{count}(w_{i-1})} + \lambda(w_{i-1})\, P_{\text{cont}}(w_i)
 \]
 
 \[
-P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) > 0\}\rvert}{\lvert\{(u, x) : \operatorname{count}(u\, x) > 0\}\rvert},
-\qquad
 \lambda(w_{i-1}) = \frac{d}{\operatorname{count}(w_{i-1})}\,\lvert\{w : \operatorname{count}(w_{i-1}\, w) > 0\}\rvert
 \]
 
-\(\lambda\) hands out exactly the mass removed by discounting, so each row still sums to 1. On text8, KN bigram perplexity is **396**, the best of all our models. Even the interpolated trigram scored 439.
+??? note "Where λ comes from: each row must still sum to 1"
+    Think of the bigram table row for \(w_{i-1}\). Discounting removes \(d\) from **every non-zero cell** of that row. If the row has \(T(w_{i-1}) = \lvert\{w : \operatorname{count}(w_{i-1} w) > 0\}\rvert\) non-zero cells, the total removed is \(d \cdot T(w_{i-1})\) counts out of \(\operatorname{count}(w_{i-1})\). As a probability that is
+
+    \[
+    \lambda(w_{i-1}) = \frac{d \cdot T(w_{i-1})}{\operatorname{count}(w_{i-1})}.
+    \]
+
+    Since \(P_{\text{cont}}\) sums to 1 over the vocabulary, the row total is \(\big(1 - \lambda\big) + \lambda \cdot 1 = 1\). (Strictly, a cell with count below \(d\) loses only its count, not \(d\). With \(d < 1\) and integer counts this never happens.)
+
+    *Example (text8):* after *cup*, \(\operatorname{count}(\text{cup}) = 279\) is shared among \(T = 121\) distinct next words, so \(\lambda(\text{cup}) = 0.75 \times 121 / 279 = 0.33\). A third of the probability after *cup* is reserved for the continuation distribution, because *cup* is followed by so many different words.
+
+On text8, KN bigram perplexity is **396**, the best of all our models. Even the interpolated trigram scored 439. The discount matters, but not much:
+
+| \(d\) | 0.5 | 0.75 | 0.9 | 1.0 |
+|---|---|---|---|---|
+| KN bigram perplexity (text8) | 416.5 | 395.7 | **394.9** | 416.0 |
+
+**Modified Kneser–Ney** (Chen & Goodman, 1998) uses three discounts, \(d_1, d_2, d_{3+}\), for counts 1, 2 and ≥ 3, matching the rising curve in the Good–Turing figure. It was the standard in speech and translation systems (SRILM, KenLM) until neural LMs took over.
 
 ## 6. Evaluating a language model: perplexity
 
-- **Extrinsic evaluation:** plug the LM into a task (speech recognition, translation) and measure that task. Accurate but slow.
-- **Intrinsic evaluation:** measure how well the LM predicts **unseen test text**. A better model assigns **higher probability** to real text.
+!!! question "Why needed?"
+    You built a trigram model with Kneser–Ney and a friend built a 5-gram model with add-k. Whose is better? We need a score.
+
+There are two ways to evaluate a language model:
+
+| | **Extrinsic** (task-based) | **Intrinsic** |
+|---|---|---|
+| How | Plug LM \(L_1\), then \(L_2\), into a real task (machine translation scored by BLEU, speech recognition scored by word error rate) and compare the task scores | Measure how much probability each LM gives to **held-out test text** it never saw |
+| Strength | measures what we actually care about | fast, cheap, task-independent |
+| Problems | ① a weak task model can hide the difference between \(L_1\) and \(L_2\) · ② **which** task? (results on translation may not carry over to spelling correction, so one ends up testing 10–12 tasks) · ③ slow: training and testing a neural MT system can take days per LM | a better perplexity does not always mean a better task score |
+
+The intrinsic score is **perplexity**. The intuition is Shannon's game again. After *"I always order pizza with cheese and ___"* only a handful of words are plausible (mushrooms, corn, olives…). After *"I wrote a ___"* there are thousands. A good model should feel like it is choosing among **few** options, because it gives the right word **high** probability.
 
 **Perplexity** is the inverse probability of the test set, normalized by its length \(N\):
 
@@ -333,18 +430,58 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) > 0\}\rvert}{
 \operatorname{PP}(W) = P(w_1 w_2 \dots w_N)^{-1/N} = \sqrt[N]{\prod_{i=1}^{N} \frac{1}{P(w_i \mid w_{i-n+1:i-1})}}
 \]
 
+For a bigram model the product is \(P(w_1 \mid \langle s\rangle)\,P(w_2 \mid w_1) \cdots P(w_N \mid w_{N-1})\). The \(N\)-th root makes it a **geometric mean** of the inverse probabilities, so longer test sets don't automatically get lower scores.
+
 **Lower is better.** Perplexity is the **effective number of equally likely choices** at each step, a weighted **branching factor**: Shannon's guessing game turned into a number.
 
 !!! example "Intuition: digits"
     If every token is one of 10 digits, each with probability 1/10, then \(\operatorname{PP} = \big((1/10)^N\big)^{-1/N} = 10\). The model is "choosing among 10 options" at every step.
 
-**Perplexity is exponentiated cross-entropy.** With \(H(W) = -\frac{1}{N}\log_2 P(w_1 \dots w_N)\) bits per token:
+### Why this formula? Perplexity is entropy in disguise
+
+!!! question "Why needed?"
+    The \(-1/N\) power looks arbitrary. It isn't: perplexity is \(2^{\text{cross-entropy}}\), so it inherits a clear meaning from information theory.
+
+The argument takes five steps:
+
+| Step | Quantity | Formula |
+|---|---|---|
+| 1 | **Entropy** of one random variable \(X\) | \(H(X) = -\sum_x p(x)\log_2 p(x)\): expected bits to encode one outcome |
+| 2 | Entropy of **sequences** of length \(n\) in language \(L\) | \(H(w_{1:n}) = -\sum_{w_{1:n} \in L} p(w_{1:n})\log_2 p(w_{1:n})\) |
+| 3 | **Entropy rate** (per-word entropy), for all lengths | \(H(L) = \lim_{n\to\infty} \frac{1}{n} H(w_{1:n})\) |
+| 4 | **Shannon–McMillan–Breiman**: if the language is a *stationary, ergodic* process, one very long sample is enough | \(H(L) = \lim_{n\to\infty} -\frac{1}{n}\log_2 p(w_1 \dots w_n)\) |
+| 5 | **Cross-entropy** of our model \(m\) against the true language \(p\) (which nobody knows) | \(H(p, m) = \lim_{n\to\infty} -\frac{1}{n}\log_2 m(w_1 \dots w_n)\) |
+
+Step 4 is what makes evaluation possible: instead of summing over **every possible sentence** of the language, we average the log-probability over **one long test text**. Step 5 replaces the unknown true \(p\) with our model \(m\). Dropping the limit for a finite test set of \(N\) words:
 
 \[
-\operatorname{PP}(W) = 2^{H(W)}
+H(W) = -\frac{1}{N}\log_2 m(w_1 \dots w_N)
+\qquad\Longrightarrow\qquad
+2^{H(W)} = m(w_1 \dots w_N)^{-1/N} = \operatorname{PP}(W)
 \]
 
-So the uniform 27-character model from Shannon's game has \(H = 4.75\) bits and \(\operatorname{PP} = 27\). Every bit of entropy you remove **halves** the perplexity.
+So **perplexity = 2^(cross-entropy)**. Entropy counts the bits needed per word; \(2^{\text{bits}}\) counts the **choices** those bits can tell apart (3 bits → 8 words). Saying "the model is choosing among 396 words" is easier to read than "8.63 bits per word", which is why perplexity is reported.
+
+??? note "Proof: the true entropy is a lower bound on cross-entropy, \(H(p) \le H(p, m)\)"
+    Write \(p_i\) for the true probabilities and \(m_i\) for the model's. Multiply and divide by \(m_i\) inside the log:
+
+    \[
+    H(p) = -\sum_i p_i \log p_i = -\sum_i p_i \log m_i \;-\; \sum_i p_i \log \frac{p_i}{m_i} = H(p, m) - D_{\text{KL}}(p \,\Vert\, m)
+    \]
+
+    The KL divergence is never negative (Gibbs' inequality, from \(\log x \le x - 1\)), so \(H(p) \le H(p, m)\), with equality only when \(m = p\).
+
+    **Meaning:** no model can beat the true entropy of the language. Lowering perplexity means shrinking \(D_{\text{KL}}(p \,\Vert\, m)\): moving the model closer to the language. This is also why neural LMs are trained by **minimizing cross-entropy**: it is the same objective.
+
+!!! example "Our text8 models in bits"
+    | Model | Perplexity | Cross-entropy \(\log_2 \operatorname{PP}\) |
+    |---|---|---|
+    | Uniform over V = 36,281 words | 36,281 | 15.15 bits |
+    | Interpolated bigram | 449 | 8.81 bits |
+    | Absolute discounting | 417 | 8.70 bits |
+    | Kneser–Ney bigram | 396 | **8.63 bits** |
+
+    Each bit removed halves the perplexity. The step from no model at all (15.15 bits) to Kneser–Ney saves 6.5 bits per word. The uniform 27-character model from Shannon's game has \(\log_2 27 = 4.75\) bits and \(\operatorname{PP} = 27\).
 
 <figure markdown="span">
   ![Test perplexity of our models](img/ngram-perplexity.svg){ width="600" }
@@ -360,6 +497,9 @@ So the uniform 27-character model from Shannon's game has \(H = 4.75\) bits and 
     1. **No long-range context.** *"The **project**, which he had been working on for months, was finally **approved**."* A 3- or 4-gram model sees only *"months, was finally"* and can't link *approved* to *project*.
     2. **No notion of similarity.** Seeing *enjoyed the movie* says nothing about *enjoyed the film*: *movie* and *film* are unrelated table entries.
     3. **Sparsity and size.** Tables grow with \(V^{n}\). Even 5M words leave 99.9% of bigrams unseen.
+    4. **Fixed window.** \(n\) must be chosen in advance. Too small loses context; too large makes almost every n-gram unseen.
+    5. **Unknown words.** `<unk>` lumps every rare or new word together, and new words (*LOL*, new names, new terms) keep arriving.
+    6. **Cost.** Counting and storing trigrams over a trillion-word corpus needs huge tables, even with pruning and compression.
 
 !!! success "What came next"
     - **Word vectors** give similar words similar representations: [sparse vectors](../embeddings/sparse-vectors.md), then [Word2Vec](../embeddings/word2vec.md).
@@ -405,6 +545,17 @@ So the uniform 27-character model from Shannon's game has \(H = 4.75\) bits and 
                 if prev == "</s>": break
                 out.append(prev)
             return " ".join(out)
+
+    def good_turing(counts):
+        """Good-Turing adjusted counts c* = (c+1) N_{c+1} / N_c and P(unseen) = N_1 / N."""
+        Nc = Counter(counts.values()); N = sum(counts.values())
+        adj = {w: (c + 1) * Nc[c + 1] / Nc[c] for w, c in counts.items()}
+        return adj, Nc[1] / N
+
+    birds = Counter({"flamingo": 10, "kingfisher": 3, "roller": 2,
+                     "woodpecker": 1, "peacock": 1, "hornbill": 1})
+    adj, p_new = good_turing(birds)
+    print(round(p_new, 3), round(adj["woodpecker"] / 18, 3))     # 0.167 0.037
 
     train = [s.split() for s in ["i want to eat chinese food", "i want to eat",
                                  "i want chinese food", "i like chinese food"]]
@@ -495,8 +646,12 @@ So the uniform 27-character model from Shannon's game has \(H = 4.75\) bits and 
 ??? question "Q4. Explain the trade-off between n-gram order and data sparsity, using numbers."
     A higher \(n\) captures more grammar and context, but the number of possible n-grams grows as \(V^n\). On text8, 21% of test bigrams, 61% of trigrams and 94% of 5-grams were never seen in 5M training words. Without smoothing, these all get probability 0.
 
-??? question "Q5. Good–Turing: from 10 carp, 3 perch, 2 whitefish and 1 each of trout, salmon and eel, estimate P(next fish is a new species) and the revised P(trout)."
-    \(N = 18\), \(N_1 = 3\), \(N_2 = 1\). \(P(\text{new}) = N_1/N = 0.17\). \(c^*_{\text{trout}} = 2 \times N_2/N_1 = 0.67\), so \(P(\text{trout}) = 0.67/18 = 0.037\).
+??? question "Q5. Good–Turing: you have seen 10 flamingos, 3 kingfishers, 2 Indian rollers and 1 each of woodpecker, peacock and hornbill. Estimate P(next bird is a new species) and the revised P(woodpecker) and P(Indian roller)."
+    \(N = 18\), \(N_1 = 3\), \(N_2 = 1\), \(N_3 = 1\). \(P(\text{new}) = N_1/N = 3/18 = 0.167\).
+
+    Woodpecker (\(c = 1\)): \(c^* = 2 \times N_2/N_1 = 2/3 = 0.667\), so \(P = 0.667/18 = 0.037\) (MLE 0.056).
+
+    Indian roller (\(c = 2\)): \(c^* = 3 \times N_3/N_2 = 3 \times 1/1 = 3\), so \(P = 3/18 = 0.167\), **higher** than the MLE 2/18. With so few observations the \(N_c\) are noisy, which is exactly why Simple Good–Turing smooths the \(N_c\) curve first.
 
 ??? question "Q6. Why does Kneser–Ney use the continuation probability instead of the unigram probability?"
     The lower-order distribution is used only when the higher-order n-gram is **unseen**, i.e. in a **new context**. What matters then is how likely a word is to appear after a *new* word, which is proportional to how many **distinct** words it has followed. *york* (1,338 occurrences but only 27 different predecessors) is a poor guess. *glasses* (50 occurrences, 34 predecessors) is a better one.
@@ -507,14 +662,33 @@ So the uniform 27-character model from Shannon's game has \(H = 4.75\) bits and 
 ??? question "Q8. Why can't a 4-gram model predict 'approved' in 'The project which he had been working on for months was finally approved'?"
     It conditions only on the last three words (*months was finally*), which don't mention *project*. The dependency spans about 10 words, far beyond the window, and a 10-gram would almost never be seen in training. RNNs, LSTMs and Transformers address such **long-range dependencies**.
 
+??? question "Q9. In a bigram model with d = 0.75, count(cup) = 279 and cup is followed by 121 distinct words. count(cup of) = 9. Compute λ(cup) and the first (discounted) term of P_KN(of | cup)."
+    \(\lambda(\text{cup}) = \frac{0.75 \times 121}{279} = 0.325\).
+    First term: \(\frac{\max(9 - 0.75, 0)}{279} = \frac{8.25}{279} = 0.0296\).
+    Then \(P_{\text{KN}}(\text{of}\mid\text{cup}) = 0.0296 + 0.325 \times P_{\text{cont}}(\text{of})\). *of* follows a huge number of distinct words, so its continuation probability is large and adds noticeably.
+
+??? question "Q10. Show that perplexity equals 2 to the power of the per-word cross-entropy, and prove that no model can have lower cross-entropy than the true entropy of the language."
+    With \(H(W) = -\frac{1}{N}\log_2 m(w_{1:N})\): \(2^{H(W)} = 2^{\log_2 m(w_{1:N})^{-1/N}} = m(w_{1:N})^{-1/N} = \operatorname{PP}(W)\).
+
+    Lower bound: \(H(p) = H(p, m) - D_{\text{KL}}(p\Vert m)\) and \(D_{\text{KL}} \ge 0\), so \(H(p) \le H(p,m)\), with equality iff \(m = p\). Example: a model with PP = 396 uses \(\log_2 396 = 8.63\) bits per word; the true entropy of English text is lower, and the gap is the KL divergence.
+
 ## Further learning
 
 <a class="video-card" href="https://www.youtube.com/watch?v=GIX79DnzwOk">
   <img src="https://img.youtube.com/vi/GIX79DnzwOk/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
   <span class="video-card__body">
-    <span class="video-card__title">LLMs | Introduction to Language Models | Lec 3.1</span>
+    <span class="video-card__title">LLMs | Statistical Language Modeling | Lec 3.1</span>
     <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
-    <span class="video-card__text">Shannon's guessing game, applications, the chain rule and Markov assumption, bigram tables and their zeros, &lt;unk&gt;, add-k smoothing, backoff and interpolation. This post follows the same order and continues with Good–Turing, Kneser–Ney and perplexity.</span>
+    <span class="video-card__text">Shannon's guessing game, applications, the chain rule and Markov assumption, bigram tables and their zeros, &lt;unk&gt;, add-k smoothing, backoff and interpolation. Sections 1–5.2 of this post follow the same order.</span>
+  </span>
+</a>
+
+<a class="video-card" href="https://www.youtube.com/watch?v=0BCs3L4a9pY">
+  <img src="https://img.youtube.com/vi/0BCs3L4a9pY/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Advanced Smoothing and Evaluation | Lec 3.2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">Good–Turing with frequency of frequencies, absolute discounting, Kneser–Ney's continuation probability, extrinsic vs intrinsic evaluation, and the derivation linking perplexity to entropy and cross-entropy. Sections 5.3–7 follow it, with every number re-computed on text8.</span>
   </span>
 </a>
 
@@ -526,5 +700,6 @@ So the uniform 27-character model from Shannon's game has \(H = 4.75\) bits and 
 4. Kneser & Ney (1995). *Improved backing-off for M-gram language modeling.* ICASSP.
 5. Church & Gale (1991). *A comparison of the enhanced Good-Turing and deleted estimation methods for estimating probabilities of English bigrams.* Computer Speech & Language 5.
 6. Gale & Sampson (1995). *Good-Turing frequency estimation without tears.* Journal of Quantitative Linguistics 2(3).
-7. LCS2 (IIT Delhi). *Large Language Models* course slides. <https://lcs2-iitd.github.io/ELL881-AIL821-2401/>
+7. LCS2 (IIT Delhi). *Large Language Models* course, lectures 3.1–3.2 and slides. <https://lcs2-iitd.github.io/ELL881-AIL821-2401/>
 8. NLTK `nltk.lm` documentation. <https://www.nltk.org/api/nltk.lm.html>
+9. Cover & Thomas. *Elements of Information Theory* (2nd ed.). Ch. 2 (entropy, KL divergence, Gibbs' inequality) and the asymptotic equipartition property / Shannon–McMillan–Breiman theorem for ergodic sources.

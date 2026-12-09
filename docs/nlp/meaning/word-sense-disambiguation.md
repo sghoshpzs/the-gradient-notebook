@@ -47,6 +47,8 @@ WordNet groups near-synonyms into a **synset** (synonym set). Each synset is one
 
 > **chump** (noun): *"a person who is gullible and easy to take advantage of"*
 
+Full treatment, with similarity measures computed on WordNet: [Thesaurus-based Meaning: WordNet & Word Similarity](../embeddings/thesaurus-wordnet.md).
+
 ### 3. Distributional semantics
 
 The meaning of a word comes from **where it appears** in large amounts of text. We count how often words appear near each other in a **co-occurrence matrix**, built with a **sliding window** (e.g. 2 words left and right).

@@ -9,7 +9,7 @@ Machine-learning models only understand **numbers**, so text must be turned into
     **Information Retrieval, Module 1:** vector space model, TF-IDF and term weighting, cosine similarity.
     **Speech & NLP, Unit 1 / LLMs, Unit 1:** word embeddings. Sparse vectors are the baseline that Word2Vec and GloVe improve on.
 
-    **Prerequisites:** [Text Normalization](../foundations/text-normalization.md), dot product, basic probability.
+    **Prerequisites:** [Text Normalization](../foundations/text-normalization.md), [Thesaurus-based Meaning: WordNet](thesaurus-wordnet.md) (the hand-built approach this post replaces), dot product, basic probability.
 
 ## Why turn text into numbers?
 
@@ -282,6 +282,9 @@ To compare **words**, we need a richer example. Seven tiny documents about vehic
 </figure>
 
 Synonyms rarely appear in the **same** short document, but they appear next to the **same words**. That is the key to Part 2.
+
+!!! tip "The distributional hypothesis"
+    *"You shall know a word by the company it keeps"* (Firth, 1957). Words that occur in similar contexts have similar meanings. [WordNet](thesaurus-wordnet.md) knows *car = automobile* only because a lexicographer wrote it down, and it has no entry at all for new words like *selfie*. A co-occurrence count needs only raw text, covers every word in the corpus, and also captures **relatedness** (*cup – coffee*), on which WordNet measures score ρ ≈ 0.
 
 ### 6. Word–context co-occurrence matrix
 
@@ -589,6 +592,15 @@ flowchart LR
     <span class="video-card__title">Text Representation | NLP Lecture 4 | Bag of Words | Tf-Idf | N-grams, Bi-grams and Uni-grams</span>
     <span class="video-card__meta">CampusX · YouTube · Hindi</span>
     <span class="video-card__text">Why text needs feature extraction, then one-hot encoding, Bag-of-Words, n-grams, TF-IDF and custom features, with scikit-learn code on IMDB reviews. Part 1 of this post follows the same order.</span>
+  </span>
+</a>
+
+<a class="video-card" href="https://www.youtube.com/watch?v=oVmwxtCoUJw">
+  <img src="https://img.youtube.com/vi/oVmwxtCoUJw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Introduction to Natural Language Processing | Lec 2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">The semantics segment motivates distributional semantics: a word–word co-occurrence matrix from a sliding window, each row used as the word's vector and compared by cosine. Part 2 of this post builds exactly that, then fixes it with PPMI and SVD.</span>
   </span>
 </a>
 

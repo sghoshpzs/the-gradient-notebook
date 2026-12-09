@@ -46,12 +46,13 @@ nav:
   - "NLP & Large Language Models":
       - nlp/index.md
       - "1. Foundations":
-          - "What is NLP?": nlp/foundations/what-is-nlp.md
+          - "What is NLP? Ambiguity, Layers & Tasks": nlp/foundations/what-is-nlp.md
           - "Text Normalization: Tokenization, Stemming & Lemmatization": nlp/foundations/text-normalization.md
           - "Minimum Edit Distance": nlp/foundations/edit-distance.md
       - "2. Statistical Language Models":
           - "N-gram Language Models, Smoothing & Perplexity": nlp/language-models/ngram-language-models.md
       - "3. Word Representations":
+          - "Thesaurus-based Meaning: WordNet & Word Similarity": nlp/embeddings/thesaurus-wordnet.md
           - "Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA": nlp/embeddings/sparse-vectors.md
           - "Word2Vec: Skip-gram, CBOW & Negative Sampling": nlp/embeddings/word2vec.md
       - "4. Linguistic Structure":

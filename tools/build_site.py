@@ -140,7 +140,7 @@ PATHS = [
             {"key": "foundations", "title": "Foundations: From Raw Text to Tokens",
              "why": "Models can't read characters. They need clean, consistent units (tokens) first.",
              "topics": [
-                 T("what-is-nlp", "What is NLP?", "basic", "Language has layers; the first one is turning text into units"),
+                 T("what-is-nlp", "What is NLP? Ambiguity, Layers & Tasks", "deep", "Language has layers; the first one is turning text into units"),
                  T("text-normalization", "Text Normalization: Tokenization, Stemming & Lemmatization", "deep", "Word-level vocabularies stay open: new words are always unknown"),
                  T("subword-tokenization", "Subword Tokenization: BPE, WordPiece & SentencePiece", None, "Units exist, but we still can't compare strings"),
                  T("edit-distance", "Minimum Edit Distance", "basic"),
@@ -153,6 +153,7 @@ PATHS = [
             {"key": "embeddings", "title": "Word Representations: Sparse to Dense",
              "why": "To compare words and documents, turn them into vectors: first by counting, then by learning.",
              "topics": [
+                 T("thesaurus-wordnet", "Thesaurus-based Meaning: WordNet & Word Similarity", "deep", "Hand-built and incomplete: learn meaning from text counts instead"),
                  T("sparse-vectors", "Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA", "deep", "Huge, sparse and static: learn dense vectors instead"),
                  T("word2vec", "Word2Vec: Skip-gram, CBOW & Negative Sampling", "deep", "Uses only local windows, ignores global counts"),
                  T("glove-fasttext", "GloVe & fastText"),
@@ -349,7 +350,7 @@ COURSES = {
             ("Dependency parsing", ["nlp/structure/dependency-parsing"]),
         ]),
         ("Unit 3 — Semantic Processing", [
-            ("Word sense disambiguation", ["nlp/meaning/word-sense-disambiguation"]),
+            ("Word sense disambiguation", ["nlp/meaning/word-sense-disambiguation", "nlp/embeddings/thesaurus-wordnet"]),
             ("Semantic role labeling", ["nlp/meaning/semantic-role-labeling"]),
             ("Coreference resolution", ["nlp/meaning/coreference-resolution"]),
         ]),
@@ -369,7 +370,7 @@ COURSES = {
     "Large Language Models": [
         ("Unit 1 — Foundations", [
             ("History & evolution of LMs", ["nlp/pretrained-lms/evolution-of-language-models", "nlp/language-models/ngram-language-models"]),
-            ("Word embeddings; neural LMs", ["nlp/embeddings/word2vec", "nlp/sequence/rnn"]),
+            ("Word embeddings; neural LMs", ["nlp/embeddings/thesaurus-wordnet", "nlp/embeddings/word2vec", "nlp/sequence/rnn"]),
             ("Self-attention; encoder-decoder; encoder stack", ["nlp/transformers/self-attention", "nlp/transformers/transformer"]),
             ("Position encoding; batch & layer normalization", ["nlp/transformers/multihead-positional", "nlp/transformers/transformer", "ml/neural-networks/normalization-layers"]),
             ("Teacher forcing; masked attention", ["nlp/sequence/seq2seq", "nlp/transformers/transformer"]),

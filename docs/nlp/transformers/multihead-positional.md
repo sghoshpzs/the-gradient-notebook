@@ -446,7 +446,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
 <a class="video-card" href="https://www.youtube.com/watch?v=Y9iYWoUf22Q">
   <img src="https://img.youtube.com/vi/Y9iYWoUf22Q/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
   <span class="video-card__body">
-    <span class="video-card__title">Positional Encoding, Residuals &amp; Layer Norm (LCS2 lecture; title unverified)</span>
+    <span class="video-card__title">LLMs | Introduction to Transformer: Positional Encoding and Layer Normalization | Lec 6.2</span>
     <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
     <span class="video-card__text">Positional encoding from integers to sinusoids, the three desirable properties, relative encodings (Shaw, Transformer-XL, T5), RoPE in complex form, then residual connections and batch vs layer normalisation.</span>
   </span>

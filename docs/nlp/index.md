@@ -5,8 +5,8 @@ kind: path
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:35%"></div></div>
-<p class="path-progress__label">16 of 46 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:36%"></div></div>
+<p class="path-progress__label">17 of 47 posts written</p>
 
 
 ## 1. Foundations: From Raw Text to Tokens {#foundations}
@@ -14,7 +14,7 @@ kind: path
 Models can't read characters. They need clean, consistent units (tokens) first.
 
 <div class="post-list">
-<a class="post-item" href="foundations/what-is-nlp/"><span class="post-item__title">What is NLP?</span><span class="pill pill--basic">Draft</span></a>
+<a class="post-item" href="foundations/what-is-nlp/"><span class="post-item__title">What is NLP? Ambiguity, Layers &amp; Tasks</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="foundations/text-normalization/"><span class="post-item__title">Text Normalization: Tokenization, Stemming &amp; Lemmatization</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Subword Tokenization: BPE, WordPiece &amp; SentencePiece</span><span class="pill pill--planned">Planned</span></div>
 <a class="post-item" href="foundations/edit-distance/"><span class="post-item__title">Minimum Edit Distance</span><span class="pill pill--basic">Draft</span></a>
@@ -33,6 +33,7 @@ Before neural networks, language was modelled by counting how often word sequenc
 To compare words and documents, turn them into vectors: first by counting, then by learning.
 
 <div class="post-list">
+<a class="post-item" href="embeddings/thesaurus-wordnet/"><span class="post-item__title">Thesaurus-based Meaning: WordNet &amp; Word Similarity</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="embeddings/sparse-vectors/"><span class="post-item__title">Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI &amp; LSA</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="embeddings/word2vec/"><span class="post-item__title">Word2Vec: Skip-gram, CBOW &amp; Negative Sampling</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">GloVe &amp; fastText</span><span class="pill pill--planned">Planned</span></div>

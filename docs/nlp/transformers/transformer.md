@@ -608,7 +608,7 @@ All tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, CPU).
 <a class="video-card" href="https://www.youtube.com/watch?v=QxFI3T_tvNw">
   <img src="https://img.youtube.com/vi/QxFI3T_tvNw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
   <span class="video-card__body">
-    <span class="video-card__title">Pre-training: ELMo, BERT &amp; Transformer Families (LCS2 lecture; title unverified)</span>
+    <span class="video-card__title">LLMs | Pre-training Strategies | Lec 7</span>
     <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
     <span class="video-card__text">From pre-trained word vectors to pre-trained models: ELMo, the three Transformer families, and BERT's masked language modelling, next-sentence prediction and fine-tuning for question answering.</span>
   </span>

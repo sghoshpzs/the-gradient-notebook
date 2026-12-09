@@ -491,7 +491,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
 <a class="video-card" href="https://www.youtube.com/watch?v=RI1YX4xgAAI">
   <img src="https://img.youtube.com/vi/RI1YX4xgAAI/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
   <span class="video-card__body">
-    <span class="video-card__title">Introduction to Transformers: Self-Attention (LCS2 lecture; title unverified)</span>
+    <span class="video-card__title">LLMs | Introduction to Transformer: Self-Attention and Multi-Head Attention | Lec 6.1</span>
     <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
     <span class="video-card__text">Why remove recurrence once attention exists, queries/keys/values through information retrieval, multi-head attention, why attention is linear and needs a feed-forward layer, masking and cross-attention.</span>
   </span>
