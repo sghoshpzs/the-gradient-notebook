@@ -572,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    What is NLP?
+    What is NLP? Ambiguity, Layers & Tasks
   
 
     
@@ -582,7 +582,7 @@
     
   
   
-    <span class="md-status md-status--basic"></span>
+    <span class="md-status md-status--deep"></span>
   
 
   
@@ -886,6 +886,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1055,6 +1066,8 @@
       
         
       
+        
+      
     
     
     
@@ -1094,6 +1107,41 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2167,6 +2215,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2204,7 +2263,7 @@
     <h1 class="post-title">Text Normalization: Tokenization, Stemming & Lemmatization</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 11 min</span>
+        <span>Estimated reading time: 14 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2290,6 +2349,11 @@
           
             <li>
               <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
               
             </li>
           
@@ -2458,6 +2522,45 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
     C -- yes --&gt; T
     W -- yes --&gt; T</code></pre>
 <p>PTB conventions: <em>doesn't</em> → <em>does n't</em>, <em>they're</em> → <em>they 're</em>, and punctuation becomes separate tokens. Patterns that compile to a DFA run in <span class="arithmatex">\(O(n)\)</span> time.</p>
+<div class="admonition example">
+<p class="admonition-title">Where rule-based tokenizers still trip (NLTK's Penn Treebank <code>word_tokenize</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Output</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>https://www.iitd.ac.in/</code></td>
+<td><code>https</code> <code>:</code> <code>//www.iitd.ac.in/</code></td>
+<td>URL rule missing, so the URL is cut at the colon</td>
+</tr>
+<tr>
+<td><code>#GreatDay</code></td>
+<td><code>#</code> <code>GreatDay</code></td>
+<td>hashtag split from its text, and the words inside stay glued</td>
+</tr>
+<tr>
+<td><code>:)</code></td>
+<td><code>:</code> <code>)</code></td>
+<td>emoticon treated as punctuation</td>
+</tr>
+<tr>
+<td><code>New York-New Haven Railroad</code></td>
+<td><code>New</code> <code>York-New</code> <code>Haven</code> <code>Railroad</code></td>
+<td>the hyphen joins two <em>different</em> names</td>
+</tr>
+</tbody>
+</table>
+<p>Domain-specific tokenizers add rules for their text: NLTK's <code>TweetTokenizer</code> keeps <code>#GreatDay</code>, <code>:)</code> and URLs whole.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Multi-word expressions</p>
+<p>Some units span several tokens: <em>New York</em>, <em>hot dog</em> (food, not a warm dog), <em>kick the bucket</em>, phrasal verbs (<em>look up</em>), and titles like <em>Let It Be</em>. Tokenizers split them. They are re-joined later, by a multi-word-expression lexicon (NLTK's <code>MWETokenizer</code> turns <code>New York</code> into <code>New_York</code>), by named entity recognition, or by learned phrases (word2vec's <em>New_York</em> phrase detection).</p>
+</div>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>The rules are <strong>hand-written for one language</strong>. They cannot split scripts without spaces.</p>
@@ -2487,6 +2590,57 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 <pre class="mermaid"><code>flowchart LR
     c1["我&lt;br/&gt;S"] --&gt; c2["喜&lt;br/&gt;B"] --&gt; c3["欢&lt;br/&gt;E"] --&gt; c4["自&lt;br/&gt;B"] --&gt; c5["然&lt;br/&gt;E"] --&gt; c6["语&lt;br/&gt;B"] --&gt; c7["言&lt;br/&gt;E"]</code></pre>
 <p>Both decisions are made <strong>globally</strong>, so a long wrong word can't win just by being long.</p>
+<p>The same problem appears in English wherever spaces are missing: <strong>hashtags</strong>, URLs and domain names. A unigram-LM segmenter is a few lines of dynamic programming:</p>
+<div class="arithmatex">\[
+\hat{w}_{1:k} = \arg\max_{w_1 \dots w_k = s} \sum_{i=1}^{k} \log P(w_i),
+\qquad
+\text{best}[j] = \max_{i &lt; j}\big(\text{best}[i] + \log P(s_{i:j})\big)
+\]</div>
+<div class="admonition example">
+<p class="admonition-title">Hashtag segmentation: MaxMatch vs unigram Viterbi (dictionary and counts from text8, 71,290 words)</p>
+<table>
+<thead>
+<tr>
+<th>Hashtag</th>
+<th>MaxMatch (greedy)</th>
+<th>Unigram Viterbi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#greatday</td>
+<td>great day</td>
+<td>great day</td>
+</tr>
+<tr>
+<td>#nowplaying</td>
+<td>now playing</td>
+<td>now playing</td>
+</tr>
+<tr>
+<td>#thetabledownthere</td>
+<td><strong>theta bled own there</strong></td>
+<td>the table down there</td>
+</tr>
+<tr>
+<td>#wearethechampions</td>
+<td><strong>wear eth ech amp ions</strong></td>
+<td>we are the champions</td>
+</tr>
+<tr>
+<td>#iloveindia</td>
+<td><strong>ilo vein dia</strong></td>
+<td>i love india</td>
+</tr>
+<tr>
+<td>#newyorknewhaven</td>
+<td>new york new haven</td>
+<td>new york new haven</td>
+</tr>
+</tbody>
+</table>
+<p>Greedy longest-match grabs <em>theta</em>, <em>wear</em> and <em>ilo</em> (all real words in text8) and is then stuck. Scoring the <strong>whole</strong> split with word probabilities fixes all three.</p>
+</div>
 <h3 id="15-sentence-segmentation">1.5 Sentence segmentation<a class="headerlink" href="#15-sentence-segmentation" title="Permanent link">&para;</a></h3>
 <p>The period is ambiguous: end of sentence, <em>Dr.</em>, <em>3.14</em> or <em>…</em>. Systems evolved from rules to classifiers:</p>
 <pre class="mermaid"><code>flowchart LR
@@ -2575,7 +2729,8 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 </tr>
 </tbody>
 </table>
-<p>Morphologically rich languages (Turkish, Tamil, Finnish) have far more word forms per lemma. Their Heaps curves are steeper, so base forms matter more.</p>
+<p>A morphological parser splits a word into all its morphemes, usually with finite-state rules: <em>independently</em> → <em>in</em> (prefix, "not") + <em>depend</em> (root) + <em>ent</em> (adjective suffix) + <em>ly</em> (adverb suffix).</p>
+<p>Morphologically rich languages (Turkish, Tamil, Finnish, Hindi, Bengali) have far more word forms per lemma. English uses <em>will go</em> for every subject. A Hindi verb also marks gender and number: मैं जाऊँगा (<em>I will go</em>, male speaker), मैं जाऊँगी (female speaker), वह जाएगा / जाएगी (<em>he / she will go</em>), हम जाएँगे (<em>we will go</em>). Their Heaps curves are steeper, so base forms matter more.</p>
 <h3 id="31-stemming-chop-off-suffixes-with-rules">3.1 Stemming: chop off suffixes with rules<a class="headerlink" href="#31-stemming-chop-off-suffixes-with-rules" title="Permanent link">&para;</a></h3>
 <p><strong>Porter (1980)</strong> — the classic. Write each word as consonant/vowel runs:</p>
 <div class="arithmatex">\[
@@ -2753,6 +2908,7 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 </tr>
 </tbody>
 </table>
+<p><strong>Why keep stemming when lemmatization is more accurate?</strong> Speed, and no dictionary to maintain: dictionaries go out of date as new words arrive, while suffix rules don't. For search, all that matters is that two forms of the same word reach the <strong>same</strong> key, and a stemmer does that consistently, even when the key (<em>gener</em>) is not a word.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Every language needs its own <strong>lexicon, rules and POS tagger</strong>, which is expensive for low-resource languages. The vocabulary is still <strong>closed</strong>: a new word (<em>COVID</em>, a name, a typo) is unknown. And both methods <strong>delete information</strong> (tense, number) that neural models can use.</p>
@@ -2941,6 +3097,19 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 <summary>Q8. Groups {connect, connected, connection}, {universe, universal}, {university}. A stemmer outputs <em>connect</em>×3 and <em>univers</em>×3. Compute UI and OI.</summary>
 <p>Desired merges GDMT = 3 + 1 = 4, all achieved, so GUWT = 0 and <strong>UI = 0</strong>. Desired non-merges GDNT = <span class="arithmatex">\(\binom{6}{2} - 4 = 11\)</span>. Wrong merges: <em>university</em> with <em>universe</em> and with <em>universal</em>, so GWMT = 2 and <strong>OI = 2/11 ≈ 0.18</strong>. The stemmer over-stems this sample.</p>
 </details>
+<details class="question">
+<summary>Q9. Segment #iloveindia with MaxMatch and with a unigram LM. Why do they differ?</summary>
+<p>MaxMatch takes the longest dictionary word at each position: <em>ilo</em> (a real word in text8), then <em>vein</em>, then <em>dia</em>, giving <em>ilo vein dia</em>. The unigram Viterbi search scores every complete split by <span class="arithmatex">\(\sum \log P(w_i)\)</span>; <em>i + love + india</em> uses three frequent words and has a much higher total than three rare ones, so it wins. Greedy choices are local; Viterbi is global.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=oVmwxtCoUJw">
+  <img src="https://img.youtube.com/vi/oVmwxtCoUJw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Introduction to Natural Language Processing | Lec 2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">Its tokenization and morphology segments show why spaces and full stops are not enough (URLs, hashtags, long numbers), morphemes and finite-state analysis, stemming vs lemmatization, and morphologically rich languages such as Hindi. This post goes deeper into each step.</span>
+  </span>
+</a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 2. <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
@@ -2980,7 +3149,7 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../what-is-nlp/" class="md-footer__link md-footer__link--prev" aria-label="Previous: What is NLP?">
+          <a href="../what-is-nlp/" class="md-footer__link md-footer__link--prev" aria-label="Previous: What is NLP? Ambiguity, Layers &amp; Tasks">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2990,7 +3159,7 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
                 Previous
               </span>
               <div class="md-ellipsis">
-                What is NLP?
+                What is NLP? Ambiguity, Layers & Tasks
               </div>
             </div>
           </a>

@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/sparse-vectors/">
       
       
-        <link rel="prev" href="../../language-models/ngram-language-models/">
+        <link rel="prev" href="../thesaurus-wordnet/">
       
       
         <link rel="next" href="../word2vec/">
@@ -570,7 +570,7 @@
   <span class="md-ellipsis">
     
   
-    What is NLP?
+    What is NLP? Ambiguity, Layers & Tasks
   
 
     
@@ -580,7 +580,7 @@
     
   
   
-    <span class="md-status md-status--basic"></span>
+    <span class="md-status md-status--deep"></span>
   
 
   
@@ -778,6 +778,8 @@
       
         
       
+        
+      
     
     
     
@@ -817,6 +819,41 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2204,7 +2241,7 @@
     <h1 class="post-title">Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 16 min</span>
+        <span>Estimated reading time: 17 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2303,7 +2340,7 @@
 <p class="admonition-title">Syllabus</p>
 <p><strong>Information Retrieval, Module 1:</strong> vector space model, TF-IDF and term weighting, cosine similarity.
 <strong>Speech &amp; NLP, Unit 1 / LLMs, Unit 1:</strong> word embeddings. Sparse vectors are the baseline that Word2Vec and GloVe improve on.</p>
-<p><strong>Prerequisites:</strong> <a href="../../foundations/text-normalization/">Text Normalization</a>, dot product, basic probability.</p>
+<p><strong>Prerequisites:</strong> <a href="../../foundations/text-normalization/">Text Normalization</a>, <a href="../thesaurus-wordnet/">Thesaurus-based Meaning: WordNet</a> (the hand-built approach this post replaces), dot product, basic probability.</p>
 </div>
 <h2 id="why-turn-text-into-numbers">Why turn text into numbers?<a class="headerlink" href="#why-turn-text-into-numbers" title="Permanent link">&para;</a></h2>
 <p>Feature extraction is the step between cleaning the text and training a model:</p>
@@ -2919,6 +2956,10 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 <figcaption>The TF-IDF matrix of these 7 documents (rows = words). 80% of the cells are zero. <i>car</i> appears only in d1 and d3, and <i>automobile</i> only in d2 and d4, so their rows share no non-zero position: cos(car, automobile) = 0.</figcaption>
 </figure>
 <p>Synonyms rarely appear in the <strong>same</strong> short document, but they appear next to the <strong>same words</strong>. That is the key to Part 2.</p>
+<div class="admonition tip">
+<p class="admonition-title">The distributional hypothesis</p>
+<p><em>"You shall know a word by the company it keeps"</em> (Firth, 1957). Words that occur in similar contexts have similar meanings. <a href="../thesaurus-wordnet/">WordNet</a> knows <em>car = automobile</em> only because a lexicographer wrote it down, and it has no entry at all for new words like <em>selfie</em>. A co-occurrence count needs only raw text, covers every word in the corpus, and also captures <strong>relatedness</strong> (<em>cup – coffee</em>), on which WordNet measures score ρ ≈ 0.</p>
+</div>
 <h3 id="6-wordcontext-co-occurrence-matrix">6. Word–context co-occurrence matrix<a class="headerlink" href="#6-wordcontext-co-occurrence-matrix" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3368,6 +3409,14 @@ By Eckart–Young, the error is <span class="arithmatex">\(\sqrt{1^2 + 0.5^2} = 
     <span class="video-card__text">Why text needs feature extraction, then one-hot encoding, Bag-of-Words, n-grams, TF-IDF and custom features, with scikit-learn code on IMDB reviews. Part 1 of this post follows the same order.</span>
   </span>
 </a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=oVmwxtCoUJw">
+  <img src="https://img.youtube.com/vi/oVmwxtCoUJw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Introduction to Natural Language Processing | Lec 2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">The semantics segment motivates distributional semantics: a word–word co-occurrence matrix from a sliding window, each row used as the word's vector and compared by cosine. Part 2 of this post builds exactly that, then fixes it with PPMI and SVD.</span>
+  </span>
+</a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 6 "Vector Semantics and Embeddings". <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
@@ -3405,7 +3454,7 @@ By Eckart–Young, the error is <span class="arithmatex">\(\sqrt{1^2 + 0.5^2} = 
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../../language-models/ngram-language-models/" class="md-footer__link md-footer__link--prev" aria-label="Previous: N-gram Language Models, Smoothing &amp; Perplexity">
+          <a href="../thesaurus-wordnet/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Thesaurus-based Meaning: WordNet &amp; Word Similarity">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3415,7 +3464,7 @@ By Eckart–Young, the error is <span class="arithmatex">\(\sqrt{1^2 + 0.5^2} = 
                 Previous
               </span>
               <div class="md-ellipsis">
-                N-gram Language Models, Smoothing & Perplexity
+                Thesaurus-based Meaning: WordNet & Word Similarity
               </div>
             </div>
           </a>

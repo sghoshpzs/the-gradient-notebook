@@ -1,0 +1,3418 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/thesaurus-wordnet/">
+      
+      
+        <link rel="prev" href="../../language-models/ngram-language-models/">
+      
+      
+        <link rel="next" href="../sparse-vectors/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Thesaurus-based Meaning: WordNet & Word Similarity - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#what-does-car-mean" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Thesaurus-based Meaning: WordNet & Word Similarity
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP? Ambiguity, Layers & Tasks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-does-car-mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What does car mean?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-do-we-need-word-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why do we need word similarity?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-writing-meaning-down-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Writing meaning down by hand
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Writing meaning down by hand">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-decompositional-semantics-words-as-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Decompositional semantics: words as features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-word-senses-lemmas-senses-and-synsets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Word senses: lemmas, senses and synsets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-wordnet-a-graph-of-meanings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. WordNet: a graph of meanings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-measuring-similarity-with-a-thesaurus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Measuring similarity with a thesaurus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Measuring similarity with a thesaurus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-path-based-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Path-based similarity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-information-content-resnik-lin-and-jiangconrath" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Information content: Resnik, Lin and Jiang–Conrath
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-overlap-based-similarity-glosses-and-neighbours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Overlap-based similarity: glosses and neighbours
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-how-good-is-thesaurus-based-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. How good is thesaurus-based similarity?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-does-car-mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What does car mean?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-do-we-need-word-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why do we need word similarity?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-writing-meaning-down-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Writing meaning down by hand
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Writing meaning down by hand">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-decompositional-semantics-words-as-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Decompositional semantics: words as features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-word-senses-lemmas-senses-and-synsets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Word senses: lemmas, senses and synsets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-wordnet-a-graph-of-meanings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. WordNet: a graph of meanings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-measuring-similarity-with-a-thesaurus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Measuring similarity with a thesaurus
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Measuring similarity with a thesaurus">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-path-based-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Path-based similarity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-information-content-resnik-lin-and-jiangconrath" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Information content: Resnik, Lin and Jiang–Conrath
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-overlap-based-similarity-glosses-and-neighbours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Overlap-based similarity: glosses and neighbours
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-how-good-is-thesaurus-based-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. How good is thesaurus-based similarity?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>3. Word Representations</span>
+      </div>
+    
+    <h1 class="post-title">Thesaurus-based Meaning: WordNet & Word Similarity</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 19 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#what-does-car-mean">What does car mean?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#why-do-we-need-word-similarity">Why do we need word similarity?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#how-the-ideas-evolved">How the ideas evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#part-1-writing-meaning-down-by-hand">Part 1 — Writing meaning down by hand</a>
+              
+                <ul>
+                  
+                    <li><a href="#1-decompositional-semantics-words-as-features">1. Decompositional semantics: words as features</a></li>
+                  
+                    <li><a href="#2-word-senses-lemmas-senses-and-synsets">2. Word senses: lemmas, senses and synsets</a></li>
+                  
+                    <li><a href="#3-wordnet-a-graph-of-meanings">3. WordNet: a graph of meanings</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-2-measuring-similarity-with-a-thesaurus">Part 2 — Measuring similarity with a thesaurus</a>
+              
+                <ul>
+                  
+                    <li><a href="#4-path-based-similarity">4. Path-based similarity</a></li>
+                  
+                    <li><a href="#5-information-content-resnik-lin-and-jiangconrath">5. Information content: Resnik, Lin and Jiang–Conrath</a></li>
+                  
+                    <li><a href="#6-overlap-based-similarity-glosses-and-neighbours">6. Overlap-based similarity: glosses and neighbours</a></li>
+                  
+                    <li><a href="#7-how-good-is-thesaurus-based-similarity">7. How good is thesaurus-based similarity?</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#summary">Summary</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>Before anyone learned word meaning from counts, people <strong>wrote it down by hand</strong>: in dictionaries, in thesauri, and finally in <strong>WordNet</strong>, a machine-readable network of word senses. This post covers that hand-built approach, the first answer to <em>"how similar are two words?"</em>, and the reason the field moved on to vectors learned from text. It builds:</p>
+<ul>
+<li><strong>decompositional</strong> meaning: words as bundles of features</li>
+<li><strong>ontological</strong> meaning: words as nodes in a graph of relations (WordNet)</li>
+<li><strong>thesaurus-based similarity</strong>: path length, Wu–Palmer, Resnik, Lin and Jiang–Conrath</li>
+<li>an honest test against human judgements, and against word2vec</li>
+</ul>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>LLMs, Unit 1:</strong> word representations (the three views of semantics before word embeddings). <strong>Speech &amp; NLP, Unit 3:</strong> semantic processing; WordNet is the sense inventory used for <a href="../../meaning/word-sense-disambiguation/">word sense disambiguation</a>.</p>
+<p><strong>Prerequisites:</strong> <a href="../../foundations/what-is-nlp/">What is NLP?</a> (the semantics layer), trees and graphs, logarithms and probability.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<p>WordNet 3.0 through NLTK. Information content is estimated from the Brown corpus (<code>ic-brown.dat</code>). Similarity scores are compared with four human-rated benchmarks: <strong>RG-65</strong> (65 pairs), <strong>WordSim-353</strong> split into a <em>similarity</em> part (203 pairs) and a <em>relatedness</em> part (252 pairs), and <strong>SimLex-999</strong> (999 pairs). For comparison, a skip-gram word2vec model (100 dimensions, window 5, 5 epochs) was trained on the 17M-word <em>text8</em> corpus.</p>
+</div>
+<h2 id="what-does-car-mean">What does <em>car</em> mean?<a class="headerlink" href="#what-does-car-mean" title="Permanent link">&para;</a></h2>
+<p>Ask three people and you get three kinds of answer:</p>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Answer</th>
+<th>View of meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A linguist</td>
+<td><em>[+vehicle, +motorised, +four wheels, −animate]</em></td>
+<td><strong>decompositional</strong>: meaning is a set of features</td>
+</tr>
+<tr>
+<td>A lexicographer</td>
+<td><em>"a motor vehicle with four wheels"</em>; a kind of <em>motor vehicle</em>; has parts <em>bumper</em>, <em>fender</em>; same as <em>automobile</em></td>
+<td><strong>ontological</strong>: meaning is a position in a network of relations</td>
+</tr>
+<tr>
+<td>A corpus</td>
+<td>appears next to <em>drive</em>, <em>road</em>, <em>engine</em>, <em>park</em></td>
+<td><strong>distributional</strong>: meaning is the company a word keeps</td>
+</tr>
+</tbody>
+</table>
+<p>The first two were written <strong>by people</strong>. This post is about them. The third is learned <strong>from text</strong>, and it is where the rest of this chapter goes: <a href="../sparse-vectors/">sparse vectors</a>, then <a href="../word2vec/">word2vec</a>.</p>
+<h2 id="why-do-we-need-word-similarity">Why do we need word similarity?<a class="headerlink" href="#why-do-we-need-word-similarity" title="Permanent link">&para;</a></h2>
+<p><a href="../../language-models/ngram-language-models/">N-gram models</a> and one-hot vectors treat every word as an unrelated symbol: <em>car</em> and <em>automobile</em> are as different as <em>car</em> and <em>banana</em>. But many tasks need to know that two different strings mean nearly the same thing:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Why similarity helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search / information retrieval</td>
+<td>a query for <em>automobile insurance</em> should find pages about <em>car insurance</em> (query expansion)</td>
+</tr>
+<tr>
+<td>Question answering</td>
+<td><em>"Who founded Infosys?"</em> is answered by <em>"Infosys was established by …"</em></td>
+</tr>
+<tr>
+<td>Word sense disambiguation</td>
+<td>pick the sense of <em>bank</em> whose neighbours best match the context</td>
+</tr>
+<tr>
+<td>Machine translation &amp; paraphrase</td>
+<td>judge whether two outputs say the same thing</td>
+</tr>
+<tr>
+<td>Language modelling</td>
+<td>seeing <em>enjoyed the movie</em> should help with <em>enjoyed the film</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    F["Decompositional features&lt;br/&gt;boy = +human −adult"] -- "which features?&lt;br/&gt;never-ending list" --&gt; T["Thesaurus / WordNet&lt;br/&gt;synsets + relations"]
+    T -- "a graph, not a number:&lt;br/&gt;need a similarity score" --&gt; P["Path-based similarity&lt;br/&gt;path · LCH · Wu–Palmer"]
+    P -- "every edge counts the same,&lt;br/&gt;but some are 'longer'" --&gt; IC["Information content&lt;br/&gt;Resnik · Lin · Jiang–Conrath"]
+    IC -- "hand-built, incomplete,&lt;br/&gt;misses relatedness" --&gt; D["&lt;span style='color:#fff'&gt;Distributional vectors&lt;br/&gt;learned from text →&lt;/span&gt;"]
+    style D fill:#3c5ac8</code></pre>
+<h2 class="part" id="part-1-writing-meaning-down-by-hand">Part 1 — Writing meaning down by hand<a class="headerlink" href="#part-1-writing-meaning-down-by-hand" title="Permanent link">&para;</a></h2>
+<h3 id="1-decompositional-semantics-words-as-features">1. Decompositional semantics: words as features<a class="headerlink" href="#1-decompositional-semantics-words-as-features" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>If meaning could be broken into a few primitive features, comparing two words would just mean comparing their features.</p>
+</div>
+<p><strong>Decompositional</strong> (or <strong>componential</strong>) semantics describes each word by binary <strong>semantic features</strong> (Katz &amp; Fodor, 1963). The classic example uses three features:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>human</th>
+<th>female</th>
+<th>adult</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>boy</td>
+<td>+</td>
+<td>−</td>
+<td>−</td>
+</tr>
+<tr>
+<td>girl</td>
+<td>+</td>
+<td>+</td>
+<td>−</td>
+</tr>
+<tr>
+<td>man</td>
+<td>+</td>
+<td>−</td>
+<td>+</td>
+</tr>
+<tr>
+<td>woman</td>
+<td>+</td>
+<td>+</td>
+<td>+</td>
+</tr>
+</tbody>
+</table>
+<p>Read as vectors (+ = 1, − = 0), this is already a tiny word embedding. <em>boy</em> = (1, 0, 0) and <em>man</em> = (1, 0, 1) differ in one feature, <em>adult</em>. The analogy <em>man − boy + girl = woman</em> works by plain vector arithmetic, decades before word2vec.</p>
+<div class="admonition example">
+<p class="admonition-title">Comparing words by shared features</p>
+<p>Count how many of the 3 features two words agree on:</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Agreements</th>
+<th>Similarity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>boy, man</td>
+<td>human, female</td>
+<td>2 / 3 = 0.67</td>
+</tr>
+<tr>
+<td>boy, woman</td>
+<td>human</td>
+<td>1 / 3 = 0.33</td>
+</tr>
+<tr>
+<td>girl, woman</td>
+<td>human, female</td>
+<td>2 / 3 = 0.67</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p><strong>Which features?</strong> Three are enough for <em>boy/girl/man/woman</em>, but <em>democracy</em>, <em>running</em> or <em>blue</em> need others, and no one has found a finite set that covers a whole language. Features are also binary: is a <em>teenager</em> ±adult? Decomposition works for small, tidy domains (kinship terms, colours), not for a full vocabulary.</p>
+</div>
+<h3 id="2-word-senses-lemmas-senses-and-synsets">2. Word senses: lemmas, senses and synsets<a class="headerlink" href="#2-word-senses-lemmas-senses-and-synsets" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Before relating words, we must admit that one word has <strong>many meanings</strong>. <em>bank</em> the river side and <em>bank</em> the institution must be separate entries, or every similarity score mixes them up.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lemma</strong></td>
+<td>the dictionary form of a word</td>
+<td><em>bank</em></td>
+</tr>
+<tr>
+<td><strong>Sense</strong></td>
+<td>one discrete meaning of a lemma</td>
+<td><em>bank</em> = "sloping land beside water"</td>
+</tr>
+<tr>
+<td><strong>Synset</strong></td>
+<td>a <strong>set of synonymous lemmas</strong> sharing one sense; WordNet's basic unit</td>
+<td>{<em>car, auto, automobile, machine, motorcar</em>}</td>
+</tr>
+<tr>
+<td><strong>Gloss</strong></td>
+<td>the short definition attached to a synset</td>
+<td><em>"a motor vehicle with four wheels; usually propelled by an internal combustion engine"</em></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title"><em>bank</em> in WordNet 3.0: 18 synsets (10 nouns, 8 verbs)</p>
+<table>
+<thead>
+<tr>
+<th>Synset</th>
+<th>Gloss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bank.n.01</td>
+<td>sloping land (especially the slope beside a body of water)</td>
+</tr>
+<tr>
+<td>depository_financial_institution.n.01</td>
+<td>a financial institution that accepts deposits and channels the money into lending activities</td>
+</tr>
+<tr>
+<td>bank.n.03</td>
+<td>a long ridge or pile</td>
+</tr>
+<tr>
+<td>… 15 more</td>
+<td>(a bank of switches, a bank shot, to bank on someone, …)</td>
+</tr>
+</tbody>
+</table>
+<p>Notice that <em>car</em> and <em>automobile</em> are in the <strong>same synset</strong> (car.n.01), so WordNet already knows they are synonyms. In the <a href="../sparse-vectors/#part-2-turning-words-into-vectors">sparse-vector post</a> TF-IDF gave cos(car, automobile) = 0 for the same pair.</p>
+</div>
+<h3 id="3-wordnet-a-graph-of-meanings">3. WordNet: a graph of meanings<a class="headerlink" href="#3-wordnet-a-graph-of-meanings" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Synonym lists say which words are the <em>same</em>. To say how <em>close</em> two different words are (<em>car</em> vs <em>bicycle</em> vs <em>tree</em>), we need <strong>relations between senses</strong>.</p>
+</div>
+<p><strong>WordNet</strong> (George Miller and colleagues, Princeton, begun in 1985) is a lexical database in which synsets are nodes and <strong>semantic relations</strong> are edges. It is like an entity–relationship diagram for word meanings. Its size, counted with NLTK:</p>
+<table>
+<thead>
+<tr>
+<th>WordNet 3.0</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synsets, total</td>
+<td><strong>117,659</strong></td>
+</tr>
+<tr>
+<td>Noun synsets</td>
+<td>82,115</td>
+</tr>
+<tr>
+<td>Verb synsets</td>
+<td>13,767</td>
+</tr>
+<tr>
+<td>Adjective synsets (head + satellite)</td>
+<td>18,156 + 10,693</td>
+</tr>
+<tr>
+<td>Adverb synsets</td>
+<td>3,621</td>
+</tr>
+<tr>
+<td>Distinct lemma names</td>
+<td>147,306</td>
+</tr>
+<tr>
+<td>Depth of the deepest noun below <em>entity</em></td>
+<td>19</td>
+</tr>
+</tbody>
+</table>
+<p>The relations that matter most, with real examples from WordNet:</p>
+<table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>Meaning</th>
+<th>Example (WordNet 3.0)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Synonymy</strong></td>
+<td>same meaning (same synset)</td>
+<td>car = auto = automobile = motorcar</td>
+</tr>
+<tr>
+<td><strong>Antonymy</strong></td>
+<td>opposite meaning (between lemmas)</td>
+<td>good ↔ bad</td>
+</tr>
+<tr>
+<td><strong>Hypernymy</strong></td>
+<td><em>is-a</em>, more general</td>
+<td>car → motor_vehicle → … → entity</td>
+</tr>
+<tr>
+<td><strong>Hyponymy</strong></td>
+<td>more specific (inverse)</td>
+<td>car → cab, minivan, limousine, … (31 hyponyms)</td>
+</tr>
+<tr>
+<td><strong>Meronymy</strong></td>
+<td><em>part-of</em></td>
+<td>car has parts bumper, fender, glove_compartment, sunroof</td>
+</tr>
+<tr>
+<td><strong>Holonymy</strong></td>
+<td><em>has-part</em> (inverse)</td>
+<td>fender is part of car</td>
+</tr>
+<tr>
+<td><strong>Entailment</strong> (verbs)</td>
+<td>doing A implies doing B</td>
+<td>snore ⇒ sleep</td>
+</tr>
+<tr>
+<td><strong>Troponymy</strong> (verbs)</td>
+<td>a manner of doing</td>
+<td>walk → amble, hike, lumber</td>
+</tr>
+</tbody>
+</table>
+<p>The noun hierarchy is a tree-like <strong>taxonomy</strong> rooted at <em>entity</em>. Here is the slice used throughout this post:</p>
+<pre class="mermaid"><code>flowchart TD
+    E["entity"] --&gt; W["whole"]
+    W --&gt; A["artifact"] --&gt; I["instrumentality"]
+    I --&gt; CV["conveyance"] --&gt; V["&lt;span style='color:#1f1f1f'&gt;vehicle&lt;/span&gt;"]
+    I --&gt; CT["container"]
+    V --&gt; WV["&lt;span style='color:#fff'&gt;wheeled_vehicle&lt;/span&gt;"]
+    CT --&gt; WV
+    WV --&gt; SP["self-propelled_vehicle"] --&gt; MV["motor_vehicle"] --&gt; CAR["&lt;span style='color:#fff'&gt;car&lt;/span&gt;"]
+    WV --&gt; BI["&lt;span style='color:#fff'&gt;bicycle&lt;/span&gt;"]
+    V --&gt; CR["craft"] --&gt; VE["vessel"] --&gt; BO["boat"]
+    W --&gt; LT["living_thing"] --&gt; OR["organism"] --&gt; PL["plant"] --&gt; WP["woody_plant"] --&gt; TR["tree"]
+    style CAR fill:#3c5ac8
+    style BI fill:#3c5ac8
+    style WV fill:#3c5ac8
+    style V fill:#dfe6fb,color:#1f1f1f</code></pre>
+<p>(<em>entity → physical_entity → object → whole</em> and <em>plant → vascular_plant → woody_plant</em> are shortened.) Two details matter later:</p>
+<ul>
+<li>The <strong>lowest common subsumer</strong> (LCS) of <em>car</em> and <em>bicycle</em> is <em>wheeled_vehicle</em> (dark blue). For <em>car</em> and <em>boat</em> it is <em>vehicle</em> (light blue). For <em>car</em> and <em>tree</em> it is only <em>whole</em>.</li>
+<li><em>wheeled_vehicle</em> has <strong>two parents</strong> (<em>vehicle</em> and <em>container</em>). WordNet is a directed acyclic graph, not a strict tree, so "the" depth of a node can be ambiguous.</li>
+</ul>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>WordNet is a <strong>graph</strong>, not a number. To use it in a model, we need a function that turns "how far apart are these two synsets?" into a <strong>similarity score</strong>.</p>
+</div>
+<h2 class="part" id="part-2-measuring-similarity-with-a-thesaurus">Part 2 — Measuring similarity with a thesaurus<a class="headerlink" href="#part-2-measuring-similarity-with-a-thesaurus" title="Permanent link">&para;</a></h2>
+<p>Before scoring, separate two ideas that people often mix up:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Similarity</strong></th>
+<th><strong>Relatedness</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Meaning</td>
+<td>the words can <strong>substitute</strong> for each other; they share many features</td>
+<td>the words are <strong>associated</strong>; they occur in the same situations</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>car – automobile, car – bicycle, coast – shore</td>
+<td>car – gasoline, cup – coffee, doctor – hospital</td>
+</tr>
+<tr>
+<td>What a thesaurus captures</td>
+<td>is-a links → <strong>similarity</strong></td>
+<td>only weakly (meronym links)</td>
+</tr>
+</tbody>
+</table>
+<p>All the measures below follow <strong>is-a</strong> links, so they estimate <strong>similarity</strong>. We'll see in §7 how much this matters.</p>
+<h3 id="4-path-based-similarity">4. Path-based similarity<a class="headerlink" href="#4-path-based-similarity" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Two synsets that sit close together in the hierarchy should be more similar. The simplest score is the length of the path between them.</p>
+</div>
+<p>Let <span class="arithmatex">\(\text{pathlen}(c_1, c_2)\)</span> be the number of edges on the shortest is-a path between synsets <span class="arithmatex">\(c_1\)</span> and <span class="arithmatex">\(c_2\)</span>, and <span class="arithmatex">\(\text{LCS}(c_1, c_2)\)</span> their lowest common subsumer. Three classic measures:</p>
+<div class="arithmatex">\[
+\text{sim}_{\text{path}}(c_1, c_2) = \frac{1}{1 + \text{pathlen}(c_1, c_2)}
+\]</div>
+<div class="arithmatex">\[
+\text{sim}_{\text{LCH}}(c_1, c_2) = -\log \frac{1 + \text{pathlen}(c_1, c_2)}{2D}
+\qquad \text{(Leacock–Chodorow; } D = \text{maximum depth of the taxonomy)}
+\]</div>
+<div class="arithmatex">\[
+\text{sim}_{\text{WuP}}(c_1, c_2) = \frac{2\,\text{depth}(\text{LCS}(c_1, c_2))}{\text{depth}(c_1) + \text{depth}(c_2)}
+\qquad \text{(Wu–Palmer; depth counted from the root, root = 1)}
+\]</div>
+<p>Leacock–Chodorow scales the path by the size of the hierarchy. Wu–Palmer rewards pairs whose common ancestor is <strong>deep</strong> (specific): sharing <em>wheeled_vehicle</em> says more than sharing <em>whole</em>.</p>
+<div class="admonition example">
+<p class="admonition-title">Worked: <em>car</em> versus <em>bicycle</em>, <em>boat</em> and <em>tree</em> (noun senses .n.01)</p>
+<p>Paths read off the taxonomy above (NLTK uses <span class="arithmatex">\(D = 19\)</span> for nouns):</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>LCS</th>
+<th>pathlen</th>
+<th>path</th>
+<th>LCH</th>
+<th>Wu–Palmer (NLTK)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car – bicycle</td>
+<td>wheeled_vehicle</td>
+<td>3 + 1 = <strong>4</strong></td>
+<td>1/5 = <strong>0.200</strong></td>
+<td>−ln(5/38) = <strong>2.028</strong></td>
+<td>0.727</td>
+</tr>
+<tr>
+<td>car – boat</td>
+<td>vehicle</td>
+<td>4 + 3 = <strong>7</strong></td>
+<td>1/8 = <strong>0.125</strong></td>
+<td>−ln(8/38) = <strong>1.558</strong></td>
+<td>0.696</td>
+</tr>
+<tr>
+<td>car – tree</td>
+<td>whole</td>
+<td><strong>13</strong></td>
+<td>1/14 = <strong>0.071</strong></td>
+<td>−ln(14/38) = <strong>0.999</strong></td>
+<td>0.381</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wu–Palmer by hand</strong> for car – boat: depth(vehicle) = 8, depth(car) = 12, depth(boat) = 11, so <span class="arithmatex">\(2 \times 8 / (12 + 11) = 16/23 = 0.696\)</span>, matching NLTK.</p>
+<p>For car – bicycle the textbook formula gives <span class="arithmatex">\(2 \times 9 / (12 + 10) = 0.818\)</span>, but NLTK reports <strong>0.727</strong> <span class="arithmatex">\(= 16/22\)</span>. The reason is the double parent of <em>wheeled_vehicle</em>: NLTK ranks candidate subsumers by their <em>shortest</em> depth, where <em>wheeled_vehicle</em> and <em>vehicle</em> tie, and it picks <em>vehicle</em>. Same formula, different answer: always check how a library handles multiple inheritance.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Every edge counts as <strong>one unit of distance</strong>. But edges near the root (<em>entity → physical_entity</em>) join hugely different things, while edges deep down (<em>nickel → coin</em>) join near-twins. Hierarchy density also varies: biology is mapped in fine detail, everyday artefacts much less.</p>
+</div>
+<h3 id="5-information-content-resnik-lin-and-jiangconrath">5. Information content: Resnik, Lin and Jiang–Conrath<a class="headerlink" href="#5-information-content-resnik-lin-and-jiangconrath" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Instead of counting edges, measure <strong>how much information</strong> the shared ancestor carries. Sharing a rare, specific ancestor (<em>wheeled_vehicle</em>) is strong evidence of similarity. Sharing a common, vague one (<em>entity</em>) is no evidence at all.</p>
+</div>
+<p>Count how often each concept appears in a corpus, where a word occurrence counts for its synset <strong>and every ancestor</strong> (seeing <em>car</em> is also seeing a <em>vehicle</em>). Then</p>
+<div class="arithmatex">\[
+P(c) = \frac{\sum_{w \in \text{words}(c)} \operatorname{count}(w)}{N},
+\qquad
+\text{IC}(c) = -\log P(c)
+\]</div>
+<p>where <span class="arithmatex">\(\text{words}(c)\)</span> are all words whose synsets lie under <span class="arithmatex">\(c\)</span> and <span class="arithmatex">\(N\)</span> is the total count. The root <em>entity</em> has <span class="arithmatex">\(P = 1\)</span>, so <span class="arithmatex">\(\text{IC} = 0\)</span>. Specific concepts have high IC.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Formula</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resnik</strong> (1995)</td>
+<td><span class="arithmatex">\(\text{IC}(\text{LCS}(c_1, c_2))\)</span></td>
+<td>information the two share</td>
+</tr>
+<tr>
+<td><strong>Lin</strong> (1998)</td>
+<td><span class="arithmatex">\(\dfrac{2\,\text{IC}(\text{LCS})}{\text{IC}(c_1) + \text{IC}(c_2)}\)</span></td>
+<td>shared information as a fraction of all information, in [0, 1]</td>
+</tr>
+<tr>
+<td><strong>Jiang–Conrath</strong> (1997)</td>
+<td><span class="arithmatex">\(\dfrac{1}{\text{IC}(c_1) + \text{IC}(c_2) - 2\,\text{IC}(\text{LCS})}\)</span></td>
+<td>inverse of the information that is <strong>not</strong> shared</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Worked: IC from Brown-corpus counts (natural log)</p>
+<table>
+<thead>
+<tr>
+<th>Synset</th>
+<th>IC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entity</td>
+<td>0</td>
+</tr>
+<tr>
+<td>whole</td>
+<td>1.532</td>
+</tr>
+<tr>
+<td>vehicle</td>
+<td>5.922</td>
+</tr>
+<tr>
+<td>wheeled_vehicle</td>
+<td>6.452</td>
+</tr>
+<tr>
+<td>car</td>
+<td>7.591</td>
+</tr>
+<tr>
+<td>boat</td>
+<td>8.670</td>
+</tr>
+<tr>
+<td>bicycle</td>
+<td>9.251</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Resnik</th>
+<th>Lin</th>
+<th>Jiang–Conrath</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car – bicycle</td>
+<td>IC(wheeled_vehicle) = <strong>6.452</strong></td>
+<td>2 × 6.452 / (7.591 + 9.251) = 12.904 / 16.842 = <strong>0.766</strong></td>
+<td>1 / (16.842 − 12.904) = 1 / 3.938 = <strong>0.254</strong></td>
+</tr>
+<tr>
+<td>car – boat</td>
+<td>IC(vehicle) = <strong>5.922</strong></td>
+<td>11.844 / 16.261 = <strong>0.728</strong></td>
+<td>1 / 4.417 = <strong>0.226</strong></td>
+</tr>
+<tr>
+<td>car – tree</td>
+<td>IC(whole) = <strong>1.532</strong></td>
+<td>3.064 / 15.356 = <strong>0.200</strong></td>
+<td>1 / 12.292 = <strong>0.081</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All three agree on the order <em>bicycle &gt; boat &gt; tree</em>. Lin and Jiang–Conrath also account for how specific <span class="arithmatex">\(c_1\)</span> and <span class="arithmatex">\(c_2\)</span> themselves are, which Resnik ignores: two pairs with the same LCS get the same Resnik score.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>IC needs a <strong>sense-tagged</strong> corpus to count concepts. Brown is small and mostly untagged, so counts are spread over all senses of each word, and rare synsets get unreliable IC. IC is also defined only for nouns and verbs, which have hierarchies. Adjectives have no is-a tree.</p>
+</div>
+<h3 id="6-overlap-based-similarity-glosses-and-neighbours">6. Overlap-based similarity: glosses and neighbours<a class="headerlink" href="#6-overlap-based-similarity-glosses-and-neighbours" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Adjectives and adverbs have no is-a hierarchy, and relatedness (<em>cup – coffee</em>) has no is-a path. Another source of evidence is <strong>word overlap</strong>: in definitions, or among graph neighbours.</p>
+</div>
+<ul>
+<li><strong>Lesk</strong> (1986) and <strong>extended Lesk</strong> (Banerjee &amp; Pedersen, 2003): count the words shared by the two glosses (and the glosses of their neighbours). Lesk was designed for <a href="../../meaning/word-sense-disambiguation/">word sense disambiguation</a>: choose the sense of <em>bank</em> whose gloss overlaps most with the context.</li>
+<li><strong>Neighbour overlap</strong> (the version described in the LCS2 lecture): collect each word's neighbours in WordNet (its synonyms, hypernyms and hyponyms over all senses) and compare the sets with the <strong>Jaccard</strong> coefficient <span class="arithmatex">\(J(A, B) = \lvert A \cap B\rvert / \lvert A \cup B\rvert\)</span>.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">Neighbour overlap in WordNet 3.0</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th><span class="arithmatex">\(\lvert A\rvert\)</span></th>
+<th><span class="arithmatex">\(\lvert B\rvert\)</span></th>
+<th>shared</th>
+<th>union</th>
+<th>Jaccard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car – automobile</td>
+<td>97</td>
+<td>76</td>
+<td>71</td>
+<td>102</td>
+<td><strong>0.696</strong></td>
+</tr>
+<tr>
+<td>coast – shore</td>
+<td>31</td>
+<td>26</td>
+<td>3</td>
+<td>54</td>
+<td>0.056</td>
+</tr>
+<tr>
+<td>car – bicycle</td>
+<td>97</td>
+<td>20</td>
+<td>1 (<em>wheeled_vehicle</em>)</td>
+<td>116</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>cup – coffee</td>
+<td>45</td>
+<td>44</td>
+<td>0</td>
+<td>89</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Synonyms share most neighbours. Merely similar words share almost none, and related words (<em>cup – coffee</em>) share nothing.</p>
+</div>
+<h3 id="7-how-good-is-thesaurus-based-similarity">7. How good is thesaurus-based similarity?<a class="headerlink" href="#7-how-good-is-thesaurus-based-similarity" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>All these formulas are plausible. The real test is whether they agree with <strong>people</strong>.</p>
+</div>
+<p>Benchmarks ask people to rate word pairs (e.g. <em>midday – noon</em> 3.94 out of 4, <em>noon – string</em> 0.04). A measure is scored by the <strong>Spearman rank correlation</strong> <span class="arithmatex">\(\rho\)</span> between its scores and the human ratings. To turn synset scores into <strong>word</strong> scores we take the <strong>maximum over all sense pairs</strong>, the usual choice.</p>
+<figure>
+  <img alt="WordNet similarity vs word2vec on four benchmarks" src="../img/wordnet-benchmarks.svg" width="680" />
+<br />
+<figcaption>Spearman correlation with human ratings. WordNet (grey: plain path; blue: the best of the six measures) beats a word2vec model trained on 17M words of text8 on RG-65 and SimLex-999, which rate strict similarity. word2vec wins on WordSim-353's similarity pairs and wins overwhelmingly on its relatedness pairs, where every WordNet measure scores about zero.</figcaption>
+</figure>
+<div class="admonition example">
+<p class="admonition-title">Full results (Spearman ρ)</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>RG-65</th>
+<th>WS-353 sim</th>
+<th>SimLex-999</th>
+<th>WS-353 rel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>path</td>
+<td>0.769</td>
+<td>0.588</td>
+<td>0.400</td>
+<td>−0.007</td>
+</tr>
+<tr>
+<td>Leacock–Chodorow</td>
+<td><strong>0.789</strong></td>
+<td>0.615</td>
+<td>0.448</td>
+<td>−0.012</td>
+</tr>
+<tr>
+<td>Wu–Palmer</td>
+<td>0.759</td>
+<td><strong>0.639</strong></td>
+<td>0.332</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>Resnik</td>
+<td>0.748</td>
+<td>0.637</td>
+<td>0.376</td>
+<td>−0.005</td>
+</tr>
+<tr>
+<td>Lin</td>
+<td>0.761</td>
+<td>0.612</td>
+<td>0.442</td>
+<td>−0.031</td>
+</tr>
+<tr>
+<td>Jiang–Conrath</td>
+<td>0.770</td>
+<td>0.599</td>
+<td><strong>0.463</strong></td>
+<td>−0.022</td>
+</tr>
+<tr>
+<td>Neighbour Jaccard</td>
+<td>0.708</td>
+<td>0.614</td>
+<td>0.385</td>
+<td>0.083</td>
+</tr>
+<tr>
+<td>word2vec (text8)</td>
+<td>0.594</td>
+<td><strong>0.722</strong></td>
+<td>0.224</td>
+<td><strong>0.661</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The IC measures and Leacock–Chodorow are defined only within nouns or within verbs, so on SimLex-999 they score 899 of the 999 pairs (the adjective pairs are skipped).</p>
+</div>
+<p>Three honest lessons:</p>
+<ol>
+<li><strong>On pure similarity, a hand-built thesaurus still beats a small learned model.</strong> On RG-65 even the one-line path measure (0.77) beats word2vec (0.59). (word2vec trained on billions of words does better; text8 is small.)</li>
+<li><strong>The choice of measure matters less than the benchmark.</strong> The six measures span only about 0.04 on RG-65 and 0.13 on SimLex-999.</li>
+<li><strong>WordNet is blind to relatedness.</strong> <em>computer – keyboard</em> (rated 7.62 / 10) has no is-a path worth the name; neither do <em>Jerusalem – Israel</em> or <em>planet – galaxy</em>. Correlation is ≈ 0.</li>
+</ol>
+<details class="warning">
+<summary>A pitfall of 'maximum over senses'</summary>
+<p>Taking the best sense pair inflates odd pairs. <em>stock – jaguar</em> gets Wu–Palmer <strong>0.815</strong>, because <em>stock</em> has a sense "livestock" that sits near <em>jaguar</em> (both animals), while humans rate the pair low. <em>car – tree</em> scores 0.083 with path at word level, higher than the 0.071 of their main senses. Better systems first <a href="../../meaning/word-sense-disambiguation/">disambiguate</a> each word in context.</p>
+</details>
+<div class="admonition failure">
+<p class="admonition-title">Where thesaurus-based meaning fails</p>
+<ol>
+<li><strong>Coverage.</strong> Of the 71,290 word types seen at least 5 times in text8, only <strong>62.6%</strong> are in WordNet (76.5% of running tokens). Missing: every function word (by design), many names, and every recent word: <em>selfie, retweet, unfriend, hashtag, emoji, blockchain, bitcoin, smartphone, chatbot</em> all have <strong>0</strong> synsets. <em>tweet</em> exists, but only as "a weak chirping sound as of a small bird".</li>
+<li><strong>No relatedness.</strong> As shown above, ρ ≈ 0 on WS-353 relatedness.</li>
+<li><strong>Missing nuance.</strong> <em>proficient</em> is listed as a synonym of <em>good</em> (synset adept.s.01 = {adept, expert, good, practiced, proficient, skillful}), so their word-level Wu–Palmer is <strong>1.0</strong>. That is true only in some contexts (<em>a good / proficient swimmer</em>, but not <em>a good / proficient meal</em>).</li>
+<li><strong>Manual labour.</strong> WordNet took decades of expert work, and English is the best-resourced language. Other languages have smaller WordNets (IndoWordNet covers 18 Indian languages), built with the same cost.</li>
+<li><strong>Static.</strong> New words and new senses appear every day. A hand-built resource is always behind the language.</li>
+</ol>
+</div>
+<details class="note">
+<summary>Combining both worlds: retrofitting</summary>
+<p>WordNet and corpus vectors fail differently, so they can be combined. <strong>Retrofitting</strong> (Faruqui et al., 2015) moves each word vector towards the vectors of its WordNet synonyms, while staying near its original:</p>
+<div class="arithmatex">\[
+\Psi(Q) = \sum_{i} \Big[\alpha_i \lVert q_i - \hat{q}_i \rVert^2 + \sum_{j \in \mathcal{N}(i)} \beta_{ij} \lVert q_i - q_j \rVert^2\Big],
+\qquad
+q_i \leftarrow \frac{\alpha_i \hat{q}_i + \sum_j \beta_{ij} q_j}{\alpha_i + \sum_j \beta_{ij}}
+\]</div>
+<p>where <span class="arithmatex">\(\hat{q}_i\)</span> is the original vector, <span class="arithmatex">\(\mathcal{N}(i)\)</span> the WordNet synonyms of word <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(\alpha_i = 1\)</span> and <span class="arithmatex">\(\beta_{ij} = 1/\lvert\mathcal{N}(i)\rvert\)</span>. We retrofitted the text8 word2vec vectors (29,860 words have WordNet synonyms in the vocabulary, 10 iterations):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>RG-65</th>
+<th>WS-353 sim</th>
+<th>SimLex-999</th>
+<th>WS-353 rel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>word2vec</td>
+<td>0.594</td>
+<td>0.722</td>
+<td>0.224</td>
+<td>0.661</td>
+</tr>
+<tr>
+<td>retrofitted</td>
+<td>0.583</td>
+<td>0.660</td>
+<td><strong>0.262</strong></td>
+<td>0.475</td>
+</tr>
+</tbody>
+</table>
+<p>cos(<em>happy, glad</em>) rose from 0.66 to 0.96 and cos(<em>car, automobile</em>) from 0.77 to 0.93. Strict similarity (SimLex) improved, but relatedness fell sharply, and so did WS-353 similarity. Our synonym lists use every sense of a word, so they pull in noise from rare senses. The paper reports gains with cleaner lexicons; here the honest result is "better for strict synonymy, worse for association".</p>
+</details>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Stop writing meaning down; <strong>learn it from text</strong>. The <strong>distributional hypothesis</strong> says words in similar contexts have similar meanings. Counting contexts gives <a href="../sparse-vectors/">sparse word vectors</a> (co-occurrence, PPMI, LSA), which cover every word in the corpus, capture relatedness, and need no lexicographers. Then <a href="../word2vec/">word2vec</a> learns dense vectors directly. WordNet lives on as the sense inventory for <a href="../../meaning/word-sense-disambiguation/">word sense disambiguation</a>, in lemmatizers (NLTK's <code>WordNetLemmatizer</code> uses its <em>morphy</em>), and as an evaluation and retrofitting resource.</p>
+</div>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Meaning is…</th>
+<th>Similarity</th>
+<th>Strength</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decompositional</td>
+<td>a set of features</td>
+<td>shared features</td>
+<td>interpretable, compositional</td>
+<td>no complete feature set</td>
+</tr>
+<tr>
+<td>WordNet synsets</td>
+<td>membership in a synonym set</td>
+<td>same synset or not</td>
+<td>clean synonymy, senses separated</td>
+<td>yes/no only</td>
+</tr>
+<tr>
+<td>Path-based</td>
+<td>position in the is-a graph</td>
+<td>short path, deep LCS</td>
+<td>simple, no corpus needed</td>
+<td>edges are not equal</td>
+</tr>
+<tr>
+<td>Information content</td>
+<td>position + corpus statistics</td>
+<td>shared information</td>
+<td>best agreement on similarity benchmarks</td>
+<td>needs counts; nouns and verbs only</td>
+</tr>
+<tr>
+<td>Overlap (Lesk, neighbours)</td>
+<td>definitions / neighbours</td>
+<td>shared words</td>
+<td>works for any POS</td>
+<td>sparse: most pairs share nothing</td>
+</tr>
+<tr>
+<td><strong>Distributional (next post)</strong></td>
+<td>context counts</td>
+<td>cosine of vectors</td>
+<td>full coverage, relatedness, automatic</td>
+<td>needs lots of text; mixes senses</td>
+</tr>
+</tbody>
+</table>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">NLTK (WordNet)</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># A tiny hand-built is-a hierarchy (child -&gt; parent), cut from WordNet's vehicle branch</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">parent</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"vehicle"</span><span class="p">:</span> <span class="s2">"entity"</span><span class="p">,</span> <span class="s2">"wheeled_vehicle"</span><span class="p">:</span> <span class="s2">"vehicle"</span><span class="p">,</span> <span class="s2">"boat"</span><span class="p">:</span> <span class="s2">"vehicle"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>          <span class="s2">"motor_vehicle"</span><span class="p">:</span> <span class="s2">"wheeled_vehicle"</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">:</span> <span class="s2">"wheeled_vehicle"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>          <span class="s2">"car"</span><span class="p">:</span> <span class="s2">"motor_vehicle"</span><span class="p">,</span> <span class="s2">"truck"</span><span class="p">:</span> <span class="s2">"motor_vehicle"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>          <span class="s2">"plant"</span><span class="p">:</span> <span class="s2">"entity"</span><span class="p">,</span> <span class="s2">"tree"</span><span class="p">:</span> <span class="s2">"plant"</span><span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">path_to_root</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="p">]</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">while</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">parent</span><span class="p">:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">s</span> <span class="o">=</span> <span class="n">parent</span><span class="p">[</span><span class="n">s</span><span class="p">];</span> <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">return</span> <span class="n">out</span>                                     <span class="c1"># [s, parent, ..., entity]</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">depth</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>                                      <span class="c1"># root has depth 1</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">path_to_root</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">def</span><span class="w"> </span><span class="nf">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>                                     <span class="c1"># lowest common subsumer</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">pa</span> <span class="o">=</span> <span class="n">path_to_root</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">path_to_root</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">pa</span><span class="p">)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="k">def</span><span class="w"> </span><span class="nf">path_len</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>                                <span class="c1"># edges from a to b via the LCS</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">c</span> <span class="o">=</span> <span class="n">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">return</span> <span class="n">path_to_root</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">+</span> <span class="n">path_to_root</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">def</span><span class="w"> </span><span class="nf">path_sim</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">path_len</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">def</span><span class="w"> </span><span class="nf">wup</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">depth</span><span class="p">(</span><span class="n">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">depth</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="n">depth</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># Information content from (made-up) corpus counts: a concept's count includes its descendants</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">counts</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"car"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span> <span class="s2">"truck"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s2">"boat"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"tree"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="k">def</span><span class="w"> </span><span class="nf">p</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">path_to_root</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="o">/</span> <span class="n">total</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="k">def</span><span class="w"> </span><span class="nf">ic</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="k">return</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="o">+</span> <span class="mf">0.0</span>                   <span class="c1"># + 0.0 turns -0.0 into 0.0</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="k">def</span><span class="w"> </span><span class="nf">resnik</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="k">return</span> <span class="n">ic</span><span class="p">(</span><span class="n">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">lin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">ic</span><span class="p">(</span><span class="n">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">ic</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="n">ic</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"truck"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"boat"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"tree"</span><span class="p">)]:</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">&gt;4</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">&lt;8</span><span class="si">}</span><span class="s2"> LCS=</span><span class="si">{</span><span class="n">lcs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">&lt;15</span><span class="si">}</span><span class="s2"> path=</span><span class="si">{</span><span class="n">path_sim</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> "</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>          <span class="sa">f</span><span class="s2">"wup=</span><span class="si">{</span><span class="n">wup</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> resnik=</span><span class="si">{</span><span class="n">resnik</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> lin=</span><span class="si">{</span><span class="n">lin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="c1"># car-truck    LCS=motor_vehicle   path=0.333 wup=0.800 resnik=0.657 lin=0.453</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="c1"># car-bicycle  LCS=wheeled_vehicle path=0.250 wup=0.667 resnik=0.463 lin=0.290</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="c1"># car-boat     LCS=vehicle         path=0.200 wup=0.500 resnik=0.351 lin=0.195</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="c1"># car-tree     LCS=entity          path=0.143 wup=0.250 resnik=0.000 lin=0.000</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">wordnet</span> <span class="k">as</span> <span class="n">wn</span><span class="p">,</span> <span class="n">wordnet_ic</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># one-time: nltk.download("wordnet"); nltk.download("wordnet_ic")</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">car</span> <span class="o">=</span> <span class="n">wn</span><span class="o">.</span><span class="n">synset</span><span class="p">(</span><span class="s2">"car.n.01"</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">lemma_names</span><span class="p">(),</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">car</span><span class="o">.</span><span class="n">definition</span><span class="p">())</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">" &gt; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">name</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">car</span><span class="o">.</span><span class="n">hypernym_paths</span><span class="p">()[</span><span class="mi">0</span><span class="p">]))</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">print</span><span class="p">([</span><span class="n">s</span><span class="o">.</span><span class="n">name</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">car</span><span class="o">.</span><span class="n">part_meronyms</span><span class="p">()][:</span><span class="mi">5</span><span class="p">])</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">brown_ic</span> <span class="o">=</span> <span class="n">wordnet_ic</span><span class="o">.</span><span class="n">ic</span><span class="p">(</span><span class="s2">"ic-brown.dat"</span><span class="p">)</span>             <span class="c1"># IC from Brown corpus counts</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"bicycle.n.01"</span><span class="p">,</span> <span class="s2">"boat.n.01"</span><span class="p">,</span> <span class="s2">"tree.n.01"</span><span class="p">]:</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">o</span> <span class="o">=</span> <span class="n">wn</span><span class="o">.</span><span class="n">synset</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">path_similarity</span><span class="p">(</span><span class="n">o</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">wup_similarity</span><span class="p">(</span><span class="n">o</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>          <span class="nb">round</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">res_similarity</span><span class="p">(</span><span class="n">o</span><span class="p">,</span> <span class="n">brown_ic</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">lin_similarity</span><span class="p">(</span><span class="n">o</span><span class="p">,</span> <span class="n">brown_ic</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># bicycle.n.01 0.2 0.727 6.452 0.766</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># boat.n.01 0.125 0.696 5.922 0.728</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># tree.n.01 0.071 0.381 1.532 0.2</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">def</span><span class="w"> </span><span class="nf">word_sim</span><span class="p">(</span><span class="n">w1</span><span class="p">,</span> <span class="n">w2</span><span class="p">,</span> <span class="n">sim</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">path_similarity</span><span class="p">(</span><span class="n">b</span><span class="p">)):</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">    </span><span class="sd">"""Word-level similarity = best score over all sense pairs."""</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">scores</span> <span class="o">=</span> <span class="p">[</span><span class="n">sim</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">wn</span><span class="o">.</span><span class="n">synsets</span><span class="p">(</span><span class="n">w1</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">wn</span><span class="o">.</span><span class="n">synsets</span><span class="p">(</span><span class="n">w2</span><span class="p">)]</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="k">return</span> <span class="nb">max</span><span class="p">((</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="nb">print</span><span class="p">(</span><span class="n">word_sim</span><span class="p">(</span><span class="s2">"coast"</span><span class="p">,</span> <span class="s2">"shore"</span><span class="p">),</span> <span class="n">word_sim</span><span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"tree"</span><span class="p">))</span>     <span class="c1"># 0.5 0.0833</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="nb">print</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">wn</span><span class="o">.</span><span class="n">synsets</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"bank"</span><span class="p">,</span> <span class="s2">"selfie"</span><span class="p">,</span> <span class="s2">"retweet"</span><span class="p">]])</span>   <span class="c1"># [18, 0, 0]</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Retrofitting by gradient descent: pull vectors towards WordNet synonyms,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># but keep them close to the original (corpus-learned) vectors.</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">,</span> <span class="s2">"happy"</span><span class="p">,</span> <span class="s2">"glad"</span><span class="p">,</span> <span class="s2">"sad"</span><span class="p">]</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">synonyms</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"happy"</span><span class="p">,</span> <span class="s2">"glad"</span><span class="p">)]</span>          <span class="c1"># from WordNet synsets</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">ix</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">words</span><span class="p">)}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">q_hat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">words</span><span class="p">),</span> <span class="mi">8</span><span class="p">),</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># "original" vectors</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">q</span> <span class="o">=</span> <span class="n">q_hat</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">([</span><span class="n">q</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">pairs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]]</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">synonyms</span><span class="p">])</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">stay</span> <span class="o">=</span> <span class="p">((</span><span class="n">q</span> <span class="o">-</span> <span class="n">q_hat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                              <span class="c1"># alpha * ||q_i - q_hat_i||^2</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="n">pull</span> <span class="o">=</span> <span class="p">((</span><span class="n">q</span><span class="p">[</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="n">q</span><span class="p">[</span><span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>        <span class="c1"># beta  * ||q_i - q_j||^2</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">loss</span> <span class="o">=</span> <span class="n">stay</span> <span class="o">+</span> <span class="n">pull</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">cos</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cosine_similarity</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"happy"</span><span class="p">,</span> <span class="s2">"glad"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">)]:</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cos</span><span class="p">(</span><span class="n">q_hat</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">q_hat</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="mi">3</span><span class="p">),</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>          <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cos</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">q</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># car automobile 0.312 -&gt; 0.89     (synonyms pulled together)</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># happy glad 0.209 -&gt; 0.864</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="c1"># car bicycle -0.137 -&gt; -0.138     (no WordNet synonym link: unchanged)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">,</span> <span class="s2">"happy"</span><span class="p">,</span> <span class="s2">"glad"</span><span class="p">,</span> <span class="s2">"sad"</span><span class="p">]</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">synonyms</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"happy"</span><span class="p">,</span> <span class="s2">"glad"</span><span class="p">)]</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">ix</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">words</span><span class="p">)}</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">q_hat</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">l2_normalize</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">words</span><span class="p">),</span> <span class="mi">8</span><span class="p">)),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">q</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">Variable</span><span class="p">(</span><span class="n">q_hat</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">opt</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">a_idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">synonyms</span><span class="p">];</span> <span class="n">b_idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">synonyms</span><span class="p">]</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">with</span> <span class="n">tf</span><span class="o">.</span><span class="n">GradientTape</span><span class="p">()</span> <span class="k">as</span> <span class="n">tape</span><span class="p">:</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="n">stay</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">((</span><span class="n">q</span> <span class="o">-</span> <span class="n">q_hat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="n">pull</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">((</span><span class="n">tf</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">a_idx</span><span class="p">)</span> <span class="o">-</span> <span class="n">tf</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">b_idx</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">stay</span> <span class="o">+</span> <span class="n">pull</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="n">opt</span><span class="o">.</span><span class="n">apply_gradients</span><span class="p">([(</span><span class="n">tape</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">q</span><span class="p">),</span> <span class="n">q</span><span class="p">)])</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">cos</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">l2_normalize</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">l2_normalize</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"happy"</span><span class="p">,</span> <span class="s2">"glad"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"bicycle"</span><span class="p">)]:</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cos</span><span class="p">(</span><span class="n">q_hat</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">q_hat</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]]),</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cos</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">q</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]]),</span> <span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="c1"># car automobile -0.085 -&gt; 0.767</span>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="c1"># happy glad -0.091 -&gt; 0.765</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="c1"># car bicycle -0.128 -&gt; -0.245</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Name the three views of word meaning and give one weakness of each.</summary>
+<p><strong>Decompositional</strong> (features such as ±human, ±adult): no finite feature set covers a language. <strong>Ontological / thesaurus-based</strong> (WordNet relations): hand-built, incomplete, misses new words and relatedness. <strong>Distributional</strong> (context counts): needs large corpora, mixes all senses of a word in one vector, and treats antonyms (<em>hot / cold</em>) as similar because they share contexts.</p>
+</details>
+<details class="question">
+<summary>Q2. Define synset, gloss, hypernym, hyponym, meronym, holonym, entailment and troponym, with one example each.</summary>
+<p>Synset: set of synonyms for one sense, {car, auto, automobile}. Gloss: its definition, "a motor vehicle with four wheels…". Hypernym: more general, car → motor_vehicle. Hyponym: more specific, car → cab. Meronym: part, fender is a part of car. Holonym: whole, car has fender. Entailment (verbs): snore ⇒ sleep. Troponym (verbs): amble is a manner of walk.</p>
+</details>
+<details class="question">
+<summary>Q3. pathlen(car, bicycle) = 4 and pathlen(car, boat) = 7 in WordNet, with maximum depth D = 19. Compute path similarity and Leacock–Chodorow for both.</summary>
+<p>Path: 1/(1+4) = <strong>0.200</strong> and 1/(1+7) = <strong>0.125</strong>. LCH: −ln(5/38) = −ln(0.1316) = <strong>2.028</strong>, and −ln(8/38) = −ln(0.2105) = <strong>1.558</strong>.</p>
+</details>
+<details class="question">
+<summary>Q4. depth(car) = 12, depth(boat) = 11 and their LCS vehicle has depth 8. Compute Wu–Palmer. Why can NLTK's answer for car–bicycle differ from the textbook formula?</summary>
+<p><span class="arithmatex">\(2 \times 8 / (12 + 11) = 16/23 = 0.696\)</span>. For car–bicycle, <em>wheeled_vehicle</em> has two parents (<em>vehicle</em> and <em>container</em>), so depths and the chosen subsumer depend on the path taken. NLTK picks the subsumer by shortest depth and ends up with <em>vehicle</em>, giving 16/22 = 0.727 instead of 18/22 = 0.818.</p>
+</details>
+<details class="question">
+<summary>Q5. IC(car) = 7.591, IC(bicycle) = 9.251, IC(wheeled_vehicle) = 6.452. Compute Resnik, Lin and Jiang–Conrath similarity.</summary>
+<p>Resnik = IC(LCS) = <strong>6.452</strong>. Lin = 2 × 6.452 / (7.591 + 9.251) = 12.904 / 16.842 = <strong>0.766</strong>. JCN = 1 / (16.842 − 12.904) = 1 / 3.938 = <strong>0.254</strong>.</p>
+</details>
+<details class="question">
+<summary>Q6. Why is IC(entity) = 0, and why does Resnik give the same score to every pair whose LCS is the same?</summary>
+<p>Every occurrence of every noun counts as an occurrence of <em>entity</em>, so P(entity) = 1 and −log 1 = 0. Resnik uses <strong>only</strong> IC(LCS); the specificity of the two words themselves is ignored. Lin and Jiang–Conrath add IC(c₁) and IC(c₂) to fix this.</p>
+</details>
+<details class="question">
+<summary>Q7. What is the difference between similarity and relatedness? Which benchmark result in this post shows that WordNet measures only similarity?</summary>
+<p>Similar words can substitute for each other (<em>car – bicycle</em>); related words are merely associated (<em>cup – coffee</em>). On WordSim-353's relatedness pairs every WordNet measure has Spearman ρ ≈ 0 (−0.03 to 0.08), while word2vec reaches 0.66. On the similarity pairs WordNet reaches 0.59–0.64.</p>
+</details>
+<details class="question">
+<summary>Q8. Using WordNet neighbour sets, |A| = 97, |B| = 76 and they share 71 words. Compute the Jaccard similarity. Why do most word pairs score 0 under this measure?</summary>
+<p>Union = 97 + 76 − 71 = 102, so J = 71/102 = <strong>0.696</strong> (car – automobile). Neighbour sets are small compared with the vocabulary and only overlap when the words share a synset or a direct parent, so merely similar pairs (<em>car – bicycle</em>: 1 shared) and related pairs (<em>cup – coffee</em>: 0 shared) get almost nothing.</p>
+</details>
+<details class="question">
+<summary>Q9. Give four reasons the field moved from thesaurus-based to distributional representations.</summary>
+<p>(1) <strong>Coverage</strong>: 37% of text8's frequent word types are missing from WordNet, including every new word (<em>selfie</em>, <em>retweet</em>, <em>blockchain</em>). (2) <strong>Cost</strong>: decades of expert labour per language. (3) <strong>No relatedness or nuance</strong>: ρ ≈ 0 on relatedness; <em>good = proficient</em> in every context. (4) <strong>Static</strong>: can't follow new words and senses. Distributional vectors are learned automatically from any corpus and update by retraining.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=oVmwxtCoUJw">
+  <img src="https://img.youtube.com/vi/oVmwxtCoUJw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Introduction to Natural Language Processing | Lec 2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">Its semantics segment introduces the three views used here: decompositional (boy/girl/man/woman features), ontological (WordNet relations and neighbour overlap) and distributional (co-occurrence counts). This post extends the middle one into the full family of similarity measures.</span>
+  </span>
+</a></p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed. draft), "Word Senses and WordNet" and "Vector Semantics and Embeddings". <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Miller, G. A. (1995). <em>WordNet: A Lexical Database for English.</em> Communications of the ACM 38(11).</li>
+<li>Fellbaum, C. (ed.) (1998). <em>WordNet: An Electronic Lexical Database.</em> MIT Press.</li>
+<li>Katz, J. &amp; Fodor, J. (1963). <em>The Structure of a Semantic Theory.</em> Language 39(2).</li>
+<li>Leacock, C. &amp; Chodorow, M. (1998). <em>Combining local context and WordNet similarity for word sense identification.</em> In Fellbaum (ed.), WordNet.</li>
+<li>Wu, Z. &amp; Palmer, M. (1994). <em>Verb semantics and lexical selection.</em> ACL.</li>
+<li>Resnik, P. (1995). <em>Using information content to evaluate semantic similarity in a taxonomy.</em> IJCAI.</li>
+<li>Jiang, J. &amp; Conrath, D. (1997). <em>Semantic similarity based on corpus statistics and lexical taxonomy.</em> ROCLING.</li>
+<li>Lin, D. (1998). <em>An information-theoretic definition of similarity.</em> ICML.</li>
+<li>Lesk, M. (1986). <em>Automatic sense disambiguation using machine readable dictionaries.</em> SIGDOC. Banerjee, S. &amp; Pedersen, T. (2003). <em>Extended gloss overlaps as a measure of semantic relatedness.</em> IJCAI.</li>
+<li>Budanitsky, A. &amp; Hirst, G. (2006). <em>Evaluating WordNet-based measures of lexical semantic relatedness.</em> Computational Linguistics 32(1).</li>
+<li>Rubenstein, H. &amp; Goodenough, J. (1965). <em>Contextual correlates of synonymy</em> (RG-65). Finkelstein, L. et al. (2002). <em>Placing search in context</em> (WordSim-353). Agirre, E. et al. (2009). <em>A study on similarity and relatedness using distributional and WordNet-based approaches</em> (the sim/rel split). Hill, F., Reichart, R. &amp; Korhonen, A. (2015). <em>SimLex-999.</em> Computational Linguistics 41(4).</li>
+<li>Faruqui, M. et al. (2015). <em>Retrofitting Word Vectors to Semantic Lexicons.</em> NAACL. <a href="https://arxiv.org/abs/1411.4166">https://arxiv.org/abs/1411.4166</a></li>
+<li>Bhattacharyya, P. (2010). <em>IndoWordNet.</em> LREC.</li>
+<li>NLTK WordNet interface. <a href="https://www.nltk.org/howto/wordnet.html">https://www.nltk.org/howto/wordnet.html</a></li>
+<li>LCS2 (IIT Delhi). <em>Large Language Models</em> course, lecture 2. <a href="https://lcs2-iitd.github.io/ELL881-AIL821-2401/">https://lcs2-iitd.github.io/ELL881-AIL821-2401/</a></li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../language-models/ngram-language-models/" class="md-footer__link md-footer__link--prev" aria-label="Previous: N-gram Language Models, Smoothing &amp; Perplexity">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                N-gram Language Models, Smoothing & Perplexity
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../sparse-vectors/" class="md-footer__link md-footer__link--next" aria-label="Next: Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI &amp; LSA">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+        <script src="../../../javascripts/video-row.js"></script>
+      
+    
+  </body>
+</html>

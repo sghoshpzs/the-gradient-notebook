@@ -29,7 +29,7 @@
     
     
       
-        <title>What is NLP? - The Gradient Notebook</title>
+        <title>What is NLP? Ambiguity, Layers & Tasks - The Gradient Notebook</title>
       
     
     
@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#introduction" class="md-skip">
+        <a href="#a-headline-that-breaks-a-parser" class="md-skip">
           Skip to content
         </a>
       
@@ -112,7 +112,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              What is NLP?
+              What is NLP? Ambiguity, Layers & Tasks
             
           </span>
         </div>
@@ -579,7 +579,7 @@
   <span class="md-ellipsis">
     
   
-    What is NLP?
+    What is NLP? Ambiguity, Layers & Tasks
   
 
     
@@ -589,7 +589,7 @@
     
   
   
-    <span class="md-status md-status--basic"></span>
+    <span class="md-status md-status--deep"></span>
   
 
   
@@ -604,7 +604,7 @@
   <span class="md-ellipsis">
     
   
-    What is NLP?
+    What is NLP? Ambiguity, Layers & Tasks
   
 
     
@@ -614,7 +614,7 @@
     
   
   
-    <span class="md-status md-status--basic"></span>
+    <span class="md-status md-status--deep"></span>
   
 
   
@@ -635,10 +635,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#introduction" class="md-nav__link">
+  <a href="#a-headline-that-breaks-a-parser" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Introduction
+        A headline that breaks a parser
       
     </span>
   </a>
@@ -646,88 +646,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#intuition" class="md-nav__link">
+  <a href="#what-is-nlp" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Intuition
+        What is NLP?
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#details-the-levels-of-language" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Details — the levels of language
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Details — the levels of language">
+    <nav class="md-nav" aria-label="What is NLP?">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#phonology-sound-patterns" class="md-nav__link">
+  <a href="#how-nlp-evolved" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phonology — sound patterns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#morphology-word-formation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Morphology — word formation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#syntax-sentence-structure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Syntax — sentence structure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#semantics-meaning" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Semantics — meaning
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pragmatics-meaning-in-context" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pragmatics — meaning in context
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#discourse-analysis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Discourse analysis
+        How NLP evolved
       
     </span>
   </a>
@@ -740,10 +674,176 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#diagram-the-stages-of-nlp" class="md-nav__link">
+  <a href="#why-is-nlp-hard" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagram — the stages of NLP
+        Why is NLP hard?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-ambiguity-at-every-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Ambiguity at every level
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Ambiguity at every level">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-lexical-ambiguity-one-word-many-meanings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Lexical ambiguity: one word, many meanings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-part-of-speech-ambiguity-one-word-many-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Part-of-speech ambiguity: one word, many roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-structural-ambiguity-one-sentence-many-trees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Structural ambiguity: one sentence, many trees
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-semantic-ambiguity-same-structure-different-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Semantic ambiguity: same structure, different roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-punctuation-and-segmentation-ambiguity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Punctuation and segmentation ambiguity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-pragmatic-and-discourse-ambiguity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Pragmatic and discourse ambiguity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-the-layers-of-nlp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — The layers of NLP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — The layers of NLP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-nlp-trinity-language-task-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The NLP trinity: language × task × algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-morphology-the-structure-of-words" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Morphology: the structure of words
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-syntax-pos-tagging-chunking-parsing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Syntax: POS tagging, chunking, parsing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-semantics-three-views-of-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Semantics: three views of meaning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-pragmatics-and-discourse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Pragmatics and discourse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-nlp-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3 — NLP tasks
       
     </span>
   </a>
@@ -755,6 +855,28 @@
     <span class="md-ellipsis">
       
         Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
       
     </span>
   </a>
@@ -966,6 +1088,8 @@
       
         
       
+        
+      
     
     
     
@@ -1005,6 +1129,41 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1862,10 +2021,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#introduction" class="md-nav__link">
+  <a href="#a-headline-that-breaks-a-parser" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Introduction
+        A headline that breaks a parser
       
     </span>
   </a>
@@ -1873,88 +2032,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#intuition" class="md-nav__link">
+  <a href="#what-is-nlp" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Intuition
+        What is NLP?
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#details-the-levels-of-language" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Details — the levels of language
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Details — the levels of language">
+    <nav class="md-nav" aria-label="What is NLP?">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#phonology-sound-patterns" class="md-nav__link">
+  <a href="#how-nlp-evolved" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phonology — sound patterns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#morphology-word-formation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Morphology — word formation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#syntax-sentence-structure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Syntax — sentence structure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#semantics-meaning" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Semantics — meaning
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pragmatics-meaning-in-context" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pragmatics — meaning in context
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#discourse-analysis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Discourse analysis
+        How NLP evolved
       
     </span>
   </a>
@@ -1967,10 +2060,176 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#diagram-the-stages-of-nlp" class="md-nav__link">
+  <a href="#why-is-nlp-hard" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagram — the stages of NLP
+        Why is NLP hard?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-ambiguity-at-every-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Ambiguity at every level
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Ambiguity at every level">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-lexical-ambiguity-one-word-many-meanings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Lexical ambiguity: one word, many meanings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-part-of-speech-ambiguity-one-word-many-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Part-of-speech ambiguity: one word, many roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-structural-ambiguity-one-sentence-many-trees" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Structural ambiguity: one sentence, many trees
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-semantic-ambiguity-same-structure-different-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Semantic ambiguity: same structure, different roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-punctuation-and-segmentation-ambiguity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Punctuation and segmentation ambiguity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-pragmatic-and-discourse-ambiguity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Pragmatic and discourse ambiguity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-the-layers-of-nlp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — The layers of NLP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — The layers of NLP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-nlp-trinity-language-task-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The NLP trinity: language × task × algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-morphology-the-structure-of-words" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Morphology: the structure of words
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-syntax-pos-tagging-chunking-parsing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Syntax: POS tagging, chunking, parsing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-semantics-three-views-of-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Semantics: three views of meaning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-pragmatics-and-discourse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Pragmatics and discourse
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-nlp-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3 — NLP tasks
       
     </span>
   </a>
@@ -1982,6 +2241,28 @@
     <span class="md-ellipsis">
       
         Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
       
     </span>
   </a>
@@ -2023,12 +2304,12 @@
         <span>1. Foundations</span>
       </div>
     
-    <h1 class="post-title">What is NLP?</h1>
+    <h1 class="post-title">What is NLP? Ambiguity, Layers & Tasks</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 3 min</span>
+        <span>Estimated reading time: 19 min</span>
         
-          <span class="badge badge--basic">Early version · being rewritten</span>
+          <span class="badge badge--deep">In-depth</span>
         
       </div>
     
@@ -2041,43 +2322,83 @@
         <ul>
           
             <li>
-              <a href="#introduction">Introduction</a>
+              <a href="#a-headline-that-breaks-a-parser">A headline that breaks a parser</a>
               
             </li>
           
             <li>
-              <a href="#intuition">Intuition</a>
-              
-            </li>
-          
-            <li>
-              <a href="#details-the-levels-of-language">Details — the levels of language</a>
+              <a href="#what-is-nlp">What is NLP?</a>
               
                 <ul>
                   
-                    <li><a href="#phonology-sound-patterns">Phonology — sound patterns</a></li>
-                  
-                    <li><a href="#morphology-word-formation">Morphology — word formation</a></li>
-                  
-                    <li><a href="#syntax-sentence-structure">Syntax — sentence structure</a></li>
-                  
-                    <li><a href="#semantics-meaning">Semantics — meaning</a></li>
-                  
-                    <li><a href="#pragmatics-meaning-in-context">Pragmatics — meaning in context</a></li>
-                  
-                    <li><a href="#discourse-analysis">Discourse analysis</a></li>
+                    <li><a href="#how-nlp-evolved">How NLP evolved</a></li>
                   
                 </ul>
               
             </li>
           
             <li>
-              <a href="#diagram-the-stages-of-nlp">Diagram — the stages of NLP</a>
+              <a href="#why-is-nlp-hard">Why is NLP hard?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#part-1-ambiguity-at-every-level">Part 1 — Ambiguity at every level</a>
+              
+                <ul>
+                  
+                    <li><a href="#1-lexical-ambiguity-one-word-many-meanings">1. Lexical ambiguity: one word, many meanings</a></li>
+                  
+                    <li><a href="#2-part-of-speech-ambiguity-one-word-many-roles">2. Part-of-speech ambiguity: one word, many roles</a></li>
+                  
+                    <li><a href="#3-structural-ambiguity-one-sentence-many-trees">3. Structural ambiguity: one sentence, many trees</a></li>
+                  
+                    <li><a href="#4-semantic-ambiguity-same-structure-different-roles">4. Semantic ambiguity: same structure, different roles</a></li>
+                  
+                    <li><a href="#5-punctuation-and-segmentation-ambiguity">5. Punctuation and segmentation ambiguity</a></li>
+                  
+                    <li><a href="#6-pragmatic-and-discourse-ambiguity">6. Pragmatic and discourse ambiguity</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-2-the-layers-of-nlp">Part 2 — The layers of NLP</a>
+              
+                <ul>
+                  
+                    <li><a href="#the-nlp-trinity-language-task-algorithm">The NLP trinity: language × task × algorithm</a></li>
+                  
+                    <li><a href="#7-morphology-the-structure-of-words">7. Morphology: the structure of words</a></li>
+                  
+                    <li><a href="#8-syntax-pos-tagging-chunking-parsing">8. Syntax: POS tagging, chunking, parsing</a></li>
+                  
+                    <li><a href="#9-semantics-three-views-of-meaning">9. Semantics: three views of meaning</a></li>
+                  
+                    <li><a href="#10-pragmatics-and-discourse">10. Pragmatics and discourse</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-3-nlp-tasks">Part 3 — NLP tasks</a>
               
             </li>
           
             <li>
               <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
               
             </li>
           
@@ -2092,164 +2413,912 @@
   
 
   <div class="post-content">
-    <h2 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
-<p><strong>Natural Language Processing (NLP)</strong> teaches computers to read, understand and produce human language, like English, Hindi or Bengali. <strong>Speech processing</strong> does the same for spoken sound.</p>
-<h2 id="intuition">Intuition<a class="headerlink" href="#intuition" title="Permanent link">&para;</a></h2>
-<p>Think about how <em>you</em> understand the sentence <strong>"Can you pass the water bottle?"</strong></p>
-<ol>
-<li>You hear <strong>sounds</strong> and turn them into words.</li>
-<li>You know the <strong>pieces</strong> of each word ("bottle", "pass").</li>
-<li>You know the <strong>grammar</strong> (who does what).</li>
-<li>You know the <strong>meaning</strong> (a bottle being handed over).</li>
-<li>You know the <strong>intention</strong>: it's a polite request, not a question about your ability!</li>
-</ol>
-<p>A computer has to learn every one of these layers.</p>
-<h2 id="details-the-levels-of-language">Details — the levels of language<a class="headerlink" href="#details-the-levels-of-language" title="Permanent link">&para;</a></h2>
+    <p><strong>Natural Language Processing (NLP)</strong> is the part of AI that lets computers read, understand and produce human language. This first post of the NLP path explains <strong>why</strong> that is hard and <strong>how</strong> the field breaks the problem down, before later posts build the models. It covers:</p>
+<ul>
+<li>why ambiguity makes language hard, at every level, with real counts</li>
+<li>the <strong>layers</strong> of NLP, from word structure to dialogue</li>
+<li>the standard <strong>tasks</strong> used to build and evaluate NLP systems, LLMs included</li>
+</ul>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Speech &amp; NLP, Unit 1 — Lexical Processing:</strong> What is NLP. <strong>LLMs, Unit 1:</strong> introduction to NLP (lecture 2 of the LCS2 course).</p>
+<p><strong>Prerequisites:</strong> none. Familiarity with trees and basic probability helps for the parsing and tagging examples.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<p>Part-of-speech statistics come from the <strong>Brown corpus</strong> (1.16 million tagged words, via NLTK). Parse counts come from a small context-free grammar run through NLTK's chart parser and a from-scratch CKY counter. The neural taggers in the Code section were trained on 10,000 Brown sentences and tested on 2,000 others.</p>
+</div>
+<h2 id="a-headline-that-breaks-a-parser">A headline that breaks a parser<a class="headerlink" href="#a-headline-that-breaks-a-parser" title="Permanent link">&para;</a></h2>
+<p>In July 2024, after Donald Trump survived an assassination attempt, a news headline (used to open the LCS2 lecture below) read:</p>
+<blockquote>
+<p><strong>Donald Trumps Death</strong></p>
+</blockquote>
+<p>Most readers first parse it as <em>"Donald Trump's death"</em> and think a word is missing. It is a correct sentence: <em>trumps</em> is a <strong>verb</strong> (to beat, as in a trump card). Donald <strong>trumps</strong> death. One word, two parts of speech, two opposite meanings.</p>
+<p>Humans resolve this in a second, using world knowledge (he survived). A computer sees only a string of characters. That gap is what NLP is about.</p>
+<h2 id="what-is-nlp">What is NLP?<a class="headerlink" href="#what-is-nlp" title="Permanent link">&para;</a></h2>
+<p>A <strong>natural language</strong> is one that evolved among people, with grammar described <strong>after</strong> the fact: English, Hindi, Bengali. A <strong>formal language</strong> (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning. Natural languages are full of ambiguity, exceptions and change. Formal ones are not.</p>
+<p>NLP sits where three fields meet:</p>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Question it answers</th>
+<th>Field</th>
+<th>What it contributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Computer science</strong></td>
+<td>algorithms, data structures, efficient parsing and search</td>
+</tr>
+<tr>
+<td><strong>Linguistics</strong></td>
+<td>what the units are (morphemes, phrases), how sentences are structured, how meaning works</td>
+</tr>
+<tr>
+<td><strong>Artificial intelligence / ML</strong></td>
+<td>learning those structures from data instead of writing every rule by hand</td>
+</tr>
+</tbody>
+</table>
+<p>The field has two halves:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Natural Language Understanding (NLU)</strong></th>
+<th><strong>Natural Language Generation (NLG)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction</td>
+<td>text → structure or meaning</td>
+<td>meaning or data → text</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>POS tagging, parsing, sentiment analysis, question answering</td>
+<td>translation output, summarization, chatbot replies</td>
+</tr>
+</tbody>
+</table>
+<p>Language models like GPT do both: they understand a prompt and generate a reply.</p>
+<h3 id="how-nlp-evolved">How NLP evolved<a class="headerlink" href="#how-nlp-evolved" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    T["Turing test 1950&lt;br/&gt;Shannon's guessing game 1951"] -- "no way yet to&lt;br/&gt;describe grammar" --&gt; R["Rules &amp; grammars&lt;br/&gt;Chomsky 1957 · Georgetown MT 1954"]
+    R -- "rules are brittle and&lt;br/&gt;can't rank ambiguous readings" --&gt; S["Statistical NLP 1990s&lt;br/&gt;n-grams · HMM · CRF"]
+    S -- "hand-made features,&lt;br/&gt;sparse counts" --&gt; N["Neural NLP 2013–&lt;br/&gt;word2vec · RNN · LSTM"]
+    N -- "sequential, one model&lt;br/&gt;per task" --&gt; L["&lt;span style='color:#fff'&gt;Transformers &amp; LLMs&lt;br/&gt;2017–&lt;/span&gt;"]
+    style L fill:#3c5ac8</code></pre>
+<ul>
+<li><strong>1950:</strong> Alan Turing's <em>Computing Machinery and Intelligence</em> proposes the <strong>imitation game</strong> (Turing test): a judge chats with a hidden human and a hidden machine. If the judge can't tell which is which, the machine passes. Language is the test of intelligence.</li>
+<li><strong>1954:</strong> the <strong>Georgetown–IBM experiment</strong> translated about 60 Russian sentences into English with 6 grammar rules and a 250-word dictionary. Its authors predicted machine translation would be solved within a few years. It still isn't.</li>
+<li><strong>1957:</strong> Noam Chomsky's <em>Syntactic Structures</em> introduces generative grammar. Chomsky is often called the father of modern linguistics, and his grammar hierarchy (and <strong>Chomsky normal form</strong>, used by the CKY parser below) is still taught.</li>
+<li><strong>1990s →:</strong> probabilistic models learned from corpora replace hand-written rules: <a href="../../language-models/ngram-language-models/">n-gram models</a>, HMM taggers, statistical MT.</li>
+<li><strong>2013 →:</strong> neural networks learn representations: <a href="../../embeddings/word2vec/">word2vec</a>, <a href="../../sequence/rnn/">RNNs</a>, then the <a href="../../transformers/transformer/">Transformer</a> and LLMs.</li>
+</ul>
+<h2 id="why-is-nlp-hard">Why is NLP hard?<a class="headerlink" href="#why-is-nlp-hard" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Every later post is a tool against one of these difficulties. Knowing which difficulty a method attacks is the fastest way to understand it.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Difficulty</th>
+<th>Example</th>
+<th>What it breaks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ambiguity</strong> (Part 1 below)</td>
+<td><em>I saw a girl with a telescope</em></td>
+<td>every layer, from words to dialogue</td>
+</tr>
+<tr>
+<td><strong>Non-standard language</strong></td>
+<td><em>LOL</em>, <em>gr8</em>, <em>u r late</em>, code-mixed <em>kal milte hain, ok?</em></td>
+<td>dictionaries, taggers trained on news text</td>
+</tr>
+<tr>
+<td><strong>Segmentation</strong></td>
+<td><em>the New York-New Haven Railroad</em>, <code>#GreatDay</code></td>
+<td>splitting on spaces or punctuation</td>
+</tr>
+<tr>
+<td><strong>Idioms and multi-word expressions</strong></td>
+<td><em>hot dog</em>, <em>kick the bucket</em>, <em>look up</em></td>
+<td>word-by-word meaning</td>
+</tr>
+<tr>
+<td><strong>Neologisms</strong></td>
+<td><em>unfriend</em>, <em>retweet</em>, <em>selfie</em></td>
+<td>any fixed vocabulary (<a href="../../embeddings/thesaurus-wordnet/">WordNet has none of these</a>)</td>
+</tr>
+<tr>
+<td><strong>World knowledge</strong></td>
+<td><em>Virat Kohli was <strong>on fire</strong> last night</em> (he played brilliantly; nothing burned)</td>
+<td>literal interpretation</td>
+</tr>
+<tr>
+<td><strong>Tricky named entities</strong></td>
+<td><em>Let It Be was recorded in 1969</em> (one song title, three ordinary words)</td>
+<td>tokenizers, taggers</td>
+</tr>
+<tr>
+<td><strong>Diversity</strong></td>
+<td>about 7,000 living languages; India's 2011 Census recorded 19,569 raw "mother tongue" names, grouped into 121 languages</td>
+<td>one model per language</td>
+</tr>
+</tbody>
+</table>
+<h2 class="part" id="part-1-ambiguity-at-every-level">Part 1 — Ambiguity at every level<a class="headerlink" href="#part-1-ambiguity-at-every-level" title="Permanent link">&para;</a></h2>
+<h3 id="1-lexical-ambiguity-one-word-many-meanings">1. Lexical ambiguity: one word, many meanings<a class="headerlink" href="#1-lexical-ambiguity-one-word-many-meanings" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Before structure or context, the dictionary itself is ambiguous. Every later step inherits this.</p>
+</div>
+<ul>
+<li><em>bank</em>: river side or financial institution (WordNet lists <strong>18</strong> senses).</li>
+<li><em>Mary had a little lamb</em>: she owned one, or she <strong>ate</strong> some.</li>
+<li><em>Buffalo</em>: a city, an animal, and a verb meaning <em>to bully</em>.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">A grammatical sentence of eight identical words</p>
+<blockquote>
+<p>Buffalo buffalo Buffalo buffalo buffalo buffalo Buffalo buffalo.</p>
+</blockquote>
+<p>Read it as: <em>(Bison from Buffalo) [that (bison from Buffalo) bully] bully (bison from Buffalo).</em> Capitals mark the city. With a small grammar (city + animal = noun phrase, noun phrase + verb = relative clause), NLTK's chart parser finds <strong>2</strong> complete parse trees for it, one of them the reading above.</p>
+</div>
+<h3 id="2-part-of-speech-ambiguity-one-word-many-roles">2. Part-of-speech ambiguity: one word, many roles<a class="headerlink" href="#2-part-of-speech-ambiguity-one-word-many-roles" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>"Just look the word up in a list of tags" fails, because the same word plays different grammatical roles in different sentences.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Sentence</th>
+<th><em>park</em> is a…</th>
+<th>NLTK tagger output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>He went to the <strong>park</strong> in a car.</td>
+<td>noun</td>
+<td><code>park/NN</code> ✓</td>
+</tr>
+<tr>
+<td>They went to <strong>park</strong> the car in the shed.</td>
+<td>verb</td>
+<td><code>park/VB</code> ✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How often does this happen?</strong> Counting every word in the Brown corpus with the 12 universal tags:</p>
+<div class="admonition example">
+<p class="admonition-title">POS ambiguity in the Brown corpus (1,161,192 tokens, 49,815 word types)</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Unambiguous (always one tag)</th>
+<th>Ambiguous (2+ tags)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word <strong>types</strong></td>
+<td>93.2%</td>
+<td><strong>6.8%</strong></td>
+</tr>
+<tr>
+<td>Word <strong>tokens</strong> (running text)</td>
+<td>44.3%</td>
+<td><strong>55.7%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Only 6.8% of distinct words are ambiguous, but they are the <strong>common</strong> ones, so more than half of running text needs a decision. Examples: <em>that</em> is ADP 6,467 times, DET 2,272, PRON 1,798; <em>back</em> is ADV 734, NOUN 178, ADJ 29, VERB 25; <em>down</em> is a particle 696 times and a preposition 192.</p>
+</div>
+<p>The answer also depends on how fine the tag set is:</p>
+<table>
+<thead>
+<tr>
+<th>Tag set</th>
+<th>Tags</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Universal POS (Petrov et al.)</td>
+<td>12</td>
+<td>multilingual tools, Universal Dependencies</td>
+</tr>
+<tr>
+<td><strong>Penn Treebank</strong></td>
+<td><strong>45</strong></td>
+<td>most English parsers (NN, NNS, VBD, PRP, DT, …)</td>
+</tr>
+<tr>
+<td>Brown corpus</td>
+<td>87 base tags</td>
+<td>the Brown corpus (1960s)</td>
+</tr>
+<tr>
+<td>CLAWS C7</td>
+<td>146</td>
+<td>British National Corpus</td>
+</tr>
+</tbody>
+</table>
+<p>With the full Brown tags (472 distinct labels once compound and title tags are counted) <strong>84%</strong> of tokens are ambiguous.</p>
+<div class="admonition warning">
+<p class="admonition-title">An honest failure</p>
+<p><em>Time flies like an arrow</em> has several readings. NLTK's tagger chose <code>Time/NNP flies/NNS like/IN</code>, i.e. <em>"Time-flies (a kind of fly) are fond of an arrow"</em>, not the intended <em>time/NN flies/VBZ</em>. Statistics picks the reading most like its training data, not the one that makes sense.</p>
+</div>
+<h3 id="3-structural-ambiguity-one-sentence-many-trees">3. Structural ambiguity: one sentence, many trees<a class="headerlink" href="#3-structural-ambiguity-one-sentence-many-trees" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Even with every tag right, words can be <strong>grouped</strong> in more than one way, and the grouping decides the meaning.</p>
+</div>
+<blockquote>
+<p><em>I saw a girl with a telescope.</em></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Who has the telescope?</th>
+<th>Bracketing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>VP attachment</strong></td>
+<td>I do (I looked through it)</td>
+<td>I [saw [a girl] [with a telescope]]</td>
+</tr>
+<tr>
+<td><strong>NP attachment</strong></td>
+<td>the girl does</td>
+<td>I [saw [a girl [with a telescope]]]</td>
+</tr>
+</tbody>
+</table>
+<p>The same syntax is <strong>not</strong> ambiguous with other nouns: <em>I saw a girl with a <strong>bicycle</strong></em> (you can't see through a bicycle, so the girl has it), <em>I saw a <strong>bus</strong> with a telescope</em> (a bus doesn't hold telescopes, so I do). Syntax alone can't decide. <strong>Semantics</strong> and world knowledge must.</p>
+<p>Each added prepositional phrase can attach to any noun or verb before it, so the number of trees explodes:</p>
+<figure>
+  <img alt="Number of parse trees grows with each prepositional phrase" src="../img/pp-attachment.svg" width="600" />
+<br />
+<figcaption>Parse trees for "I saw a girl with a telescope on the hill in the park with a bicycle in a week", adding one prepositional phrase at a time, counted with NLTK's chart parser. The counts 1, 2, 5, 14, 42, 132 are the Catalan numbers: five phrases already give 132 trees.</figcaption>
+</figure>
+<div class="arithmatex">\[
+C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
+\qquad C_1 = 1,\ C_2 = 2,\ C_3 = 5,\ C_4 = 14,\ C_5 = 42,\ C_6 = 132
+\]</div>
+<p>With <span class="arithmatex">\(k\)</span> prepositional phrases after the object there are <span class="arithmatex">\(C_{k+1}\)</span> trees. Listing them all is hopeless for long sentences, which is why parsers use <strong>dynamic programming</strong> (CKY, see <a href="../../structure/constituency-parsing/">Constituency Parsing</a>) and <strong>probabilities</strong> to pick the best tree.</p>
+<h3 id="4-semantic-ambiguity-same-structure-different-roles">4. Semantic ambiguity: same structure, different roles<a class="headerlink" href="#4-semantic-ambiguity-same-structure-different-roles" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p><em>I ate rice with a <strong>spoon</strong>.</em> · <em>I ate rice with <strong>curd</strong>.</em> · <em>I ate rice with <strong>Rahul</strong>.</em></p>
+</blockquote>
+<p>All three have the same syntax, but <em>with</em> means three different things:</p>
+<table>
+<thead>
+<tr>
+<th>Sentence</th>
+<th>Role of the <em>with</em>-phrase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>… with a spoon</td>
+<td><strong>instrument</strong> (what I ate with)</td>
+</tr>
+<tr>
+<td>… with curd</td>
+<td><strong>accompaniment</strong> (food eaten together with the rice)</td>
+</tr>
+<tr>
+<td>… with Rahul</td>
+<td><strong>companion</strong> (who I ate with)</td>
+</tr>
+</tbody>
+</table>
+<p>Labelling such roles is the task of <strong>semantic role labelling</strong> (Part 3).</p>
+<h3 id="5-punctuation-and-segmentation-ambiguity">5. Punctuation and segmentation ambiguity<a class="headerlink" href="#5-punctuation-and-segmentation-ambiguity" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Text</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Let's eat, Grandma.</em></td>
+<td>an invitation to Grandma</td>
+</tr>
+<tr>
+<td><em>Let's eat Grandma.</em></td>
+<td>a very different plan</td>
+</tr>
+<tr>
+<td><em>A woman, without her man, is nothing.</em></td>
+<td></td>
+</tr>
+<tr>
+<td><em>A woman: without her, man is nothing.</em></td>
+<td>the same words, the opposite claim</td>
+</tr>
+</tbody>
+</table>
+<p>Splitting text into units is ambiguous too. Real tokenizer output (NLTK):</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th><code>str.split()</code></th>
+<th>Penn Treebank <code>word_tokenize</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Visit https://www.iitd.ac.in/ today.</code></td>
+<td>…, <code>today.</code></td>
+<td><code>https</code>, <code>:</code>, <code>//www.iitd.ac.in/</code>, <code>today</code>, <code>.</code> (URL broken)</td>
+</tr>
+<tr>
+<td><code>What a #GreatDay with Dr. Rao!</code></td>
+<td><code>Rao!</code></td>
+<td><code>#</code>, <code>GreatDay</code> (hashtag broken), <code>Dr.</code> kept</td>
+</tr>
+<tr>
+<td><code>New York-New Haven Railroad cost $1,234.50</code></td>
+<td><code>York-New</code></td>
+<td><code>York-New</code>, <code>$</code>, <code>1,234.50</code></td>
+</tr>
+<tr>
+<td><code>Don't eat the hot dog, LOL :)</code></td>
+<td><code>Don't</code>, <code>dog,</code></td>
+<td><code>Do</code>, <code>n't</code>, <code>:</code>, <code>)</code> (emoticon broken)</td>
+</tr>
+</tbody>
+</table>
+<p>A tweet-aware tokenizer keeps <code>#GreatDay</code>, <code>:)</code> and the URL whole. <a href="../text-normalization/">Text Normalization</a> covers these choices in depth.</p>
+<h3 id="6-pragmatic-and-discourse-ambiguity">6. Pragmatic and discourse ambiguity<a class="headerlink" href="#6-pragmatic-and-discourse-ambiguity" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Utterance</th>
+<th>Literal meaning</th>
+<th>Intended meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Can you pass the water bottle?</em></td>
+<td>a question about your ability</td>
+<td>a polite <strong>request</strong>: just pass it (answering "Yes, I can" and doing nothing is wrong)</td>
+</tr>
+<tr>
+<td><em>Do you know what time it is?</em> (to a latecomer)</td>
+<td>a question about the clock</td>
+<td><strong>you are late</strong></td>
+</tr>
+</tbody>
+</table>
+<p>And across sentences:</p>
+<blockquote>
+<p><em>John showed Bob his Toyota yesterday. It is similar to the one he bought five years ago. That was really nice, but he likes this one even better.</em></p>
+</blockquote>
+<p>Whose Toyota is it, <em>his</em> = John or Bob? Does <em>that</em> refer to the new Toyota or the old one? Who likes it better? Resolving such references is <strong>coreference resolution</strong>, and it gets harder as the context grows.</p>
+<h2 class="part" id="part-2-the-layers-of-nlp">Part 2 — The layers of NLP<a class="headerlink" href="#part-2-the-layers-of-nlp" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Ambiguity appears at every level, so classical NLP splits language into <strong>layers</strong> and solves each with its own tools. Even end-to-end neural models are evaluated layer by layer.</p>
+</div>
+<pre class="mermaid"><code>flowchart BT
+    M["1. Morphology&lt;br/&gt;word structure: un · happi · ness"] --&gt; SY["2. Syntax&lt;br/&gt;POS tagging · chunking · parsing"]
+    SY --&gt; SE["3. Semantics&lt;br/&gt;meaning of words and sentences"]
+    SE --&gt; PR["4. Pragmatics&lt;br/&gt;meaning in context, intention"]
+    PR --&gt; DI["&lt;span style='color:#fff'&gt;5. Discourse&lt;br/&gt;meaning across sentences and turns&lt;/span&gt;"]
+    style DI fill:#3c5ac8</code></pre>
+<p>Going <strong>up</strong> the ladder, problems get harder and connect more to the world outside the text. Morphology and syntax deal with the <strong>surface form</strong>. Semantics, pragmatics and discourse need <strong>context and world knowledge</strong>. (Phonology, the sound system, sits below morphology for speech, which is out of scope for this site.)</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Question</th>
+<th>Unit</th>
+<th>Classic tools</th>
+<th>Post</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Morphology</td>
+<td>How are words built?</td>
+<td>morpheme</td>
+<td>finite-state transducers, stemmers, lemmatizers</td>
+<td><a href="../text-normalization/">Text Normalization</a></td>
+</tr>
+<tr>
+<td>Syntax</td>
+<td>How do words combine?</td>
+<td>phrase, tree</td>
+<td>HMM / CRF taggers, CFG + CKY parsers</td>
+<td><a href="../../structure/constituency-parsing/">Constituency Parsing</a></td>
+</tr>
+<tr>
+<td>Semantics</td>
+<td>What does it mean?</td>
+<td>sense, predicate</td>
+<td>WordNet, word vectors, role labelling</td>
+<td><a href="../../embeddings/thesaurus-wordnet/">WordNet</a>, <a href="../../meaning/word-sense-disambiguation/">WSD</a></td>
+</tr>
+<tr>
+<td>Pragmatics</td>
+<td>What does the speaker intend?</td>
+<td>utterance</td>
+<td>dialogue acts, context models</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Discourse</td>
+<td>How do sentences connect?</td>
+<td>text, dialogue</td>
+<td>coreference, discourse relations</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-nlp-trinity-language-task-algorithm">The NLP trinity: language × task × algorithm<a class="headerlink" href="#the-nlp-trinity-language-task-algorithm" title="Permanent link">&para;</a></h3>
+<p>Every NLP system is one point in a three-dimensional space:</p>
+<table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Language</strong></td>
+<td>English, Hindi, Marathi, French, Bengali, …</td>
+</tr>
+<tr>
+<td><strong>Task</strong></td>
+<td>morphology, POS tagging, parsing, semantic role labelling, …</td>
+</tr>
+<tr>
+<td><strong>Algorithm</strong></td>
+<td>HMM, MEMM, CRF, deep neural networks, LLMs</td>
+</tr>
+</tbody>
+</table>
+<p>Classical NLP built one model per (language, task) cell. Multilingual LLMs try to cover the whole cube with one model.</p>
+<h3 id="7-morphology-the-structure-of-words">7. Morphology: the structure of words<a class="headerlink" href="#7-morphology-the-structure-of-words" title="Permanent link">&para;</a></h3>
+<p><strong>Morphology</strong> studies how words are built from <strong>morphemes</strong>, the smallest units that carry meaning: roots, prefixes, suffixes (and, in some languages, infixes and circumfixes). A morphological analyser maps</p>
+<div class="arithmatex">\[
+\textit{independently} \;\rightarrow\; \textit{in} + \textit{depend} + \textit{ent} + \textit{ly}
+\]</div>
+<p>(prefix <em>in-</em> "not", root <em>depend</em>, suffix <em>-ent</em> making an adjective, suffix <em>-ly</em> making an adverb). Such analysers are typically built as <strong>finite-state automata/transducers</strong> with rules for each affix.</p>
+<p>Languages differ greatly in how much they pack into a word:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Morphologically <strong>poor</strong> (analytic)</th>
+<th>Morphologically <strong>rich</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Languages</td>
+<td>English, Chinese</td>
+<td>Hindi, Bengali, Turkish, Finnish, Hungarian</td>
+</tr>
+<tr>
+<td><em>I/you/he/she will go</em></td>
+<td><strong>will go</strong> for every subject</td>
+<td>Hindi: मैं जाऊँगा (<em>I, male</em>), मैं जाऊँगी (<em>I, female</em>), तुम जाओगे (<em>you</em>), वह जाएगा (<em>he</em>), वह जाएगी (<em>she</em>)</td>
+</tr>
+<tr>
+<td>Consequence</td>
+<td>few forms per word</td>
+<td>the verb itself marks person, number and <strong>gender</strong>, so one lemma has many forms and vocabularies grow much faster</td>
+</tr>
+</tbody>
+</table>
+<p>Two practical ways to undo morphology are <strong>stemming</strong> (chop suffixes by rule; fast, no dictionary, may give non-words like <em>gener</em>) and <strong>lemmatization</strong> (look up the dictionary form; slower, needs a lexicon). Why still use stemming? It is fast and needs no dictionary, and it maps forms of the same word to the <strong>same</strong> stem consistently, which is all a search engine needs. Details, algorithms and errors: <a href="../text-normalization/">Text Normalization</a>.</p>
+<h3 id="8-syntax-pos-tagging-chunking-parsing">8. Syntax: POS tagging, chunking, parsing<a class="headerlink" href="#8-syntax-pos-tagging-chunking-parsing" title="Permanent link">&para;</a></h3>
+<p><strong>Syntax</strong> is about how words combine into sentences. It is done in three steps:</p>
+<ol>
+<li><strong>POS tagging</strong>: one tag per word (Part 1 §2).</li>
+<li><strong>Chunking</strong> (shallow parsing): group words into non-overlapping phrases.</li>
+<li><strong>Parsing</strong>: build the full tree.</li>
+</ol>
+<div class="admonition example">
+<p class="admonition-title">Chunking</p>
+<table>
+<thead>
+<tr>
+<th>[He]</th>
+<th>[went]</th>
+<th>[to]</th>
+<th>[the Indian city Mumbai]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NP</td>
+<td>VP</td>
+<td>PP</td>
+<td>NP</td>
+</tr>
+</tbody>
+</table>
+<p>A harder one, a headline from the lecture about Mumbai's pedestrian signals switching to female figures:</p>
+<blockquote>
+<p><em>Mumbai green-light women icons on traffic signals earn global praise</em></p>
+</blockquote>
+<p>A reader may first take <em>green-light</em> as the verb (<em>Mumbai approves…</em>). The main verb is actually <em>earn</em>, so the first chunk is one long noun phrase: [NP <em>Mumbai green-light women icons</em>] [PP <em>on</em>] [NP <em>traffic signals</em>] [VP <em>earn</em>] [NP <em>global praise</em>].</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Parsing <em>He eats a mango</em></p>
+<p>Tags: He/PRP eats/VBZ a/DT mango/NN. The parser combines DT + NN → NP, VBZ + NP → VP, NP + VP → S:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>(S (NP (PRP He))
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   (VP (VBZ eats)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>       (NP (DT a) (NN mango))))
+</code></pre></div>
+<p>For <em>I saw a girl with a telescope</em> the parser must choose between the two trees of Part 1 §3; the Code section prints both.</p>
+</div>
+<h3 id="9-semantics-three-views-of-meaning">9. Semantics: three views of meaning<a class="headerlink" href="#9-semantics-three-views-of-meaning" title="Permanent link">&para;</a></h3>
+<p><strong>Semantics</strong> is about the meaning of words and how they combine into the meaning of phrases and sentences. There are three classic views, each with its own post:</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Meaning is…</th>
+<th>Example</th>
+<th>Post</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Decompositional</strong></td>
+<td>a bundle of features</td>
+<td><em>boy</em> = +human −female −adult</td>
+<td><a href="../../embeddings/thesaurus-wordnet/">WordNet &amp; Word Similarity</a></td>
+</tr>
+<tr>
+<td><strong>Ontological</strong></td>
+<td>a node in a network of relations</td>
+<td><em>car</em> is-a <em>motor vehicle</em>, has-part <em>bumper</em> (WordNet)</td>
+<td><a href="../../embeddings/thesaurus-wordnet/">WordNet &amp; Word Similarity</a></td>
+</tr>
+<tr>
+<td><strong>Distributional</strong></td>
+<td>the contexts a word appears in</td>
+<td><em>dog</em> and <em>cat</em> both co-occur with <em>pet, owner, run</em></td>
+<td><a href="../../embeddings/sparse-vectors/">Sparse Vectors</a>, <a href="../../embeddings/word2vec/">Word2Vec</a></td>
+</tr>
+</tbody>
+</table>
+<p>The distributional view, learned from raw text, is the premise of every modern embedding and of LLMs.</p>
+<h3 id="10-pragmatics-and-discourse">10. Pragmatics and discourse<a class="headerlink" href="#10-pragmatics-and-discourse" title="Permanent link">&para;</a></h3>
+<p><strong>Pragmatics</strong> is "the negotiation of meaning between speaker and listener": what the speaker <strong>intends</strong>, given context, tone and shared knowledge (the <em>water bottle</em> request above). <strong>Discourse</strong> looks at meaning across sentences and dialogue turns: references (<em>he, it, that</em>), and relations such as explanation, contrast and elaboration.</p>
+<p>These are the hardest layers. Even chat LLMs show it: switch topic abruptly inside one conversation and a model may interpret an acronym in the old context (<em>NLP</em> read as "neuro-linguistic programming" instead of "natural language processing"). Search for <em>NLP</em> and you will find more than a dozen expansions.</p>
+<h2 class="part" id="part-3-nlp-tasks">Part 3 — NLP tasks<a class="headerlink" href="#part-3-nlp-tasks" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Tasks turn "understanding language" into something measurable. They are how models, LLMs included, are trained and compared.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Input → output</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Phonology</strong></td>
-<td>How are sounds organised?</td>
-<td>"cat" = /k/ /æ/ /t/</td>
+<td><strong>Part-of-speech tagging</strong></td>
+<td>sentence → tag per word</td>
+<td>park/VB the/DT car/NN</td>
 </tr>
 <tr>
-<td><strong>Morphology</strong></td>
-<td>How are words built?</td>
-<td>un + happy + ness</td>
+<td><strong>Named entity recognition</strong></td>
+<td>sentence → typed spans</td>
+<td>[Infosys]ORG was founded in [Pune]LOC in [1981]DATE</td>
 </tr>
 <tr>
-<td><strong>Syntax</strong></td>
-<td>How do words form sentences?</td>
-<td>Subject → Verb → Object</td>
+<td><strong>Semantic role labelling</strong></td>
+<td>sentence + roles → role per phrase</td>
+<td>[John]agent drove [Mary]patient from [Delhi]source to [Pune]destination in [his car]instrument</td>
 </tr>
 <tr>
-<td><strong>Semantics</strong></td>
-<td>What does it mean?</td>
-<td>"bank" of a river vs. money bank</td>
+<td><strong>Textual entailment</strong></td>
+<td>premise + hypothesis → entail / contradict / neutral</td>
+<td><em>Ram hit Shyam with a hockey stick yesterday</em> ⇒ <em>Shyam got hurt</em> (entails); <em>Shyam did not get hurt</em> (contradicts); <em>Shyam scored his first goal</em> (neutral)</td>
 </tr>
 <tr>
-<td><strong>Pragmatics</strong></td>
-<td>What did the speaker <em>intend</em>?</td>
-<td>"Can you pass…?" = "Please pass…"</td>
+<td><strong>Coreference resolution</strong></td>
+<td>text → clusters of mentions</td>
+<td Toyota_ his it>{John, he},</td>
 </tr>
 <tr>
-<td><strong>Discourse</strong></td>
-<td>How do sentences connect?</td>
-<td>"Ravi came. <strong>He</strong> was late." (He = Ravi)</td>
+<td><strong>Information extraction &amp; relation extraction</strong></td>
+<td>text → structured records</td>
+<td>a hotel-booking email → calendar entry; (Sundar Pichai, CEO-of, Google)</td>
+</tr>
+<tr>
+<td><strong>Word sense disambiguation</strong></td>
+<td>word in context → sense</td>
+<td><em>bank</em> in <em>the river bank</em> → bank.n.01</td>
+</tr>
+<tr>
+<td><strong>Sentiment &amp; emotion analysis</strong></td>
+<td>text → positive / negative / neutral, or happy, sad, …</td>
+<td><em>the battery dies by noon</em> → negative</td>
+</tr>
+<tr>
+<td><strong>Machine translation</strong></td>
+<td>sentence in L1 → sentence in L2</td>
+<td>English ↔ Hindi</td>
+</tr>
+<tr>
+<td><strong>Summarization</strong></td>
+<td>long text → short text</td>
+<td>extractive (copy key sentences), abstractive (rewrite), aspect-based (only about <em>battery life</em>), extreme (one-line TL;DR)</td>
+</tr>
+<tr>
+<td><strong>Question answering</strong></td>
+<td>question (+ documents) → answer</td>
+<td>factoid (<em>Who is the President of India?</em>), list (<em>Which islands belong to India?</em>), descriptive (<em>Why did the Mughal empire decline?</em>, hardest to evaluate)</td>
+</tr>
+<tr>
+<td><strong>Dialogue systems</strong></td>
+<td>conversation → next turn</td>
+<td>chatbots, assistants</td>
 </tr>
 </tbody>
 </table>
-<h3 id="phonology-sound-patterns">Phonology — sound patterns<a class="headerlink" href="#phonology-sound-patterns" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The rules that organise <strong>sounds</strong> in a language.</li>
-<li>Used to decide <strong>pronunciation</strong>, in <strong>speech synthesis</strong> (text-to-speech) and <strong>accent models</strong>.</li>
-<li>Sounds are written with the <strong>IPA</strong> (International Phonetic Alphabet), one symbol per sound.</li>
-</ul>
-<h3 id="morphology-word-formation">Morphology — word formation<a class="headerlink" href="#morphology-word-formation" title="Permanent link">&para;</a></h3>
-<ul>
-<li>How words are built from <strong>morphemes</strong>, the smallest pieces with meaning.</li>
-<li>Example: <em>unhappiness</em> = <strong>un</strong> (prefix) + <strong>happy</strong> (root) + <strong>ness</strong> (suffix).</li>
-<li>Used in stemming, lemmatization, search and speech synthesis. (Covered in <a href="../text-normalization/">Text Normalization</a>.)</li>
-</ul>
-<h3 id="syntax-sentence-structure">Syntax — sentence structure<a class="headerlink" href="#syntax-sentence-structure" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The rules that decide how words can be arranged into sentences.</li>
-<li>Word order differs between languages:<ul>
-<li><strong>English</strong> → Subject, Verb, Object (<em>Alice eats strawberries</em>)</li>
-<li><strong>Hindi / Bengali</strong> → Subject, Object, Verb (<em>Alice strawberries eats</em>)</li>
-</ul>
-</li>
-<li>Tools such as the <strong>Stanford Parser</strong> build sentence trees. (See <a href="../../structure/constituency-parsing/">Constituency Parsing</a>.)</li>
-</ul>
-<h3 id="semantics-meaning">Semantics — meaning<a class="headerlink" href="#semantics-meaning" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The study of the meaning of words, phrases and sentences.</li>
-</ul>
-<h3 id="pragmatics-meaning-in-context">Pragmatics — meaning in context<a class="headerlink" href="#pragmatics-meaning-in-context" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Asks: <em>what did the speaker actually mean?</em></li>
-<li>Infers <strong>intent, tone and implied meaning</strong>.</li>
-</ul>
-<h3 id="discourse-analysis">Discourse analysis<a class="headerlink" href="#discourse-analysis" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Looks at how sentences relate to each other: <strong>explanation</strong>, <strong>elaboration</strong>, <strong>contrast</strong>.</li>
-<li>Used in <strong>summarization</strong>, <strong>coreference resolution</strong> (who "he" or "it" refers to) and document understanding.</li>
-</ul>
-<h2 id="diagram-the-stages-of-nlp">Diagram — the stages of NLP<a class="headerlink" href="#diagram-the-stages-of-nlp" title="Permanent link">&para;</a></h2>
-<p>Understanding (<strong>analysis</strong>) goes <strong>up</strong> the ladder. Producing language (<strong>generation</strong>) comes <strong>down</strong>.</p>
-<pre class="mermaid"><code>flowchart BT
-    P1["1. Phonology&lt;br/&gt;sounds"] --&gt; P2["2. Morphology&lt;br/&gt;stemming / lemmatization"]
-    P2 --&gt; P3["3. Syntax&lt;br/&gt;POS tagging · chunking · parsing"]
-    P3 --&gt; P4["4. Semantics&lt;br/&gt;meaning"]
-    P4 --&gt; P5["5. Pragmatics&lt;br/&gt;meaning in context"]</code></pre>
-<p>Example of <strong>POS (Part-of-Speech) tagging</strong>, the first step in syntax:</p>
-<table>
-<thead>
-<tr>
-<th>Alice</th>
-<th>eats</th>
-<th>strawberries</th>
-<th>with</th>
-<th>chocolate</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Noun</td>
-<td>Verb</td>
-<td>Noun</td>
-<td>Preposition</td>
-<td>Noun</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li><strong>POS tagging</strong> — label each word as noun, verb, etc.</li>
-<li><strong>Chunking</strong> — group words into meaningful phrases, e.g. <em>[strawberries with chocolate]</em>.</li>
-<li><strong>Parsing</strong> — build the full grammar tree.</li>
-</ul>
+<div class="admonition warning">
+<p class="admonition-title">Tasks expose bias</p>
+<p>Machine translation shows that models learn the statistics of their training text, biases included. Older systems translated the gender-neutral Hindi <em>वह डॉक्टर है</em> (<em>vah doctor hai</em>, "that person is a doctor") into English as <em>He is a doctor</em>, even when the source sentence was about a woman. Fluent output is not the same as correct output.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback of the layered view</p>
+<p>A classical pipeline (tokenize → tag → parse → semantic analysis) needs a separate model, a separate annotated corpus and separate rules for each layer <strong>and each language</strong>, and errors made early (a wrong tag) cascade into every later layer. Hand-written rules also can't keep up with new words and usage.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Start at the bottom and make each step learnable. The very first step is deciding what the <strong>units</strong> are: <a href="../text-normalization/">Text Normalization</a> (tokenization, stemming, lemmatization). Then units become probabilities (<a href="../../language-models/ngram-language-models/">n-gram language models</a>) and vectors (<a href="../../embeddings/thesaurus-wordnet/">WordNet</a> → <a href="../../embeddings/sparse-vectors/">sparse vectors</a> → <a href="../../embeddings/word2vec/">word2vec</a>). Eventually one neural network, trained to predict the next token, learns all the layers at once.</p>
+</div>
 <h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python</label><label for="__tabbed_1_2">PyTorch</label><label for="__tabbed_1_3">TensorFlow</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">NLTK</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># POS tagging with NLTK</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">nltk</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">nltk</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="s2">"punkt_tab"</span><span class="p">);</span> <span class="n">nltk</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="s2">"averaged_perceptron_tagger_eng"</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">sentence</span> <span class="o">=</span> <span class="s2">"Alice eats strawberries with chocolate"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">tokens</span> <span class="o">=</span> <span class="n">nltk</span><span class="o">.</span><span class="n">word_tokenize</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">pos_tag</span><span class="p">(</span><span class="n">tokens</span><span class="p">))</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># [('Alice', 'NNP'), ('eats', 'VBZ'), ('strawberries', 'NNS'), ('with', 'IN'), ('chocolate', 'NN')]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># CKY parse counting for a small grammar in Chomsky Normal Form</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">grammar</span> <span class="o">=</span> <span class="p">{</span>                      <span class="c1"># A -&gt; B C</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="p">(</span><span class="s2">"NP"</span><span class="p">,</span> <span class="s2">"VP"</span><span class="p">):</span> <span class="p">[</span><span class="s2">"S"</span><span class="p">],</span> <span class="p">(</span><span class="s2">"Det"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">):</span> <span class="p">[</span><span class="s2">"NP"</span><span class="p">],</span> <span class="p">(</span><span class="s2">"NP"</span><span class="p">,</span> <span class="s2">"PP"</span><span class="p">):</span> <span class="p">[</span><span class="s2">"NP"</span><span class="p">],</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="p">(</span><span class="s2">"V"</span><span class="p">,</span> <span class="s2">"NP"</span><span class="p">):</span> <span class="p">[</span><span class="s2">"VP"</span><span class="p">],</span> <span class="p">(</span><span class="s2">"VP"</span><span class="p">,</span> <span class="s2">"PP"</span><span class="p">):</span> <span class="p">[</span><span class="s2">"VP"</span><span class="p">],</span> <span class="p">(</span><span class="s2">"P"</span><span class="p">,</span> <span class="s2">"NP"</span><span class="p">):</span> <span class="p">[</span><span class="s2">"PP"</span><span class="p">],</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">lexicon</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"I"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"NP"</span><span class="p">],</span> <span class="s2">"saw"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"V"</span><span class="p">],</span> <span class="s2">"a"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Det"</span><span class="p">],</span> <span class="s2">"the"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Det"</span><span class="p">],</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>           <span class="s2">"girl"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">],</span> <span class="s2">"telescope"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">],</span> <span class="s2">"hill"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">],</span> <span class="s2">"park"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">],</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>           <span class="s2">"with"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"P"</span><span class="p">],</span> <span class="s2">"on"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"P"</span><span class="p">],</span> <span class="s2">"in"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"P"</span><span class="p">]}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">def</span><span class="w"> </span><span class="nf">count_parses</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">chart</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>     <span class="c1"># chart[(i, j)][A] = number of trees</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="k">for</span> <span class="n">A</span> <span class="ow">in</span> <span class="n">lexicon</span><span class="p">[</span><span class="n">w</span><span class="p">]:</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>            <span class="n">chart</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)][</span><span class="n">A</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="k">for</span> <span class="n">span</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">span</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>            <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="n">span</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>                <span class="k">for</span> <span class="n">B</span><span class="p">,</span> <span class="n">nb</span> <span class="ow">in</span> <span class="n">chart</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>                    <span class="k">for</span> <span class="n">C</span><span class="p">,</span> <span class="n">nc</span> <span class="ow">in</span> <span class="n">chart</span><span class="p">[(</span><span class="n">k</span><span class="p">,</span> <span class="n">j</span><span class="p">)]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>                        <span class="k">for</span> <span class="n">A</span> <span class="ow">in</span> <span class="n">grammar</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">),</span> <span class="p">[]):</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>                            <span class="n">chart</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)][</span><span class="n">A</span><span class="p">]</span> <span class="o">+=</span> <span class="n">nb</span> <span class="o">*</span> <span class="n">nc</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="k">return</span> <span class="n">chart</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">)][</span><span class="s2">"S"</span><span class="p">]</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="n">s</span> <span class="o">=</span> <span class="s2">"I saw a girl"</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="k">for</span> <span class="n">pp</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">" with a telescope"</span><span class="p">,</span> <span class="s2">" on the hill"</span><span class="p">,</span> <span class="s2">" in the park"</span><span class="p">]:</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="n">s</span> <span class="o">+=</span> <span class="n">pp</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">count_parses</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()),</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="c1"># 1 | I saw a girl</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="c1"># 2 | I saw a girl with a telescope</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="c1"># 5 | I saw a girl with a telescope on the hill</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a><span class="c1"># 14 | I saw a girl with a telescope on the hill in the park</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># TODO: PyTorch placeholder</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Idea: a small neural POS tagger</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">#   tokens -&gt; nn.Embedding -&gt; nn.LSTM -&gt; nn.Linear(num_tags)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">nltk</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.tokenize</span><span class="w"> </span><span class="kn">import</span> <span class="n">TweetTokenizer</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># one-time: nltk.download(["punkt_tab", "averaged_perceptron_tagger_eng", "brown", "universal_tagset"])</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># 1. Tokenization: whitespace vs Penn Treebank vs a tweet-aware tokenizer</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">s</span> <span class="o">=</span> <span class="s2">"What a #GreatDay with Dr. Rao! LOL :) https://t.co/x1"</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">word_tokenize</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>            <span class="c1"># '#', 'GreatDay', ':', ')', 'https', ':', '//t.co/x1'</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">TweetTokenizer</span><span class="p">()</span><span class="o">.</span><span class="n">tokenize</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>     <span class="c1"># '#GreatDay', ':)', 'https://t.co/x1' kept whole</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># 2. POS ambiguity: same word, different tag</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">for</span> <span class="n">sent</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"He went to the park in a car."</span><span class="p">,</span> <span class="s2">"They went to park the car in the shed."</span><span class="p">]:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">pos_tag</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">word_tokenize</span><span class="p">(</span><span class="n">sent</span><span class="p">)))</span>       <span class="c1"># park/NN, then park/VB</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># 3. How ambiguous is English? (Brown corpus, 12 universal tags)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span><span class="p">,</span> <span class="n">Counter</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">tags</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="n">Counter</span><span class="p">)</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">nltk</span><span class="o">.</span><span class="n">corpus</span><span class="o">.</span><span class="n">brown</span><span class="o">.</span><span class="n">tagged_words</span><span class="p">(</span><span class="n">tagset</span><span class="o">=</span><span class="s2">"universal"</span><span class="p">):</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">tags</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">lower</span><span class="p">()][</span><span class="n">t</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">amb</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">tags</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">[</span><span class="n">w</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">tokens</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">tags</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ambiguous types </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">amb</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, "</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>      <span class="sa">f</span><span class="s2">"ambiguous tokens </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">tags</span><span class="p">[</span><span class="n">w</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">amb</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tokens</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># 0.068, 0.557</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1"># 4. Attachment ambiguity: two parse trees</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="n">g</span> <span class="o">=</span> <span class="n">nltk</span><span class="o">.</span><span class="n">CFG</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="s2">"""</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="s2">S -&gt; NP VP</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="s2">NP -&gt; Det N | NP PP | 'I'</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="s2">VP -&gt; V NP | VP PP</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="s2">PP -&gt; P NP</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="s2">Det -&gt; 'a'</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="s2">N -&gt; 'girl' | 'telescope'</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="s2">V -&gt; 'saw'</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="s2">P -&gt; 'with'</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="s2">"""</span><span class="p">)</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="n">nltk</span><span class="o">.</span><span class="n">ChartParser</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"I saw a girl with a telescope"</span><span class="o">.</span><span class="n">split</span><span class="p">()):</span>
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>    <span class="n">tree</span><span class="o">.</span><span class="n">pretty_print</span><span class="p">()</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># TODO: TensorFlow placeholder</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Idea: a small neural POS tagger</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">#   tokens -&gt; layers.Embedding -&gt; layers.LSTM(return_sequences=True) -&gt; layers.Dense(num_tags)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">brown</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">sents</span> <span class="o">=</span> <span class="n">brown</span><span class="o">.</span><span class="n">tagged_sents</span><span class="p">(</span><span class="n">tagset</span><span class="o">=</span><span class="s2">"universal"</span><span class="p">)[:</span><span class="mi">12000</span><span class="p">]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">sents</span><span class="p">[:</span><span class="mi">10000</span><span class="p">],</span> <span class="n">sents</span><span class="p">[</span><span class="mi">10000</span><span class="p">:]</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">words</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">train</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">w2i</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">words</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">c</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">)}</span>  <span class="c1"># 0 = pad, 1 = unk</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">tags</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">t</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">train</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">s</span><span class="p">});</span> <span class="n">t2i</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tags</span><span class="p">)}</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">L</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">),</span> <span class="n">L</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">);</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">),</span> <span class="n">L</span><span class="p">),</span> <span class="o">-</span><span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>            <span class="n">X</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">w2i</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="mi">1</span><span class="p">);</span> <span class="n">Y</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">t2i</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">Y</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="k">class</span><span class="w"> </span><span class="nc">Tagger</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>                     <span class="c1"># tokens -&gt; embedding -&gt; BiLSTM -&gt; tag scores</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mi">64</span><span class="p">):</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">emb</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">padding_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">lstm</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">bidirectional</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">out</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lstm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">emb</span><span class="p">(</span><span class="n">x</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="n">model</span> <span class="o">=</span> <span class="n">Tagger</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">w2i</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">));</span> <span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="mf">1e-3</span><span class="p">)</span>
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">),</span> <span class="mi">32</span><span class="p">):</span>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>        <span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">32</span><span class="p">])</span>
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">)),</span> <span class="n">Y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>
+<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">test</span><span class="p">)</span>
+<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">);</span> <span class="n">mask</span> <span class="o">=</span> <span class="n">Y</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">100</span>
+<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"test accuracy </span><span class="si">{</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Y</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span><span class="o">.</span><span class="n">float</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># 0.940</span>
+<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a><span class="n">x</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">encode</span><span class="p">([[(</span><span class="s2">"They"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"went"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"park"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"the"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">)]])</span>
+<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="nb">print</span><span class="p">([</span><span class="n">tags</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]])</span>   <span class="c1"># ['PRON', 'VERB', 'PRT', 'VERB', 'DET', 'NOUN']</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">brown</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">sents</span> <span class="o">=</span> <span class="n">brown</span><span class="o">.</span><span class="n">tagged_sents</span><span class="p">(</span><span class="n">tagset</span><span class="o">=</span><span class="s2">"universal"</span><span class="p">)[:</span><span class="mi">12000</span><span class="p">]</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">sents</span><span class="p">[:</span><span class="mi">10000</span><span class="p">],</span> <span class="n">sents</span><span class="p">[</span><span class="mi">10000</span><span class="p">:]</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">words</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">train</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">w2i</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">words</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">c</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">)}</span>  <span class="c1"># 0 = pad, 1 = unk</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">tags</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">t</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">train</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">s</span><span class="p">});</span> <span class="n">t2i</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tags</span><span class="p">)}</span>  <span class="c1"># 0 = pad</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="mi">60</span><span class="p">):</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">L</span><span class="p">),</span> <span class="s2">"int32"</span><span class="p">);</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">L</span><span class="p">),</span> <span class="s2">"int32"</span><span class="p">)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">s</span><span class="p">[:</span><span class="n">L</span><span class="p">]):</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>            <span class="n">X</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">w2i</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="mi">1</span><span class="p">);</span> <span class="n">Y</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">t2i</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">Y</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="n">model</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">w2i</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="n">mask_zero</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Bidirectional</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="p">])</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"adam"</span><span class="p">,</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">SparseCategoricalCrossentropy</span><span class="p">(</span><span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="n">Xtr</span><span class="p">,</span> <span class="n">Ytr</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">train</span><span class="p">);</span> <span class="n">Xte</span><span class="p">,</span> <span class="n">Yte</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">test</span><span class="p">)</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">Xtr</span><span class="p">,</span> <span class="n">Ytr</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">Xte</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">);</span> <span class="n">mask</span> <span class="o">=</span> <span class="n">Yte</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"test accuracy </span><span class="si">{</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Yte</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>          <span class="c1"># 0.946</span>
 </code></pre></div>
 </div>
 </div>
 </div>
+<p>The neural taggers reach <strong>94.0%</strong> (PyTorch) and <strong>94.6%</strong> (TensorFlow) on 2,000 held-out Brown sentences. A trivial baseline that gives each word its most frequent training tag already scores <strong>92.4%</strong>, because most tokens are easy. The hard cases are exactly the 55.7% of ambiguous tokens and the unknown words.</p>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Distinguish natural and formal languages, and NLU and NLG, with an example of each.</summary>
+<p>Natural languages (Hindi, English) evolved first and were described by grammar later, so they are ambiguous and change over time. Formal languages (Python, SQL) are defined by their grammar first, and every valid program has one meaning. NLU maps text to structure or meaning (sentiment analysis, parsing). NLG maps meaning or data to text (summarization, chatbot replies). LLMs do both.</p>
+</details>
+<details class="question">
+<summary>Q2. Give one example each of lexical, part-of-speech, structural, semantic and pragmatic ambiguity.</summary>
+<p>Lexical: <em>bank</em> (river vs money). POS: <em>park</em> noun vs verb; <em>Donald Trumps Death</em>. Structural: <em>I saw a girl with a telescope</em> (VP vs NP attachment). Semantic: <em>I ate rice with a spoon / curd / Rahul</em> (instrument, accompaniment, companion). Pragmatic: <em>Can you pass the water bottle?</em> (request, not a question about ability).</p>
+</details>
+<details class="question">
+<summary>Q3. In the Brown corpus only 6.8% of word types are POS-ambiguous, yet 55.7% of tokens are. Explain the difference.</summary>
+<p>Types are counted once each; tokens are counted every time they occur. Ambiguous words are mostly <strong>frequent function words</strong> (<em>that, to, back, down, like</em>), each occurring thousands of times, while the huge tail of rare words (names, technical terms) usually has one tag. So a small share of types covers more than half of running text.</p>
+</details>
+<details class="question">
+<summary>Q4. How many parse trees does 'I saw a girl with a telescope on the hill in the park' have under the grammar in this post? Show the formula.</summary>
+<p>Three prepositional phrases after the object give <span class="arithmatex">\(C_{3+1} = C_4 = \frac{1}{5}\binom{8}{4} = \frac{70}{5} = 14\)</span> trees. (1 PP → 2, 2 PPs → 5, 4 PPs → 42.)</p>
+</details>
+<details class="question">
+<summary>Q5. Why is 'I saw a girl with a bicycle' not ambiguous to people when 'I saw a girl with a telescope' is? What does this say about which layer resolves attachment?</summary>
+<p>The syntax is identical, so syntax allows both attachments in both sentences. People reject <em>saw … with a bicycle</em> (seeing through a bicycle) using <strong>semantics and world knowledge</strong>. Attachment must therefore be resolved with lexical semantics (which nouns make good instruments of <em>see</em>) or statistics over word pairs, not with grammar rules alone.</p>
+</details>
+<details class="question">
+<summary>Q6. List the five layers of NLP from bottom to top and give one task for each.</summary>
+<p>Morphology (morphological analysis, stemming/lemmatization) → Syntax (POS tagging, chunking, parsing) → Semantics (word sense disambiguation, semantic role labelling) → Pragmatics (intent and dialogue-act recognition) → Discourse (coreference resolution). Complexity and dependence on world knowledge increase going up.</p>
+</details>
+<details class="question">
+<summary>Q7. Why is Hindi called morphologically richer than English? What does that mean for vocabulary size and for stemming?</summary>
+<p>A Hindi verb marks person, number and gender: <em>jāūṅgā / jāūṅgī / jāoge / jāegā / jāegī</em> where English uses <em>will go</em> for every subject. One lemma has many surface forms, so the vocabulary grows faster with corpus size, more forms are rare or unseen, and stemming / lemmatization (or subword tokenization) matters more.</p>
+</details>
+<details class="question">
+<summary>Q8. Classify each pair as entailment, contradiction or neutral: premise 'Ram hit Shyam with a hockey stick yesterday', hypotheses (a) 'Shyam got hurt', (b) 'Shyam did not get hurt', (c) 'Shyam scored his first goal'.</summary>
+<p>(a) Entailment: a typical reader infers it from the premise. (b) Contradiction. (c) Neutral: unrelated to the premise. Note that (a) relies on world knowledge (being hit with a stick hurts), which is why entailment is a test of understanding rather than of syntax.</p>
+</details>
+<details class="question">
+<summary>Q9. Explain extractive, abstractive and aspect-based summarization, and why descriptive questions are harder to evaluate than factoid ones.</summary>
+<p>Extractive copies the most important sentences; abstractive rewrites the content in new words; aspect-based summarizes only what concerns one aspect (e.g. battery life across phone reviews). Factoid and list answers can be checked against a gold answer by exact match. Descriptive answers can be correct in many different wordings, so they need human judgement or similarity-based metrics.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=oVmwxtCoUJw">
+  <img src="https://img.youtube.com/vi/oVmwxtCoUJw/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Introduction to Natural Language Processing | Lec 2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">A one-hour tour: ambiguity (the telescope, Buffalo and punctuation examples), why NLP is hard, the layers from morphology to discourse, the NLP trinity, and the main NLP tasks. This post follows its order and adds real counts from the Brown corpus and parsers.</span>
+  </span>
+</a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Jurafsky &amp; Martin, SLP3 Ch. 1, 17 (POS tagging) — <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
-<li>International Phonetic Association (IPA chart) — <a href="https://www.internationalphoneticassociation.org/">https://www.internationalphoneticassociation.org/</a></li>
-<li>Stanford Parser — <a href="https://nlp.stanford.edu/software/lex-parser.shtml">https://nlp.stanford.edu/software/lex-parser.shtml</a></li>
-<li>NLTK book — <a href="https://www.nltk.org/book/">https://www.nltk.org/book/</a></li>
-</ul>
+<ol>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed. draft), Ch. 1 (introduction), Ch. 17 (sequence labelling for POS and NER), Ch. 18 (context-free grammars and constituency parsing). <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Turing, A. M. (1950). <em>Computing Machinery and Intelligence.</em> Mind 59(236).</li>
+<li>Hutchins, J. (2004). <em>The Georgetown-IBM experiment demonstrated in January 1954.</em> AMTA.</li>
+<li>Chomsky, N. (1957). <em>Syntactic Structures.</em> Mouton.</li>
+<li>Petrov, S., Das, D. &amp; McDonald, R. (2012). <em>A Universal Part-of-Speech Tagset.</em> LREC.</li>
+<li>Marcus, M. et al. (1993). <em>Building a Large Annotated Corpus of English: the Penn Treebank.</em> Computational Linguistics 19(2).</li>
+<li>Church, K. &amp; Patil, R. (1982). <em>Coping with Syntactic Ambiguity, or How to Put the Block in the Box on the Table.</em> American Journal of Computational Linguistics 8(3–4) (the Catalan-number result for attachment ambiguity).</li>
+<li>Office of the Registrar General, India. <em>Census of India 2011, Language data</em> (19,569 raw mother tongues; 121 languages).</li>
+<li>Bird, Klein &amp; Loper. <em>Natural Language Processing with Python</em> (NLTK book). <a href="https://www.nltk.org/book/">https://www.nltk.org/book/</a></li>
+<li>LCS2 (IIT Delhi). <em>Large Language Models</em> course, lecture 2. <a href="https://lcs2-iitd.github.io/ELL881-AIL821-2401/">https://lcs2-iitd.github.io/ELL881-AIL821-2401/</a></li>
+</ol>
   </div>
 
               </article>

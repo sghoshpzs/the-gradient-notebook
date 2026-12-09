@@ -18,7 +18,7 @@
         <link rel="prev" href="../../foundations/edit-distance/">
       
       
-        <link rel="next" href="../../embeddings/sparse-vectors/">
+        <link rel="next" href="../../embeddings/thesaurus-wordnet/">
       
       
         
@@ -570,7 +570,7 @@
   <span class="md-ellipsis">
     
   
-    What is NLP?
+    What is NLP? Ambiguity, Layers & Tasks
   
 
     
@@ -580,7 +580,7 @@
     
   
   
-    <span class="md-status md-status--basic"></span>
+    <span class="md-status md-status--deep"></span>
   
 
   
@@ -955,10 +955,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#54-kneserney-the-best-n-gram-smoothing" class="md-nav__link">
+  <a href="#54-absolute-discounting-subtract-a-constant" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.4 Kneser–Ney: the best n-gram smoothing
+        5.4 Absolute discounting: subtract a constant
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-kneserney-the-best-n-gram-smoothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Kneser–Ney: the best n-gram smoothing
       
     </span>
   </a>
@@ -978,6 +989,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="6. Evaluating a language model: perplexity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-this-formula-perplexity-is-entropy-in-disguise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why this formula? Perplexity is entropy in disguise
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1066,6 +1094,8 @@
       
         
       
+        
+      
     
     
     
@@ -1105,6 +1135,41 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2118,10 +2183,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#54-kneserney-the-best-n-gram-smoothing" class="md-nav__link">
+  <a href="#54-absolute-discounting-subtract-a-constant" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.4 Kneser–Ney: the best n-gram smoothing
+        5.4 Absolute discounting: subtract a constant
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-kneserney-the-best-n-gram-smoothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Kneser–Ney: the best n-gram smoothing
       
     </span>
   </a>
@@ -2141,6 +2217,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="6. Evaluating a language model: perplexity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-this-formula-perplexity-is-entropy-in-disguise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why this formula? Perplexity is entropy in disguise
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2226,7 +2319,7 @@
     <h1 class="post-title">N-gram Language Models, Smoothing & Perplexity</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 14 min</span>
+        <span>Estimated reading time: 22 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2298,7 +2391,9 @@
                   
                     <li><a href="#53-goodturing-use-the-things-seen-once-to-estimate-the-unseen">5.3 Good–Turing: use the things seen once to estimate the unseen</a></li>
                   
-                    <li><a href="#54-kneserney-the-best-n-gram-smoothing">5.4 Kneser–Ney: the best n-gram smoothing</a></li>
+                    <li><a href="#54-absolute-discounting-subtract-a-constant">5.4 Absolute discounting: subtract a constant</a></li>
+                  
+                    <li><a href="#55-kneserney-the-best-n-gram-smoothing">5.5 Kneser–Ney: the best n-gram smoothing</a></li>
                   
                 </ul>
               
@@ -2306,6 +2401,12 @@
           
             <li>
               <a href="#6-evaluating-a-language-model-perplexity">6. Evaluating a language model: perplexity</a>
+              
+                <ul>
+                  
+                    <li><a href="#why-this-formula-perplexity-is-entropy-in-disguise">Why this formula? Perplexity is entropy in disguise</a></li>
+                  
+                </ul>
               
             </li>
           
@@ -2413,7 +2514,8 @@ H_{\text{uniform}} = \log_2 27 = 4.75 \text{ bits per character}
     MK -- "unseen n-grams get&lt;br/&gt;probability 0" --&gt; A1["Add-one / add-k smoothing"]
     A1 -- "steals too much&lt;br/&gt;from frequent n-grams" --&gt; BI["Backoff &amp; interpolation"]
     BI -- "ad-hoc weights" --&gt; GT["Good–Turing discounting"]
-    GT -- "ignores how many&lt;br/&gt;contexts a word appears in" --&gt; KN["Kneser–Ney smoothing&lt;br/&gt;(best n-gram method)"]
+    GT -- "noisy for large counts;&lt;br/&gt;discount ≈ constant anyway" --&gt; AD["Absolute discounting&lt;br/&gt;+ unigram"]
+    AD -- "unigram favours words that&lt;br/&gt;follow only one word (Angeles)" --&gt; KN["Kneser–Ney smoothing&lt;br/&gt;(best n-gram method)"]
     KN -- "no long-range context,&lt;br/&gt;no word similarity" --&gt; NN["Neural language models →"]</code></pre>
 <h2 id="1-a-language-model-is-a-probability-distribution">1. A language model is a probability distribution<a class="headerlink" href="#1-a-language-model-is-a-probability-distribution" title="Permanent link">&para;</a></h2>
 <p>A language model is a <strong>probability distribution over sequences of tokens</strong> <span class="arithmatex">\(w_1, w_2, \dots, w_n\)</span>. The tokens can be characters, words or subwords. By the <strong>chain rule</strong> of probability, any joint probability splits into next-token predictions:</p>
@@ -2757,80 +2859,390 @@ P(w_i \mid w_{i-1}) = \frac{\operatorname{count}(w_{i-1} w_i) + m\,P(w_i)}{\oper
 <p class="admonition-title">Why needed?</p>
 <p>Choose the discount from the data, not by hand. Words or n-grams seen <strong>once</strong> are our best guide to how much probability <strong>new</strong> ones deserve.</p>
 </div>
-<p>Let <span class="arithmatex">\(N_c\)</span> be the number of n-gram types seen exactly <span class="arithmatex">\(c\)</span> times, and <span class="arithmatex">\(N\)</span> the total count. Good–Turing re-estimates counts as</p>
+<p>Good–Turing needs one new quantity, the <strong>frequency of frequencies</strong>. Let <span class="arithmatex">\(N_c\)</span> be the number of n-gram types seen exactly <span class="arithmatex">\(c\)</span> times, and <span class="arithmatex">\(N\)</span> the total number of tokens (or n-gram tokens) counted.</p>
+<div class="admonition example">
+<p class="admonition-title">Frequency of frequencies on a toy corpus</p>
+<p>Corpus: <em>Rohan I am I am Rohan I like to play</em> (10 tokens).</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>I</th>
+<th>am</th>
+<th>Rohan</th>
+<th>like</th>
+<th>to</th>
+<th>play</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>count <span class="arithmatex">\(c\)</span></td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="arithmatex">\(N_1 = 3\)</span> (<em>like, to, play</em>), <span class="arithmatex">\(N_2 = 2\)</span> (<em>am, Rohan</em>), <span class="arithmatex">\(N_3 = 1\)</span> (<em>I</em>), and <span class="arithmatex">\(N = 3\cdot1 + 2\cdot2 + 1\cdot3 = 10\)</span>.</p>
+</div>
+<p>Good–Turing re-estimates every count from the next frequency class up, and gives the unseen the mass of the things seen once:</p>
 <div class="arithmatex">\[
 c^{*} = (c + 1)\,\frac{N_{c+1}}{N_c},
 \qquad
-P_{\text{GT}}(\text{unseen}) = \frac{N_1}{N}
+P_{\text{GT}}(\text{any unseen item}) = \frac{N_1}{N},
+\qquad
+P_{\text{GT}}(\text{an item seen } c \text{ times}) = \frac{c^{*}}{N}
 \]</div>
 <div class="admonition example">
-<p class="admonition-title">Fishing example</p>
-<p>You catch 10 carp, 3 perch, 2 whitefish, and 1 each of trout, salmon and eel: <span class="arithmatex">\(N = 18\)</span>, <span class="arithmatex">\(N_1 = 3\)</span>, <span class="arithmatex">\(N_2 = 1\)</span>.</p>
-<ul>
-<li>Probability the <strong>next fish is a new species:</strong> <span class="arithmatex">\(N_1/N = 3/18 = 0.17\)</span>.</li>
-<li>Trout was seen once, so its count is re-estimated as <span class="arithmatex">\(c^* = 2 \times N_2/N_1 = 2 \times 1/3 = 0.67\)</span>, giving <span class="arithmatex">\(P = 0.67/18 = 0.037\)</span> instead of <span class="arithmatex">\(1/18 = 0.056\)</span>. The mass taken from trout, salmon and eel goes to unseen species.</li>
-</ul>
+<p class="admonition-title">Bird-watching in Jim Corbett National Park</p>
+<p>You have logged 18 birds: 10 flamingos, 3 kingfishers, 2 Indian rollers, and 1 each of woodpecker, peacock and hornbill. So <span class="arithmatex">\(N = 18\)</span>, <span class="arithmatex">\(N_1 = 3\)</span>, <span class="arithmatex">\(N_2 = 1\)</span>, <span class="arithmatex">\(N_3 = 1\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>MLE</th>
+<th>Good–Turing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P(next bird is a <strong>new species</strong>, e.g. a purple heron)</td>
+<td>0 / 18 = <strong>0</strong></td>
+<td><span class="arithmatex">\(N_1/N\)</span> = 3 / 18 = <strong>0.167</strong></td>
+</tr>
+<tr>
+<td>P(next bird is a woodpecker), seen once</td>
+<td>1 / 18 = 0.056</td>
+<td><span class="arithmatex">\(c^* = 2 \times N_2/N_1 = 2 \times 1/3 = 0.667\)</span> → 0.667 / 18 = <strong>0.037</strong> (= 1/27)</td>
+</tr>
+</tbody>
+</table>
+<p>The woodpecker's probability <strong>drops</strong> from 1/18 to 1/27. That lost mass, summed over the three once-seen species, is exactly what pays for the new species.</p>
 </div>
-<p>Church &amp; Gale (1991) found that, on held-out data, n-grams seen <span class="arithmatex">\(c\)</span> times (for <span class="arithmatex">\(c \ge 2\)</span>) really occur about <strong><span class="arithmatex">\(c - 0.75\)</span></strong> times. This motivates the simpler <strong>absolute discounting</strong>: subtract a fixed <span class="arithmatex">\(d \approx 0.75\)</span> from every count.</p>
-<h3 id="54-kneserney-the-best-n-gram-smoothing">5.4 Kneser–Ney: the best n-gram smoothing<a class="headerlink" href="#54-kneserney-the-best-n-gram-smoothing" title="Permanent link">&para;</a></h3>
+<details class="note">
+<summary>Why does the total still sum to 1?</summary>
+<p>The items seen <span class="arithmatex">\(c\)</span> times together get <span class="arithmatex">\(N_c \cdot c^* / N = (c+1) N_{c+1} / N\)</span>. Summing over <span class="arithmatex">\(c \ge 0\)</span> (with <span class="arithmatex">\(N_0 c^*_0 = N_1\)</span> for the unseen):</p>
+<div class="arithmatex">\[
+\sum_{c \ge 0} \frac{(c+1) N_{c+1}}{N} = \frac{\sum_{c' \ge 1} c' N_{c'}}{N} = \frac{N}{N} = 1 .
+\]</div>
+<p>Each class hands its mass down to the class below it, and class 1 hands its mass to the unseen.</p>
+</details>
+<p><strong>Does it work on real text?</strong> We split text8 into a 5M-word training half and an equally large, unseen 5M-word half. For each count <span class="arithmatex">\(c\)</span>, we compare the Good–Turing estimate <span class="arithmatex">\(c^*\)</span> with the <strong>actual average count</strong> of those same bigrams in the new half:</p>
+<div class="admonition example">
+<p class="admonition-title">Good–Turing on text8 bigrams (V = 36,281, 1.39M distinct bigrams seen)</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(c\)</span> (training)</th>
+<th><span class="arithmatex">\(N_c\)</span></th>
+<th>GT <span class="arithmatex">\(c^* = (c+1)N_{c+1}/N_c\)</span></th>
+<th>Real average count in the new 5M words</th>
+<th>Real discount <span class="arithmatex">\(c -\)</span> real</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1,314,921,849</td>
+<td>0.00074</td>
+<td>0.00081</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>975,199</td>
+<td>2 × 176,654 / 975,199 = <strong>0.362</strong></td>
+<td><strong>0.332</strong></td>
+<td>0.67</td>
+</tr>
+<tr>
+<td>2</td>
+<td>176,654</td>
+<td>3 × 71,998 / 176,654 = <strong>1.223</strong></td>
+<td><strong>1.127</strong></td>
+<td>0.87</td>
+</tr>
+<tr>
+<td>3</td>
+<td>71,998</td>
+<td>2.173</td>
+<td>2.022</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td>4</td>
+<td>39,108</td>
+<td>3.128</td>
+<td>2.945</td>
+<td>1.06</td>
+</tr>
+<tr>
+<td>5</td>
+<td>24,466</td>
+<td>4.192</td>
+<td>3.893</td>
+<td>1.11</td>
+</tr>
+</tbody>
+</table>
+<p>Good–Turing also predicts that <span class="arithmatex">\(N_1 / N = 975{,}199 / 5{,}000{,}000 =\)</span> <strong>19.5%</strong> of the next bigrams will be new. The real share of unseen bigrams in the new half was <strong>21.3%</strong>: close, from a formula that never looked at the new text.</p>
+</div>
+<figure>
+  <img alt="Good–Turing discount vs the real discount on text8" src="../img/good-turing.svg" width="600" />
+<br />
+<figcaption>How much smaller a bigram's count is in new text than in training. Good–Turing (blue) tracks the real discount (orange) but underestimates it a little. Both are roughly a constant 0.7–1.2 for every c ≥ 2, not a fraction of c. That near-constant gap is the idea behind absolute discounting. (Church &amp; Gale's 0.75 came from 22M words of AP news; our smaller, sparser corpus needs a slightly larger discount.)</figcaption>
+</figure>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>For large <span class="arithmatex">\(c\)</span>, <span class="arithmatex">\(N_{c+1}\)</span> is often <strong>0</strong> (no n-gram was seen exactly 4,312 times), so <span class="arithmatex">\(c^*\)</span> collapses. In practice the <span class="arithmatex">\(N_c\)</span> curve must first be smoothed (Gale &amp; Sampson's "Simple Good–Turing") and GT is applied only to small <span class="arithmatex">\(c\)</span>. Since the discount is roughly constant anyway, a simpler method suggests itself.</p>
+</div>
+<h3 id="54-absolute-discounting-subtract-a-constant">5.4 Absolute discounting: subtract a constant<a class="headerlink" href="#54-absolute-discounting-subtract-a-constant" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
-<p>When we back off to the unigram, raw frequency is the wrong guide. <em>york</em> is frequent, but almost always after <em>new</em>. It is a bad guess after an unseen context like <em>"I bought new reading ___"</em>. <em>glasses</em> is rarer but follows many different words.</p>
+<p>The table above says new text sees each seen bigram about <span class="arithmatex">\(d\)</span> times less often than training did, whatever its count. So subtract one fixed <span class="arithmatex">\(d\)</span> from every non-zero count and give the freed mass to a lower-order model.</p>
 </div>
+<p><strong>Interpolated absolute discounting</strong> (bigram):</p>
+<div class="arithmatex">\[
+P_{\text{AD}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_i) - d,\ 0\big)}{\operatorname{count}(w_{i-1})} + \lambda(w_{i-1})\, P(w_i)
+\]</div>
+<p>where <span class="arithmatex">\(P(w_i) = \operatorname{count}(w_i)/N\)</span> is the ordinary <strong>unigram</strong> probability, <span class="arithmatex">\(d \approx 0.75\)</span>, and <span class="arithmatex">\(\lambda(w_{i-1})\)</span> is the mass removed by discounting (defined in §5.5). On text8 this gives perplexity <strong>417</strong>, better than linear interpolation (449).</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback: the unigram is the wrong fallback</p>
+<p><em>"My breakfast is incomplete without a cup of ___"</em>. Suppose <em>of coffee</em> had never been seen, so the model falls back to <span class="arithmatex">\(P(w)\)</span>. On text8, <em>angeles</em> (234 times) is <strong>more frequent</strong> than <em>coffee</em> (204 times), so the unigram prefers it. But <em>angeles</em> <strong>only ever follows <em>los</em></strong>: all 234 times. It is useless as a guess after any other word.</p>
+</div>
+<h3 id="55-kneserney-the-best-n-gram-smoothing">5.5 Kneser–Ney: the best n-gram smoothing<a class="headerlink" href="#55-kneserney-the-best-n-gram-smoothing" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>When we back off to the unigram, we are by definition in a <strong>new context</strong>. The right question is not "how frequent is <span class="arithmatex">\(w\)</span>?" but "<strong>how many different words has <span class="arithmatex">\(w\)</span> followed?</strong>" A word that completes many different bigrams is a good guess for a new one.</p>
+</div>
+<p>This is the <strong>continuation probability</strong>: the share of all distinct bigram types that <span class="arithmatex">\(w\)</span> completes.</p>
+<div class="arithmatex">\[
+P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rvert}{\lvert\{(u, x) : \operatorname{count}(u\, x) &gt; 0\}\rvert}
+= \frac{\text{number of distinct words before } w}{\text{number of distinct bigram types}}
+\]</div>
 <div class="admonition example">
-<p class="admonition-title">Continuation counts on text8</p>
+<p class="admonition-title">Continuation counts on text8 (1,389,112 distinct bigram types)</p>
 <table>
 <thead>
 <tr>
 <th>Word</th>
 <th>Frequency</th>
-<th>Number of <strong>different</strong> words before it</th>
+<th>Distinct words before it</th>
+<th><span class="arithmatex">\(P(w)\)</span> unigram</th>
+<th><span class="arithmatex">\(P_{\text{cont}}(w)\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>angeles</td>
+<td>234</td>
+<td><strong>1</strong> (<em>los</em>)</td>
+<td>4.7 × 10⁻⁵</td>
+<td>1 / 1,389,112 = <strong>7.2 × 10⁻⁷</strong></td>
+</tr>
+<tr>
+<td>coffee</td>
+<td>204</td>
+<td><strong>105</strong> (<em>of, the, and, …</em>)</td>
+<td>4.1 × 10⁻⁵</td>
+<td>105 / 1,389,112 = <strong>7.6 × 10⁻⁵</strong></td>
+</tr>
+<tr>
 <td>york</td>
 <td>1,338</td>
-<td><strong>27</strong> (mostly <em>new</em>)</td>
+<td><strong>27</strong> (1,259 of them <em>new</em>)</td>
+<td>2.7 × 10⁻⁴</td>
+<td>1.9 × 10⁻⁵</td>
 </tr>
 <tr>
 <td>glasses</td>
 <td>50</td>
 <td><strong>34</strong></td>
+<td>1.0 × 10⁻⁵</td>
+<td>2.4 × 10⁻⁵</td>
 </tr>
 </tbody>
 </table>
-<p>Kneser–Ney ranks <em>glasses</em> above <em>york</em> as a continuation of a new context, even though <em>york</em> is 27× more frequent.</p>
+<p>The unigram ranks <em>angeles</em> above <em>coffee</em>. The continuation probability ranks <em>coffee</em> <strong>105× higher</strong>. In the same way, <em>glasses</em> beats <em>york</em> even though <em>york</em> is 27× more frequent.</p>
 </div>
-<p><strong>Interpolated Kneser–Ney</strong> (bigram) combines absolute discounting with a <strong>continuation probability</strong>:</p>
+<p><strong>Interpolated Kneser–Ney</strong> (bigram) is absolute discounting with <span class="arithmatex">\(P_{\text{cont}}\)</span> in place of the unigram:</p>
 <div class="arithmatex">\[
 P_{\text{KN}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_i) - d,\ 0\big)}{\operatorname{count}(w_{i-1})} + \lambda(w_{i-1})\, P_{\text{cont}}(w_i)
 \]</div>
 <div class="arithmatex">\[
-P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rvert}{\lvert\{(u, x) : \operatorname{count}(u\, x) &gt; 0\}\rvert},
-\qquad
 \lambda(w_{i-1}) = \frac{d}{\operatorname{count}(w_{i-1})}\,\lvert\{w : \operatorname{count}(w_{i-1}\, w) &gt; 0\}\rvert
 \]</div>
-<p><span class="arithmatex">\(\lambda\)</span> hands out exactly the mass removed by discounting, so each row still sums to 1. On text8, KN bigram perplexity is <strong>396</strong>, the best of all our models. Even the interpolated trigram scored 439.</p>
+<details class="note">
+<summary>Where λ comes from: each row must still sum to 1</summary>
+<p>Think of the bigram table row for <span class="arithmatex">\(w_{i-1}\)</span>. Discounting removes <span class="arithmatex">\(d\)</span> from <strong>every non-zero cell</strong> of that row. If the row has <span class="arithmatex">\(T(w_{i-1}) = \lvert\{w : \operatorname{count}(w_{i-1} w) &gt; 0\}\rvert\)</span> non-zero cells, the total removed is <span class="arithmatex">\(d \cdot T(w_{i-1})\)</span> counts out of <span class="arithmatex">\(\operatorname{count}(w_{i-1})\)</span>. As a probability that is</p>
+<div class="arithmatex">\[
+\lambda(w_{i-1}) = \frac{d \cdot T(w_{i-1})}{\operatorname{count}(w_{i-1})}.
+\]</div>
+<p>Since <span class="arithmatex">\(P_{\text{cont}}\)</span> sums to 1 over the vocabulary, the row total is <span class="arithmatex">\(\big(1 - \lambda\big) + \lambda \cdot 1 = 1\)</span>. (Strictly, a cell with count below <span class="arithmatex">\(d\)</span> loses only its count, not <span class="arithmatex">\(d\)</span>. With <span class="arithmatex">\(d &lt; 1\)</span> and integer counts this never happens.)</p>
+<p><em>Example (text8):</em> after <em>cup</em>, <span class="arithmatex">\(\operatorname{count}(\text{cup}) = 279\)</span> is shared among <span class="arithmatex">\(T = 121\)</span> distinct next words, so <span class="arithmatex">\(\lambda(\text{cup}) = 0.75 \times 121 / 279 = 0.33\)</span>. A third of the probability after <em>cup</em> is reserved for the continuation distribution, because <em>cup</em> is followed by so many different words.</p>
+</details>
+<p>On text8, KN bigram perplexity is <strong>396</strong>, the best of all our models. Even the interpolated trigram scored 439. The discount matters, but not much:</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(d\)</span></th>
+<th>0.5</th>
+<th>0.75</th>
+<th>0.9</th>
+<th>1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KN bigram perplexity (text8)</td>
+<td>416.5</td>
+<td>395.7</td>
+<td><strong>394.9</strong></td>
+<td>416.0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Modified Kneser–Ney</strong> (Chen &amp; Goodman, 1998) uses three discounts, <span class="arithmatex">\(d_1, d_2, d_{3+}\)</span>, for counts 1, 2 and ≥ 3, matching the rising curve in the Good–Turing figure. It was the standard in speech and translation systems (SRILM, KenLM) until neural LMs took over.</p>
 <h2 id="6-evaluating-a-language-model-perplexity">6. Evaluating a language model: perplexity<a class="headerlink" href="#6-evaluating-a-language-model-perplexity" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Extrinsic evaluation:</strong> plug the LM into a task (speech recognition, translation) and measure that task. Accurate but slow.</li>
-<li><strong>Intrinsic evaluation:</strong> measure how well the LM predicts <strong>unseen test text</strong>. A better model assigns <strong>higher probability</strong> to real text.</li>
-</ul>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>You built a trigram model with Kneser–Ney and a friend built a 5-gram model with add-k. Whose is better? We need a score.</p>
+</div>
+<p>There are two ways to evaluate a language model:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Extrinsic</strong> (task-based)</th>
+<th><strong>Intrinsic</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How</td>
+<td>Plug LM <span class="arithmatex">\(L_1\)</span>, then <span class="arithmatex">\(L_2\)</span>, into a real task (machine translation scored by BLEU, speech recognition scored by word error rate) and compare the task scores</td>
+<td>Measure how much probability each LM gives to <strong>held-out test text</strong> it never saw</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>measures what we actually care about</td>
+<td>fast, cheap, task-independent</td>
+</tr>
+<tr>
+<td>Problems</td>
+<td>① a weak task model can hide the difference between <span class="arithmatex">\(L_1\)</span> and <span class="arithmatex">\(L_2\)</span> · ② <strong>which</strong> task? (results on translation may not carry over to spelling correction, so one ends up testing 10–12 tasks) · ③ slow: training and testing a neural MT system can take days per LM</td>
+<td>a better perplexity does not always mean a better task score</td>
+</tr>
+</tbody>
+</table>
+<p>The intrinsic score is <strong>perplexity</strong>. The intuition is Shannon's game again. After <em>"I always order pizza with cheese and ___"</em> only a handful of words are plausible (mushrooms, corn, olives…). After <em>"I wrote a ___"</em> there are thousands. A good model should feel like it is choosing among <strong>few</strong> options, because it gives the right word <strong>high</strong> probability.</p>
 <p><strong>Perplexity</strong> is the inverse probability of the test set, normalized by its length <span class="arithmatex">\(N\)</span>:</p>
 <div class="arithmatex">\[
 \operatorname{PP}(W) = P(w_1 w_2 \dots w_N)^{-1/N} = \sqrt[N]{\prod_{i=1}^{N} \frac{1}{P(w_i \mid w_{i-n+1:i-1})}}
 \]</div>
+<p>For a bigram model the product is <span class="arithmatex">\(P(w_1 \mid \langle s\rangle)\,P(w_2 \mid w_1) \cdots P(w_N \mid w_{N-1})\)</span>. The <span class="arithmatex">\(N\)</span>-th root makes it a <strong>geometric mean</strong> of the inverse probabilities, so longer test sets don't automatically get lower scores.</p>
 <p><strong>Lower is better.</strong> Perplexity is the <strong>effective number of equally likely choices</strong> at each step, a weighted <strong>branching factor</strong>: Shannon's guessing game turned into a number.</p>
 <div class="admonition example">
 <p class="admonition-title">Intuition: digits</p>
 <p>If every token is one of 10 digits, each with probability 1/10, then <span class="arithmatex">\(\operatorname{PP} = \big((1/10)^N\big)^{-1/N} = 10\)</span>. The model is "choosing among 10 options" at every step.</p>
 </div>
-<p><strong>Perplexity is exponentiated cross-entropy.</strong> With <span class="arithmatex">\(H(W) = -\frac{1}{N}\log_2 P(w_1 \dots w_N)\)</span> bits per token:</p>
+<h3 id="why-this-formula-perplexity-is-entropy-in-disguise">Why this formula? Perplexity is entropy in disguise<a class="headerlink" href="#why-this-formula-perplexity-is-entropy-in-disguise" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>The <span class="arithmatex">\(-1/N\)</span> power looks arbitrary. It isn't: perplexity is <span class="arithmatex">\(2^{\text{cross-entropy}}\)</span>, so it inherits a clear meaning from information theory.</p>
+</div>
+<p>The argument takes five steps:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Quantity</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Entropy</strong> of one random variable <span class="arithmatex">\(X\)</span></td>
+<td><span class="arithmatex">\(H(X) = -\sum_x p(x)\log_2 p(x)\)</span>: expected bits to encode one outcome</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Entropy of <strong>sequences</strong> of length <span class="arithmatex">\(n\)</span> in language <span class="arithmatex">\(L\)</span></td>
+<td><span class="arithmatex">\(H(w_{1:n}) = -\sum_{w_{1:n} \in L} p(w_{1:n})\log_2 p(w_{1:n})\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Entropy rate</strong> (per-word entropy), for all lengths</td>
+<td><span class="arithmatex">\(H(L) = \lim_{n\to\infty} \frac{1}{n} H(w_{1:n})\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Shannon–McMillan–Breiman</strong>: if the language is a <em>stationary, ergodic</em> process, one very long sample is enough</td>
+<td><span class="arithmatex">\(H(L) = \lim_{n\to\infty} -\frac{1}{n}\log_2 p(w_1 \dots w_n)\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Cross-entropy</strong> of our model <span class="arithmatex">\(m\)</span> against the true language <span class="arithmatex">\(p\)</span> (which nobody knows)</td>
+<td><span class="arithmatex">\(H(p, m) = \lim_{n\to\infty} -\frac{1}{n}\log_2 m(w_1 \dots w_n)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Step 4 is what makes evaluation possible: instead of summing over <strong>every possible sentence</strong> of the language, we average the log-probability over <strong>one long test text</strong>. Step 5 replaces the unknown true <span class="arithmatex">\(p\)</span> with our model <span class="arithmatex">\(m\)</span>. Dropping the limit for a finite test set of <span class="arithmatex">\(N\)</span> words:</p>
 <div class="arithmatex">\[
-\operatorname{PP}(W) = 2^{H(W)}
+H(W) = -\frac{1}{N}\log_2 m(w_1 \dots w_N)
+\qquad\Longrightarrow\qquad
+2^{H(W)} = m(w_1 \dots w_N)^{-1/N} = \operatorname{PP}(W)
 \]</div>
-<p>So the uniform 27-character model from Shannon's game has <span class="arithmatex">\(H = 4.75\)</span> bits and <span class="arithmatex">\(\operatorname{PP} = 27\)</span>. Every bit of entropy you remove <strong>halves</strong> the perplexity.</p>
+<p>So <strong>perplexity = 2^(cross-entropy)</strong>. Entropy counts the bits needed per word; <span class="arithmatex">\(2^{\text{bits}}\)</span> counts the <strong>choices</strong> those bits can tell apart (3 bits → 8 words). Saying "the model is choosing among 396 words" is easier to read than "8.63 bits per word", which is why perplexity is reported.</p>
+<details class="note">
+<summary>Proof: the true entropy is a lower bound on cross-entropy, <span class="arithmatex">\(H(p) \le H(p, m)\)</span></summary>
+<p>Write <span class="arithmatex">\(p_i\)</span> for the true probabilities and <span class="arithmatex">\(m_i\)</span> for the model's. Multiply and divide by <span class="arithmatex">\(m_i\)</span> inside the log:</p>
+<div class="arithmatex">\[
+H(p) = -\sum_i p_i \log p_i = -\sum_i p_i \log m_i \;-\; \sum_i p_i \log \frac{p_i}{m_i} = H(p, m) - D_{\text{KL}}(p \,\Vert\, m)
+\]</div>
+<p>The KL divergence is never negative (Gibbs' inequality, from <span class="arithmatex">\(\log x \le x - 1\)</span>), so <span class="arithmatex">\(H(p) \le H(p, m)\)</span>, with equality only when <span class="arithmatex">\(m = p\)</span>.</p>
+<p><strong>Meaning:</strong> no model can beat the true entropy of the language. Lowering perplexity means shrinking <span class="arithmatex">\(D_{\text{KL}}(p \,\Vert\, m)\)</span>: moving the model closer to the language. This is also why neural LMs are trained by <strong>minimizing cross-entropy</strong>: it is the same objective.</p>
+</details>
+<div class="admonition example">
+<p class="admonition-title">Our text8 models in bits</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Perplexity</th>
+<th>Cross-entropy <span class="arithmatex">\(\log_2 \operatorname{PP}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uniform over V = 36,281 words</td>
+<td>36,281</td>
+<td>15.15 bits</td>
+</tr>
+<tr>
+<td>Interpolated bigram</td>
+<td>449</td>
+<td>8.81 bits</td>
+</tr>
+<tr>
+<td>Absolute discounting</td>
+<td>417</td>
+<td>8.70 bits</td>
+</tr>
+<tr>
+<td>Kneser–Ney bigram</td>
+<td>396</td>
+<td><strong>8.63 bits</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Each bit removed halves the perplexity. The step from no model at all (15.15 bits) to Kneser–Ney saves 6.5 bits per word. The uniform 27-character model from Shannon's game has <span class="arithmatex">\(\log_2 27 = 4.75\)</span> bits and <span class="arithmatex">\(\operatorname{PP} = 27\)</span>.</p>
+</div>
 <figure>
   <img alt="Test perplexity of our models" src="../img/ngram-perplexity.svg" width="600" />
 <br />
@@ -2847,6 +3259,9 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
 <li><strong>No long-range context.</strong> <em>"The <strong>project</strong>, which he had been working on for months, was finally <strong>approved</strong>."</em> A 3- or 4-gram model sees only <em>"months, was finally"</em> and can't link <em>approved</em> to <em>project</em>.</li>
 <li><strong>No notion of similarity.</strong> Seeing <em>enjoyed the movie</em> says nothing about <em>enjoyed the film</em>: <em>movie</em> and <em>film</em> are unrelated table entries.</li>
 <li><strong>Sparsity and size.</strong> Tables grow with <span class="arithmatex">\(V^{n}\)</span>. Even 5M words leave 99.9% of bigrams unseen.</li>
+<li><strong>Fixed window.</strong> <span class="arithmatex">\(n\)</span> must be chosen in advance. Too small loses context; too large makes almost every n-gram unseen.</li>
+<li><strong>Unknown words.</strong> <code>&lt;unk&gt;</code> lumps every rare or new word together, and new words (<em>LOL</em>, new names, new terms) keep arriving.</li>
+<li><strong>Cost.</strong> Counting and storing trigrams over a trillion-word corpus needs huge tables, even with pruning and compression.</li>
 </ol>
 </div>
 <div class="admonition success">
@@ -2896,12 +3311,23 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">prev</span><span class="p">)</span>
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>        <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="n">train</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"i want to eat chinese food"</span><span class="p">,</span> <span class="s2">"i want to eat"</span><span class="p">,</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>                             <span class="s2">"i want chinese food"</span><span class="p">,</span> <span class="s2">"i like chinese food"</span><span class="p">]]</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="n">lm</span> <span class="o">=</span> <span class="n">BigramLM</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="nb">print</span><span class="p">(</span><span class="n">lm</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="s2">"chinese"</span><span class="p">,</span> <span class="s2">"food"</span><span class="p">),</span> <span class="n">lm</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">"food"</span><span class="p">))</span>    <span class="c1"># seen vs unseen bigram</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="nb">print</span><span class="p">(</span><span class="n">lm</span><span class="o">.</span><span class="n">perplexity</span><span class="p">([[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"want"</span><span class="p">,</span> <span class="s2">"chinese"</span><span class="p">,</span> <span class="s2">"food"</span><span class="p">]]))</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="nb">print</span><span class="p">(</span><span class="n">lm</span><span class="o">.</span><span class="n">generate</span><span class="p">())</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="k">def</span><span class="w"> </span><span class="nf">good_turing</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">    </span><span class="sd">"""Good-Turing adjusted counts c* = (c+1) N_{c+1} / N_c and P(unseen) = N_1 / N."""</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">Nc</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">());</span> <span class="n">N</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">adj</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="p">(</span><span class="n">c</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">Nc</span><span class="p">[</span><span class="n">c</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">Nc</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="k">return</span> <span class="n">adj</span><span class="p">,</span> <span class="n">Nc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">N</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">birds</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">({</span><span class="s2">"flamingo"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"kingfisher"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"roller"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>                 <span class="s2">"woodpecker"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"peacock"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"hornbill"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="n">adj</span><span class="p">,</span> <span class="n">p_new</span> <span class="o">=</span> <span class="n">good_turing</span><span class="p">(</span><span class="n">birds</span><span class="p">)</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">p_new</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">adj</span><span class="p">[</span><span class="s2">"woodpecker"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>     <span class="c1"># 0.167 0.037</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="n">train</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"i want to eat chinese food"</span><span class="p">,</span> <span class="s2">"i want to eat"</span><span class="p">,</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>                             <span class="s2">"i want chinese food"</span><span class="p">,</span> <span class="s2">"i like chinese food"</span><span class="p">]]</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="n">lm</span> <span class="o">=</span> <span class="n">BigramLM</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="nb">print</span><span class="p">(</span><span class="n">lm</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="s2">"chinese"</span><span class="p">,</span> <span class="s2">"food"</span><span class="p">),</span> <span class="n">lm</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">"food"</span><span class="p">))</span>    <span class="c1"># seen vs unseen bigram</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="nb">print</span><span class="p">(</span><span class="n">lm</span><span class="o">.</span><span class="n">perplexity</span><span class="p">([[</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"want"</span><span class="p">,</span> <span class="s2">"chinese"</span><span class="p">,</span> <span class="s2">"food"</span><span class="p">]]))</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="nb">print</span><span class="p">(</span><span class="n">lm</span><span class="o">.</span><span class="n">generate</span><span class="p">())</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2984,8 +3410,10 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
 <p>A higher <span class="arithmatex">\(n\)</span> captures more grammar and context, but the number of possible n-grams grows as <span class="arithmatex">\(V^n\)</span>. On text8, 21% of test bigrams, 61% of trigrams and 94% of 5-grams were never seen in 5M training words. Without smoothing, these all get probability 0.</p>
 </details>
 <details class="question">
-<summary>Q5. Good–Turing: from 10 carp, 3 perch, 2 whitefish and 1 each of trout, salmon and eel, estimate P(next fish is a new species) and the revised P(trout).</summary>
-<p><span class="arithmatex">\(N = 18\)</span>, <span class="arithmatex">\(N_1 = 3\)</span>, <span class="arithmatex">\(N_2 = 1\)</span>. <span class="arithmatex">\(P(\text{new}) = N_1/N = 0.17\)</span>. <span class="arithmatex">\(c^*_{\text{trout}} = 2 \times N_2/N_1 = 0.67\)</span>, so <span class="arithmatex">\(P(\text{trout}) = 0.67/18 = 0.037\)</span>.</p>
+<summary>Q5. Good–Turing: you have seen 10 flamingos, 3 kingfishers, 2 Indian rollers and 1 each of woodpecker, peacock and hornbill. Estimate P(next bird is a new species) and the revised P(woodpecker) and P(Indian roller).</summary>
+<p><span class="arithmatex">\(N = 18\)</span>, <span class="arithmatex">\(N_1 = 3\)</span>, <span class="arithmatex">\(N_2 = 1\)</span>, <span class="arithmatex">\(N_3 = 1\)</span>. <span class="arithmatex">\(P(\text{new}) = N_1/N = 3/18 = 0.167\)</span>.</p>
+<p>Woodpecker (<span class="arithmatex">\(c = 1\)</span>): <span class="arithmatex">\(c^* = 2 \times N_2/N_1 = 2/3 = 0.667\)</span>, so <span class="arithmatex">\(P = 0.667/18 = 0.037\)</span> (MLE 0.056).</p>
+<p>Indian roller (<span class="arithmatex">\(c = 2\)</span>): <span class="arithmatex">\(c^* = 3 \times N_3/N_2 = 3 \times 1/1 = 3\)</span>, so <span class="arithmatex">\(P = 3/18 = 0.167\)</span>, <strong>higher</strong> than the MLE 2/18. With so few observations the <span class="arithmatex">\(N_c\)</span> are noisy, which is exactly why Simple Good–Turing smooths the <span class="arithmatex">\(N_c\)</span> curve first.</p>
 </details>
 <details class="question">
 <summary>Q6. Why does Kneser–Ney use the continuation probability instead of the unigram probability?</summary>
@@ -2999,13 +3427,32 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
 <summary>Q8. Why can't a 4-gram model predict 'approved' in 'The project which he had been working on for months was finally approved'?</summary>
 <p>It conditions only on the last three words (<em>months was finally</em>), which don't mention <em>project</em>. The dependency spans about 10 words, far beyond the window, and a 10-gram would almost never be seen in training. RNNs, LSTMs and Transformers address such <strong>long-range dependencies</strong>.</p>
 </details>
+<details class="question">
+<summary>Q9. In a bigram model with d = 0.75, count(cup) = 279 and cup is followed by 121 distinct words. count(cup of) = 9. Compute λ(cup) and the first (discounted) term of P_KN(of | cup).</summary>
+<p><span class="arithmatex">\(\lambda(\text{cup}) = \frac{0.75 \times 121}{279} = 0.325\)</span>.
+First term: <span class="arithmatex">\(\frac{\max(9 - 0.75, 0)}{279} = \frac{8.25}{279} = 0.0296\)</span>.
+Then <span class="arithmatex">\(P_{\text{KN}}(\text{of}\mid\text{cup}) = 0.0296 + 0.325 \times P_{\text{cont}}(\text{of})\)</span>. <em>of</em> follows a huge number of distinct words, so its continuation probability is large and adds noticeably.</p>
+</details>
+<details class="question">
+<summary>Q10. Show that perplexity equals 2 to the power of the per-word cross-entropy, and prove that no model can have lower cross-entropy than the true entropy of the language.</summary>
+<p>With <span class="arithmatex">\(H(W) = -\frac{1}{N}\log_2 m(w_{1:N})\)</span>: <span class="arithmatex">\(2^{H(W)} = 2^{\log_2 m(w_{1:N})^{-1/N}} = m(w_{1:N})^{-1/N} = \operatorname{PP}(W)\)</span>.</p>
+<p>Lower bound: <span class="arithmatex">\(H(p) = H(p, m) - D_{\text{KL}}(p\Vert m)\)</span> and <span class="arithmatex">\(D_{\text{KL}} \ge 0\)</span>, so <span class="arithmatex">\(H(p) \le H(p,m)\)</span>, with equality iff <span class="arithmatex">\(m = p\)</span>. Example: a model with PP = 396 uses <span class="arithmatex">\(\log_2 396 = 8.63\)</span> bits per word; the true entropy of English text is lower, and the gap is the KL divergence.</p>
+</details>
 <h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
 <p><a class="video-card" href="https://www.youtube.com/watch?v=GIX79DnzwOk">
   <img src="https://img.youtube.com/vi/GIX79DnzwOk/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
   <span class="video-card__body">
-    <span class="video-card__title">LLMs | Introduction to Language Models | Lec 3.1</span>
+    <span class="video-card__title">LLMs | Statistical Language Modeling | Lec 3.1</span>
     <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
-    <span class="video-card__text">Shannon's guessing game, applications, the chain rule and Markov assumption, bigram tables and their zeros, &lt;unk&gt;, add-k smoothing, backoff and interpolation. This post follows the same order and continues with Good–Turing, Kneser–Ney and perplexity.</span>
+    <span class="video-card__text">Shannon's guessing game, applications, the chain rule and Markov assumption, bigram tables and their zeros, &lt;unk&gt;, add-k smoothing, backoff and interpolation. Sections 1–5.2 of this post follow the same order.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=0BCs3L4a9pY">
+  <img src="https://img.youtube.com/vi/0BCs3L4a9pY/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Advanced Smoothing and Evaluation | Lec 3.2</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">Good–Turing with frequency of frequencies, absolute discounting, Kneser–Ney's continuation probability, extrinsic vs intrinsic evaluation, and the derivation linking perplexity to entropy and cross-entropy. Sections 5.3–7 follow it, with every number re-computed on text8.</span>
   </span>
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
@@ -3016,8 +3463,9 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
 <li>Kneser &amp; Ney (1995). <em>Improved backing-off for M-gram language modeling.</em> ICASSP.</li>
 <li>Church &amp; Gale (1991). <em>A comparison of the enhanced Good-Turing and deleted estimation methods for estimating probabilities of English bigrams.</em> Computer Speech &amp; Language 5.</li>
 <li>Gale &amp; Sampson (1995). <em>Good-Turing frequency estimation without tears.</em> Journal of Quantitative Linguistics 2(3).</li>
-<li>LCS2 (IIT Delhi). <em>Large Language Models</em> course slides. <a href="https://lcs2-iitd.github.io/ELL881-AIL821-2401/">https://lcs2-iitd.github.io/ELL881-AIL821-2401/</a></li>
+<li>LCS2 (IIT Delhi). <em>Large Language Models</em> course, lectures 3.1–3.2 and slides. <a href="https://lcs2-iitd.github.io/ELL881-AIL821-2401/">https://lcs2-iitd.github.io/ELL881-AIL821-2401/</a></li>
 <li>NLTK <code>nltk.lm</code> documentation. <a href="https://www.nltk.org/api/nltk.lm.html">https://www.nltk.org/api/nltk.lm.html</a></li>
+<li>Cover &amp; Thomas. <em>Elements of Information Theory</em> (2nd ed.). Ch. 2 (entropy, KL divergence, Gibbs' inequality) and the asymptotic equipartition property / Shannon–McMillan–Breiman theorem for ergodic sources.</li>
 </ol>
   </div>
 
@@ -3062,13 +3510,13 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
         
         
           
-          <a href="../../embeddings/sparse-vectors/" class="md-footer__link md-footer__link--next" aria-label="Next: Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI &amp; LSA">
+          <a href="../../embeddings/thesaurus-wordnet/" class="md-footer__link md-footer__link--next" aria-label="Next: Thesaurus-based Meaning: WordNet &amp; Word Similarity">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+                Thesaurus-based Meaning: WordNet & Word Similarity
               </div>
             </div>
             <div class="md-footer__button md-icon">
