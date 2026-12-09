@@ -2573,7 +2573,7 @@ P(\text{begun} \mid \text{the monsoon season has}) = \frac{\operatorname{count}(
 P(w_1, \dots, w_n) \approx \prod_{i=1}^{n} P(w_i \mid w_{i-n+1:i-1})
 \]</div>
 <p>A bigram model is a <strong>Markov chain</strong> whose states are words:</p>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     S(("&amp;lt;s&amp;gt;")) -- "0.25" --&gt; I(("i"))
     I -- "0.33" --&gt; W(("want"))
     W -- "0.66" --&gt; T(("to"))
@@ -2796,7 +2796,7 @@ P(\langle s\rangle \text{ i want english food } \langle/s\rangle)
 </div>
 <h2 id="4-unknown-words-the-unk-token">4. Unknown words: the <code>&lt;unk&gt;</code> token<a class="headerlink" href="#4-unknown-words-the-unk-token" title="Permanent link">&para;</a></h2>
 <p>Zeros for unseen <strong>pairs</strong> are one problem. <strong>Out-of-vocabulary (OOV)</strong> words, such as <em>LOL</em> or a new name, are worse: they have no row or column at all.</p>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Training corpus"] --&gt; B["Count word frequencies"]
     B --&gt; C{"count ≥ threshold?&lt;br/&gt;(e.g. 5)"}
     C -- "yes" --&gt; L["Lexicon:&lt;br/&gt;keep the word"]

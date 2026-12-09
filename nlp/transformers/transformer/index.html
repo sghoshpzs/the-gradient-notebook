@@ -2506,7 +2506,7 @@
 </tbody>
 </table>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Self-attention&lt;br/&gt;+ multi-head + PE"] -- "linear mixing only" --&gt; B["+ position-wise FFN"]
     B -- "deep stacks don't train" --&gt; C["+ residual connections&lt;br/&gt;+ layer norm"]
     C -- "decoder would see future words" --&gt; D["+ masked self-attention"]

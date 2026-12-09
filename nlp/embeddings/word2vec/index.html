@@ -2829,7 +2829,7 @@ P_{\text{drop}}(w) = 1 - \sqrt{\frac{t}{f(w)}}, \qquad t \approx 10^{-5}
 </table>
 <p>The gensim tab in <a href="#code">Code</a> below is the exact script used. On a 2-core laptop it trains in about 3 minutes.</p>
 <p><strong>The usual workflow</strong> (the same for any corpus: Wikipedia, a TV-show script, the <em>Game of Thrones</em> books):</p>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Read text files"] --&gt; B["Split into sentences&lt;br/&gt;nltk.sent_tokenize"] --&gt; C["Clean &amp; tokenize&lt;br/&gt;gensim simple_preprocess"] --&gt; D["Word2Vec(...)&lt;br/&gt;build_vocab()"] --&gt; E["train(epochs)"] --&gt; F["Explore: most_similar,&lt;br/&gt;doesnt_match, similarity,&lt;br/&gt;PCA plot"]</code></pre>
 <div class="admonition tip">
 <p class="admonition-title">How to get better embeddings</p>

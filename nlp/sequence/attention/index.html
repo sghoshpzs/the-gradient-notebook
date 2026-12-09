@@ -2208,7 +2208,7 @@
 </table>
 <p>CampusX's example: <em>"Turn off the lights"</em> → <em>"laait band karo"</em>. To write <em>laait</em> (lights) the decoder needs only <em>lights</em>; to write <em>band karo</em> (switch off) it needs <em>turn off</em>. A human translator does exactly this: their <strong>attention</strong> moves across the source sentence as they write.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Encoder–decoder&lt;br/&gt;Sutskever 2014"] -- "one fixed context vector: fails on long sentences" --&gt; B["Additive attention&lt;br/&gt;Bahdanau 2014"]
     B -- "extra network per score; uses the previous state" --&gt; C["Multiplicative attention&lt;br/&gt;Luong 2015"]
     C -- "keys = values = RNN states: still sequential" --&gt; D["Self-attention&lt;br/&gt;Q, K, V from one sequence"]
@@ -2253,7 +2253,7 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 <div class="arithmatex">\[
 \mathbf{s}_i = \operatorname{RNN}\big(\mathbf{s}_{i-1},\ [\,\mathbf{y}_{i-1};\ \mathbf{c}_i\,]\big), \qquad P(y_i\mid\cdot) = \operatorname{softmax}\big(g(\mathbf{s}_i, \mathbf{c}_i, \mathbf{y}_{i-1})\big).
 \]</div>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     S["s&lt;sub&gt;i-1&lt;/sub&gt;&lt;br/&gt;previous decoder state"] --&gt; A["alignment network&lt;br/&gt;e&lt;sub&gt;ij&lt;/sub&gt; = vᵀ tanh(W s + U h&lt;sub&gt;j&lt;/sub&gt;)"]
     H["h&lt;sub&gt;1&lt;/sub&gt; … h&lt;sub&gt;n&lt;/sub&gt;&lt;br/&gt;encoder annotations"] --&gt; A
     A --&gt; SM["softmax over j&lt;br/&gt;α&lt;sub&gt;i1&lt;/sub&gt; … α&lt;sub&gt;in&lt;/sub&gt;"]
@@ -2332,7 +2332,7 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 <div class="arithmatex">\[
 \tilde{\mathbf{h}}_i = \tanh\!\big(W_c[\mathbf{c}_i;\mathbf{s}_i]\big), \qquad P(y_i\mid\cdot) = \operatorname{softmax}(W_s\tilde{\mathbf{h}}_i).
 \]</div>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     Y["y&lt;sub&gt;i-1&lt;/sub&gt;"] --&gt; R["decoder RNN"]
     S["s&lt;sub&gt;i-1&lt;/sub&gt;"] --&gt; R
     R --&gt; SI["s&lt;sub&gt;i&lt;/sub&gt; (current state)"]

@@ -2447,7 +2447,7 @@
 </ol>
 <p>A tagger emits one label per input word as it reads. A translator cannot: it must <strong>read the whole sentence first</strong>, because word order differs between languages and the first output word may depend on the last input word.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["RNN / LSTM&lt;br/&gt;one output per input step"] -- "input and output lengths differ" --&gt; B["Encoder–decoder&lt;br/&gt;Sutskever 2014, Cho 2014"]
     B -- "training on its own mistakes is slow" --&gt; C["Teacher forcing"]
     C -- "greedy decoding can't undo a bad word" --&gt; D["Beam search"]
@@ -2464,7 +2464,7 @@
 <li>The <strong>decoder</strong> starts from the context vector as its initial state. At each step it takes the previous output word, updates its state, and a softmax layer over the target vocabulary picks the next word. It stops when it emits <code>&lt;end&gt;</code>.</li>
 </ul>
 <figure>
-  <img alt="Encoder-decoder unrolled on &quot;think about it&quot; → &quot;soch lo&quot;" src="../img/encoder-decoder.svg" width="760" />
+  <img alt="Encoder-decoder unrolled on &quot;think about it&quot; → &quot;soch lo&quot;" src="../img/encoder-decoder.svg" width="720" />
 <br />
 <figcaption>The encoder compresses "think about it" into the context vector; the decoder, starting from it, generates "soch lo &lt;end&gt;". At inference each output is fed back as the next input (dashed).</figcaption>
 </figure>

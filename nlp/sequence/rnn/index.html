@@ -1350,6 +1350,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#inside-the-box-it-is-still-a-neural-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inside the box: it is still a neural network
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#counting-the-weights" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2216,6 +2227,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#inside-the-box-it-is-still-a-neural-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inside the box: it is still a neural network
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#counting-the-weights" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2507,7 +2529,7 @@
     <h1 class="post-title">Neural Language Models: Fixed-Window, RNNs & BPTT</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 25 min</span>
+        <span>Estimated reading time: 29 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2555,6 +2577,8 @@
                     <li><a href="#data-goes-in-one-time-step-at-a-time">Data goes in one time step at a time</a></li>
                   
                     <li><a href="#the-architecture">The architecture</a></li>
+                  
+                    <li><a href="#inside-the-box-it-is-still-a-neural-network">Inside the box: it is still a neural network</a></li>
                   
                     <li><a href="#counting-the-weights">Counting the weights</a></li>
                   
@@ -2703,7 +2727,7 @@
 </div>
 <p>Word embeddings already solve the similarity problem: similar words have similar vectors. A neural LM feeds those vectors into a network that outputs the next-word distribution.</p>
 <h2 id="how-neural-language-models-evolved">How neural language models evolved<a class="headerlink" href="#how-neural-language-models-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["n-gram LM&lt;br/&gt;(counting)"] -- "sparse; no notion of similar words" --&gt; B["Fixed-window neural LM&lt;br/&gt;Bengio 2003"]
     B -- "window is fixed; W grows with it; no weight sharing across positions" --&gt; C["RNN LM&lt;br/&gt;Mikolov 2010"]
     C -- "vanishing gradients: forgets long-range context" --&gt; D["LSTM / GRU"]
@@ -2892,6 +2916,18 @@ W = \begin{bmatrix} 4 &amp; 3 &amp; 1 &amp; 5 \\ 7 &amp; 4 &amp; 3 &amp; 2 \\ 1 
 <br />
 <figcaption>An RNN language model reading <i>the students opened their</i>. At every step it predicts the next word and pays a cross-entropy loss J<sub>t</sub>. All copies share W<sub>e</sub>, W<sub>h</sub> and U: this is weight sharing.</figcaption>
 </figure>
+<h3 id="inside-the-box-it-is-still-a-neural-network">Inside the box: it is still a neural network<a class="headerlink" href="#inside-the-box-it-is-still-a-neural-network" title="Permanent link">&para;</a></h3>
+<p>The box labelled "RNN cell" hides an ordinary <strong>layer of neurons</strong>. The <em>tanh</em> and the <em>softmax</em> in the equation are not the network: they are the <strong>activation functions</strong> of two layers of neurons, exactly as in an ANN.</p>
+<figure>
+  <img alt="RNN drawn neuron by neuron" src="../img/rnn-neurons.svg" width="720" />
+<br />
+<figcaption>(a) The same RNN drawn as neurons: 3 input neurons, a hidden layer of 2 tanh neurons and 1 sigmoid output neuron. Orange lines are W<sub>e</sub>, green lines are W<sub>out</sub>, and the blue lines (W<sub>h</sub>) are the only new part: they feed the hidden layer's own values from the previous step back in. (b) Unrolled over <i>cat mat rat</i>, with the hidden values computed in the forward-pass example below.</figcaption>
+</figure>
+<p>Each hidden neuron <span class="arithmatex">\(j\)</span> does what any neuron does, a weighted sum followed by an activation. The only difference from an ANN is the second sum, over the hidden layer's own previous outputs:</p>
+<div class="arithmatex">\[
+h_{t,j} = \tanh\Big(\underbrace{\textstyle\sum_i W_e[j,i]\,x_{t,i}}_{\text{from the input (orange)}} \;+\; \underbrace{\textstyle\sum_k W_h[j,k]\,h_{t-1,k}}_{\text{from its own past (blue)}} \;+\; b_j\Big)
+\]</div>
+<p>Stacking all hidden neurons gives the vector form <span class="arithmatex">\(\mathbf{h}_t = \tanh(W_e\mathbf{x}_t + W_h\mathbf{h}_{t-1} + \mathbf{b})\)</span>. The output layer is a normal dense layer on top of <span class="arithmatex">\(\mathbf{h}_t\)</span>: one sigmoid neuron for a yes/no label, or <span class="arithmatex">\(|V|\)</span> neurons with a softmax for a language model.</p>
 <h3 id="counting-the-weights">Counting the weights<a class="headerlink" href="#counting-the-weights" title="Permanent link">&para;</a></h3>
 <p>The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:</p>
 <table>
@@ -2933,7 +2969,7 @@ W = \begin{bmatrix} 4 &amp; 3 &amp; 1 &amp; 5 \\ 7 &amp; 4 &amp; 3 &amp; 2 \\ 1 
 <p>Keras' <code>model.summary()</code> prints exactly 31. None of these shapes contains the <strong>sentence length</strong>: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.</p>
 <details class="example">
 <summary>A forward pass with real numbers</summary>
-<p>Vocabulary <em>cat, mat, rat</em> (one-hot, 3-d), 2 hidden units, review <em>cat mat rat</em> with label 1 (positive). Row-vector convention as in the CampusX lecture: <span class="arithmatex">\(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\)</span>, <span class="arithmatex">\(\hat y = \sigma(\mathbf{o}_3 W_{out})\)</span>.</p>
+<p>This is the network drawn neuron by neuron in the figure above. Vocabulary <em>cat, mat, rat</em> (one-hot, 3-d), 2 hidden units, review <em>cat mat rat</em> with label 1 (positive). Row-vector convention as in the CampusX lecture: <span class="arithmatex">\(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\)</span>, <span class="arithmatex">\(\hat y = \sigma(\mathbf{o}_3 W_{out})\)</span>.</p>
 <div class="arithmatex">\[
 W_{in} = \begin{bmatrix} 0.5 &amp; -0.3 \\ 0.2 &amp; 0.4 \\ -0.1 &amp; 0.6 \end{bmatrix} \begin{matrix} \leftarrow \textit{cat} \\ \leftarrow \textit{mat} \\ \leftarrow \textit{rat} \end{matrix}
 \qquad
@@ -3024,100 +3060,249 @@ W_{out} = \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix}
 <h2 id="4-types-of-rnn">4. Types of RNN<a class="headerlink" href="#4-types-of-rnn" title="Permanent link">&para;</a></h2>
 <p>The same recurrent cell can be wired in different ways, depending on which steps take an input and which give an output:</p>
 <figure>
-  <img alt="Types of RNN" src="../img/rnn-types.svg" width="780" />
+  <img alt="Types of RNN" src="../img/rnn-types.svg" width="720" />
 <br />
-<figcaption>The four input/output patterns. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
+<figcaption>The input/output patterns and where each is used. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
 </figure>
+<p>The diagram already names the use cases. What changes between the types is <strong>where the loss is computed</strong> and how you ask Keras for it:</p>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Input → output</th>
-<th>Examples</th>
+<th>Outputs used</th>
+<th>In Keras</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Many-to-one</strong></td>
-<td>sequence → one value</td>
-<td>sentiment analysis, star-rating prediction</td>
+<td>Many-to-one</td>
+<td>only <span class="arithmatex">\(\hat{\mathbf{y}}_T\)</span></td>
+<td><code>SimpleRNN(..., return_sequences=False)</code> (the default)</td>
 </tr>
 <tr>
-<td><strong>One-to-many</strong></td>
-<td>one input → sequence</td>
-<td>image captioning (<em>a man is playing cricket</em>), music generation</td>
+<td>Many-to-many, same length</td>
+<td>every <span class="arithmatex">\(\hat{\mathbf{y}}_t\)</span></td>
+<td><code>return_sequences=True</code>, also needed to stack RNN layers</td>
 </tr>
 <tr>
-<td><strong>Many-to-many, same length</strong></td>
-<td>one output per input</td>
-<td>POS tagging, named entity recognition, <strong>language modelling</strong></td>
-</tr>
-<tr>
-<td><strong>Many-to-many, encoder–decoder</strong></td>
-<td>sequence → sequence of another length</td>
-<td>machine translation</td>
-</tr>
-<tr>
-<td>One-to-one</td>
-<td>one input → one output</td>
-<td>image classification (not really an RNN)</td>
+<td>One-to-many, encoder–decoder</td>
+<td>every step of a second, generating RNN</td>
+<td>two RNNs: see <a href="../seq2seq/">seq2seq</a></td>
 </tr>
 </tbody>
 </table>
-<p>Translation reads the <strong>whole</strong> sentence before writing, because word order and grammar differ between languages and a word-by-word translation would lose meaning. The reading half is the <strong>encoder</strong> and the writing half is the <strong>decoder</strong>; this becomes the <strong>seq2seq</strong> model later in this path.</p>
-<div class="admonition note">
-<p class="admonition-title">In Keras: <code>return_sequences</code></p>
-<p><code>SimpleRNN(32, return_sequences=False)</code> returns only the last <span class="arithmatex">\(\mathbf{h}_T\)</span> (many-to-one). With <code>return_sequences=True</code> it returns <span class="arithmatex">\(\mathbf{h}_t\)</span> for every step (many-to-many), which you need for tagging, NER or a language model, and for stacking RNN layers.</p>
-</div>
+<p>Translation must read the <strong>whole</strong> sentence before writing, because word order differs between languages. The reading half is the <strong>encoder</strong> and the writing half the <strong>decoder</strong>: the <strong>seq2seq</strong> model later in this path.</p>
 <h2 id="5-training-an-rnn-language-model">5. Training an RNN language model<a class="headerlink" href="#5-training-an-rnn-language-model" title="Permanent link">&para;</a></h2>
 <h3 id="loss-cross-entropy-at-every-step">Loss: cross-entropy at every step<a class="headerlink" href="#loss-cross-entropy-at-every-step" title="Permanent link">&para;</a></h3>
-<p>A language model is a <strong>many-to-many</strong> RNN: at each step it predicts the next word. The target <span class="arithmatex">\(\mathbf{y}_t\)</span> is one-hot, so the cross-entropy keeps only the probability given to the correct word:</p>
-<div class="arithmatex">\[
-J_t(\theta) = -\sum_{w \in V} y_{t,w} \log \hat y_{t,w} = -\log \hat y_t[x_{t+1}],
-\qquad
-J(\theta) = \frac{1}{T}\sum_{t=1}^{T} J_t(\theta)
-\]</div>
-<p>For example, if the model gives the true next word <em>students</em> probability 0.15, then <span class="arithmatex">\(J_t = -\log 0.15 = 1.90\)</span>. The <a href="../../language-models/ngram-language-models/">perplexity</a> is just <span class="arithmatex">\(e^{J}\)</span> on test data.</p>
-<h3 id="teacher-forcing">Teacher forcing<a class="headerlink" href="#teacher-forcing" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
-<p>At step <span class="arithmatex">\(t\)</span> the model needs an input word. Should it be the model's own (possibly wrong) prediction from step <span class="arithmatex">\(t-1\)</span>, or the true word?</p>
+<p>Gradient descent needs <strong>one number</strong> that says how good the weights are. For a language model that number should be high when the model gives the real training text a high probability. The cross-entropy loss <span class="arithmatex">\(J(\theta)\)</span> is exactly that number, turned upside down so it can be minimized.</p>
 </div>
-<p>The lecture's example, with the true text <em>the students opened their</em>:</p>
+<p>Here <span class="arithmatex">\(\theta\)</span> stands for <strong>all</strong> the weights (<span class="arithmatex">\(W_e, W_h, U, \mathbf{b}, \mathbf{c}\)</span>), the training text is the word sequence <span class="arithmatex">\(x_1, x_2, \dots, x_{T+1}\)</span>, and <span class="arithmatex">\(\hat{\mathbf{y}}_t[w]\)</span> is the probability the model gives word <span class="arithmatex">\(w\)</span> at step <span class="arithmatex">\(t\)</span>. The derivation takes five steps.</p>
+<p><strong>Step 1: the probability of the text.</strong> The chain rule of probability splits the text into one next-word prediction per position:</p>
+<div class="arithmatex">\[
+P(x_1, \dots, x_{T+1}) = P(x_1)\prod_{t=1}^{T} P(x_{t+1} \mid x_1, \dots, x_t)
+\]</div>
+<p>This is exactly what the RNN computes. After reading <span class="arithmatex">\(x_1 \dots x_t\)</span>, the hidden state <span class="arithmatex">\(\mathbf{h}_t\)</span> summarizes the prefix, and <span class="arithmatex">\(\hat{\mathbf{y}}_t = \operatorname{softmax}(U\mathbf{h}_t + \mathbf{c})\)</span> is the model's estimate of <span class="arithmatex">\(P(\cdot \mid x_1, \dots, x_t)\)</span>. So the probability the model gives the training text (starting from its first word) is the <strong>likelihood</strong></p>
+<div class="arithmatex">\[
+L(\theta) = \prod_{t=1}^{T} \hat{\mathbf{y}}_t[x_{t+1}]
+\]</div>
+<p><strong>Step 2: maximum likelihood.</strong> Good weights make the real text likely, so we look for <span class="arithmatex">\(\theta^\ast = \arg\max_\theta L(\theta)\)</span>.</p>
+<p><strong>Step 3: take the log.</strong> <span class="arithmatex">\(\log\)</span> is increasing, so it doesn't move the maximum, and it turns the product into a sum:</p>
+<div class="arithmatex">\[
+\log L(\theta) = \sum_{t=1}^{T} \log \hat{\mathbf{y}}_t[x_{t+1}]
+\]</div>
+<p>There are two practical reasons. A sum has one gradient term per step, which is what BPTT adds up. And a product of hundreds of thousands of probabilities <strong>underflows</strong>: at our final PTB perplexity of 140 the average word gets probability <span class="arithmatex">\(1/140\)</span>, and <span class="arithmatex">\(140^{-930{,}000} \approx 10^{-1{,}995{,}899}\)</span>, far below the smallest number a computer can store (about <span class="arithmatex">\(10^{-308}\)</span> in 64-bit floats).</p>
+<p><strong>Step 4: negate and average.</strong> Optimizers minimize, so flip the sign. Dividing by <span class="arithmatex">\(T\)</span> makes it a loss <strong>per word</strong>, so its size (and a good learning rate) doesn't depend on how long the text or the training chunk is:</p>
+<div class="arithmatex">\[
+\boxed{\;J(\theta) = -\frac{1}{T}\log L(\theta) = \frac{1}{T}\sum_{t=1}^{T} J_t(\theta), \qquad J_t(\theta) = -\log \hat{\mathbf{y}}_t[x_{t+1}]\;}
+\]</div>
+<p><strong>Step 5: why it is called cross-entropy.</strong> The cross-entropy between a true distribution <span class="arithmatex">\(p\)</span> and a model distribution <span class="arithmatex">\(q\)</span> is <span class="arithmatex">\(H(p, q) = -\sum_w p(w)\log q(w)\)</span>. At step <span class="arithmatex">\(t\)</span> the "true distribution" of the next word is the one-hot vector <span class="arithmatex">\(\mathbf{y}_t\)</span>: 1 at <span class="arithmatex">\(x_{t+1}\)</span> and 0 everywhere else. Every term with <span class="arithmatex">\(y_{t,w} = 0\)</span> vanishes:</p>
+<div class="arithmatex">\[
+H(\mathbf{y}_t, \hat{\mathbf{y}}_t) = -\sum_{w \in V} y_{t,w}\log \hat y_{t,w} = -1 \cdot \log \hat{\mathbf{y}}_t[x_{t+1}] = J_t(\theta)
+\]</div>
+<p>So the <strong>average negative log-likelihood</strong> and the <strong>average cross-entropy</strong> are the same number. Two names, one loss.</p>
+<p><strong>Link to perplexity.</strong> <a href="../../language-models/ngram-language-models/">Perplexity</a> is <span class="arithmatex">\(L^{-1/T}\)</span>, so</p>
+<div class="arithmatex">\[
+PP = L(\theta)^{-1/T} = \exp\!\Big(-\tfrac{1}{T}\log L(\theta)\Big) = e^{J(\theta)}
+\]</div>
+<p>Minimizing the cross-entropy <strong>is</strong> minimizing perplexity. The PTB perplexities in this post are <span class="arithmatex">\(e^{J}\)</span> on the test set.</p>
+<div class="admonition example">
+<p class="admonition-title">Worked example: the loss of a real model, before and after training</p>
+<p>The from-scratch model in the <a href="#code">Code</a> section (vocabulary <span class="arithmatex">\(|V| = 9\)</span>, 16 hidden units) scores <em>the students opened their books</em>, once untrained and once after 10 epochs. <span class="arithmatex">\(\hat y\)</span> is the probability given to the target:</p>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Teacher forcing: input</th>
-<th>Model predicts</th>
-<th>Free running: input</th>
-<th>Model predicts</th>
+<th><span class="arithmatex">\(t\)</span></th>
+<th>Input → target</th>
+<th><span class="arithmatex">\(\hat y\)</span>, untrained</th>
+<th><span class="arithmatex">\(J_t\)</span></th>
+<th><span class="arithmatex">\(\hat y\)</span>, 10 epochs</th>
+<th><span class="arithmatex">\(J_t\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td><em>the</em></td>
-<td><em>teachers</em> ✗</td>
-<td><em>the</em></td>
-<td><em>teachers</em></td>
+<td><em>the</em> → <em>students</em></td>
+<td>0.111</td>
+<td>2.203</td>
+<td>0.290</td>
+<td>1.239</td>
 </tr>
 <tr>
 <td>2</td>
-<td><strong><em>students</em></strong> (true word)</td>
-<td><em>opened</em> ✓</td>
-<td><strong><em>teachers</em></strong> (its own guess)</td>
-<td><em>closed</em></td>
+<td><em>students</em> → <em>opened</em></td>
+<td>0.107</td>
+<td>2.234</td>
+<td>0.283</td>
+<td>1.262</td>
 </tr>
 <tr>
 <td>3</td>
-<td><strong><em>opened</em></strong> (true word)</td>
-<td><em>their</em> ✓</td>
-<td><strong><em>closed</em></strong> (its own guess)</td>
-<td>…</td>
+<td><em>opened</em> → <em>their</em></td>
+<td>0.112</td>
+<td>2.193</td>
+<td>0.412</td>
+<td>0.886</td>
+</tr>
+<tr>
+<td>4</td>
+<td><em>their</em> → <em>books</em></td>
+<td>0.117</td>
+<td>2.148</td>
+<td>0.749</td>
+<td>0.288</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Sum</strong></td>
+<td></td>
+<td>8.778</td>
+<td></td>
+<td>3.675</td>
+</tr>
+<tr>
+<td></td>
+<td><span class="arithmatex">\(J = \text{sum}/4\)</span></td>
+<td></td>
+<td><strong>2.194</strong></td>
+<td></td>
+<td><strong>0.919</strong></td>
+</tr>
+<tr>
+<td></td>
+<td><span class="arithmatex">\(PP = e^{J}\)</span></td>
+<td></td>
+<td>8.97</td>
+<td></td>
+<td>2.51</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li>The untrained model is close to uniform (<span class="arithmatex">\(1/9 = 0.111\)</span>), so <span class="arithmatex">\(J \approx \ln 9 = 2.197\)</span> and <span class="arithmatex">\(PP \approx 9 = |V|\)</span>. This is a useful sanity check: <strong>an untrained LM should start at a loss near <span class="arithmatex">\(\ln |V|\)</span></strong>. On PTB that is <span class="arithmatex">\(\ln 10{,}000 = 9.21\)</span>.</li>
+<li>After 10 epochs <em>books</em> after <em>their</em> is easy (0.749). At step 2 the model still prefers <em>closed</em> (0.401) to <em>opened</em> (0.283): in this corpus both follow <em>students</em>, so it can't know yet.</li>
+</ul>
+</div>
+<details class="note">
+<summary>The gradient of <span class="arithmatex">\(J_t\)</span>: why the code says <code>p - y</code></summary>
+<p>Write the softmax input (the <strong>logits</strong>) as <span class="arithmatex">\(\mathbf{z} = U\mathbf{h}_t + \mathbf{c}\)</span>, so <span class="arithmatex">\(\hat y_k = e^{z_k} / \sum_j e^{z_j}\)</span>. With target word <span class="arithmatex">\(w^\ast = x_{t+1}\)</span>:</p>
+<div class="arithmatex">\[
+J_t = -\log \frac{e^{z_{w^\ast}}}{\sum_j e^{z_j}} = -z_{w^\ast} + \log \sum_j e^{z_j}
+\]</div>
+<p>Differentiate with respect to one logit <span class="arithmatex">\(z_k\)</span>:</p>
+<div class="arithmatex">\[
+\frac{\partial J_t}{\partial z_k} = -[k = w^\ast] + \frac{e^{z_k}}{\sum_j e^{z_j}} = \hat y_k - y_k
+\qquad\Longrightarrow\qquad
+\frac{\partial J_t}{\partial \mathbf{z}} = \hat{\mathbf{y}}_t - \mathbf{y}_t
+\]</div>
+<p>The true word's logit is pushed <strong>up</strong> by <span class="arithmatex">\(1 - \hat y_{w^\ast}\)</span>, and every other logit is pushed <strong>down</strong> by its own probability. For step 1 of the trained model above:</p>
+<table>
+<thead>
+<tr>
+<th>Word <span class="arithmatex">\(w\)</span></th>
+<th><span class="arithmatex">\(\hat y_{1,w}\)</span></th>
+<th><span class="arithmatex">\(y_{1,w}\)</span></th>
+<th><span class="arithmatex">\(\hat y_{1,w} - y_{1,w}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>.</em></td>
+<td>0.019</td>
+<td>0</td>
+<td>0.019</td>
+</tr>
+<tr>
+<td><em>books</em></td>
+<td>0.040</td>
+<td>0</td>
+<td>0.040</td>
+</tr>
+<tr>
+<td><em>closed</em></td>
+<td>0.043</td>
+<td>0</td>
+<td>0.043</td>
+</tr>
+<tr>
+<td><em>door</em></td>
+<td>0.207</td>
+<td>0</td>
+<td>0.207</td>
+</tr>
+<tr>
+<td><em>opened</em></td>
+<td>0.056</td>
+<td>0</td>
+<td>0.056</td>
+</tr>
+<tr>
+<td><strong><em>students</em></strong> (target)</td>
+<td><strong>0.290</strong></td>
+<td><strong>1</strong></td>
+<td><strong>−0.710</strong></td>
+</tr>
+<tr>
+<td><em>teacher</em></td>
+<td>0.205</td>
+<td>0</td>
+<td>0.205</td>
+</tr>
+<tr>
+<td><em>the</em></td>
+<td>0.091</td>
+<td>0</td>
+<td>0.091</td>
+</tr>
+<tr>
+<td><em>their</em></td>
+<td>0.050</td>
+<td>0</td>
+<td>0.050</td>
+</tr>
+<tr>
+<td><strong>Sum</strong></td>
+<td>1.001 (exactly 1 before rounding)</td>
+<td>1</td>
+<td>0.001 (exactly 0)</td>
+</tr>
+</tbody>
+</table>
+<p>The biggest push-downs go to <em>door</em> and <em>teacher</em>, the wrong words the model believed most. This is the line <code>dy = ps[t].copy(); dy[tgt[t]] -= 1</code> in the from-scratch code. From <span class="arithmatex">\(\partial J_t / \partial \mathbf{z}\)</span> the chain rule gives <span class="arithmatex">\(\partial J_t / \partial U = (\hat{\mathbf{y}}_t - \mathbf{y}_t)\,\mathbf{h}_t^\top\)</span>, and the error flows back into <span class="arithmatex">\(\mathbf{h}_t\)</span> as <span class="arithmatex">\(U^\top(\hat{\mathbf{y}}_t - \mathbf{y}_t)\)</span>, which is where BPTT (section 6) starts. The <span class="arithmatex">\(1/T\)</span> in <span class="arithmatex">\(J\)</span> simply scales every gradient by <span class="arithmatex">\(1/T\)</span>.</p>
+</details>
+<h3 id="teacher-forcing">Teacher forcing<a class="headerlink" href="#teacher-forcing" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>At step <span class="arithmatex">\(t\)</span> the model needs an input word. Should it be the model's own (possibly wrong) prediction from step <span class="arithmatex">\(t-1\)</span>, or the true word?</p>
+</div>
+<p>The lecture's example, with the true text <em>the students opened their</em>. The model's first guess is wrong (<em>teachers</em>):</p>
+<figure>
+  <img alt="Teacher forcing vs free running" src="../img/teacher-forcing-flow.svg" width="720" />
+<br />
+<figcaption>Top: with teacher forcing every input comes from the training text, so the wrong guess <i>teachers</i> is charged in the loss but step 2 still reads <i>students</i>. Bottom: in free running each prediction becomes the next input (red dashed arrows), so one wrong word changes everything after it.</figcaption>
+</figure>
 <ul>
 <li><strong>Teacher forcing:</strong> feed the <strong>ground-truth</strong> previous word, whatever the model predicted. One early mistake can't derail the rest of the sequence, and all steps can be computed in one pass. This is how LMs are trained.</li>
 <li><strong>Free running:</strong> feed the model's <strong>own</strong> output back in. This is the only option at generation time, when there is no ground truth.</li>

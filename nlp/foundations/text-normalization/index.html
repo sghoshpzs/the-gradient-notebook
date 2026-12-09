@@ -2514,13 +2514,18 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 <p>Punctuation, clitics, numbers and abbreviations need <strong>consistent</strong> handling, or counts are split across meaningless variants.</p>
 </div>
 <p>A cascade of regular expressions. <strong>Special patterns are tried first</strong>, then generic words:</p>
-<pre class="mermaid"><code>flowchart LR
-    I["input"] --&gt; U{"URL / e-mail?"} -- no --&gt; A{"Abbrev.&lt;br/&gt;U.S.A.?"} -- no --&gt; N{"Number / money&lt;br/&gt;$1,234.50?"} -- no --&gt; C{"Clitic&lt;br/&gt;n't 's 're?"} -- no --&gt; W{"word / hyphenated&lt;br/&gt;state-of-the-art"} -- no --&gt; P["punctuation"]
-    U -- yes --&gt; T(("token"))
-    A -- yes --&gt; T
-    N -- yes --&gt; T
-    C -- yes --&gt; T
-    W -- yes --&gt; T</code></pre>
+<pre class="mermaid"><code>flowchart TD
+    I["input"] --&gt; U["URL / e-mail?"]
+    U -- yes --&gt; T1(["one token"])
+    U -- no --&gt; A["Abbreviation? U.S.A."]
+    A -- yes --&gt; T2(["one token"])
+    A -- no --&gt; N["Number / money? $1,234.50"]
+    N -- yes --&gt; T3(["one token"])
+    N -- no --&gt; C["Clitic? n't 's 're"]
+    C -- yes --&gt; T4(["split off as a token"])
+    C -- no --&gt; W["Word or hyphenated word?&lt;br/&gt;state-of-the-art"]
+    W -- yes --&gt; T5(["one token"])
+    W -- no --&gt; P(["punctuation token"])</code></pre>
 <p>PTB conventions: <em>doesn't</em> → <em>does n't</em>, <em>they're</em> → <em>they 're</em>, and punctuation becomes separate tokens. Patterns that compile to a DFA run in <span class="arithmatex">\(O(n)\)</span> time.</p>
 <div class="admonition example">
 <p class="admonition-title">Where rule-based tokenizers still trip (NLTK's Penn Treebank <code>word_tokenize</code>)</p>
@@ -2587,8 +2592,42 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 <p class="admonition-title">What came next</p>
 <p>Treat segmentation as <strong>sequence labelling</strong>. Tag each character <strong>B</strong>egin / <strong>I</strong>nside / <strong>E</strong>nd / <strong>S</strong>ingle, and train a CRF or BiLSTM on segmented text. Alternatively, choose the segmentation that maximises <span class="arithmatex">\(\prod_i P(w_i)\)</span> under a unigram LM, using Viterbi search.</p>
 </div>
-<pre class="mermaid"><code>flowchart LR
-    c1["我&lt;br/&gt;S"] --&gt; c2["喜&lt;br/&gt;B"] --&gt; c3["欢&lt;br/&gt;E"] --&gt; c4["自&lt;br/&gt;B"] --&gt; c5["然&lt;br/&gt;E"] --&gt; c6["语&lt;br/&gt;B"] --&gt; c7["言&lt;br/&gt;E"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Character</th>
+<th style="text-align: center;">我</th>
+<th style="text-align: center;">喜</th>
+<th style="text-align: center;">欢</th>
+<th style="text-align: center;">自</th>
+<th style="text-align: center;">然</th>
+<th style="text-align: center;">语</th>
+<th style="text-align: center;">言</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tag</strong></td>
+<td style="text-align: center;">S</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">E</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">E</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">E</td>
+</tr>
+<tr>
+<td><strong>Word</strong></td>
+<td style="text-align: center;">我</td>
+<td style="text-align: center;">喜欢</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">自然</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">语言</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
 <p>Both decisions are made <strong>globally</strong>, so a long wrong word can't win just by being long.</p>
 <p>The same problem appears in English wherever spaces are missing: <strong>hashtags</strong>, URLs and domain names. A unigram-LM segmenter is a few lines of dynamic programming:</p>
 <div class="arithmatex">\[
@@ -2643,7 +2682,7 @@ r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \appro
 </div>
 <h3 id="15-sentence-segmentation">1.5 Sentence segmentation<a class="headerlink" href="#15-sentence-segmentation" title="Permanent link">&para;</a></h3>
 <p>The period is ambiguous: end of sentence, <em>Dr.</em>, <em>3.14</em> or <em>…</em>. Systems evolved from rules to classifiers:</p>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     P["'.' found"] --&gt; AB{"previous word a&lt;br/&gt;known abbreviation?"}
     AB -- yes --&gt; NO["not a boundary"]
     AB -- no --&gt; CAP{"next word&lt;br/&gt;capitalized?"}

@@ -2466,7 +2466,7 @@
 </blockquote>
 <p>Remove them and every position can be computed <strong>at the same time</strong>. What remains is attention of a sequence over <strong>itself</strong>: self-attention.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Word2Vec / GloVe&lt;br/&gt;one static vector per word"] -- "same vector for 'bank' in every sentence" --&gt; B["RNN encoder + attention&lt;br/&gt;Bahdanau 2014"]
     B -- "still sequential: slow, no large-scale pre-training" --&gt; C["Self-attention&lt;br/&gt;no recurrence, all words in parallel"]
     C -- "no learnable parameters: general, not task-specific" --&gt; D["Q, K, V projections&lt;br/&gt;W_Q, W_K, W_V"]
@@ -2685,7 +2685,7 @@ Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \operatorname{Attention}(Q,K
 </table>
 <p>The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. LCS2 adds two details: the same <span class="arithmatex">\(W_Q, W_K, W_V\)</span> are <strong>shared across positions</strong> (as an RNN's weights are shared across time), but each <strong>layer</strong> of a stack has its <strong>own</strong> matrices.</p>
 <figure>
-  <img alt="Query, key and value computation" src="../img/qkv-pipeline.svg" width="720" />
+  <img alt="Query, key and value computation" src="../img/qkv-pipeline.svg" width="600" />
 <br />
 <figcaption>From static embeddings to contextual vectors. The three projections are the only learnable part; the scaled dot product and the softmax have no parameters.</figcaption>
 </figure>

@@ -2566,12 +2566,12 @@
 <p>Same setup as the <a href="../rnn/">RNN post</a>: word-level language models on <strong>Penn Treebank</strong> (930k training words, <span class="arithmatex">\(V = 10{,}000\)</span>), 128-d embeddings, 256 hidden units, dropout 0.3, Adam, truncated BPTT over 35 words, trained on 4 CPU cores. Only the recurrent cell changes. The tagging experiments use the 3,914-sentence Penn Treebank sample that ships with NLTK.</p>
 </div>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Vanilla RNN&lt;br/&gt;(Elman 1990)"] --&gt;|"gradient vanishes:&lt;br/&gt;forgets after a few words"| B["LSTM&lt;br/&gt;(1997)"]
     B --&gt;|"cell can't reset itself"| C["LSTM + forget gate&lt;br/&gt;(Gers 2000)"]
     C --&gt;|"4 weight blocks; simpler?"| D["GRU&lt;br/&gt;(Cho 2014)"]
-    A --&gt;|"needs the words to the right"| E["Bidirectional RNN&lt;br/&gt;(Schuster &amp; Paliwal 1997)"]
-    A --&gt;|"one layer = one level of features"| F["Deep / stacked RNN"]
+    A --&gt;|"needs the words&lt;br/&gt;to the right"| E["Bidirectional RNN&lt;br/&gt;(Schuster &amp; Paliwal 1997)"]
+    A --&gt;|"one layer =&lt;br/&gt;one level of features"| F["Deep / stacked RNN"]
     C --&gt; G["Seq2Seq + attention"]
     D --&gt; G
     G --&gt;|"still sequential, slow to train"| H["Transformer (2017)"]</code></pre>

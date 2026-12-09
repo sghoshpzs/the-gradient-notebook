@@ -2966,13 +2966,39 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 <p>To compare <strong>words</strong>, use a smaller context than a document: the words <strong>within ± k positions</strong>. Synonyms rarely share a document, but they share neighbours.</p>
 </div>
 <p><span class="arithmatex">\(C \in \mathbb{R}^{\lvert V\rvert \times \lvert V\rvert}\)</span>, where <span class="arithmatex">\(C_{w,c}\)</span> is the number of times context word <span class="arithmatex">\(c\)</span> appears within the window of <span class="arithmatex">\(w\)</span>.</p>
-<pre class="mermaid"><code>flowchart LR
-    A["she"] --- B["&lt;span style='color:#1f1f1f'&gt;drove&lt;/span&gt;"] --- T(("&lt;span style='color:#1f1f1f'&gt;the&lt;/span&gt;")) --- C["&lt;span style='color:#fff'&gt;car&lt;/span&gt;"] --- D["&lt;span style='color:#1f1f1f'&gt;to&lt;/span&gt;"] --- E["&lt;span style='color:#1f1f1f'&gt;the&lt;/span&gt;"]
-    style C fill:#3c5ac8,color:#fff
-    style B fill:#dfe6fb,color:#1f1f1f
-    style T fill:#dfe6fb,color:#1f1f1f
-    style D fill:#dfe6fb,color:#1f1f1f
-    style E fill:#dfe6fb,color:#1f1f1f</code></pre>
+<table>
+<thead>
+<tr>
+<th>Position</th>
+<th style="text-align: center;">−3</th>
+<th style="text-align: center;">−2</th>
+<th style="text-align: center;">−1</th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">+1</th>
+<th style="text-align: center;">+2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word</td>
+<td style="text-align: center;">she</td>
+<td style="text-align: center;"><em>drove</em></td>
+<td style="text-align: center;"><em>the</em></td>
+<td style="text-align: center;"><strong>car</strong></td>
+<td style="text-align: center;"><em>to</em></td>
+<td style="text-align: center;"><em>the</em></td>
+</tr>
+<tr>
+<td>Role</td>
+<td style="text-align: center;">outside</td>
+<td style="text-align: center;">context</td>
+<td style="text-align: center;">context</td>
+<td style="text-align: center;"><strong>target</strong></td>
+<td style="text-align: center;">context</td>
+<td style="text-align: center;">context</td>
+</tr>
+</tbody>
+</table>
 <p><em>Window ±2 around <strong>car</strong> in d3: the contexts are drove, the, to, the.</em></p>
 <div class="admonition example">
 <p class="admonition-title">Example: rows of <span class="arithmatex">\(C\)</span> (window ±2)</p>

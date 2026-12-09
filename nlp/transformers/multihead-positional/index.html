@@ -2459,7 +2459,7 @@
 </tbody>
 </table>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     A["Self-attention&lt;br/&gt;one head"] -- "one perspective per sentence" --&gt; B["Multi-head attention&lt;br/&gt;h heads + W_O"]
     B -- "still a bag of words" --&gt; C["Integer / normalised positions"]
     C -- "unbounded, or different per sentence length" --&gt; D["Sinusoidal PE&lt;br/&gt;Vaswani 2017"]
