@@ -130,12 +130,12 @@ Slide a **window** (here ±2 words) over the text. The word in the middle is the
 
 ```mermaid
 flowchart LR
-    w1["the"] --- w2["cat"] --- w3(("drinks")) --- w4["warm"] --- w5["milk"]
+    w1["<span style='color:#1f1f1f'>the</span>"] --- w2["<span style='color:#1f1f1f'>cat</span>"] --- w3(("<span style='color:#fff'>drinks</span>")) --- w4["<span style='color:#1f1f1f'>warm</span>"] --- w5["<span style='color:#1f1f1f'>milk</span>"]
     style w3 fill:#3c5ac8,color:#fff
-    style w2 fill:#dfe6fb
-    style w4 fill:#dfe6fb
-    style w1 fill:#dfe6fb
-    style w5 fill:#dfe6fb
+    style w2 fill:#dfe6fb,color:#1f1f1f
+    style w4 fill:#dfe6fb,color:#1f1f1f
+    style w1 fill:#dfe6fb,color:#1f1f1f
+    style w5 fill:#dfe6fb,color:#1f1f1f
 ```
 
 *Centre = **drinks**; context (±2) = the, cat, warm, milk. Then the window slides one word to the right and repeats.*

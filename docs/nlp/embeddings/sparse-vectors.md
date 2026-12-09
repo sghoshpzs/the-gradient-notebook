@@ -17,7 +17,7 @@ Feature extraction is the step between cleaning the text and training a model:
 
 ```mermaid
 flowchart LR
-    A["Data<br/>acquisition"] --> B["Text<br/>pre-processing"] --> C["Feature extraction<br/>text → numbers"] --> D["Modelling<br/>ML algorithm"] --> E["Evaluation &<br/>deployment"]
+    A["Data<br/>acquisition"] --> B["Text<br/>pre-processing"] --> C["<span style='color:#fff'>Feature extraction<br/>text → numbers</span>"] --> D["Modelling<br/>ML algorithm"] --> E["Evaluation &<br/>deployment"]
     style C fill:#3c5ac8,color:#fff
 ```
 
@@ -59,7 +59,9 @@ flowchart TD
     LSA -- "expensive, static" --> W2V["Word2Vec →"]
 ```
 
-### Running example for Part 1
+## Part 1 — Turning documents into vectors { .part }
+
+### Running example
 
 Four tiny documents, with a vocabulary of 5 words: *people, watch, cricket, write, comment*.
 
@@ -70,9 +72,7 @@ Four tiny documents, with a vocabulary of 5 words: *people, watch, cricket, writ
 | D3 | people write comment | 0 |
 | D4 | cricket write comment | 0 |
 
-## Part 1 — Turning documents into vectors
-
-## 1. One-hot encoding
+### 1. One-hot encoding
 
 Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1. A document becomes the **stack** of its words' vectors.
 
@@ -98,7 +98,7 @@ Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1.
   <figcaption>Left: in one-hot space every pair of words is exactly √2 apart, so similarity is invisible. Right: what we want, where similar words have similar directions.</figcaption>
 </figure>
 
-## 2. Bag-of-Words (BoW)
+### 2. Bag-of-Words (BoW)
 
 !!! question "Why needed?"
     Fix the size problem: represent each **document** by **one** vector of length \(\lvert V\rvert\) that counts how often each vocabulary word appears.
@@ -149,7 +149,7 @@ Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1.
     2. **OOV words are silently dropped**, along with whatever information they carried.
     3. **Word order is lost.** *"this is a very good movie"* and *"this is not a very good movie"* differ by one word and get cosine **0.93**, though their meanings are opposite.
 
-## 3. Bag of n-grams
+### 3. Bag of n-grams
 
 !!! question "Why needed?"
     Recover some word **order**. Instead of single words, use sequences of \(n\) consecutive words as vocabulary items: **bigrams** (\(n=2\)), **trigrams** (\(n=3\)), …
@@ -185,7 +185,7 @@ Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1.
   <figcaption>On 1 million real words of Wikipedia, adding bigrams multiplies the vocabulary by about 9, and adding trigrams by about 24.</figcaption>
 </figure>
 
-## 4. TF-IDF
+### 4. TF-IDF
 
 !!! question "Why needed?"
     BoW and n-grams treat every word as **equally important**: in D1, *people*, *watch* and *cricket* each count 1. But a word that is **frequent in this document** yet **rare in the rest of the corpus** tells us much more about the document than a word found everywhere.
@@ -201,6 +201,8 @@ Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1.
 \[
 w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 \]
+
+where \(N\) is the **total number of documents** in the corpus (here \(N = 4\): D1 to D4), and "number of documents containing \(t\)" is the **document frequency** \(\text{df}(t)\).
 
 - **TF** measures how important \(t\) is **in this document**. It is between 0 and 1: the probability of drawing \(t\) from \(d\).
 - **IDF** measures how **rare** \(t\) is across the corpus. It is **0** for a word in every document and **largest** for a word in just one.
@@ -236,7 +238,7 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
     - Still **sparse** and **high-dimensional**, with an OOV problem.
     - **No word meaning:** *"this is beautiful"* and *"this is gorgeous"* share nothing, because *beautiful* and *gorgeous* are unrelated columns.
 
-## 5. Custom (hand-crafted) features
+### 5. Custom (hand-crafted) features
 
 Sometimes the best features come from **domain knowledge**. For sentiment analysis, for example:
 
@@ -260,7 +262,7 @@ flowchart LR
 !!! failure "Drawback of every Part 1 technique"
     They describe **documents** well, but **words** stay unrelated: *beautiful* ≠ *gorgeous*, *car* ≠ *automobile*. Part 2 tackles word meaning directly.
 
-## Part 2 — Turning words into vectors
+## Part 2 — Turning words into vectors { .part }
 
 To compare **words**, we need a richer example. Seven tiny documents about vehicles and pets:
 
@@ -281,7 +283,7 @@ To compare **words**, we need a richer example. Seven tiny documents about vehic
 
 Synonyms rarely appear in the **same** short document, but they appear next to the **same words**. That is the key to Part 2.
 
-## 6. Word–context co-occurrence matrix
+### 6. Word–context co-occurrence matrix
 
 !!! question "Why needed?"
     To compare **words**, use a smaller context than a document: the words **within ± k positions**. Synonyms rarely share a document, but they share neighbours.
@@ -290,12 +292,12 @@ Synonyms rarely appear in the **same** short document, but they appear next to t
 
 ```mermaid
 flowchart LR
-    A["she"] --- B["drove"] --- T(("the")) --- C["car"] --- D["to"] --- E["the"]
+    A["she"] --- B["<span style='color:#1f1f1f'>drove</span>"] --- T(("<span style='color:#1f1f1f'>the</span>")) --- C["<span style='color:#fff'>car</span>"] --- D["<span style='color:#1f1f1f'>to</span>"] --- E["<span style='color:#1f1f1f'>the</span>"]
     style C fill:#3c5ac8,color:#fff
-    style B fill:#dfe6fb
-    style T fill:#dfe6fb
-    style D fill:#dfe6fb
-    style E fill:#dfe6fb
+    style B fill:#dfe6fb,color:#1f1f1f
+    style T fill:#dfe6fb,color:#1f1f1f
+    style D fill:#dfe6fb,color:#1f1f1f
+    style E fill:#dfe6fb,color:#1f1f1f
 ```
 
 *Window ±2 around **car** in d3: the contexts are drove, the, to, the.*
@@ -316,10 +318,12 @@ flowchart LR
 !!! failure "Drawback"
     Raw counts are again dominated by **frequent context words** (*the*). *car* and *cat* look almost as similar as *car* and *automobile*.
 
-## 7. Pointwise Mutual Information (PPMI)
+### 7. Positive Pointwise Mutual Information (PPMI)
 
 !!! question "Why needed?"
     We want to know whether two words co-occur **more than chance**, not just how often.
+
+**PMI** stands for **Pointwise Mutual Information**. "Mutual information" measures how much knowing one variable tells you about another; "pointwise" means we compute it for **one pair of values** (one word \(w\) and one context word \(c\)) instead of averaging over all pairs. **PPMI** is **Positive Pointwise Mutual Information**: PMI with negative values set to 0.
 
 \[
 \text{PMI}(w, c) = \log_2 \frac{P(w, c)}{P(w)\,P(c)}, \qquad
@@ -355,7 +359,7 @@ with \(P(w,c) = C_{w,c} / \sum C\), \(P(w) = \sum_c C_{w,c} / \sum C\) and \(P(c
 !!! failure "Drawback"
     The vectors are still **\(\lvert V\rvert\)-dimensional** (50k+) and **sparse**. *car* and *automobile* are only similar where they share the **exact same** context words (0.27 here), and every noisy count counts.
 
-## 8. LSA: dense vectors by truncated SVD
+### 8. LSA: dense vectors by truncated SVD
 
 !!! question "Why needed?"
     Compress the big sparse matrix into a few **latent dimensions** ("topics"). Words that share *similar* contexts, not only identical ones, then end up close together. This is **Latent Semantic Analysis** (Deerwester et al., 1990).

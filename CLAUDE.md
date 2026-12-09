@@ -41,6 +41,7 @@ Each post answers four questions: **why is it needed → how does it work → wh
 4. A motivating opener (history or the problem), then "Why do we need …?"
 5. A mermaid `flowchart LR` of how the ideas evolved, each arrow labelled with the drawback the next idea fixed.
 6. Numbered `##` sections, one per method, in evolution order. For each method:
+   - If a post groups its methods into parts, write each part as `## Part N — … { .part }` (bigger heading, bold in the TOCs) and its numbered sections as `###`, so the TOC nests sections under their part. Posts without parts keep numbered sections at `##`.
    - `!!! question "Why needed?"`
    - core idea → formal definition → LaTeX maths
    - `!!! example` worked example with real numbers
@@ -66,6 +67,7 @@ Each post answers four questions: **why is it needed → how does it work → wh
 
 - LaTeX via MathJax: display `\[ … \]`, inline `\( … \)`. Check that all maths renders.
 - Flowcharts and pipelines: mermaid fenced blocks.
+- Mermaid node colours: Material forces its own label colour, so `style X color:…` is ignored. To highlight a node, set the fill with `style` **and** wrap the label in a span: dark fill `style C fill:#3c5ac8` + `C["<span style='color:#fff'>label</span>"]`; light fill `style B fill:#dfe6fb,color:#1f1f1f` + `B["<span style='color:#1f1f1f'>label</span>"]`. Otherwise text is unreadable (dark on dark blue in light mode, light on pale blue in dark mode).
 - Data figures: SVG made with matplotlib from real computations, in `img/`, embedded as
   ```
   <figure markdown="span">

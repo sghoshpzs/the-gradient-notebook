@@ -24,7 +24,8 @@
       var text = h.textContent.replace(/¶$/, "").trim();
       var lvl = h.tagName.toLowerCase();
       var a = document.createElement("a");
-      a.href = "#" + h.id; a.textContent = text; a.className = lvl;
+      a.href = "#" + h.id; a.textContent = text;
+      a.className = lvl + (h.classList.contains("part") ? " part" : "");
       side.appendChild(a); sideLinks.push(a);
       var d = document.createElement("a");
       d.href = "#" + h.id; d.className = lvl; d.setAttribute("data-title", text);
