@@ -103,7 +103,7 @@ P(w_1, \dots, w_n) \approx \prod_{i=1}^{n} P(w_i \mid w_{i-n+1:i-1})
 A bigram model is a **Markov chain** whose states are words:
 
 ```mermaid
-flowchart LR
+flowchart TD
     S(("&lt;s&gt;")) -- "0.25" --> I(("i"))
     I -- "0.33" --> W(("want"))
     W -- "0.66" --> T(("to"))
@@ -206,7 +206,7 @@ Not every zero means the same thing:
 Zeros for unseen **pairs** are one problem. **Out-of-vocabulary (OOV)** words, such as *LOL* or a new name, are worse: they have no row or column at all.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Training corpus"] --> B["Count word frequencies"]
     B --> C{"count ≥ threshold?<br/>(e.g. 5)"}
     C -- "yes" --> L["Lexicon:<br/>keep the word"]

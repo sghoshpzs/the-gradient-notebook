@@ -32,7 +32,7 @@ CampusX's example: *"Turn off the lights"* → *"laait band karo"*. To write *la
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Encoder–decoder<br/>Sutskever 2014"] -- "one fixed context vector: fails on long sentences" --> B["Additive attention<br/>Bahdanau 2014"]
     B -- "extra network per score; uses the previous state" --> C["Multiplicative attention<br/>Luong 2015"]
     C -- "keys = values = RNN states: still sequential" --> D["Self-attention<br/>Q, K, V from one sequence"]
@@ -87,7 +87,7 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 \]
 
 ```mermaid
-flowchart LR
+flowchart TD
     S["s<sub>i-1</sub><br/>previous decoder state"] --> A["alignment network<br/>e<sub>ij</sub> = vᵀ tanh(W s + U h<sub>j</sub>)"]
     H["h<sub>1</sub> … h<sub>n</sub><br/>encoder annotations"] --> A
     A --> SM["softmax over j<br/>α<sub>i1</sub> … α<sub>in</sub>"]
@@ -147,7 +147,7 @@ The dot product measures similarity directly and adds no parameters; "general" a
 \]
 
 ```mermaid
-flowchart LR
+flowchart TD
     Y["y<sub>i-1</sub>"] --> R["decoder RNN"]
     S["s<sub>i-1</sub>"] --> R
     R --> SI["s<sub>i</sub> (current state)"]

@@ -37,7 +37,7 @@ A tagger emits one label per input word as it reads. A translator cannot: it mus
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["RNN / LSTM<br/>one output per input step"] -- "input and output lengths differ" --> B["Encoder–decoder<br/>Sutskever 2014, Cho 2014"]
     B -- "training on its own mistakes is slow" --> C["Teacher forcing"]
     C -- "greedy decoding can't undo a bad word" --> D["Beam search"]
@@ -56,7 +56,7 @@ The answer is two RNNs (in practice LSTMs or GRUs; a vanilla RNN forgets too fas
 - The **decoder** starts from the context vector as its initial state. At each step it takes the previous output word, updates its state, and a softmax layer over the target vocabulary picks the next word. It stops when it emits `<end>`.
 
 <figure markdown="span">
-  ![Encoder-decoder unrolled on "think about it" → "soch lo"](img/encoder-decoder.svg){ width="760" }
+  ![Encoder-decoder unrolled on "think about it" → "soch lo"](img/encoder-decoder.svg){ width="720" }
   <figcaption>The encoder compresses "think about it" into the context vector; the decoder, starting from it, generates "soch lo &lt;end&gt;". At inference each output is fed back as the next input (dashed).</figcaption>
 </figure>
 

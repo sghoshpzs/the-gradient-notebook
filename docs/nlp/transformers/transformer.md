@@ -29,7 +29,7 @@ This post follows the CampusX lectures: the ingredients first, then the encoder,
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Self-attention<br/>+ multi-head + PE"] -- "linear mixing only" --> B["+ position-wise FFN"]
     B -- "deep stacks don't train" --> C["+ residual connections<br/>+ layer norm"]
     C -- "decoder would see future words" --> D["+ masked self-attention"]

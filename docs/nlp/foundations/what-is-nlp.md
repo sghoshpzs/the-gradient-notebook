@@ -51,7 +51,7 @@ Language models like GPT do both: they understand a prompt and generate a reply.
 ### How NLP evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     T["Turing test 1950<br/>Shannon's guessing game 1951"] -- "no way yet to<br/>describe grammar" --> R["Rules & grammars<br/>Chomsky 1957 · Georgetown MT 1954"]
     R -- "rules are brittle and<br/>can't rank ambiguous readings" --> S["Statistical NLP 1990s<br/>n-grams · HMM · CRF"]
     S -- "hand-made features,<br/>sparse counts" --> N["Neural NLP 2013–<br/>word2vec · RNN · LSTM"]

@@ -45,7 +45,7 @@ The first two were written **by people**. This post is about them. The third is 
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     F["Decompositional features<br/>boy = +human −adult"] -- "which features?<br/>never-ending list" --> T["Thesaurus / WordNet<br/>synsets + relations"]
     T -- "a graph, not a number:<br/>need a similarity score" --> P["Path-based similarity<br/>path · LCH · Wu–Palmer"]
     P -- "every edge counts the same,<br/>but some are 'longer'" --> IC["Information content<br/>Resnik · Lin · Jiang–Conrath"]

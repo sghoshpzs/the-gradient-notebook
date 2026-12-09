@@ -129,13 +129,18 @@ The obvious first attempt is `text.split()`.
 A cascade of regular expressions. **Special patterns are tried first**, then generic words:
 
 ```mermaid
-flowchart LR
-    I["input"] --> U{"URL / e-mail?"} -- no --> A{"Abbrev.<br/>U.S.A.?"} -- no --> N{"Number / money<br/>$1,234.50?"} -- no --> C{"Clitic<br/>n't 's 're?"} -- no --> W{"word / hyphenated<br/>state-of-the-art"} -- no --> P["punctuation"]
-    U -- yes --> T(("token"))
-    A -- yes --> T
-    N -- yes --> T
-    C -- yes --> T
-    W -- yes --> T
+flowchart TD
+    I["input"] --> U["URL / e-mail?"]
+    U -- yes --> T1(["one token"])
+    U -- no --> A["Abbreviation? U.S.A."]
+    A -- yes --> T2(["one token"])
+    A -- no --> N["Number / money? $1,234.50"]
+    N -- yes --> T3(["one token"])
+    N -- no --> C["Clitic? n't 's 're"]
+    C -- yes --> T4(["split off as a token"])
+    C -- no --> W["Word or hyphenated word?<br/>state-of-the-art"]
+    W -- yes --> T5(["one token"])
+    W -- no --> P(["punctuation token"])
 ```
 
 PTB conventions: *doesn't* → *does n't*, *they're* → *they 're*, and punctuation becomes separate tokens. Patterns that compile to a DFA run in \(O(n)\) time.
@@ -181,10 +186,10 @@ Cost: \(O(n \cdot L)\) dictionary look-ups. It works well for Chinese, where wor
 !!! success "What came next"
     Treat segmentation as **sequence labelling**. Tag each character **B**egin / **I**nside / **E**nd / **S**ingle, and train a CRF or BiLSTM on segmented text. Alternatively, choose the segmentation that maximises \(\prod_i P(w_i)\) under a unigram LM, using Viterbi search.
 
-```mermaid
-flowchart LR
-    c1["我<br/>S"] --> c2["喜<br/>B"] --> c3["欢<br/>E"] --> c4["自<br/>B"] --> c5["然<br/>E"] --> c6["语<br/>B"] --> c7["言<br/>E"]
-```
+| Character | 我 | 喜 | 欢 | 自 | 然 | 语 | 言 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Tag** | S | B | E | B | E | B | E |
+| **Word** | 我 | 喜欢 | | 自然 | | 语言 | |
 
 Both decisions are made **globally**, so a long wrong word can't win just by being long.
 
@@ -213,7 +218,7 @@ The same problem appears in English wherever spaces are missing: **hashtags**, U
 The period is ambiguous: end of sentence, *Dr.*, *3.14* or *…*. Systems evolved from rules to classifiers:
 
 ```mermaid
-flowchart LR
+flowchart TD
     P["'.' found"] --> AB{"previous word a<br/>known abbreviation?"}
     AB -- yes --> NO["not a boundary"]
     AB -- no --> CAP{"next word<br/>capitalized?"}

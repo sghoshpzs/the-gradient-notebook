@@ -293,15 +293,10 @@ Synonyms rarely appear in the **same** short document, but they appear next to t
 
 \(C \in \mathbb{R}^{\lvert V\rvert \times \lvert V\rvert}\), where \(C_{w,c}\) is the number of times context word \(c\) appears within the window of \(w\).
 
-```mermaid
-flowchart LR
-    A["she"] --- B["<span style='color:#1f1f1f'>drove</span>"] --- T(("<span style='color:#1f1f1f'>the</span>")) --- C["<span style='color:#fff'>car</span>"] --- D["<span style='color:#1f1f1f'>to</span>"] --- E["<span style='color:#1f1f1f'>the</span>"]
-    style C fill:#3c5ac8,color:#fff
-    style B fill:#dfe6fb,color:#1f1f1f
-    style T fill:#dfe6fb,color:#1f1f1f
-    style D fill:#dfe6fb,color:#1f1f1f
-    style E fill:#dfe6fb,color:#1f1f1f
-```
+| Position | −3 | −2 | −1 | 0 | +1 | +2 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Word | she | *drove* | *the* | **car** | *to* | *the* |
+| Role | outside | context | context | **target** | context | context |
 
 *Window ±2 around **car** in d3: the contexts are drove, the, to, the.*
 

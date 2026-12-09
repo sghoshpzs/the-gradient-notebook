@@ -41,7 +41,7 @@ Word embeddings already solve the similarity problem: similar words have similar
 ## How neural language models evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["n-gram LM<br/>(counting)"] -- "sparse; no notion of similar words" --> B["Fixed-window neural LM<br/>Bengio 2003"]
     B -- "window is fixed; W grows with it; no weight sharing across positions" --> C["RNN LM<br/>Mikolov 2010"]
     C -- "vanishing gradients: forgets long-range context" --> D["LSTM / GRU"]
@@ -178,6 +178,23 @@ An RNN looks like an ANN with an input, a hidden and an output layer, with two d
   <figcaption>An RNN language model reading <i>the students opened their</i>. At every step it predicts the next word and pays a cross-entropy loss J<sub>t</sub>. All copies share W<sub>e</sub>, W<sub>h</sub> and U: this is weight sharing.</figcaption>
 </figure>
 
+### Inside the box: it is still a neural network
+
+The box labelled "RNN cell" hides an ordinary **layer of neurons**. The *tanh* and the *softmax* in the equation are not the network: they are the **activation functions** of two layers of neurons, exactly as in an ANN.
+
+<figure markdown="span">
+  ![RNN drawn neuron by neuron](img/rnn-neurons.svg){ width="720" }
+  <figcaption>(a) The same RNN drawn as neurons: 3 input neurons, a hidden layer of 2 tanh neurons and 1 sigmoid output neuron. Orange lines are W<sub>e</sub>, green lines are W<sub>out</sub>, and the blue lines (W<sub>h</sub>) are the only new part: they feed the hidden layer's own values from the previous step back in. (b) Unrolled over <i>cat mat rat</i>, with the hidden values computed in the forward-pass example below.</figcaption>
+</figure>
+
+Each hidden neuron \(j\) does what any neuron does, a weighted sum followed by an activation. The only difference from an ANN is the second sum, over the hidden layer's own previous outputs:
+
+\[
+h_{t,j} = \tanh\Big(\underbrace{\textstyle\sum_i W_e[j,i]\,x_{t,i}}_{\text{from the input (orange)}} \;+\; \underbrace{\textstyle\sum_k W_h[j,k]\,h_{t-1,k}}_{\text{from its own past (blue)}} \;+\; b_j\Big)
+\]
+
+Stacking all hidden neurons gives the vector form \(\mathbf{h}_t = \tanh(W_e\mathbf{x}_t + W_h\mathbf{h}_{t-1} + \mathbf{b})\). The output layer is a normal dense layer on top of \(\mathbf{h}_t\): one sigmoid neuron for a yes/no label, or \(|V|\) neurons with a softmax for a language model.
+
 ### Counting the weights
 
 The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:
@@ -193,7 +210,7 @@ The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:
 Keras' `model.summary()` prints exactly 31. None of these shapes contains the **sentence length**: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.
 
 ??? example "A forward pass with real numbers"
-    Vocabulary *cat, mat, rat* (one-hot, 3-d), 2 hidden units, review *cat mat rat* with label 1 (positive). Row-vector convention as in the CampusX lecture: \(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\), \(\hat y = \sigma(\mathbf{o}_3 W_{out})\).
+    This is the network drawn neuron by neuron in the figure above. Vocabulary *cat, mat, rat* (one-hot, 3-d), 2 hidden units, review *cat mat rat* with label 1 (positive). Row-vector convention as in the CampusX lecture: \(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\), \(\hat y = \sigma(\mathbf{o}_3 W_{out})\).
 
     \[
     W_{in} = \begin{bmatrix} 0.5 & -0.3 \\ 0.2 & 0.4 \\ -0.1 & 0.6 \end{bmatrix} \begin{matrix} \leftarrow \textit{cat} \\ \leftarrow \textit{mat} \\ \leftarrow \textit{rat} \end{matrix}
@@ -235,49 +252,132 @@ Keras' `model.summary()` prints exactly 31. None of these shapes contains the **
 The same recurrent cell can be wired in different ways, depending on which steps take an input and which give an output:
 
 <figure markdown="span">
-  ![Types of RNN](img/rnn-types.svg){ width="780" }
-  <figcaption>The four input/output patterns. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
+  ![Types of RNN](img/rnn-types.svg){ width="720" }
+  <figcaption>The input/output patterns and where each is used. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
 </figure>
 
-| Type | Input → output | Examples |
+The diagram already names the use cases. What changes between the types is **where the loss is computed** and how you ask Keras for it:
+
+| Type | Outputs used | In Keras |
 |---|---|---|
-| **Many-to-one** | sequence → one value | sentiment analysis, star-rating prediction |
-| **One-to-many** | one input → sequence | image captioning (*a man is playing cricket*), music generation |
-| **Many-to-many, same length** | one output per input | POS tagging, named entity recognition, **language modelling** |
-| **Many-to-many, encoder–decoder** | sequence → sequence of another length | machine translation |
-| One-to-one | one input → one output | image classification (not really an RNN) |
+| Many-to-one | only \(\hat{\mathbf{y}}_T\) | `SimpleRNN(..., return_sequences=False)` (the default) |
+| Many-to-many, same length | every \(\hat{\mathbf{y}}_t\) | `return_sequences=True`, also needed to stack RNN layers |
+| One-to-many, encoder–decoder | every step of a second, generating RNN | two RNNs: see [seq2seq](seq2seq.md) |
 
-Translation reads the **whole** sentence before writing, because word order and grammar differ between languages and a word-by-word translation would lose meaning. The reading half is the **encoder** and the writing half is the **decoder**; this becomes the **seq2seq** model later in this path.
-
-!!! note "In Keras: `return_sequences`"
-    `SimpleRNN(32, return_sequences=False)` returns only the last \(\mathbf{h}_T\) (many-to-one). With `return_sequences=True` it returns \(\mathbf{h}_t\) for every step (many-to-many), which you need for tagging, NER or a language model, and for stacking RNN layers.
+Translation must read the **whole** sentence before writing, because word order differs between languages. The reading half is the **encoder** and the writing half the **decoder**: the **seq2seq** model later in this path.
 
 ## 5. Training an RNN language model
 
 ### Loss: cross-entropy at every step
 
-A language model is a **many-to-many** RNN: at each step it predicts the next word. The target \(\mathbf{y}_t\) is one-hot, so the cross-entropy keeps only the probability given to the correct word:
+!!! question "Why needed?"
+    Gradient descent needs **one number** that says how good the weights are. For a language model that number should be high when the model gives the real training text a high probability. The cross-entropy loss \(J(\theta)\) is exactly that number, turned upside down so it can be minimized.
+
+Here \(\theta\) stands for **all** the weights (\(W_e, W_h, U, \mathbf{b}, \mathbf{c}\)), the training text is the word sequence \(x_1, x_2, \dots, x_{T+1}\), and \(\hat{\mathbf{y}}_t[w]\) is the probability the model gives word \(w\) at step \(t\). The derivation takes five steps.
+
+**Step 1: the probability of the text.** The chain rule of probability splits the text into one next-word prediction per position:
 
 \[
-J_t(\theta) = -\sum_{w \in V} y_{t,w} \log \hat y_{t,w} = -\log \hat y_t[x_{t+1}],
-\qquad
-J(\theta) = \frac{1}{T}\sum_{t=1}^{T} J_t(\theta)
+P(x_1, \dots, x_{T+1}) = P(x_1)\prod_{t=1}^{T} P(x_{t+1} \mid x_1, \dots, x_t)
 \]
 
-For example, if the model gives the true next word *students* probability 0.15, then \(J_t = -\log 0.15 = 1.90\). The [perplexity](../language-models/ngram-language-models.md) is just \(e^{J}\) on test data.
+This is exactly what the RNN computes. After reading \(x_1 \dots x_t\), the hidden state \(\mathbf{h}_t\) summarizes the prefix, and \(\hat{\mathbf{y}}_t = \operatorname{softmax}(U\mathbf{h}_t + \mathbf{c})\) is the model's estimate of \(P(\cdot \mid x_1, \dots, x_t)\). So the probability the model gives the training text (starting from its first word) is the **likelihood**
+
+\[
+L(\theta) = \prod_{t=1}^{T} \hat{\mathbf{y}}_t[x_{t+1}]
+\]
+
+**Step 2: maximum likelihood.** Good weights make the real text likely, so we look for \(\theta^\ast = \arg\max_\theta L(\theta)\).
+
+**Step 3: take the log.** \(\log\) is increasing, so it doesn't move the maximum, and it turns the product into a sum:
+
+\[
+\log L(\theta) = \sum_{t=1}^{T} \log \hat{\mathbf{y}}_t[x_{t+1}]
+\]
+
+There are two practical reasons. A sum has one gradient term per step, which is what BPTT adds up. And a product of hundreds of thousands of probabilities **underflows**: at our final PTB perplexity of 140 the average word gets probability \(1/140\), and \(140^{-930{,}000} \approx 10^{-1{,}995{,}899}\), far below the smallest number a computer can store (about \(10^{-308}\) in 64-bit floats).
+
+**Step 4: negate and average.** Optimizers minimize, so flip the sign. Dividing by \(T\) makes it a loss **per word**, so its size (and a good learning rate) doesn't depend on how long the text or the training chunk is:
+
+\[
+\boxed{\;J(\theta) = -\frac{1}{T}\log L(\theta) = \frac{1}{T}\sum_{t=1}^{T} J_t(\theta), \qquad J_t(\theta) = -\log \hat{\mathbf{y}}_t[x_{t+1}]\;}
+\]
+
+**Step 5: why it is called cross-entropy.** The cross-entropy between a true distribution \(p\) and a model distribution \(q\) is \(H(p, q) = -\sum_w p(w)\log q(w)\). At step \(t\) the "true distribution" of the next word is the one-hot vector \(\mathbf{y}_t\): 1 at \(x_{t+1}\) and 0 everywhere else. Every term with \(y_{t,w} = 0\) vanishes:
+
+\[
+H(\mathbf{y}_t, \hat{\mathbf{y}}_t) = -\sum_{w \in V} y_{t,w}\log \hat y_{t,w} = -1 \cdot \log \hat{\mathbf{y}}_t[x_{t+1}] = J_t(\theta)
+\]
+
+So the **average negative log-likelihood** and the **average cross-entropy** are the same number. Two names, one loss.
+
+**Link to perplexity.** [Perplexity](../language-models/ngram-language-models.md) is \(L^{-1/T}\), so
+
+\[
+PP = L(\theta)^{-1/T} = \exp\!\Big(-\tfrac{1}{T}\log L(\theta)\Big) = e^{J(\theta)}
+\]
+
+Minimizing the cross-entropy **is** minimizing perplexity. The PTB perplexities in this post are \(e^{J}\) on the test set.
+
+!!! example "Worked example: the loss of a real model, before and after training"
+    The from-scratch model in the [Code](#code) section (vocabulary \(|V| = 9\), 16 hidden units) scores *the students opened their books*, once untrained and once after 10 epochs. \(\hat y\) is the probability given to the target:
+
+    | \(t\) | Input → target | \(\hat y\), untrained | \(J_t\) | \(\hat y\), 10 epochs | \(J_t\) |
+    |---|---|---|---|---|---|
+    | 1 | *the* → *students* | 0.111 | 2.203 | 0.290 | 1.239 |
+    | 2 | *students* → *opened* | 0.107 | 2.234 | 0.283 | 1.262 |
+    | 3 | *opened* → *their* | 0.112 | 2.193 | 0.412 | 0.886 |
+    | 4 | *their* → *books* | 0.117 | 2.148 | 0.749 | 0.288 |
+    | | **Sum** | | 8.778 | | 3.675 |
+    | | \(J = \text{sum}/4\) | | **2.194** | | **0.919** |
+    | | \(PP = e^{J}\) | | 8.97 | | 2.51 |
+
+    - The untrained model is close to uniform (\(1/9 = 0.111\)), so \(J \approx \ln 9 = 2.197\) and \(PP \approx 9 = |V|\). This is a useful sanity check: **an untrained LM should start at a loss near \(\ln |V|\)**. On PTB that is \(\ln 10{,}000 = 9.21\).
+    - After 10 epochs *books* after *their* is easy (0.749). At step 2 the model still prefers *closed* (0.401) to *opened* (0.283): in this corpus both follow *students*, so it can't know yet.
+
+??? note "The gradient of \(J_t\): why the code says `p - y`"
+    Write the softmax input (the **logits**) as \(\mathbf{z} = U\mathbf{h}_t + \mathbf{c}\), so \(\hat y_k = e^{z_k} / \sum_j e^{z_j}\). With target word \(w^\ast = x_{t+1}\):
+
+    \[
+    J_t = -\log \frac{e^{z_{w^\ast}}}{\sum_j e^{z_j}} = -z_{w^\ast} + \log \sum_j e^{z_j}
+    \]
+
+    Differentiate with respect to one logit \(z_k\):
+
+    \[
+    \frac{\partial J_t}{\partial z_k} = -[k = w^\ast] + \frac{e^{z_k}}{\sum_j e^{z_j}} = \hat y_k - y_k
+    \qquad\Longrightarrow\qquad
+    \frac{\partial J_t}{\partial \mathbf{z}} = \hat{\mathbf{y}}_t - \mathbf{y}_t
+    \]
+
+    The true word's logit is pushed **up** by \(1 - \hat y_{w^\ast}\), and every other logit is pushed **down** by its own probability. For step 1 of the trained model above:
+
+    | Word \(w\) | \(\hat y_{1,w}\) | \(y_{1,w}\) | \(\hat y_{1,w} - y_{1,w}\) |
+    |---|---|---|---|
+    | *.* | 0.019 | 0 | 0.019 |
+    | *books* | 0.040 | 0 | 0.040 |
+    | *closed* | 0.043 | 0 | 0.043 |
+    | *door* | 0.207 | 0 | 0.207 |
+    | *opened* | 0.056 | 0 | 0.056 |
+    | ***students*** (target) | **0.290** | **1** | **−0.710** |
+    | *teacher* | 0.205 | 0 | 0.205 |
+    | *the* | 0.091 | 0 | 0.091 |
+    | *their* | 0.050 | 0 | 0.050 |
+    | **Sum** | 1.001 (exactly 1 before rounding) | 1 | 0.001 (exactly 0) |
+
+    The biggest push-downs go to *door* and *teacher*, the wrong words the model believed most. This is the line `dy = ps[t].copy(); dy[tgt[t]] -= 1` in the from-scratch code. From \(\partial J_t / \partial \mathbf{z}\) the chain rule gives \(\partial J_t / \partial U = (\hat{\mathbf{y}}_t - \mathbf{y}_t)\,\mathbf{h}_t^\top\), and the error flows back into \(\mathbf{h}_t\) as \(U^\top(\hat{\mathbf{y}}_t - \mathbf{y}_t)\), which is where BPTT (section 6) starts. The \(1/T\) in \(J\) simply scales every gradient by \(1/T\).
 
 ### Teacher forcing
 
 !!! question "Why needed?"
     At step \(t\) the model needs an input word. Should it be the model's own (possibly wrong) prediction from step \(t-1\), or the true word?
 
-The lecture's example, with the true text *the students opened their*:
+The lecture's example, with the true text *the students opened their*. The model's first guess is wrong (*teachers*):
 
-| Step | Teacher forcing: input | Model predicts | Free running: input | Model predicts |
-|---|---|---|---|---|
-| 1 | *the* | *teachers* ✗ | *the* | *teachers* |
-| 2 | ***students*** (true word) | *opened* ✓ | ***teachers*** (its own guess) | *closed* |
-| 3 | ***opened*** (true word) | *their* ✓ | ***closed*** (its own guess) | … |
+<figure markdown="span">
+  ![Teacher forcing vs free running](img/teacher-forcing-flow.svg){ width="720" }
+  <figcaption>Top: with teacher forcing every input comes from the training text, so the wrong guess <i>teachers</i> is charged in the loss but step 2 still reads <i>students</i>. Bottom: in free running each prediction becomes the next input (red dashed arrows), so one wrong word changes everything after it.</figcaption>
+</figure>
 
 - **Teacher forcing:** feed the **ground-truth** previous word, whatever the model predicted. One early mistake can't derail the rest of the sequence, and all steps can be computed in one pass. This is how LMs are trained.
 - **Free running:** feed the model's **own** output back in. This is the only option at generation time, when there is no ground truth.

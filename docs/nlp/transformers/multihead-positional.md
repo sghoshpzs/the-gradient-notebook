@@ -26,7 +26,7 @@ This post fixes both. **Multi-head attention** runs several smaller attentions s
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Self-attention<br/>one head"] -- "one perspective per sentence" --> B["Multi-head attention<br/>h heads + W_O"]
     B -- "still a bag of words" --> C["Integer / normalised positions"]
     C -- "unbounded, or different per sentence length" --> D["Sinusoidal PE<br/>Vaswani 2017"]

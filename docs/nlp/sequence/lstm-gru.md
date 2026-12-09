@@ -22,12 +22,12 @@ A vanilla RNN can in principle remember a whole sentence, but in practice traini
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Vanilla RNN<br/>(Elman 1990)"] -->|"gradient vanishes:<br/>forgets after a few words"| B["LSTM<br/>(1997)"]
     B -->|"cell can't reset itself"| C["LSTM + forget gate<br/>(Gers 2000)"]
     C -->|"4 weight blocks; simpler?"| D["GRU<br/>(Cho 2014)"]
-    A -->|"needs the words to the right"| E["Bidirectional RNN<br/>(Schuster & Paliwal 1997)"]
-    A -->|"one layer = one level of features"| F["Deep / stacked RNN"]
+    A -->|"needs the words<br/>to the right"| E["Bidirectional RNN<br/>(Schuster & Paliwal 1997)"]
+    A -->|"one layer =<br/>one level of features"| F["Deep / stacked RNN"]
     C --> G["Seq2Seq + attention"]
     D --> G
     G -->|"still sequential, slow to train"| H["Transformer (2017)"]

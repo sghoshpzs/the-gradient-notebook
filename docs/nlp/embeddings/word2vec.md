@@ -319,7 +319,7 @@ The gensim tab in [Code](#code) below is the exact script used. On a 2-core lapt
 **The usual workflow** (the same for any corpus: Wikipedia, a TV-show script, the *Game of Thrones* books):
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Read text files"] --> B["Split into sentences<br/>nltk.sent_tokenize"] --> C["Clean & tokenize<br/>gensim simple_preprocess"] --> D["Word2Vec(...)<br/>build_vocab()"] --> E["train(epochs)"] --> F["Explore: most_similar,<br/>doesnt_match, similarity,<br/>PCA plot"]
 ```
 

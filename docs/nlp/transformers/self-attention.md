@@ -34,7 +34,7 @@ Remove them and every position can be computed **at the same time**. What remain
 ## How the ideas evolved
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Word2Vec / GloVe<br/>one static vector per word"] -- "same vector for 'bank' in every sentence" --> B["RNN encoder + attention<br/>Bahdanau 2014"]
     B -- "still sequential: slow, no large-scale pre-training" --> C["Self-attention<br/>no recurrence, all words in parallel"]
     C -- "no learnable parameters: general, not task-specific" --> D["Q, K, V projections<br/>W_Q, W_K, W_V"]
@@ -195,7 +195,7 @@ Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \operatorname{Attention}(Q,K
 The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. LCS2 adds two details: the same \(W_Q, W_K, W_V\) are **shared across positions** (as an RNN's weights are shared across time), but each **layer** of a stack has its **own** matrices.
 
 <figure markdown="span">
-  ![Query, key and value computation](img/qkv-pipeline.svg){ width="720" }
+  ![Query, key and value computation](img/qkv-pipeline.svg){ width="600" }
   <figcaption>From static embeddings to contextual vectors. The three projections are the only learnable part; the scaled dot product and the softmax have no parameters.</figcaption>
 </figure>
 
