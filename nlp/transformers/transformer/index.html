@@ -2675,53 +2675,12 @@
 <p>What does it do? LCS2's picture: attention is <strong>message passing</strong> (fetching information from other tokens, like reading from memory); the FFN is the <strong>processing unit</strong>. It first projects <strong>up</strong> (512 → 2048) and then back down; LCS2 notes that going down first and then up would lose information. Geva et al. (2021), cited by CampusX, found that FFN layers act like <strong>key–value memories</strong>: rows of <span class="arithmatex">\(W_1\)</span> respond to textual patterns, and the matching rows of <span class="arithmatex">\(W_2\)</span> push the output towards particular next words. This remains active research.</p>
 <h2 id="5-the-encoder-step-by-step">5. The encoder, step by step<a class="headerlink" href="#5-the-encoder-step-by-step" title="Permanent link">&para;</a></h2>
 <p>CampusX walks <em>"How are you"</em> through one encoder block (a batch of one sentence):</p>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Operation</th>
-<th>Shape</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>tokenise (word level): <em>how, are, you</em></td>
-<td>3 tokens</td>
-</tr>
-<tr>
-<td>2</td>
-<td>embedding lookup</td>
-<td>3 × 512</td>
-</tr>
-<tr>
-<td>3</td>
-<td>+ positional encoding → <span class="arithmatex">\(\mathbf{x}_1, \mathbf{x}_2, \mathbf{x}_3\)</span></td>
-<td>3 × 512</td>
-</tr>
-<tr>
-<td>4</td>
-<td>multi-head self-attention → <span class="arithmatex">\(\mathbf{z}_1, \mathbf{z}_2, \mathbf{z}_3\)</span></td>
-<td>3 × 512</td>
-</tr>
-<tr>
-<td>5</td>
-<td>add &amp; norm: <span class="arithmatex">\(\operatorname{LN}(\mathbf{x}_i + \mathbf{z}_i)\)</span></td>
-<td>3 × 512</td>
-</tr>
-<tr>
-<td>6</td>
-<td>feed-forward (512 → 2048 → 512)</td>
-<td>3 × 512</td>
-</tr>
-<tr>
-<td>7</td>
-<td>add &amp; norm → input of the next block</td>
-<td>3 × 512</td>
-</tr>
-</tbody>
-</table>
-<p>Steps 4–7 repeat six times with different weights. The shape never changes, which is what makes stacking (and residual additions) possible. The output of block 6, one contextual vector per source token, is the <strong>memory</strong> the decoder will read.</p>
+<figure>
+  <img alt="Shapes through one encoder block" src="../img/encoder-shapes.svg" width="720" />
+<br />
+<figcaption><i>How are you</i> through one encoder block: 3 tokens (word-level tokenisation), each a 512-d vector. Only the FFN changes the width, and only inside the sub-layer: 512 → 2048 → 512.</figcaption>
+</figure>
+<p>Attention, add &amp; norm, FFN and add &amp; norm repeat six times with different weights. The shape never changes, which is what makes stacking (and residual additions) possible. The output of block 6, one contextual vector per source token, is the <strong>memory</strong> the decoder will read.</p>
 <div class="admonition example">
 <p class="admonition-title">Counting the encoder (base model)</p>
 <p>Per layer: attention 1,050,624 + FFN 2,099,712 + two layer norms 2,048 = 3,152,384. Six layers: <strong>18.9M</strong>. The decoder layer adds a second attention and a third layer norm: 4,204,032 per layer, <strong>25.2M</strong> for six. Encoder plus decoder: 44.1M; with one shared 37,000-token embedding table (18.9M, also used as the output layer), <strong>63.1M</strong>, close to the paper's 65M (PyTorch's <code>nn.Transformer</code> confirms the 44.1M in the <a href="#code">Code</a>).</p>

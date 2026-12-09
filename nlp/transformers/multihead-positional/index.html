@@ -2500,36 +2500,11 @@
 <figcaption>Multi-head attention with h = 4. Each head projects the same input to its own small Q, K, V (d_k = d_model / h), attends independently, and the results are concatenated and mixed by W_O back to d_model.</figcaption>
 </figure>
 <h3 id="the-campusx-toy-two-heads-on-money-bank">The CampusX toy: two heads on <em>money bank</em><a class="headerlink" href="#the-campusx-toy-two-heads-on-money-bank" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Shape</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>input <em>money bank</em>, 4-d embeddings</td>
-<td><span class="arithmatex">\(2 \times 4\)</span></td>
-</tr>
-<tr>
-<td>head 1: <span class="arithmatex">\(W_Q^{(1)}, W_K^{(1)}, W_V^{(1)}\)</span>, each <span class="arithmatex">\(4\times4\)</span> → <span class="arithmatex">\(Z_1\)</span></td>
-<td><span class="arithmatex">\(2 \times 4\)</span></td>
-</tr>
-<tr>
-<td>head 2: its own three matrices → <span class="arithmatex">\(Z_2\)</span></td>
-<td><span class="arithmatex">\(2 \times 4\)</span></td>
-</tr>
-<tr>
-<td>concatenate <span class="arithmatex">\([Z_1; Z_2]\)</span></td>
-<td><span class="arithmatex">\(2 \times 8\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\times W_O\)</span> (<span class="arithmatex">\(8 \times 4\)</span>)</td>
-<td><span class="arithmatex">\(2 \times 4\)</span>, same as the input</td>
-</tr>
-</tbody>
-</table>
+<figure>
+  <img alt="Shapes in two-head attention on money bank" src="../img/multihead-shapes.svg" width="720" />
+<br />
+<figcaption>Each head's three 4 × 4 matrices are drawn side by side as one 4 × 12 block (code stores them this way). Each head returns a 2 × 4 Z; the two are concatenated to 2 × 8 and W<sub>O</sub> (8 × 4) brings the result back to the input's 2 × 4.</figcaption>
+</figure>
 <p><span class="arithmatex">\(W_O\)</span> is not a formality: it is learned, and it decides how much each head's view contributes to each output dimension.</p>
 <h3 id="the-papers-sizes-and-why-each-head-is-small">The paper's sizes, and why each head is small<a class="headerlink" href="#the-papers-sizes-and-why-each-head-is-small" title="Permanent link">&para;</a></h3>
 <p>In the original Transformer, <span class="arithmatex">\(d_{\text{model}} = 512\)</span> and <span class="arithmatex">\(h = 8\)</span>. Each head does <strong>not</strong> work in 512 dimensions; it projects down to <span class="arithmatex">\(d_k = d_v = 512/8 = 64\)</span>:</p>

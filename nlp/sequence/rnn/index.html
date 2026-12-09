@@ -2529,7 +2529,7 @@
     <h1 class="post-title">Neural Language Models: Fixed-Window, RNNs & BPTT</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 29 min</span>
+        <span>Estimated reading time: 30 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2930,42 +2930,11 @@ h_{t,j} = \tanh\Big(\underbrace{\textstyle\sum_i W_e[j,i]\,x_{t,i}}_{\text{from 
 <p>Stacking all hidden neurons gives the vector form <span class="arithmatex">\(\mathbf{h}_t = \tanh(W_e\mathbf{x}_t + W_h\mathbf{h}_{t-1} + \mathbf{b})\)</span>. The output layer is a normal dense layer on top of <span class="arithmatex">\(\mathbf{h}_t\)</span>: one sigmoid neuron for a yes/no label, or <span class="arithmatex">\(|V|\)</span> neurons with a softmax for a language model.</p>
 <h3 id="counting-the-weights">Counting the weights<a class="headerlink" href="#counting-the-weights" title="Permanent link">&para;</a></h3>
 <p>The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:</p>
-<table>
-<thead>
-<tr>
-<th>Weights</th>
-<th>Shape</th>
-<th>Count</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><span class="arithmatex">\(W_e\)</span> (input → hidden)</td>
-<td><span class="arithmatex">\(3 \times 5\)</span></td>
-<td>15</td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(W_h\)</span> (hidden → hidden)</td>
-<td><span class="arithmatex">\(3 \times 3\)</span></td>
-<td>9</td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\mathbf{b}\)</span></td>
-<td>3</td>
-<td>3</td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(U\)</span> (hidden → output) and bias</td>
-<td><span class="arithmatex">\(1 \times 3\)</span> + 1</td>
-<td>4</td>
-</tr>
-<tr>
-<td><strong>Total</strong></td>
-<td></td>
-<td><strong>31</strong></td>
-</tr>
-</tbody>
-</table>
+<figure>
+  <img alt="Every matrix of the RNN with its shape" src="../img/rnn-shapes.svg" width="720" />
+<br />
+<figcaption>Every matrix in one step, drawn to its shape. Solid blocks are learned weights; dashed ones are data that change every step. 15 + 9 + 3 + 3 + 1 = 31.</figcaption>
+</figure>
 <p>Keras' <code>model.summary()</code> prints exactly 31. None of these shapes contains the <strong>sentence length</strong>: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.</p>
 <details class="example">
 <summary>A forward pass with real numbers</summary>

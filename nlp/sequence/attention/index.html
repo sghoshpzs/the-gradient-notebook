@@ -2262,39 +2262,14 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
     C --&gt; R["decoder RNN&lt;br/&gt;input: [y&lt;sub&gt;i-1&lt;/sub&gt;; c&lt;sub&gt;i&lt;/sub&gt;]"]
     S --&gt; R
     R --&gt; O["s&lt;sub&gt;i&lt;/sub&gt; → softmax → y&lt;sub&gt;i&lt;/sub&gt;"]</code></pre>
+<figure>
+  <img alt="Shapes in additive attention" src="../img/bahdanau-shapes.svg" width="720" />
+<br />
+<figcaption>Each row of the left matrix is one pair [s<sub>i-1</sub>; h<sub>j</sub>]. One small network (W, bias, v: 30 weights) scores all four source words at once; softmax turns the scores into weights that mix the encoder states into c<sub>i</sub>.</figcaption>
+</figure>
 <div class="admonition example">
 <p class="admonition-title">Worked shapes (CampusX)</p>
-<p>Let <span class="arithmatex">\(\mathbf{h}_j\)</span> and <span class="arithmatex">\(\mathbf{s}_{i-1}\)</span> be 4-d, with 4 source words, and give the alignment network 3 hidden units.</p>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Shape</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>concatenate <span class="arithmatex">\([\mathbf{s}_{i-1};\mathbf{h}_j]\)</span> for each <span class="arithmatex">\(j\)</span></td>
-<td>4 rows × 8</td>
-</tr>
-<tr>
-<td>multiply by <span class="arithmatex">\(W\)</span> (8 × 3), add bias, apply tanh</td>
-<td>4 × 3</td>
-</tr>
-<tr>
-<td>multiply by <span class="arithmatex">\(\mathbf{v}\)</span> (3 × 1)</td>
-<td>4 × 1: the scores <span class="arithmatex">\(e_{i1},\dots,e_{i4}\)</span></td>
-</tr>
-<tr>
-<td>softmax</td>
-<td>4 weights <span class="arithmatex">\(\alpha_{i1},\dots,\alpha_{i4}\)</span>, summing to 1</td>
-</tr>
-<tr>
-<td>weighted sum of the four 4-d <span class="arithmatex">\(\mathbf{h}_j\)</span></td>
-<td><span class="arithmatex">\(\mathbf{c}_i\)</span>: 4-d</td>
-</tr>
-</tbody>
-</table>
+<p>Let <span class="arithmatex">\(\mathbf{h}_j\)</span> and <span class="arithmatex">\(\mathbf{s}_{i-1}\)</span> be 4-d, with 4 source words, and give the alignment network 3 hidden units, as in the figure above.</p>
 <p>The NumPy code below runs exactly these shapes; with its random weights the four <span class="arithmatex">\(\alpha\)</span>s come out (0.21, 0.78, 0.01, 0.003).</p>
 </div>
 <p>Three details:</p>

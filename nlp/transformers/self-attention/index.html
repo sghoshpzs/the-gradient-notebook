@@ -2307,7 +2307,7 @@
     <h1 class="post-title">Self-Attention: Queries, Keys, Values & Scaled Dot-Product</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 21 min</span>
+        <span>Estimated reading time: 22 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2647,42 +2647,11 @@ S = E E^{\top} \;(n\times n), \qquad W = \operatorname{softmax}_{\text{row}}(S),
 <div class="arithmatex">\[
 Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \operatorname{Attention}(Q,K,V) = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V .
 \]</div>
-<table>
-<thead>
-<tr>
-<th>Tensor</th>
-<th>Shape</th>
-<th>In the paper (<span class="arithmatex">\(d_{\text{model}} = 512\)</span>, one of 8 heads)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><span class="arithmatex">\(X\)</span></td>
-<td><span class="arithmatex">\(n \times d_{\text{model}}\)</span></td>
-<td><span class="arithmatex">\(n \times 512\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(W_Q, W_K\)</span></td>
-<td><span class="arithmatex">\(d_{\text{model}} \times d_k\)</span></td>
-<td><span class="arithmatex">\(512 \times 64\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(W_V\)</span></td>
-<td><span class="arithmatex">\(d_{\text{model}} \times d_v\)</span></td>
-<td><span class="arithmatex">\(512 \times 64\)</span></td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(QK^\top\)</span> and the weights</td>
-<td><span class="arithmatex">\(n \times n\)</span></td>
-<td>one row per query word</td>
-</tr>
-<tr>
-<td>output</td>
-<td><span class="arithmatex">\(n \times d_v\)</span></td>
-<td>one contextual vector per word</td>
-</tr>
-</tbody>
-</table>
+<figure>
+  <img alt="Shapes of X, the projections, Q, K, V and the output" src="../img/qkv-shapes.svg" width="720" />
+<br />
+<figcaption>One head with the paper's sizes (d<sub>model</sub> = 512, d<sub>k</sub> = d<sub>v</sub> = 64) on a 3-word sentence. Only the three projection matrices are learned; the n × n score and weight matrices grow with sentence length.</figcaption>
+</figure>
 <p>The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. LCS2 adds two details: the same <span class="arithmatex">\(W_Q, W_K, W_V\)</span> are <strong>shared across positions</strong> (as an RNN's weights are shared across time), but each <strong>layer</strong> of a stack has its <strong>own</strong> matrices.</p>
 <figure>
   <img alt="Query, key and value computation" src="../img/qkv-pipeline.svg" width="600" />

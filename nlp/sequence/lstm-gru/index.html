@@ -2409,7 +2409,7 @@
     <h1 class="post-title">LSTM, GRU, Deep & Bidirectional RNNs</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 30 min</span>
+        <span>Estimated reading time: 31 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -2790,6 +2790,12 @@
 <div class="arithmatex">\[
 \#\text{params}_{\text{LSTM}} = 4\,\big(H\,d + H^2 + H\big) = 4 \times \#\text{params}_{\text{RNN}}
 \]</div>
+<figure>
+  <img alt="LSTM and GRU weight matrices with their shapes" src="../img/lstm-gru-shapes.svg" width="720" />
+<br />
+<figcaption>All gate matrices stacked into one W that multiplies [h<sub>t-1</sub>; x<sub>t</sub>]. Each block is H × (H + d) = 5 × 37 plus a bias of 5, i.e. 190 weights: an LSTM has 4 blocks, a GRU 3. The dotted line splits the columns that read h<sub>t-1</sub> from those that read x<sub>t</sub>.</figcaption>
+</figure>
+<p>The counts, checked in each framework:</p>
 <table>
 <thead>
 <tr>
@@ -3013,6 +3019,7 @@
 <div class="arithmatex">\[
 \#\text{params}_{\text{GRU}} = 3\,\big(H\,d + H^2 + H\big)
 \]</div>
+<p>The shapes are the same as the LSTM's, with three blocks instead of four (see the <a href="#counting-the-weights">LSTM weight figure</a>).</p>
 <table>
 <thead>
 <tr>
