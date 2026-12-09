@@ -137,6 +137,13 @@ Each of the four blocks has a weight matrix of shape \(H \times (H + d)\) and a 
 \#\text{params}_{\text{LSTM}} = 4\,\big(H\,d + H^2 + H\big) = 4 \times \#\text{params}_{\text{RNN}}
 \]
 
+<figure markdown="span">
+  ![LSTM and GRU weight matrices with their shapes](img/lstm-gru-shapes.svg){ width="720" }
+  <figcaption>All gate matrices stacked into one W that multiplies [h<sub>t-1</sub>; x<sub>t</sub>]. Each block is H × (H + d) = 5 × 37 plus a bias of 5, i.e. 190 weights: an LSTM has 4 blocks, a GRU 3. The dotted line splits the columns that read h<sub>t-1</sub> from those that read x<sub>t</sub>.</figcaption>
+</figure>
+
+The counts, checked in each framework:
+
 | Layer (input \(d\), hidden \(H\)) | Formula | Count | Checked in |
 |---|---|---|---|
 | SimpleRNN(5) on 32-d embeddings | \(5 \cdot 32 + 5^2 + 5\) | 190 | Keras |
@@ -270,6 +277,8 @@ The additive path is still there: \(\partial \mathbf{h}_t / \partial \mathbf{h}_
 \[
 \#\text{params}_{\text{GRU}} = 3\,\big(H\,d + H^2 + H\big)
 \]
+
+The shapes are the same as the LSTM's, with three blocks instead of four (see the [LSTM weight figure](#counting-the-weights)).
 
 | Layer | Formula | Count |
 |---|---|---|

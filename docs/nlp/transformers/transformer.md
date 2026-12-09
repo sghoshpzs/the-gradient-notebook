@@ -164,17 +164,12 @@ What does it do? LCS2's picture: attention is **message passing** (fetching info
 
 CampusX walks *"How are you"* through one encoder block (a batch of one sentence):
 
-| Step | Operation | Shape |
-|---|---|---|
-| 1 | tokenise (word level): *how, are, you* | 3 tokens |
-| 2 | embedding lookup | 3 × 512 |
-| 3 | + positional encoding → \(\mathbf{x}_1, \mathbf{x}_2, \mathbf{x}_3\) | 3 × 512 |
-| 4 | multi-head self-attention → \(\mathbf{z}_1, \mathbf{z}_2, \mathbf{z}_3\) | 3 × 512 |
-| 5 | add & norm: \(\operatorname{LN}(\mathbf{x}_i + \mathbf{z}_i)\) | 3 × 512 |
-| 6 | feed-forward (512 → 2048 → 512) | 3 × 512 |
-| 7 | add & norm → input of the next block | 3 × 512 |
+<figure markdown="span">
+  ![Shapes through one encoder block](img/encoder-shapes.svg){ width="720" }
+  <figcaption><i>How are you</i> through one encoder block: 3 tokens (word-level tokenisation), each a 512-d vector. Only the FFN changes the width, and only inside the sub-layer: 512 → 2048 → 512.</figcaption>
+</figure>
 
-Steps 4–7 repeat six times with different weights. The shape never changes, which is what makes stacking (and residual additions) possible. The output of block 6, one contextual vector per source token, is the **memory** the decoder will read.
+Attention, add & norm, FFN and add & norm repeat six times with different weights. The shape never changes, which is what makes stacking (and residual additions) possible. The output of block 6, one contextual vector per source token, is the **memory** the decoder will read.
 
 !!! example "Counting the encoder (base model)"
     Per layer: attention 1,050,624 + FFN 2,099,712 + two layer norms 2,048 = 3,152,384. Six layers: **18.9M**. The decoder layer adds a second attention and a third layer norm: 4,204,032 per layer, **25.2M** for six. Encoder plus decoder: 44.1M; with one shared 37,000-token embedding table (18.9M, also used as the output layer), **63.1M**, close to the paper's 65M (PyTorch's `nn.Transformer` confirms the 44.1M in the [Code](#code)).

@@ -199,13 +199,10 @@ Stacking all hidden neurons gives the vector form \(\mathbf{h}_t = \tanh(W_e\mat
 
 The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:
 
-| Weights | Shape | Count |
-|---|---|---|
-| \(W_e\) (input → hidden) | \(3 \times 5\) | 15 |
-| \(W_h\) (hidden → hidden) | \(3 \times 3\) | 9 |
-| \(\mathbf{b}\) | 3 | 3 |
-| \(U\) (hidden → output) and bias | \(1 \times 3\) + 1 | 4 |
-| **Total** | | **31** |
+<figure markdown="span">
+  ![Every matrix of the RNN with its shape](img/rnn-shapes.svg){ width="720" }
+  <figcaption>Every matrix in one step, drawn to its shape. Solid blocks are learned weights; dashed ones are data that change every step. 15 + 9 + 3 + 3 + 1 = 31.</figcaption>
+</figure>
 
 Keras' `model.summary()` prints exactly 31. None of these shapes contains the **sentence length**: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.
 

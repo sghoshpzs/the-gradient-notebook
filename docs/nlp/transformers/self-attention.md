@@ -184,13 +184,10 @@ The simplest learnable way to get a new vector from an old one is a **matrix mul
 Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \operatorname{Attention}(Q,K,V) = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V .
 \]
 
-| Tensor | Shape | In the paper (\(d_{\text{model}} = 512\), one of 8 heads) |
-|---|---|---|
-| \(X\) | \(n \times d_{\text{model}}\) | \(n \times 512\) |
-| \(W_Q, W_K\) | \(d_{\text{model}} \times d_k\) | \(512 \times 64\) |
-| \(W_V\) | \(d_{\text{model}} \times d_v\) | \(512 \times 64\) |
-| \(QK^\top\) and the weights | \(n \times n\) | one row per query word |
-| output | \(n \times d_v\) | one contextual vector per word |
+<figure markdown="span">
+  ![Shapes of X, the projections, Q, K, V and the output](img/qkv-shapes.svg){ width="720" }
+  <figcaption>One head with the paper's sizes (d<sub>model</sub> = 512, d<sub>k</sub> = d<sub>v</sub> = 64) on a 3-word sentence. Only the three projection matrices are learned; the n × n score and weight matrices grow with sentence length.</figcaption>
+</figure>
 
 The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. LCS2 adds two details: the same \(W_Q, W_K, W_V\) are **shared across positions** (as an RNN's weights are shared across time), but each **layer** of a stack has its **own** matrices.
 

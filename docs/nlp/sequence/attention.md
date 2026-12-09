@@ -98,16 +98,13 @@ flowchart TD
     R --> O["s<sub>i</sub> → softmax → y<sub>i</sub>"]
 ```
 
-!!! example "Worked shapes (CampusX)"
-    Let \(\mathbf{h}_j\) and \(\mathbf{s}_{i-1}\) be 4-d, with 4 source words, and give the alignment network 3 hidden units.
+<figure markdown="span">
+  ![Shapes in additive attention](img/bahdanau-shapes.svg){ width="720" }
+  <figcaption>Each row of the left matrix is one pair [s<sub>i-1</sub>; h<sub>j</sub>]. One small network (W, bias, v: 30 weights) scores all four source words at once; softmax turns the scores into weights that mix the encoder states into c<sub>i</sub>.</figcaption>
+</figure>
 
-    | Step | Shape |
-    |---|---|
-    | concatenate \([\mathbf{s}_{i-1};\mathbf{h}_j]\) for each \(j\) | 4 rows × 8 |
-    | multiply by \(W\) (8 × 3), add bias, apply tanh | 4 × 3 |
-    | multiply by \(\mathbf{v}\) (3 × 1) | 4 × 1: the scores \(e_{i1},\dots,e_{i4}\) |
-    | softmax | 4 weights \(\alpha_{i1},\dots,\alpha_{i4}\), summing to 1 |
-    | weighted sum of the four 4-d \(\mathbf{h}_j\) | \(\mathbf{c}_i\): 4-d |
+!!! example "Worked shapes (CampusX)"
+    Let \(\mathbf{h}_j\) and \(\mathbf{s}_{i-1}\) be 4-d, with 4 source words, and give the alignment network 3 hidden units, as in the figure above.
 
     The NumPy code below runs exactly these shapes; with its random weights the four \(\alpha\)s come out (0.21, 0.78, 0.01, 0.003).
 

@@ -71,13 +71,10 @@ Each **head** \(j\) gets its own projections \(W_Q^{(j)}, W_K^{(j)}, W_V^{(j)}\)
 
 ### The CampusX toy: two heads on *money bank*
 
-| Step | Shape |
-|---|---|
-| input *money bank*, 4-d embeddings | \(2 \times 4\) |
-| head 1: \(W_Q^{(1)}, W_K^{(1)}, W_V^{(1)}\), each \(4\times4\) → \(Z_1\) | \(2 \times 4\) |
-| head 2: its own three matrices → \(Z_2\) | \(2 \times 4\) |
-| concatenate \([Z_1; Z_2]\) | \(2 \times 8\) |
-| \(\times W_O\) (\(8 \times 4\)) | \(2 \times 4\), same as the input |
+<figure markdown="span">
+  ![Shapes in two-head attention on money bank](img/multihead-shapes.svg){ width="720" }
+  <figcaption>Each head's three 4 × 4 matrices are drawn side by side as one 4 × 12 block (code stores them this way). Each head returns a 2 × 4 Z; the two are concatenated to 2 × 8 and W<sub>O</sub> (8 × 4) brings the result back to the input's 2 × 4.</figcaption>
+</figure>
 
 \(W_O\) is not a formality: it is learned, and it decides how much each head's view contributes to each output dimension.
 
