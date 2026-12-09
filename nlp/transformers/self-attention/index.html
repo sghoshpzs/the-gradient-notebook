@@ -1,0 +1,3117 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/transformers/self-attention/">
+      
+      
+        <link rel="prev" href="../../sequence/attention/">
+      
+      
+        <link rel="next" href="../multihead-positional/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Self-Attention: Queries, Keys, Values & Scaled Dot-Product - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#where-we-left-off-attention-still-rides-on-an-rnn" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP?
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-we-left-off-attention-still-rides-on-an-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where we left off: attention still rides on an RNN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-why-the-transformer-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Why the Transformer matters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-problem-static-embeddings-store-an-average-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The problem: static embeddings store an average meaning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-self-attention-from-first-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Self-attention from first principles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Self-attention from first principles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-a-word-is-a-weighted-sum-of-its-neighbours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: a word is a weighted sum of its neighbours
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-the-weights-come-from-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: the weights come from similarity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-do-every-word-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: do every word at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-queries-keys-and-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Queries, keys and values
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Queries, keys and values">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#each-word-plays-three-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Each word plays three roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-vector-for-three-jobs-is-a-bad-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One vector for three jobs is a bad idea
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getting-three-vectors-from-one-linear-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting three vectors from one: linear maps
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-why-divide-by-sqrtd_k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Why divide by \(\sqrt{d_k}\)?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Why divide by \(\sqrt{d_k}\)?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dot-products-of-long-vectors-have-large-variance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dot products of long vectors have large variance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-scores-make-the-softmax-saturate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large scores make the softmax saturate
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-geometric-intuition-money-pulls-bank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Geometric intuition: money pulls bank
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-why-is-it-called-attention-and-why-self" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Why is it called "attention", and why "self"?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-limitations-and-what-came-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Limitations, and what came next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-we-left-off-attention-still-rides-on-an-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where we left off: attention still rides on an RNN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-why-the-transformer-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Why the Transformer matters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-problem-static-embeddings-store-an-average-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The problem: static embeddings store an average meaning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-self-attention-from-first-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Self-attention from first principles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Self-attention from first principles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-a-word-is-a-weighted-sum-of-its-neighbours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: a word is a weighted sum of its neighbours
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-the-weights-come-from-similarity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: the weights come from similarity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-do-every-word-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: do every word at once
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-queries-keys-and-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Queries, keys and values
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Queries, keys and values">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#each-word-plays-three-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Each word plays three roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-vector-for-three-jobs-is-a-bad-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One vector for three jobs is a bad idea
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getting-three-vectors-from-one-linear-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting three vectors from one: linear maps
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-why-divide-by-sqrtd_k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Why divide by \(\sqrt{d_k}\)?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Why divide by \(\sqrt{d_k}\)?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dot-products-of-long-vectors-have-large-variance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dot products of long vectors have large variance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#large-scores-make-the-softmax-saturate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large scores make the softmax saturate
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-geometric-intuition-money-pulls-bank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Geometric intuition: money pulls bank
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-why-is-it-called-attention-and-why-self" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Why is it called "attention", and why "self"?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-limitations-and-what-came-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Limitations, and what came next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>7. The Transformer</span>
+      </div>
+    
+    <h1 class="post-title">Self-Attention: Queries, Keys, Values & Scaled Dot-Product</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 21 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#where-we-left-off-attention-still-rides-on-an-rnn">Where we left off: attention still rides on an RNN</a>
+              
+            </li>
+          
+            <li>
+              <a href="#how-the-ideas-evolved">How the ideas evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#1-why-the-transformer-matters">1. Why the Transformer matters</a>
+              
+            </li>
+          
+            <li>
+              <a href="#2-the-problem-static-embeddings-store-an-average-meaning">2. The problem: static embeddings store an average meaning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#3-self-attention-from-first-principles">3. Self-attention from first principles</a>
+              
+                <ul>
+                  
+                    <li><a href="#step-1-a-word-is-a-weighted-sum-of-its-neighbours">Step 1: a word is a weighted sum of its neighbours</a></li>
+                  
+                    <li><a href="#step-2-the-weights-come-from-similarity">Step 2: the weights come from similarity</a></li>
+                  
+                    <li><a href="#step-3-do-every-word-at-once">Step 3: do every word at once</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#4-queries-keys-and-values">4. Queries, keys and values</a>
+              
+                <ul>
+                  
+                    <li><a href="#each-word-plays-three-roles">Each word plays three roles</a></li>
+                  
+                    <li><a href="#one-vector-for-three-jobs-is-a-bad-idea">One vector for three jobs is a bad idea</a></li>
+                  
+                    <li><a href="#getting-three-vectors-from-one-linear-maps">Getting three vectors from one: linear maps</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#5-why-divide-by-sqrtd_k">5. Why divide by \(\sqrt{d_k}\)?</a>
+              
+                <ul>
+                  
+                    <li><a href="#dot-products-of-long-vectors-have-large-variance">Dot products of long vectors have large variance</a></li>
+                  
+                    <li><a href="#large-scores-make-the-softmax-saturate">Large scores make the softmax saturate</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#6-geometric-intuition-money-pulls-bank">6. Geometric intuition: money pulls bank</a>
+              
+            </li>
+          
+            <li>
+              <a href="#7-why-is-it-called-attention-and-why-self">7. Why is it called "attention", and why "self"?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#8-limitations-and-what-came-next">8. Limitations, and what came next</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>Word2Vec gives the word <em>bank</em> one vector, whether the sentence is about money or about a river. <strong>Self-attention</strong> fixes this. Every word looks at every other word in the same sentence, decides how much each one matters, and rebuilds its own vector as a weighted mix of theirs. The result is a <strong>contextual embedding</strong>: <em>bank</em> next to <em>money</em> and <em>bank</em> next to <em>river</em> come out different.</p>
+<p>This post builds self-attention the way the CampusX lectures do, <strong>from first principles</strong>, as if we were inventing it. We start with a version that has no parameters, see why it is not enough, add the query, key and value projections, and then explain the <span class="arithmatex">\(\sqrt{d_k}\)</span> in the famous formula. Self-attention is the core of the <a href="../transformer/">Transformer</a>, so this is the post to read slowly.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>LLMs, Unit 1:</strong> Self-attention. <strong>Deep Learning:</strong> Attention, Transformers.</p>
+<p><strong>Prerequisites:</strong> <a href="../../sequence/attention/">Attention: Bahdanau &amp; Luong</a> (the query–key–value idea starts there), <a href="../../embeddings/word2vec/">Word2Vec</a> (static embeddings), dot product, softmax, matrix multiplication, variance of a sum.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<p>Every number and plot here comes from code run for this post: the variance histograms use 1,000 random vector pairs per dimension, the saturation curves average 200 random queries against 10 keys, and the worked examples are printed by the code in the <a href="#code">Code</a> section. The small vectors in the worked examples are <strong>made up</strong> for illustration (real embeddings have hundreds of dimensions), so only the procedure carries over, not the values.</p>
+</div>
+<h2 id="where-we-left-off-attention-still-rides-on-an-rnn">Where we left off: attention still rides on an RNN<a class="headerlink" href="#where-we-left-off-attention-still-rides-on-an-rnn" title="Permanent link">&para;</a></h2>
+<p>The <a href="../../sequence/attention/">attention post</a> fixed the <strong>bottleneck</strong> of the encoder–decoder: instead of one context vector for the whole sentence, every decoder step builds its own context <span class="arithmatex">\(\mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j\)</span>. But the <span class="arithmatex">\(\mathbf{h}_j\)</span> still come from an RNN. The LCS2 lecture lists what is still wrong after attention is added:</p>
+<table>
+<thead>
+<tr>
+<th>Problem of RNN seq2seq</th>
+<th>Fixed by attention?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bottleneck:</strong> one vector holds the whole input</td>
+<td>Yes: each step looks at all encoder states</td>
+</tr>
+<tr>
+<td><strong>Vanishing gradients</strong> over long distances</td>
+<td>Partly: attention is a shortcut path from decoder to every encoder state</td>
+</tr>
+<tr>
+<td><strong>Sequential:</strong> <span class="arithmatex">\(\mathbf{h}_t\)</span> waits for <span class="arithmatex">\(\mathbf{h}_{t-1}\)</span>, so no parallelism on a GPU</td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The third row is the expensive one. Because training is sequential, an LSTM cannot be trained on internet-scale text in reasonable time. Without huge pre-training there is no transfer learning, and every new task starts from scratch with its own labelled data. The LCS2 lecture asks the key question:</p>
+<blockquote>
+<p>If every decoder state can already reach <strong>all</strong> encoder states through attention, why keep the recurrent links <span class="arithmatex">\(\mathbf{h}_{t-1} \to \mathbf{h}_t\)</span> at all?</p>
+</blockquote>
+<p>Remove them and every position can be computed <strong>at the same time</strong>. What remains is attention of a sequence over <strong>itself</strong>: self-attention.</p>
+<h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    A["Word2Vec / GloVe&lt;br/&gt;one static vector per word"] -- "same vector for 'bank' in every sentence" --&gt; B["RNN encoder + attention&lt;br/&gt;Bahdanau 2014"]
+    B -- "still sequential: slow, no large-scale pre-training" --&gt; C["Self-attention&lt;br/&gt;no recurrence, all words in parallel"]
+    C -- "no learnable parameters: general, not task-specific" --&gt; D["Q, K, V projections&lt;br/&gt;W_Q, W_K, W_V"]
+    D -- "dot products grow with d: softmax saturates" --&gt; E["Scaled dot-product attention&lt;br/&gt;divide by √d_k"]
+    E -- "one perspective; blind to word order" --&gt; F["Multi-head attention&lt;br/&gt;+ positional encoding"]</code></pre>
+<h2 id="1-why-the-transformer-matters">1. Why the Transformer matters<a class="headerlink" href="#1-why-the-transformer-matters" title="Permanent link">&para;</a></h2>
+<p>The CampusX series opens with a full lecture on <em>why</em> the Transformer is worth weeks of study. In short:</p>
+<table>
+<thead>
+<tr>
+<th>Before 2017</th>
+<th>After the Transformer (Vaswani et al., 2017)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A different architecture per data type: ANN (tables), CNN (images), RNN (text)</td>
+<td>One architecture for text, images, speech, proteins (ViT, Whisper, AlphaFold 2)</td>
+</tr>
+<tr>
+<td>Every NLP task trained from scratch</td>
+<td><strong>Transfer learning</strong>: pre-train once (BERT, GPT), fine-tune cheaply</td>
+</tr>
+<tr>
+<td>Training is sequential</td>
+<td>Training is <strong>parallel</strong>, so models scale to billions of parameters</td>
+</tr>
+</tbody>
+</table>
+<p>Its origin story is three papers, each fixing the last one's weakness: <strong>seq2seq</strong> (Sutskever et al., 2014) → <strong>attention</strong> (Bahdanau et al., 2014) → <strong>"Attention Is All You Need"</strong> (Vaswani et al., 2017), which drops recurrence entirely. The lecture also lists the costs: heavy compute, hunger for data, energy use, and limited interpretability.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>This is history, not mechanism. To see <em>why</em> the Transformer can be parallel and still understand context, we need self-attention.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>The first ingredient: a way to turn <strong>static</strong> word vectors into <strong>contextual</strong> ones.</p>
+</div>
+<h2 id="2-the-problem-static-embeddings-store-an-average-meaning">2. The problem: static embeddings store an average meaning<a class="headerlink" href="#2-the-problem-static-embeddings-store-an-average-meaning" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Every NLP model must turn words into numbers. Word embeddings do this well, but each word gets <strong>one</strong> vector, learned once and reused everywhere.</p>
+</div>
+<p>The CampusX lecture makes the problem concrete with a 2-d toy embedding whose two dimensions are <em>taste</em> and <em>technology</em>. Suppose the training data mentions "apple" 10,000 times:</p>
+<ul>
+<li>9,000 times as a fruit: <em>"an apple a day keeps the doctor away"</em>, <em>"apple is healthy"</em></li>
+<li>1,000 times as a company: <em>"apple makes great phones"</em></li>
+</ul>
+<p>Word2Vec learns from all of them together, so the vector of <em>apple</em> points mostly towards <em>taste</em>. It is an <strong>average</strong> meaning, weighted by how often each sense appears. Now translate:</p>
+<blockquote>
+<p><em>Apple launched a new phone while I was eating an orange.</em></p>
+</blockquote>
+<p>Here <em>apple</em> is the company, but its static vector says "fruit", and the word <em>orange</em> nearby pulls the same way. The LCS2 lecture gives two more examples where one word has two meanings: <em>"I <strong>record</strong> the <strong>record</strong>"</em> and <em>"A <strong>bat</strong> flew out of the cave; he hit the ball with a <strong>bat</strong>."</em></p>
+<p>What we want is a function:</p>
+<div class="arithmatex">\[
+\underbrace{\mathbf{e}_1, \dots, \mathbf{e}_n}_{\text{static embeddings}} \;\xrightarrow{\ \text{self-attention}\ }\; \underbrace{\mathbf{y}_1, \dots, \mathbf{y}_n}_{\text{contextual embeddings}}
+\]</div>
+<p>one output vector per input word, where each <span class="arithmatex">\(\mathbf{y}_i\)</span> depends on the whole sentence.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>A static vector cannot be fixed by training longer: the two senses share one vector by design.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Build each word's new vector <strong>from the other words of the same sentence</strong>.</p>
+</div>
+<h2 id="3-self-attention-from-first-principles">3. Self-attention from first principles<a class="headerlink" href="#3-self-attention-from-first-principles" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>We need a rule that rewrites <em>bank</em> differently in <em>"money bank grows"</em> and <em>"river bank flows"</em>, using only the sentence itself.</p>
+</div>
+<h3 id="step-1-a-word-is-a-weighted-sum-of-its-neighbours">Step 1: a word is a weighted sum of its neighbours<a class="headerlink" href="#step-1-a-word-is-a-weighted-sum-of-its-neighbours" title="Permanent link">&para;</a></h3>
+<p>Write the new <em>bank</em> as a mix of the words around it:</p>
+<div class="arithmatex">\[
+\mathbf{y}_{\text{bank}} = 0.2\,\mathbf{e}_{\text{money}} + 0.7\,\mathbf{e}_{\text{bank}} + 0.1\,\mathbf{e}_{\text{grows}}
+\]</div>
+<p>"<em>bank</em> is 70% itself, 20% money and 10% grows." In <em>river bank flows</em> the same rule mixes in <em>river</em> instead, so the two <em>bank</em>s now differ. In general:</p>
+<div class="arithmatex">\[
+\mathbf{y}_i = \sum_{j=1}^{n} w_{ij}\,\mathbf{e}_j, \qquad \sum_j w_{ij} = 1 .
+\]</div>
+<h3 id="step-2-the-weights-come-from-similarity">Step 2: the weights come from similarity<a class="headerlink" href="#step-2-the-weights-come-from-similarity" title="Permanent link">&para;</a></h3>
+<p>How much should <em>bank</em> take from <em>money</em>? As much as the two are <strong>related</strong>, and the cheapest similarity between vectors is the <strong>dot product</strong>. With the lecture's 2-d vectors <span class="arithmatex">\(\mathbf{a} = (6, 1)\)</span>, <span class="arithmatex">\(\mathbf{b} = (4, 2)\)</span> and <span class="arithmatex">\(\mathbf{c} = (1, 5)\)</span>: <span class="arithmatex">\(\mathbf{a}\cdot\mathbf{b} = 26\)</span> but <span class="arithmatex">\(\mathbf{a}\cdot\mathbf{c} = 11\)</span>, because <span class="arithmatex">\(\mathbf{a}\)</span> and <span class="arithmatex">\(\mathbf{b}\)</span> point in similar directions.</p>
+<p>Raw dot products can be any size and even negative, so we pass each word's row of scores through a <strong>softmax</strong>, which makes them positive and sum to 1:</p>
+<div class="arithmatex">\[
+s_{ij} = \mathbf{e}_i \cdot \mathbf{e}_j, \qquad w_{ij} = \frac{\exp(s_{ij})}{\sum_{k}\exp(s_{ik})}, \qquad \mathbf{y}_i = \sum_j w_{ij}\,\mathbf{e}_j .
+\]</div>
+<div class="admonition example">
+<p class="admonition-title">Worked example: <em>money bank grows</em> with no parameters</p>
+<p>Take made-up 4-d embeddings: <em>money</em> = (0.9, 0.1, 0.8, 0.0), <em>bank</em> = (0.6, 0.5, 0.5, 0.1), <em>grows</em> = (0.1, 0.9, 0.3, 0.7). The NumPy code in the Code section prints:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>money</th>
+<th>bank</th>
+<th>grows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>scores</strong> for <em>bank</em>, <span class="arithmatex">\(s_{2j}\)</span></td>
+<td>0.99</td>
+<td>0.87</td>
+<td>0.73</td>
+</tr>
+<tr>
+<td><strong>weights</strong> for <em>bank</em>, <span class="arithmatex">\(w_{2j}\)</span></td>
+<td>0.38</td>
+<td>0.33</td>
+<td>0.29</td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="arithmatex">\(\mathbf{y}_{\text{bank}} = 0.38\,\mathbf{e}_{\text{money}} + 0.33\,\mathbf{e}_{\text{bank}} + 0.29\,\mathbf{e}_{\text{grows}} = (0.57, 0.47, 0.55, 0.24)\)</span>.</p>
+<p>Notice two things. First, <em>bank</em> takes <strong>more</strong> from <em>money</em> (0.38) than from itself (0.33), because <em>money</em> has a larger norm and so a larger dot product. Raw dot products reward long vectors, not only similar ones. Second, the result is a <strong>blend</strong> of all three words; nothing here decides which blend is useful for a task. Both issues are handled once the model has learned projections.</p>
+</div>
+<h3 id="step-3-do-every-word-at-once">Step 3: do every word at once<a class="headerlink" href="#step-3-do-every-word-at-once" title="Permanent link">&para;</a></h3>
+<p>Stack the <span class="arithmatex">\(n\)</span> embeddings as rows of a matrix <span class="arithmatex">\(E\)</span> (<span class="arithmatex">\(n \times d\)</span>). Then all the scores, weights and outputs are three matrix operations:</p>
+<div class="arithmatex">\[
+S = E E^{\top} \;(n\times n), \qquad W = \operatorname{softmax}_{\text{row}}(S), \qquad Y = W E \;(n \times d).
+\]</div>
+<p>Nothing in this computation waits for anything else. A 10,000-word document is one big matrix product on a GPU, where an RNN would need 10,000 sequential steps. That is the main reason Transformers can be trained on so much data.</p>
+<figure>
+  <img alt="Self-attention as matrix operations" src="../img/self-attention-matrix.svg" width="720" />
+<br />
+<figcaption>Self-attention without parameters on the worked example: scores \(EE^\top\), a row-wise softmax, and the weighted sum \(WE\). Every row is computed independently, so all words are processed in parallel.</figcaption>
+</figure>
+<div class="admonition failure">
+<p class="admonition-title">Drawback 1: order is invisible</p>
+<p>Shuffle the words and the outputs are shuffled the same way, but otherwise <strong>identical</strong>. We checked this numerically: for 5 random 8-d vectors and a random permutation, the largest difference between "attend, then permute" and "permute, then attend" was <span class="arithmatex">\(1.8\times10^{-15}\)</span>, i.e. zero up to rounding. So <em>"the man eats a cheese"</em> and <em>"a cheese eats the man"</em> look the same to self-attention. (Fixed later by <a href="../multihead-positional/">positional encoding</a>.)</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback 2: nothing to learn</p>
+<p>There are <strong>no parameters</strong>. The weights depend only on the fixed embeddings, so the contextual vectors are <strong>general</strong>, the same for every task. The CampusX example: to translate the idiom <em>"piece of cake"</em> into Hindi you need <em>"bahut aasaan kaam"</em> (a very easy job), not the literal <em>"cake ka tukda"</em>. Only training on translation data can teach the model to attend that way, and there is nothing here to train.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Add learnable parameters, in the only place they can go: the inputs of the two dot-product steps. (The softmax has no parameters.)</p>
+</div>
+<h2 id="4-queries-keys-and-values">4. Queries, keys and values<a class="headerlink" href="#4-queries-keys-and-values" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Self-attention must become <strong>task-specific</strong>, so it needs weights that backpropagation can tune.</p>
+</div>
+<h3 id="each-word-plays-three-roles">Each word plays three roles<a class="headerlink" href="#each-word-plays-three-roles" title="Permanent link">&para;</a></h3>
+<p>Look again at <span class="arithmatex">\(\mathbf{y}_i = \sum_j \operatorname{softmax}_j(\mathbf{e}_i\cdot\mathbf{e}_j)\,\mathbf{e}_j\)</span>. The same embedding is used in three different ways:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Where it appears</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Query</strong></td>
+<td><span class="arithmatex">\(\mathbf{e}_i\)</span> on the left of the dot product</td>
+<td>asks every word "how similar are you to me?"</td>
+</tr>
+<tr>
+<td><strong>Key</strong></td>
+<td><span class="arithmatex">\(\mathbf{e}_j\)</span> on the right of the dot product</td>
+<td>answers that question for word <span class="arithmatex">\(j\)</span></td>
+</tr>
+<tr>
+<td><strong>Value</strong></td>
+<td><span class="arithmatex">\(\mathbf{e}_j\)</span> in the weighted sum</td>
+<td>what word <span class="arithmatex">\(j\)</span> actually contributes</td>
+</tr>
+</tbody>
+</table>
+<p>The names come from a <strong>Python dictionary</strong> (CampusX) or from <strong>information retrieval</strong> (LCS2). In <code>d = {"a": 2, "b": 3}</code>, the lookup <code>d["a"]</code> compares the <em>query</em> <code>"a"</code> with every <em>key</em> and returns the matching <em>value</em>. Attention is a <strong>soft</strong> lookup: the query matches every key a little, and the result is a weighted blend of all the values. In a search engine, the query is what the user types, the keys are each document's keywords, and the value is the part of the document that is returned.</p>
+<h3 id="one-vector-for-three-jobs-is-a-bad-idea">One vector for three jobs is a bad idea<a class="headerlink" href="#one-vector-for-three-jobs-is-a-bad-idea" title="Permanent link">&para;</a></h3>
+<p>CampusX's analogy is a matrimonial website. Your <strong>embedding</strong> is your full autobiography. Your <strong>key</strong> is your profile: the parts you show others. Your <strong>query</strong> is your search filter: what you look for in others. Your <strong>value</strong> is what you actually share once you match. Uploading the 300-page autobiography as profile, filter and conversation all at once would work badly. And just as a person tunes their profile after seeing who replies, the three roles should be <strong>learned from data</strong>.</p>
+<h3 id="getting-three-vectors-from-one-linear-maps">Getting three vectors from one: linear maps<a class="headerlink" href="#getting-three-vectors-from-one-linear-maps" title="Permanent link">&para;</a></h3>
+<p>The simplest learnable way to get a new vector from an old one is a <strong>matrix multiplication</strong>. So we learn three matrices, shared by all words. With the embeddings as rows of <span class="arithmatex">\(X\)</span> (<span class="arithmatex">\(n \times d_{\text{model}}\)</span>):</p>
+<div class="arithmatex">\[
+Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \operatorname{Attention}(Q,K,V) = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V .
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Tensor</th>
+<th>Shape</th>
+<th>In the paper (<span class="arithmatex">\(d_{\text{model}} = 512\)</span>, one of 8 heads)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(X\)</span></td>
+<td><span class="arithmatex">\(n \times d_{\text{model}}\)</span></td>
+<td><span class="arithmatex">\(n \times 512\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(W_Q, W_K\)</span></td>
+<td><span class="arithmatex">\(d_{\text{model}} \times d_k\)</span></td>
+<td><span class="arithmatex">\(512 \times 64\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(W_V\)</span></td>
+<td><span class="arithmatex">\(d_{\text{model}} \times d_v\)</span></td>
+<td><span class="arithmatex">\(512 \times 64\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(QK^\top\)</span> and the weights</td>
+<td><span class="arithmatex">\(n \times n\)</span></td>
+<td>one row per query word</td>
+</tr>
+<tr>
+<td>output</td>
+<td><span class="arithmatex">\(n \times d_v\)</span></td>
+<td>one contextual vector per word</td>
+</tr>
+</tbody>
+</table>
+<p>The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. LCS2 adds two details: the same <span class="arithmatex">\(W_Q, W_K, W_V\)</span> are <strong>shared across positions</strong> (as an RNN's weights are shared across time), but each <strong>layer</strong> of a stack has its <strong>own</strong> matrices.</p>
+<figure>
+  <img alt="Query, key and value computation" src="../img/qkv-pipeline.svg" width="720" />
+<br />
+<figcaption>From static embeddings to contextual vectors. The three projections are the only learnable part; the scaled dot product and the softmax have no parameters.</figcaption>
+</figure>
+<div class="admonition example">
+<p class="admonition-title">Worked example: the same sentence with random <span class="arithmatex">\(W_Q, W_K, W_V\)</span></p>
+<p>With three random <span class="arithmatex">\(4\times4\)</span> matrices (entries with standard deviation 0.5, seed 0), the attention weights of <em>money bank grows</em> become almost uniform: every weight lies between 0.30 and 0.37. That is what an <strong>untrained</strong> attention layer looks like: it has no reason yet to prefer any word. Training on a task is what sharpens these rows. Section 6 shows hand-set projections that do something meaningful.</p>
+</div>
+<details class="note">
+<summary>Cost of self-attention</summary>
+<p>The score matrix has <span class="arithmatex">\(n^2\)</span> entries, each a <span class="arithmatex">\(d_k\)</span>-dimensional dot product, so time and memory grow as <span class="arithmatex">\(O(n^2 d_k)\)</span>. For sentences this is cheap and fully parallel. For a book it is the main bottleneck, which is why "efficient attention" variants exist. An RNN layer costs <span class="arithmatex">\(O(n\,d^2)\)</span> but needs <span class="arithmatex">\(n\)</span> <strong>sequential</strong> steps.</p>
+</details>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>The formula now contains a <span class="arithmatex">\(\sqrt{d_k}\)</span> that we have not explained, and without it training breaks for realistic <span class="arithmatex">\(d_k\)</span>.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Scaling the scores.</p>
+</div>
+<h2 id="5-why-divide-by-sqrtd_k">5. Why divide by <span class="arithmatex">\(\sqrt{d_k}\)</span>?<a class="headerlink" href="#5-why-divide-by-sqrtd_k" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Many answers stop at one line: "to avoid unstable gradients." The CampusX lecture works out <em>why</em> the gradients become unstable, and it comes down to the nature of the dot product.</p>
+</div>
+<h3 id="dot-products-of-long-vectors-have-large-variance">Dot products of long vectors have large variance<a class="headerlink" href="#dot-products-of-long-vectors-have-large-variance" title="Permanent link">&para;</a></h3>
+<p>Let the components of <span class="arithmatex">\(\mathbf{q}\)</span> and <span class="arithmatex">\(\mathbf{k}\)</span> be independent with mean 0 and variance 1. Then each product <span class="arithmatex">\(q_m k_m\)</span> has mean 0 and variance 1, and the dot product adds <span class="arithmatex">\(d_k\)</span> of them:</p>
+<div class="arithmatex">\[
+\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = \operatorname{Var}\Big(\sum_{m=1}^{d_k} q_m k_m\Big) = \sum_{m=1}^{d_k}\operatorname{Var}(q_m k_m) = d_k .
+\]</div>
+<p>So the <strong>spread of the scores grows with the dimension</strong>. Since <span class="arithmatex">\(\operatorname{Var}(cY) = c^2\operatorname{Var}(Y)\)</span>, dividing by <span class="arithmatex">\(c = \sqrt{d_k}\)</span> brings the variance back to 1 for every <span class="arithmatex">\(d_k\)</span>.</p>
+<figure>
+  <img alt="Variance of dot products for d = 3, 100, 1000" src="../img/dot-product-variance.svg" width="720" />
+<br />
+<figcaption>1,000 random pairs of standard-normal vectors. Left: the raw dot products have variance 2.9, 97 and 1,016 for d = 3, 100 and 1000 (theory: 3, 100, 1000). Right: after dividing by √d all three have variance about 1 (0.95, 0.97, 1.02).</figcaption>
+</figure>
+<h3 id="large-scores-make-the-softmax-saturate">Large scores make the softmax saturate<a class="headerlink" href="#large-scores-make-the-softmax-saturate" title="Permanent link">&para;</a></h3>
+<p>A softmax of widely spread numbers puts almost all the probability on the largest one. Its gradient is <span class="arithmatex">\(\partial p_i / \partial s_j = p_i(\delta_{ij} - p_j)\)</span>, which is close to <strong>zero</strong> when one <span class="arithmatex">\(p_i \approx 1\)</span> and the rest <span class="arithmatex">\(\approx 0\)</span>. The other words then get almost no gradient, and the layer stops learning to attend to them.</p>
+<figure>
+  <img alt="Softmax saturation with and without scaling" src="../img/softmax-saturation.svg" width="720" />
+<br />
+<figcaption>One random query against 10 random keys, averaged over 200 trials. Without scaling (red), the largest weight climbs to 0.96 by d = 512 and the size of the softmax gradient (Frobenius norm of the Jacobian) shrinks from 0.34 to 0.054. With scaling (blue) both stay flat: top weight about 0.31, gradient about 0.35.</figcaption>
+</figure>
+<p>The CampusX analogy: in a classroom where heights vary wildly, the teacher only sees the raised hands of the tallest students, and the short ones never get answered. Scaling seats everyone so that all hands are visible.</p>
+<div class="admonition example">
+<p class="admonition-title">Numbers at the paper's size</p>
+<p>In the original Transformer each head has <span class="arithmatex">\(d_k = 64\)</span>. In our runs, unscaled scores at <span class="arithmatex">\(d = 64\)</span> give a mean top weight of <strong>0.87</strong> and a gradient norm of <strong>0.16</strong>; scaled scores give <strong>0.32</strong> and <strong>0.35</strong>, about <strong>2.2× more gradient</strong>. At <span class="arithmatex">\(d = 512\)</span> the gap is about <strong>6.5×</strong>.</p>
+</div>
+<p>Why not just use small embeddings so that the variance stays small? Because a short vector holds less information. Scaling keeps the long vector and fixes only the range of the scores.</p>
+<details class="note">
+<summary>The exact assumptions, and what the paper says</summary>
+<p>The derivation assumes independent components with zero mean and unit variance. Real query and key components are neither independent nor unit-variance, so <span class="arithmatex">\(\sqrt{d_k}\)</span> is a principled <strong>choice</strong>, not an exact correction. Vaswani et al. (2017, footnote 4) give exactly this variance argument, and note that additive and dot-product attention perform similarly for small <span class="arithmatex">\(d_k\)</span>, while unscaled dot-product attention does worse for large <span class="arithmatex">\(d_k\)</span>. The LCS2 lecture calls the scaling "an engineering hack"; both views are fair.</p>
+</details>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>The formula is now complete, but it is still hard to <em>see</em> what it does.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>A picture.</p>
+</div>
+<h2 id="6-geometric-intuition-money-pulls-bank">6. Geometric intuition: <em>money</em> pulls <em>bank</em><a class="headerlink" href="#6-geometric-intuition-money-pulls-bank" title="Permanent link">&para;</a></h2>
+<p>Take the 2-word sentences <em>money bank</em> and <em>river bank</em> with hand-set 2-d vectors <em>money</em> = (2, 0.2), <em>river</em> = (0.2, 2), <em>bank</em> = (1, 1), and simple projections (<span class="arithmatex">\(W_Q\)</span> mixes the two axes slightly, <span class="arithmatex">\(W_K = 1.2\,I\)</span>, <span class="arithmatex">\(W_V = I\)</span>). Our code gives:</p>
+<table>
+<thead>
+<tr>
+<th>Sentence</th>
+<th>score of <em>bank</em> with the context word</th>
+<th>score with itself</th>
+<th>weights of <em>bank</em></th>
+<th><span class="arithmatex">\(\mathbf{y}_{\text{bank}}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>money bank</em></td>
+<td>2.24</td>
+<td>2.04</td>
+<td>0.55 money, 0.45 bank</td>
+<td>(1.55, 0.56)</td>
+</tr>
+<tr>
+<td><em>river bank</em></td>
+<td>2.24</td>
+<td>2.04</td>
+<td>0.55 river, 0.45 bank</td>
+<td>(0.56, 1.55)</td>
+</tr>
+</tbody>
+</table>
+<figure>
+  <img alt="money pulls bank, river pulls bank" src="../img/geometric-pull.svg" width="680" />
+<br />
+<figcaption>The output is a weighted sum of value vectors, so it lies between them (parallelogram rule). The static bank (grey) is pulled towards money in one sentence and towards river in the other, so the two contextual banks point in different directions.</figcaption>
+</figure>
+<p>CampusX describes this as <strong>gravity</strong>: each word pulls the others towards itself, with a strength set by the query–key similarity. Which pulls are strong is learned through <span class="arithmatex">\(W_Q\)</span> and <span class="arithmatex">\(W_K\)</span>; where the pull leads is set by <span class="arithmatex">\(W_V\)</span>.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>In this toy the two sentences give <em>the same</em> weights (0.55/0.45), because the setup is symmetric. Real, useful patterns come only from training, which the <a href="../transformer/">Transformer post</a> does.</p>
+</div>
+<h2 id="7-why-is-it-called-attention-and-why-self">7. Why is it called "attention", and why "self"?<a class="headerlink" href="#7-why-is-it-called-attention-and-why-self" title="Permanent link">&para;</a></h2>
+<p>This is a common interview question. The CampusX lecture answers it by putting the formulas side by side.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Luong attention (seq2seq)</th>
+<th>Self-attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scores</td>
+<td><span class="arithmatex">\(e_{ij} = \mathbf{s}_i\cdot\mathbf{h}_j\)</span></td>
+<td><span class="arithmatex">\(s_{ij} = \mathbf{q}_i\cdot\mathbf{k}_j\)</span></td>
+</tr>
+<tr>
+<td>weights</td>
+<td><span class="arithmatex">\(\alpha_{ij} = \operatorname{softmax}_j(e_{ij})\)</span></td>
+<td><span class="arithmatex">\(w_{ij} = \operatorname{softmax}_j(s_{ij})\)</span></td>
+</tr>
+<tr>
+<td>output</td>
+<td><span class="arithmatex">\(\mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j\)</span></td>
+<td><span class="arithmatex">\(\mathbf{y}_i = \sum_j w_{ij}\mathbf{v}_j\)</span></td>
+</tr>
+<tr>
+<td>the query is</td>
+<td>decoder state <span class="arithmatex">\(\mathbf{s}_i\)</span></td>
+<td><span class="arithmatex">\(\mathbf{q}_i\)</span>, from the same sentence</td>
+</tr>
+<tr>
+<td>keys and values are</td>
+<td>encoder states <span class="arithmatex">\(\mathbf{h}_j\)</span> (the same vectors for both)</td>
+<td><span class="arithmatex">\(\mathbf{k}_j, \mathbf{v}_j\)</span>, from the same sentence</td>
+</tr>
+</tbody>
+</table>
+<p>The three equations match, so it <strong>is</strong> attention. The difference is where the vectors come from. Bahdanau and Luong attention is <strong>inter-sequence</strong>: an English sentence and a Hindi sentence attend to each other. Self-attention is <strong>intra-sequence</strong>: a sentence attends to <strong>itself</strong>. And where the old attention used the same <span class="arithmatex">\(\mathbf{h}_j\)</span> as key and value, self-attention separates them with <span class="arithmatex">\(W_K\)</span> and <span class="arithmatex">\(W_V\)</span>.</p>
+<details class="note">
+<summary>Self-attention is linear in the values (LCS2)</summary>
+<p>For fixed weights, <span class="arithmatex">\(\mathbf{y}_i = \sum_j w_{ij} W_V^\top \mathbf{x}_j = W_V^\top \sum_j w_{ij}\mathbf{x}_j\)</span> is a <strong>linear</strong> function of the inputs. The weights are a non-linear (softmax) function of the inputs, but the mixing step is linear. So the Transformer follows every attention layer with a <strong>position-wise feed-forward network</strong> that adds non-linearity. LCS2's picture: attention is <em>message passing</em> (fetching from memory), and the feed-forward network is the <em>processing unit</em>.</p>
+</details>
+<h2 id="8-limitations-and-what-came-next">8. Limitations, and what came next<a class="headerlink" href="#8-limitations-and-what-came-next" title="Permanent link">&para;</a></h2>
+<div class="admonition failure">
+<p class="admonition-title">What self-attention alone cannot do</p>
+<ul>
+<li><strong>Order-blind.</strong> It sees a sentence as a set of words (checked above to <span class="arithmatex">\(10^{-15}\)</span>).</li>
+<li><strong>One perspective.</strong> One set of <span class="arithmatex">\(W_Q, W_K\)</span> gives one attention pattern per sentence. In <em>"The man saw the astronomer with a telescope"</em>, who has the telescope? One pattern must pick one reading.</li>
+<li><strong>Linear mixing.</strong> Without a feed-forward layer after it, stacking adds little.</li>
+<li><strong>Quadratic cost</strong> in sentence length.</li>
+<li><strong>Interpretation is debated.</strong> Attention weights are tempting to read as explanations. Jain &amp; Wallace (2019) argue that they often are not; Wiegreffe &amp; Pinter (2019) argue that they sometimes are.</li>
+</ul>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<ul>
+<li><a href="../multihead-positional/">Multi-head attention and positional encoding</a> fix the first two.</li>
+<li>The <a href="../transformer/">Transformer</a> adds feed-forward layers, residual connections, layer normalisation, masking and cross-attention, and stacks it all into an encoder and a decoder.</li>
+</ul>
+</div>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<p>All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 on CPU). The PyTorch and TensorFlow tabs check themselves against the hand-written formula and print <code>True</code>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch (NumPy)</label><label for="__tabbed_1_2">PyTorch built-in (library)</label><label for="__tabbed_1_3">PyTorch module</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">S</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">S</span> <span class="o">=</span> <span class="n">S</span> <span class="o">-</span> <span class="n">S</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>        <span class="c1"># subtract the row max for numerical safety</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">E</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">return</span> <span class="n">E</span> <span class="o">/</span> <span class="n">E</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">self_attention</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Wq</span><span class="p">,</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">Wv</span><span class="p">):</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wq</span><span class="p">,</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wv</span>             <span class="c1"># (n, d_k), (n, d_k), (n, d_v)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">S</span> <span class="o">=</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">K</span><span class="o">.</span><span class="n">T</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">K</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>            <span class="c1"># (n, n) scaled scores</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">A</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>                               <span class="c1"># each row sums to 1</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">return</span> <span class="n">A</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">A</span>                              <span class="c1"># (n, d_v) contextual vectors</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># "money bank grows": toy 4-d static embeddings</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>    <span class="c1"># money</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>              <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>    <span class="c1"># bank</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>              <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])</span>   <span class="c1"># grows</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># step 1: no parameters at all (Q = K = V = X, no scaling)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">A0</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">A0</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>            <span class="c1"># weights of bank: [0.38 0.33 0.29]</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="nb">print</span><span class="p">(</span><span class="n">A0</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">@</span> <span class="n">X</span><span class="p">)</span>        <span class="c1"># y_bank:          [0.57 0.47 0.55 0.24]</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># step 2: learnable projections (random here; training would set them)</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">Wq</span><span class="p">,</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">Wv</span> <span class="o">=</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">Y</span><span class="p">,</span> <span class="n">A</span> <span class="o">=</span> <span class="n">self_attention</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Wq</span><span class="p">,</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">Wv</span><span class="p">)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="nb">print</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>                <span class="c1"># every weight between 0.30 and 0.37: untrained</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>                  <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>                  <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">Wq</span><span class="p">,</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">Wv</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">Wq</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">Wk</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">Wv</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># library version: a fused, memory-efficient kernel</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">Y</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">scaled_dot_product_attention</span><span class="p">(</span><span class="n">Q</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">K</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">V</span><span class="p">[</span><span class="kc">None</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># the same thing by hand</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">A</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">Q</span> <span class="o">@</span> <span class="n">K</span><span class="o">.</span><span class="n">T</span> <span class="o">/</span> <span class="n">K</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">A</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">))</span>   <span class="c1"># True</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">SelfAttention</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_model</span><span class="p">,</span> <span class="n">d_k</span><span class="p">):</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">Wq</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">d_k</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">Wk</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">d_k</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">Wv</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">d_k</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>                      <span class="c1"># x: (batch, n, d_model)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Wq</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">Wk</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">Wv</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">S</span> <span class="o">=</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">K</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">A</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>                  <span class="c1"># (batch, n, n)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="k">return</span> <span class="n">A</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">A</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">sa</span> <span class="o">=</span> <span class="n">SelfAttention</span><span class="p">(</span><span class="n">d_model</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">d_k</span><span class="o">=</span><span class="mi">64</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">y</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="n">sa</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">512</span><span class="p">))</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>    <span class="c1"># torch.Size([2, 10, 64]) torch.Size([2, 10, 10])</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">X</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>                 <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>                 <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])[</span><span class="kc">None</span><span class="p">]</span>          <span class="c1"># (1, 3, 4)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">Wq</span><span class="p">,</span> <span class="n">Wk</span><span class="p">,</span> <span class="n">Wv</span> <span class="o">=</span> <span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">use_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">Wq</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">Wk</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">Wv</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">A</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">matmul</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">transpose_b</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">4.0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">Y</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">matmul</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">V</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Keras built-in: Attention() computes softmax(Q K^T) V without scaling,</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># so we scale the query first to match.</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">Y2</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Attention</span><span class="p">()([</span><span class="n">Q</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">4.0</span><span class="p">),</span> <span class="n">V</span><span class="p">,</span> <span class="n">K</span><span class="p">])</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">Y2</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">))</span>   <span class="c1"># True</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. What is the difference between a static and a contextual embedding? Give an example where a static embedding fails.</summary>
+<p>A static embedding (Word2Vec, GloVe) gives a word one vector, learned once and reused in every sentence. A contextual embedding is recomputed for each sentence from the surrounding words. In <em>"Apple launched a new phone while I was eating an orange"</em>, the static vector of <em>apple</em> mostly reflects the fruit sense (if the training data mentions the fruit more often), so a translator may mistranslate it. Self-attention mixes in <em>launched</em> and <em>phone</em> and moves it towards the company sense.</p>
+</details>
+<details class="question">
+<summary>Q2. Write self-attention without parameters in matrix form for an n-word sentence with d-dimensional embeddings. Give every shape. Why is it parallel?</summary>
+<p><span class="arithmatex">\(S = EE^\top\)</span> (<span class="arithmatex">\(n\times n\)</span>), <span class="arithmatex">\(W = \operatorname{softmax}_{\text{row}}(S)\)</span> (<span class="arithmatex">\(n\times n\)</span>), <span class="arithmatex">\(Y = WE\)</span> (<span class="arithmatex">\(n\times d\)</span>). No row depends on another row's result, so the whole sentence is three matrix operations done at once on a GPU. An RNN needs <span class="arithmatex">\(n\)</span> sequential steps because <span class="arithmatex">\(\mathbf{h}_t\)</span> needs <span class="arithmatex">\(\mathbf{h}_{t-1}\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q3. Give two problems of parameter-free self-attention and the fix for each.</summary>
+<p>(1) <strong>No learnable parameters:</strong> the contextual vectors are general and cannot adapt to a task (the "piece of cake" idiom). Fix: learn <span class="arithmatex">\(W_Q, W_K, W_V\)</span>. (2) <strong>Order-blind:</strong> permuting the input only permutes the output, so word order is lost. Fix: add positional encodings to the embeddings.</p>
+</details>
+<details class="question">
+<summary>Q4. Explain the roles of query, key and value with an analogy. Why not use one vector for all three?</summary>
+<p>Dictionary lookup: the query is compared with every key, and the values of matching keys are returned; attention does this softly and returns a weighted blend. Matrimonial-site analogy: query = what you search for, key = your profile, value = what you share after a match. One vector for all three forces the same features to serve as "what I look for", "what I advertise" and "what I give", which are different jobs. Separate learned projections let each one specialise.</p>
+</details>
+<details class="question">
+<summary>Q5. Prove that the dot product of two d-dimensional vectors with independent N(0,1) components has variance d. What scaling restores unit variance?</summary>
+<p>Each term <span class="arithmatex">\(q_m k_m\)</span> has <span class="arithmatex">\(E[q_m k_m] = E[q_m]E[k_m] = 0\)</span> and <span class="arithmatex">\(\operatorname{Var}(q_m k_m) = E[q_m^2]E[k_m^2] - 0 = 1\)</span>. The <span class="arithmatex">\(d\)</span> terms are independent, so their variances add: <span class="arithmatex">\(\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = d\)</span>. Since <span class="arithmatex">\(\operatorname{Var}(cX) = c^2\operatorname{Var}(X)\)</span>, multiplying by <span class="arithmatex">\(c = 1/\sqrt{d}\)</span> gives variance 1. Our simulation gave 2.9, 97 and 1,016 for d = 3, 100 and 1000.</p>
+</details>
+<details class="question">
+<summary>Q6. What goes wrong in training if the scores are not scaled? Refer to the softmax gradient.</summary>
+<p>Large-variance scores make the softmax nearly one-hot. Its Jacobian <span class="arithmatex">\(p_i(\delta_{ij} - p_j)\)</span> is then close to zero everywhere, so almost no gradient reaches the scores (and hence <span class="arithmatex">\(W_Q, W_K\)</span>), and words with small weights are effectively never learned from. In our runs with 10 keys the top weight reached 0.96 at d = 512 and the gradient norm fell from 0.34 to 0.054; with scaling it stayed near 0.35.</p>
+</details>
+<details class="question">
+<summary>Q7. A Transformer has d_model = 512 and 8 heads. Give the shapes of W_Q, Q, QKᵀ and the output for one head and a 20-token sentence.</summary>
+<p><span class="arithmatex">\(d_k = 512/8 = 64\)</span>. <span class="arithmatex">\(W_Q\)</span>: <span class="arithmatex">\(512\times64\)</span>. <span class="arithmatex">\(Q = XW_Q\)</span>: <span class="arithmatex">\(20\times64\)</span>. <span class="arithmatex">\(QK^\top\)</span> and the weights: <span class="arithmatex">\(20\times20\)</span>. Output <span class="arithmatex">\(\operatorname{softmax}(\cdot)V\)</span>: <span class="arithmatex">\(20\times64\)</span>. The 8 heads are concatenated to <span class="arithmatex">\(20\times512\)</span> and projected by <span class="arithmatex">\(W_O\)</span> (see the <a href="../multihead-positional/">next post</a>).</p>
+</details>
+<details class="question">
+<summary>Q8. Why is self-attention called 'attention', and why 'self'?</summary>
+<p>Its three equations (dot-product scores, softmax weights, weighted sum) are those of Luong attention, with the query in the role of the decoder state and keys/values in the role of the encoder states. "Self" because query, keys and values all come from the <strong>same</strong> sequence (intra-sequence), whereas Bahdanau/Luong attention relates <strong>two</strong> sequences (inter-sequence).</p>
+</details>
+<details class="question">
+<summary>Q9. Show that self-attention is linear in its inputs once the weights are fixed. Why does the Transformer need a feed-forward layer?</summary>
+<p><span class="arithmatex">\(\mathbf{y}_i = \sum_j w_{ij}W_V^\top\mathbf{x}_j = W_V^\top(\sum_j w_{ij}\mathbf{x}_j)\)</span>: a weighted average followed by a linear map. Only the weights depend non-linearly on the inputs. A position-wise feed-forward network with ReLU after each attention layer supplies the non-linear processing.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=BjRVS2wTtcA">
+  <img src="https://img.youtube.com/vi/BjRVS2wTtcA/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Introduction to Transformers | Transformers Part 1</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">What a Transformer is, its impact (NLP, transfer learning, multimodal, GenAI), its origin story in three papers, a timeline, and its advantages, costs and future. Section 1 summarises it.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=XnGGmvpDLA0">
+  <img src="https://img.youtube.com/vi/XnGGmvpDLA0/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">What is Self Attention | Transformers Part 2 | CampusX</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">From one-hot and bag-of-words to word embeddings, why embeddings store an average meaning (the apple example), and self-attention as a static-to-contextual function.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=-tCKPl_8Xb8">
+  <img src="https://img.youtube.com/vi/-tCKPl_8Xb8/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Self Attention in Transformers | Deep Learning | Simple Explanation with Code!</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">The first-principles derivation this post follows: weighted sums, dot-product similarity, softmax, the matrix form, then query/key/value through the dictionary and matrimonial-site analogies.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=r7mAt0iVqwo">
+  <img src="https://img.youtube.com/vi/r7mAt0iVqwo/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Scaled Dot Product Attention | Why do we scale Self Attention?</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">Why the variance of dot products grows with dimension, how that saturates the softmax, and the step-by-step derivation of the √d_k scaling. Section 5 reproduces its histograms.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=5ZgGuujZSbs">
+  <img src="https://img.youtube.com/vi/5ZgGuujZSbs/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Self Attention Geometric Intuition | How to Visualize Self Attention | CampusX</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">A 2-d walk-through of "money bank": the projections move the vectors, and the output vector is pulled towards the context word.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=o4ZVA0TuDRg">
+  <img src="https://img.youtube.com/vi/o4ZVA0TuDRg/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Why is Self Attention called &quot;Self&quot;? | Self Attention Vs Luong Attention in Depth Lecture | CampusX</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">An interview question answered by comparing Luong attention and self-attention equation by equation. Section 7 summarises it.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=RI1YX4xgAAI">
+  <img src="https://img.youtube.com/vi/RI1YX4xgAAI/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Introduction to Transformers: Self-Attention (LCS2 lecture; title unverified)</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">Why remove recurrence once attention exists, queries/keys/values through information retrieval, multi-head attention, why attention is linear and needs a feed-forward layer, masking and cross-attention.</span>
+  </span>
+</a></p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser &amp; Polosukhin (2017). <em>Attention Is All You Need.</em> NeurIPS. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+<li>Bahdanau, Cho &amp; Bengio (2014). <em>Neural Machine Translation by Jointly Learning to Align and Translate.</em> <a href="https://arxiv.org/abs/1409.0473">https://arxiv.org/abs/1409.0473</a></li>
+<li>Luong, Pham &amp; Manning (2015). <em>Effective Approaches to Attention-based Neural Machine Translation.</em> <a href="https://arxiv.org/abs/1508.04025">https://arxiv.org/abs/1508.04025</a></li>
+<li>Cheng, Dong &amp; Lapata (2016). <em>Long Short-Term Memory-Networks for Machine Reading</em> (intra-attention). <a href="https://arxiv.org/abs/1601.06733">https://arxiv.org/abs/1601.06733</a></li>
+<li>Jain &amp; Wallace (2019). <em>Attention is not Explanation.</em> NAACL. <a href="https://arxiv.org/abs/1902.10186">https://arxiv.org/abs/1902.10186</a></li>
+<li>Wiegreffe &amp; Pinter (2019). <em>Attention is not not Explanation.</em> EMNLP. <a href="https://arxiv.org/abs/1908.04626">https://arxiv.org/abs/1908.04626</a></li>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 9 "The Transformer". <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Alammar, J. (2018). <em>The Illustrated Transformer.</em> <a href="https://jalammar.github.io/illustrated-transformer/">https://jalammar.github.io/illustrated-transformer/</a></li>
+<li>PyTorch documentation: <code>torch.nn.functional.scaled_dot_product_attention</code>. <a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html</a></li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../sequence/attention/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Attention: Bahdanau &amp; Luong">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Attention: Bahdanau & Luong
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../multihead-positional/" class="md-footer__link md-footer__link--next" aria-label="Next: Multi-Head Attention &amp; Positional Encoding">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Multi-Head Attention & Positional Encoding
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+    
+  </body>
+</html>

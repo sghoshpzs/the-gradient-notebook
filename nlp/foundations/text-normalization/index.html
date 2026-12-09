@@ -1,0 +1,3064 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/foundations/text-normalization/">
+      
+      
+        <link rel="prev" href="../what-is-nlp/">
+      
+      
+        <link rel="next" href="../edit-distance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Text Normalization: Tokenization, Stemming & Lemmatization - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-problem-why-normalize-at-all" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Text Normalization: Tokenization, Stemming & Lemmatization
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP?
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-problem-why-normalize-at-all" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The problem: why normalize at all?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-vocabulary-problem-in-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The vocabulary problem in numbers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The vocabulary problem in numbers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#zipfs-law-few-words-are-common-most-are-rare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zipf's law: few words are common, most are rare
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#heaps-law-the-vocabulary-keeps-growing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Heaps' law: the vocabulary keeps growing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-normalization-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How normalization evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-1-tokenization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Tokenization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 1 — Tokenization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-whitespace-splitting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Whitespace splitting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-rule-based-tokenizers-penn-treebank-style" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Rule-based tokenizers (Penn Treebank style)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-dictionary-segmentation-maxmatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Dictionary segmentation: MaxMatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-learned-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Learned segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-sentence-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Sentence segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-2-token-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Token normalization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-reducing-words-to-a-base-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Reducing words to a base form
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 3 — Reducing words to a base form">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-stemming-chop-off-suffixes-with-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Stemming: chop off suffixes with rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-lemmatization-find-the-dictionary-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Lemmatization: find the dictionary form
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-where-it-went-next-learned-subwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Where it went next: learned subwords
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-problem-why-normalize-at-all" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The problem: why normalize at all?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-vocabulary-problem-in-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The vocabulary problem in numbers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The vocabulary problem in numbers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#zipfs-law-few-words-are-common-most-are-rare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zipf's law: few words are common, most are rare
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#heaps-law-the-vocabulary-keeps-growing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Heaps' law: the vocabulary keeps growing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-normalization-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How normalization evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-1-tokenization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Tokenization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 1 — Tokenization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-whitespace-splitting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Whitespace splitting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-rule-based-tokenizers-penn-treebank-style" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Rule-based tokenizers (Penn Treebank style)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-dictionary-segmentation-maxmatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Dictionary segmentation: MaxMatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-learned-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Learned segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-sentence-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Sentence segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-2-token-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Token normalization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-reducing-words-to-a-base-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Reducing words to a base form
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 3 — Reducing words to a base form">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-stemming-chop-off-suffixes-with-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Stemming: chop off suffixes with rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-lemmatization-find-the-dictionary-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Lemmatization: find the dictionary form
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-where-it-went-next-learned-subwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Where it went next: learned subwords
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>1. Foundations</span>
+      </div>
+    
+    <h1 class="post-title">Text Normalization: Tokenization, Stemming & Lemmatization</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 11 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#the-problem-why-normalize-at-all">The problem: why normalize at all?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#the-vocabulary-problem-in-numbers">The vocabulary problem in numbers</a>
+              
+                <ul>
+                  
+                    <li><a href="#zipfs-law-few-words-are-common-most-are-rare">Zipf's law: few words are common, most are rare</a></li>
+                  
+                    <li><a href="#heaps-law-the-vocabulary-keeps-growing">Heaps' law: the vocabulary keeps growing</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#how-normalization-evolved">How normalization evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#step-1-tokenization">Step 1 — Tokenization</a>
+              
+                <ul>
+                  
+                    <li><a href="#11-whitespace-splitting">1.1 Whitespace splitting</a></li>
+                  
+                    <li><a href="#12-rule-based-tokenizers-penn-treebank-style">1.2 Rule-based tokenizers (Penn Treebank style)</a></li>
+                  
+                    <li><a href="#13-dictionary-segmentation-maxmatch">1.3 Dictionary segmentation: MaxMatch</a></li>
+                  
+                    <li><a href="#14-learned-segmentation">1.4 Learned segmentation</a></li>
+                  
+                    <li><a href="#15-sentence-segmentation">1.5 Sentence segmentation</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#step-2-token-normalization">Step 2 — Token normalization</a>
+              
+            </li>
+          
+            <li>
+              <a href="#step-3-reducing-words-to-a-base-form">Step 3 — Reducing words to a base form</a>
+              
+                <ul>
+                  
+                    <li><a href="#31-stemming-chop-off-suffixes-with-rules">3.1 Stemming: chop off suffixes with rules</a></li>
+                  
+                    <li><a href="#32-lemmatization-find-the-dictionary-form">3.2 Lemmatization: find the dictionary form</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#step-4-where-it-went-next-learned-subwords">Step 4 — Where it went next: learned subwords</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>Before any model can learn from text, we must decide <strong>what the units are</strong> (tokens and sentences) and <strong>which strings count as the same word</strong>. That decision is called <em>text normalization</em>. This post follows how it evolved: from splitting on spaces, to hand-written rules, to dictionaries and morphology, and finally to learned subwords. At each step we look at why it was needed and where it broke.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Speech &amp; NLP, Unit 1 — Lexical Processing:</strong> Text Normalization: Tokenization, Stemming, Lemmatization.</p>
+<p><strong>Prerequisites:</strong> regular expressions, basic probability, finite automata.</p>
+</div>
+<h2 id="the-problem-why-normalize-at-all">The problem: why normalize at all?<a class="headerlink" href="#the-problem-why-normalize-at-all" title="Permanent link">&para;</a></h2>
+<p>A computer receives a stream of characters. It doesn't know where words start, where sentences end, or that <em>Run</em>, <em>running</em> and <em>ran</em> are related.</p>
+<pre class="mermaid"><code>flowchart LR
+    A["Raw text&lt;br/&gt;&lt;i&gt;Dr. Rao doesn't run. He RAN 5km!&lt;/i&gt;"] --&gt; Q1{"Where are the&lt;br/&gt;words?"}
+    A --&gt; Q2{"Where are the&lt;br/&gt;sentences?"}
+    A --&gt; Q3{"Which strings are&lt;br/&gt;the same word?"}
+    Q1 --&gt; T["Tokenization"]
+    Q2 --&gt; S["Sentence segmentation"]
+    Q3 --&gt; N["Normalization&lt;br/&gt;stemming · lemmatization"]</code></pre>
+<p>Every task downstream (search, n-gram language models, TF-IDF, parsing, TTS) counts or looks up these units. If the units are inconsistent, the counts are wrong. The next section shows <strong>how badly wrong</strong>, which is why normalization matters.</p>
+<h2 id="the-vocabulary-problem-in-numbers">The vocabulary problem in numbers<a class="headerlink" href="#the-vocabulary-problem-in-numbers" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why do I need these laws?</p>
+<p>They measure the problem that normalization solves. <strong>Zipf's law</strong> says most word types are <em>rare</em>, so a model sees them too few times to learn them. <strong>Heaps' law</strong> says the vocabulary <em>never stops growing</em>, so new, unseen words keep arriving. Together they tell you how large and how sparse your vocabulary will be, and how much a normalization step helps.</p>
+</div>
+<h3 id="zipfs-law-few-words-are-common-most-are-rare">Zipf's law: few words are common, most are rare<a class="headerlink" href="#zipfs-law-few-words-are-common-most-are-rare" title="Permanent link">&para;</a></h3>
+<p>Rank word types by frequency. The frequency of rank <span class="arithmatex">\(r\)</span> falls as a power law:</p>
+<div class="arithmatex">\[
+f(r) = \frac{C}{r^{s}}, \qquad s \approx 1 \qquad\Longleftrightarrow\qquad \log f(r) = \log C - s \log r
+\]</div>
+<figure>
+  <img alt="Zipf's law on English word frequencies" src="../img/zipf.svg" width="680" />
+<br />
+<figcaption>Rank–frequency plot of the 100k most frequent English words (wordfreq data). A straight line on log–log axes is Zipf's law: the top 100 words cover about half of all tokens, while tens of thousands of words are rare.</figcaption>
+</figure>
+<p><strong>What it implies:</strong></p>
+<ul>
+<li><strong>Head:</strong> a handful of function words (<em>the, of, and</em>) dominate the counts. These are the classic stop words.</li>
+<li><strong>Tail:</strong> about half of all types appear only once (<em>hapax legomena</em>). Statistics for them are unreliable. This is <strong>data sparsity</strong>.</li>
+</ul>
+<h3 id="heaps-law-the-vocabulary-keeps-growing">Heaps' law: the vocabulary keeps growing<a class="headerlink" href="#heaps-law-the-vocabulary-keeps-growing" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+\lvert V \rvert = k\,N^{\beta}, \qquad 0 &lt; \beta &lt; 1
+\]</div>
+<p>Here <span class="arithmatex">\(N\)</span> is the number of tokens and <span class="arithmatex">\(\lvert V \rvert\)</span> the number of types. Typically <span class="arithmatex">\(\beta \approx 0.67\)</span>–<span class="arithmatex">\(0.75\)</span> for large web corpora and <span class="arithmatex">\(\approx 0.5\)</span> for edited collections. <strong>Normalization lowers <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(\beta\)</span></strong>, as the figure shows.</p>
+<figure>
+  <img alt="Heaps' law with and without stemming" src="../img/heaps.svg" width="680" />
+<br />
+<figcaption>Vocabulary growth simulated by sampling tokens from English word frequencies. Stemming merges word forms (<i>run, runs, running</i>), so the vocabulary is about a third smaller and grows more slowly.</figcaption>
+</figure>
+<details class="note">
+<summary>Derivation: Heaps' law follows from Zipf's law (<span class="arithmatex">\(\beta = 1/s\)</span>)</summary>
+<p>Treat text as <span class="arithmatex">\(N\)</span> independent draws from <span class="arithmatex">\(p_r = r^{-s}/H\)</span>, with <span class="arithmatex">\(s&gt;1\)</span> and <span class="arithmatex">\(H=\sum_r r^{-s}\)</span>. Type <span class="arithmatex">\(r\)</span> has been seen with probability <span class="arithmatex">\(1-(1-p_r)^N \approx 1-e^{-Np_r}\)</span>, so</p>
+<div class="arithmatex">\[
+\mathbb{E}\lvert V(N)\rvert = \sum_r \left(1-e^{-Np_r}\right).
+\]</div>
+<p>Each term is <span class="arithmatex">\(\approx 1\)</span> if <span class="arithmatex">\(Np_r \gg 1\)</span> and <span class="arithmatex">\(\approx 0\)</span> if <span class="arithmatex">\(Np_r \ll 1\)</span>. The cut-off rank satisfies <span class="arithmatex">\(Np_{r^*}=1\)</span>:</p>
+<div class="arithmatex">\[
+r^{*} = \left(\tfrac{N}{H}\right)^{1/s} \;\Rightarrow\; \lvert V(N)\rvert \approx r^{*} \propto N^{1/s}.
+\]</div>
+<p>A Zipf exponent <span class="arithmatex">\(s \approx 1.3\)</span>–<span class="arithmatex">\(1.5\)</span> gives <span class="arithmatex">\(\beta \approx 0.67\)</span>–<span class="arithmatex">\(0.75\)</span>, which matches the measured range.</p>
+</details>
+<details class="example">
+<summary>Worked example: estimating <span class="arithmatex">\(k\)</span> and <span class="arithmatex">\(\beta\)</span></summary>
+<p>A corpus has <span class="arithmatex">\(\lvert V\rvert = 2{,}000\)</span> at <span class="arithmatex">\(N=10^4\)</span> and <span class="arithmatex">\(\lvert V\rvert = 40{,}000\)</span> at <span class="arithmatex">\(N=10^6\)</span>. Taking logs, <span class="arithmatex">\(\log\lvert V\rvert = \log k + \beta\log N\)</span>, so</p>
+<div class="arithmatex">\[
+\beta = \frac{\log_{10} 20}{\log_{10} 100} = 0.65, \qquad k = \frac{2000}{10^{4\times0.65}} \approx 5.0, \qquad
+\lvert V(10^8)\rvert = 5\times10^{5.2} \approx 8\times10^{5}.
+\]</div>
+<p>With more points, fit <span class="arithmatex">\(\log k\)</span> and <span class="arithmatex">\(\beta\)</span> by least squares on <span class="arithmatex">\((\log N_i, \log\lvert V_i\rvert)\)</span>.</p>
+</details>
+<div class="admonition success">
+<p class="admonition-title">So what?</p>
+<p>We need units that <strong>(1)</strong> split text consistently and <strong>(2)</strong> merge variants of the same word, so that counts pile up on fewer, better-estimated types. The rest of the post shows how both were achieved, one fix at a time.</p>
+</div>
+<h2 id="how-normalization-evolved">How normalization evolved<a class="headerlink" href="#how-normalization-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    W["Whitespace split"] -- "punctuation stuck to words,&lt;br/&gt;no-space languages" --&gt; R["Rule-based regex tokenizers&lt;br/&gt;(Penn Treebank, 1990s)"]
+    R -- "Chinese / Thai have no spaces" --&gt; M["Dictionary segmentation&lt;br/&gt;MaxMatch"]
+    M -- "greedy errors, unknown words" --&gt; L["Statistical segmentation&lt;br/&gt;character tagging (BIES + CRF)"]
+    L -- "variants still separate types" --&gt; ST["Stemming&lt;br/&gt;Lovins 1968 · Porter 1980"]
+    ST -- "non-words, over-merging,&lt;br/&gt;irregulars (went → go)" --&gt; LE["Lemmatization&lt;br/&gt;dictionary + POS · FST 1983"]
+    LE -- "needs dictionaries per language,&lt;br/&gt;still a closed vocabulary" --&gt; SW["Learned subwords&lt;br/&gt;BPE 2016 · WordPiece · SentencePiece"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Era</th>
+<th>Approach</th>
+<th>Solved</th>
+<th>Remaining drawback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>whitespace split</td>
+<td>trivial, fast</td>
+<td><code>run.</code> ≠ <code>run</code>; useless for Chinese</td>
+</tr>
+<tr>
+<td>1990s</td>
+<td>regex rules (PTB)</td>
+<td>punctuation, clitics, numbers</td>
+<td>language-specific, can't segment without spaces</td>
+</tr>
+<tr>
+<td>1990s</td>
+<td>MaxMatch</td>
+<td>no-space scripts</td>
+<td>greedy, fails on unknown words</td>
+</tr>
+<tr>
+<td>2000s</td>
+<td>character tagging (CRF)</td>
+<td>global, learned segmentation</td>
+<td>needs labelled data</td>
+</tr>
+<tr>
+<td>1968–80</td>
+<td>stemming</td>
+<td>merges variants cheaply</td>
+<td>non-words, over/under-merging</td>
+</tr>
+<tr>
+<td>1983–</td>
+<td>lemmatization</td>
+<td>real lemmas, irregular forms</td>
+<td>needs lexicon + POS per language</td>
+</tr>
+<tr>
+<td>2016–</td>
+<td>subword tokenizers</td>
+<td>open vocabulary, no rules</td>
+<td>units aren't linguistic morphemes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-tokenization">Step 1 — Tokenization<a class="headerlink" href="#step-1-tokenization" title="Permanent link">&para;</a></h2>
+<h3 id="11-whitespace-splitting">1.1 Whitespace splitting<a class="headerlink" href="#11-whitespace-splitting" title="Permanent link">&para;</a></h3>
+<p>The obvious first attempt is <code>text.split()</code>.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p><code>"run."</code>, <code>"run,"</code> and <code>"run"</code> become three types. <code>"doesn't"</code> stays one opaque token. Chinese <code>我喜欢自然语言处理</code> ("I like NLP") becomes a single "word".</p>
+</div>
+<h3 id="12-rule-based-tokenizers-penn-treebank-style">1.2 Rule-based tokenizers (Penn Treebank style)<a class="headerlink" href="#12-rule-based-tokenizers-penn-treebank-style" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Punctuation, clitics, numbers and abbreviations need <strong>consistent</strong> handling, or counts are split across meaningless variants.</p>
+</div>
+<p>A cascade of regular expressions. <strong>Special patterns are tried first</strong>, then generic words:</p>
+<pre class="mermaid"><code>flowchart LR
+    I["input"] --&gt; U{"URL / e-mail?"} -- no --&gt; A{"Abbrev.&lt;br/&gt;U.S.A.?"} -- no --&gt; N{"Number / money&lt;br/&gt;$1,234.50?"} -- no --&gt; C{"Clitic&lt;br/&gt;n't 's 're?"} -- no --&gt; W{"word / hyphenated&lt;br/&gt;state-of-the-art"} -- no --&gt; P["punctuation"]
+    U -- yes --&gt; T(("token"))
+    A -- yes --&gt; T
+    N -- yes --&gt; T
+    C -- yes --&gt; T
+    W -- yes --&gt; T</code></pre>
+<p>PTB conventions: <em>doesn't</em> → <em>does n't</em>, <em>they're</em> → <em>they 're</em>, and punctuation becomes separate tokens. Patterns that compile to a DFA run in <span class="arithmatex">\(O(n)\)</span> time.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>The rules are <strong>hand-written for one language</strong>. They cannot split scripts without spaces.</p>
+</div>
+<h3 id="13-dictionary-segmentation-maxmatch">1.3 Dictionary segmentation: MaxMatch<a class="headerlink" href="#13-dictionary-segmentation-maxmatch" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Chinese, Japanese and Thai write words <strong>without spaces</strong>, so there is nothing for regex rules to split on.</p>
+</div>
+<p>Greedy longest match against a dictionary:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>MAXMATCH(s, D):
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    if s empty: return []
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    for i = min(len(s), L) down to 1:          # L = longest word in D
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        if s[0:i] in D: return [s[0:i]] + MAXMATCH(s[i:], D)
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    return [s[0]] + MAXMATCH(s[1:], D)          # unknown: one character
+</code></pre></div>
+<p>Cost: <span class="arithmatex">\(O(n \cdot L)\)</span> dictionary look-ups. It works well for Chinese, where words average about 2.4 characters.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p><strong>Greedy, so not globally optimal.</strong> On English, <em>thetabledownthere</em> → <em>theta bled own there</em>. Unknown words fall apart into single characters.</p>
+</div>
+<h3 id="14-learned-segmentation">1.4 Learned segmentation<a class="headerlink" href="#14-learned-segmentation" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Treat segmentation as <strong>sequence labelling</strong>. Tag each character <strong>B</strong>egin / <strong>I</strong>nside / <strong>E</strong>nd / <strong>S</strong>ingle, and train a CRF or BiLSTM on segmented text. Alternatively, choose the segmentation that maximises <span class="arithmatex">\(\prod_i P(w_i)\)</span> under a unigram LM, using Viterbi search.</p>
+</div>
+<pre class="mermaid"><code>flowchart LR
+    c1["我&lt;br/&gt;S"] --&gt; c2["喜&lt;br/&gt;B"] --&gt; c3["欢&lt;br/&gt;E"] --&gt; c4["自&lt;br/&gt;B"] --&gt; c5["然&lt;br/&gt;E"] --&gt; c6["语&lt;br/&gt;B"] --&gt; c7["言&lt;br/&gt;E"]</code></pre>
+<p>Both decisions are made <strong>globally</strong>, so a long wrong word can't win just by being long.</p>
+<h3 id="15-sentence-segmentation">1.5 Sentence segmentation<a class="headerlink" href="#15-sentence-segmentation" title="Permanent link">&para;</a></h3>
+<p>The period is ambiguous: end of sentence, <em>Dr.</em>, <em>3.14</em> or <em>…</em>. Systems evolved from rules to classifiers:</p>
+<pre class="mermaid"><code>flowchart LR
+    P["'.' found"] --&gt; AB{"previous word a&lt;br/&gt;known abbreviation?"}
+    AB -- yes --&gt; NO["not a boundary"]
+    AB -- no --&gt; CAP{"next word&lt;br/&gt;capitalized?"}
+    CAP -- yes --&gt; EOS["sentence boundary"]
+    CAP -- no --&gt; NO</code></pre>
+<p><strong>Punkt</strong> (Kiss &amp; Strunk, 2006; NLTK's default) learns the abbreviation list <strong>without labels</strong>. It treats "word + period" as a collocation, scores it with Dunning's log-likelihood ratio <span class="arithmatex">\(-2\log\lambda\)</span>, and penalises long words (abbreviations are short).</p>
+<h2 id="step-2-token-normalization">Step 2 — Token normalization<a class="headerlink" href="#step-2-token-normalization" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>After tokenizing, the <em>same</em> word can still arrive as different strings. The differences come from encoding (<em>café</em> written with 1 or 2 code points), case (<em>Apple / apple</em>), or spelling (<em>colour / color</em>). For speech, <em>$3.50</em> has to be <strong>spoken</strong>. Each mismatch splits counts and creates more rare types (Zipf's tail).</p>
+</div>
+<pre class="mermaid"><code>flowchart LR
+    T["tokens"] --&gt; U["Unicode NFKC&lt;br/&gt;é = é · ﬁ → fi"] --&gt; C["Case folding / truecasing"] --&gt; E["Equivalence classes&lt;br/&gt;U.S.A. → USA"] --&gt; X["NSW expansion (TTS)&lt;br/&gt;$3.50 → three dollars fifty"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Example</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unicode NFC/NFKC</strong></td>
+<td><code>e</code>+<code>U+0301</code> → <code>é</code>; full-width <code>Ａ</code> → <code>A</code></td>
+<td>always do it first; NFKC also folds ligatures</td>
+</tr>
+<tr>
+<td><strong>Case folding</strong></td>
+<td><em>Automobile</em> → <em>automobile</em></td>
+<td>helps IR recall; hurts NER and MT (<em>US</em> vs <em>us</em>). <strong>Truecasing</strong> lower-cases only sentence-initial words</td>
+</tr>
+<tr>
+<td><strong>Equivalence classes</strong></td>
+<td><em>anti-discriminatory</em> ≡ <em>antidiscriminatory</em></td>
+<td>alternative: asymmetric query expansion (more precise, slower)</td>
+</tr>
+<tr>
+<td><strong>Non-standard words</strong></td>
+<td><em>1998</em> → "nineteen ninety-eight" (year) or "one thousand…" (number)</td>
+<td>classify the type, then verbalize. ASR does the reverse (<strong>inverse</strong> normalization)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p><em>run, runs, running, ran</em> are still <strong>four</strong> types. Token-level clean-up can't see <strong>inside</strong> words.</p>
+</div>
+<h2 id="step-3-reducing-words-to-a-base-form">Step 3 — Reducing words to a base form<a class="headerlink" href="#step-3-reducing-words-to-a-base-form" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>A user searching <em>running shoes</em> also wants pages about <em>run</em> and <em>runner</em>. A count-based model that has seen <em>walked</em> 50 times should know something about <em>walks</em>. We need to map word forms to a shared base, using <strong>morphology</strong>.</p>
+</div>
+<p><strong>Morphology in one table:</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Morpheme</td>
+<td>smallest meaning-bearing unit</td>
+<td><em>un · happi · ness</em></td>
+</tr>
+<tr>
+<td>Inflection</td>
+<td>grammar change, <strong>same lexeme and POS</strong></td>
+<td><em>walk → walked</em></td>
+</tr>
+<tr>
+<td>Derivation</td>
+<td><strong>new lexeme</strong>, often new POS</td>
+<td><em>happy (Adj) → happiness (N)</em></td>
+</tr>
+<tr>
+<td>Non-concatenative</td>
+<td>root-and-pattern</td>
+<td>Arabic <em>k-t-b</em> → <em>kataba</em>, <em>kitāb</em></td>
+</tr>
+</tbody>
+</table>
+<p>Morphologically rich languages (Turkish, Tamil, Finnish) have far more word forms per lemma. Their Heaps curves are steeper, so base forms matter more.</p>
+<h3 id="31-stemming-chop-off-suffixes-with-rules">3.1 Stemming: chop off suffixes with rules<a class="headerlink" href="#31-stemming-chop-off-suffixes-with-rules" title="Permanent link">&para;</a></h3>
+<p><strong>Porter (1980)</strong> — the classic. Write each word as consonant/vowel runs:</p>
+<div class="arithmatex">\[
+[C]\,(VC)^{m}\,[V], \qquad m = \text{measure} \approx \text{syllables in the stem}
+\]</div>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(m=0\)</span></th>
+<th><span class="arithmatex">\(m=1\)</span></th>
+<th><span class="arithmatex">\(m=2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>tr, tree, by</em></td>
+<td><em>trouble, oats, ivy</em></td>
+<td><em>troubles, private, oaten</em></td>
+</tr>
+</tbody>
+</table>
+<p>Rules have the form <code>(condition) SUFFIX → REPLACEMENT</code>. The condition is on the stem before the suffix: <code>m&gt;k</code>, <code>*v*</code> (contains a vowel), <code>*d</code> (double consonant), <code>*o</code> (ends CVC, last C not w/x/y). Five steps run in order, and in each step the <strong>longest matching suffix</strong> wins:</p>
+<pre class="mermaid"><code>flowchart LR
+    S1["Step 1&lt;br/&gt;plurals, -ed, -ing&lt;br/&gt;&lt;i&gt;caresses → caress&lt;/i&gt;"] --&gt; S2["Step 2&lt;br/&gt;-ational → -ate&lt;br/&gt;-ization → -ize"] --&gt; S3["Step 3&lt;br/&gt;-alize → -al&lt;br/&gt;-ful, -ness → ∅"] --&gt; S4["Step 4&lt;br/&gt;m&gt;1: drop -al, -ance,&lt;br/&gt;-er, -ate, -ive …"] --&gt; S5["Step 5&lt;br/&gt;tidy final -e, -ll"]</code></pre>
+<div class="admonition example">
+<p class="admonition-title">Trace: <em>generalizations</em> → <em>gener</em></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Rule</th>
+<th>Stem (m)</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1a</td>
+<td>S → ∅</td>
+<td></td>
+<td>generalization</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IZATION → IZE</td>
+<td><em>general</em> (3)</td>
+<td>generalize</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ALIZE → AL</td>
+<td><em>gener</em> (2)</td>
+<td>general</td>
+</tr>
+<tr>
+<td>4</td>
+<td>AL → ∅ (m&gt;1)</td>
+<td><em>gener</em> (2)</td>
+<td><strong>gener</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Cost: <span class="arithmatex">\(O(\ell)\)</span> per word. No dictionary needed.</p>
+<table>
+<thead>
+<tr>
+<th>Stemmer</th>
+<th>Idea</th>
+<th>Strength</th>
+<th><em>generalizations</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lovins (1968)</td>
+<td>longest match over 294 endings</td>
+<td>medium</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Porter (1980)</td>
+<td>5 measure-conditioned steps</td>
+<td>medium</td>
+<td>gener</td>
+</tr>
+<tr>
+<td>Snowball / Porter2</td>
+<td>revised rules, ~20 languages</td>
+<td>medium</td>
+<td>general</td>
+</tr>
+<tr>
+<td>Lancaster</td>
+<td>iterative, keeps stripping</td>
+<td>aggressive</td>
+<td>gen</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<ul>
+<li><strong>Over-stemming</strong> (false merges): <em>university, universe</em> → <em>univers</em>; <em>organization, organ</em> → <em>organ</em>.</li>
+<li><strong>Under-stemming</strong> (missed merges): <em>alumnus</em> → <em>alumnu</em> but <em>alumni</em> → <em>alumni</em>.</li>
+<li><strong>Irregular forms</strong> aren't handled: <em>went</em> ≠ <em>go</em>, <em>mice</em> ≠ <em>mouse</em>.</li>
+<li>Output is often <strong>not a word</strong> (<em>gener</em>, <em>poni</em>), which is useless for tasks that need real words.</li>
+</ul>
+</div>
+<details class="note">
+<summary>Measuring stemmer errors: Paice's indices</summary>
+<p>Over word groups that <em>should</em> conflate:</p>
+<div class="arithmatex">\[
+\text{UI} = \frac{\text{GUWT}}{\text{GDMT}}, \qquad \text{OI} = \frac{\text{GWMT}}{\text{GDNT}}, \qquad \text{SW} = \frac{\text{OI}}{\text{UI}}
+\]</div>
+<ul>
+<li>GDMT: pairs that should merge. GUWT: those left unmerged.</li>
+<li>GDNT: pairs that should stay apart. GWMT: those wrongly merged.</li>
+<li>SW is the stemming weight. Lancaster's SW is higher than Porter's.</li>
+</ul>
+</details>
+<h3 id="32-lemmatization-find-the-dictionary-form">3.2 Lemmatization: find the dictionary form<a class="headerlink" href="#32-lemmatization-find-the-dictionary-form" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Use a <strong>lexicon and the part of speech</strong> to return a real lemma: <em>went/VBD</em> → <em>go</em>, <em>mice/NNS</em> → <em>mouse</em>, <em>better/JJR</em> → <em>good</em>. POS matters: <em>saw/VBD</em> → <em>see</em>, but <em>saw/NN</em> → <em>saw</em>.</p>
+</div>
+<p><strong>Approaches, in order of sophistication:</strong></p>
+<ol>
+<li><strong>Lookup table:</strong> (form, POS) → lemma. Accurate, but fails on unseen words.</li>
+<li><strong>Rules + exceptions (WordNet <em>morphy</em>):</strong> check the exception list (<em>went → go</em>). Otherwise strip POS-specific suffixes and <strong>accept only candidates that exist in the lexicon</strong>.</li>
+<li><strong>Finite-state morphology (two-level, Koskenniemi 1983):</strong> a transducer maps lexical ↔ surface forms.</li>
+<li><strong>Neural:</strong> classify the <em>edit tree</em> that turns form into lemma (UDPipe, spaCy). This generalizes to unseen words.</li>
+</ol>
+<p><strong>Finite-state morphology</strong>, the core idea:</p>
+<pre class="mermaid"><code>flowchart LR
+    L["Lexical&lt;br/&gt;fox +N +PL"] &lt;-- "lexicon FST" --&gt; I["Intermediate&lt;br/&gt;fox ^ s #"] &lt;-- "spelling-rule FST" --&gt; S["Surface&lt;br/&gt;foxes"]</code></pre>
+<p>The spelling rule for <strong>E-insertion</strong> is</p>
+<div class="arithmatex">\[
+\varepsilon \rightarrow e \;/\; \{x, s, z\}\,\hat{}\;\_\_\; s\,\#
+\]</div>
+<p>so <em>fox^s#</em> → <em>foxes</em>, while <em>cat^s#</em> → <em>cats</em>. FSTs <strong>compose</strong> (<span class="arithmatex">\(T = T_{\text{lex}} \circ T_{\text{rule}}\)</span>) and <strong>invert</strong>. The same machine therefore <em>generates</em> (lexical → surface) and <em>lemmatizes</em> (surface → lexical), in time linear in word length.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Stemming</th>
+<th>Lemmatization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Knowledge</td>
+<td>suffix rules</td>
+<td>lexicon + morphology + POS</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>stem (may be a non-word)</td>
+<td>valid lemma</td>
+</tr>
+<tr>
+<td>Irregulars</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>very fast</td>
+<td>slower (needs POS tagging)</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>search, topic models</td>
+<td>MT, QA, rich-morphology languages</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Every language needs its own <strong>lexicon, rules and POS tagger</strong>, which is expensive for low-resource languages. The vocabulary is still <strong>closed</strong>: a new word (<em>COVID</em>, a name, a typo) is unknown. And both methods <strong>delete information</strong> (tense, number) that neural models can use.</p>
+</div>
+<h2 id="step-4-where-it-went-next-learned-subwords">Step 4 — Where it went next: learned subwords<a class="headerlink" href="#step-4-where-it-went-next-learned-subwords" title="Permanent link">&para;</a></h2>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Instead of hand-written rules, <strong>learn</strong> a vocabulary of frequent character sequences from data. <strong>Byte-Pair Encoding</strong> repeatedly merges the most frequent adjacent pair:</p>
+<div class="arithmatex">\[
+(a^{*}, b^{*}) = \arg\max_{(a,b)} \operatorname{count}(a\,b), \qquad V \leftarrow V \cup \{a^{*}b^{*}\}
+\]</div>
+<p>Frequent words stay whole and rare words split into pieces (<em>unhappiness</em> → <em>un · happi · ness</em>). <strong>No word is ever out-of-vocabulary</strong>, and no language-specific rules are needed.</p>
+</div>
+<p>Today's split is:</p>
+<table>
+<thead>
+<tr>
+<th>Pipeline</th>
+<th>Normalization used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classical IR, n-gram LMs, TF-IDF</td>
+<td>tokenization + case folding + stemming / lemmatization + stop words</td>
+</tr>
+<tr>
+<td>Neural NLP and LLMs</td>
+<td>Unicode NFKC (+ lower-casing for "uncased" models) + <strong>subword tokenizer</strong>. No stemming</td>
+</tr>
+<tr>
+<td>Speech (TTS / ASR)</td>
+<td>heavy rule-based or seq2seq <strong>text normalization</strong> of numbers, dates and abbreviations</td>
+</tr>
+</tbody>
+</table>
+<p>Full treatment: Subword Tokenization: BPE, WordPiece &amp; SentencePiece <em>(next post, planned; see the <a href="../../#foundations">NLP path</a>)</em>.</p>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">NLTK &amp; spaCy</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">unicodedata</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">TOKEN_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"""</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="s2">    https?://\S+                  # URLs</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="s2">  | [\w.+-]+@\w+\.\w+             # e-mails</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s2">  | (?:[A-Z]\.)+                  # abbreviations: U.S.A.</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s2">  | \$?\d+(?:,\d</span><span class="si">{3}</span><span class="s2">)*(?:\.\d+)?%? # numbers, money, percent</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s2">  | \w+(?:-\w+)*(?=n't)           # 'does' in "doesn't"</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="s2">  | n't | '(?:s|re|ll|ve|d|m)\b   # clitics</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s2">  | \w+(?:-\w+)*                  # words, hyphenated words</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s2">  | [^\w\s]                       # punctuation</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s2">"""</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">def</span><span class="w"> </span><span class="nf">tokenize</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="k">return</span> <span class="n">TOKEN_RE</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKC"</span><span class="p">,</span> <span class="n">text</span><span class="p">))</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">tokenize</span><span class="p">(</span><span class="s2">"The U.S.A. doesn't sell state-of-the-art ﬁsh for $1,234.50!"</span><span class="p">))</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># ['The', 'U.S.A.', 'does', "n't", 'sell', 'state-of-the-art', 'fish', 'for', '$1,234.50', '!']</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">max_match</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">out</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="n">i</span> <span class="o">+</span> <span class="n">L</span><span class="p">),</span> <span class="n">i</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>            <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">j</span><span class="p">]</span> <span class="ow">in</span> <span class="n">D</span> <span class="ow">or</span> <span class="n">j</span> <span class="o">==</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">j</span><span class="p">]);</span> <span class="n">i</span> <span class="o">=</span> <span class="n">j</span><span class="p">;</span> <span class="k">break</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="k">return</span> <span class="n">out</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="n">D</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"the"</span><span class="p">,</span> <span class="s2">"theta"</span><span class="p">,</span> <span class="s2">"table"</span><span class="p">,</span> <span class="s2">"bled"</span><span class="p">,</span> <span class="s2">"own"</span><span class="p">,</span> <span class="s2">"down"</span><span class="p">,</span> <span class="s2">"there"</span><span class="p">}</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="nb">print</span><span class="p">(</span><span class="n">max_match</span><span class="p">(</span><span class="s2">"thetabledownthere"</span><span class="p">,</span> <span class="n">D</span><span class="p">))</span>    <span class="c1"># ['theta', 'bled', 'own', 'there']</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a><span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">stem</span><span class="p">):</span>                          <span class="c1"># Porter's m</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    <span class="n">cv</span> <span class="o">=</span> <span class="s2">""</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">stem</span><span class="p">):</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        <span class="n">cv</span> <span class="o">+=</span> <span class="s2">"V"</span> <span class="k">if</span> <span class="n">ch</span> <span class="ow">in</span> <span class="s2">"aeiou"</span> <span class="ow">or</span> <span class="p">(</span><span class="n">ch</span> <span class="o">==</span> <span class="s2">"y"</span> <span class="ow">and</span> <span class="n">i</span> <span class="ow">and</span> <span class="n">cv</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"C"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"C"</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(.)\1+"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\1"</span><span class="p">,</span> <span class="n">cv</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"VC"</span><span class="p">)</span>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="nb">print</span><span class="p">([</span><span class="n">measure</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"tr"</span><span class="p">,</span> <span class="s2">"trouble"</span><span class="p">,</span> <span class="s2">"troubles"</span><span class="p">,</span> <span class="s2">"gener"</span><span class="p">]])</span>   <span class="c1"># [0, 1, 2, 2]</span>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit_heaps</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">points</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>           <span class="c1"># least squares on log N, log |V|</span>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>    <span class="n">xs</span><span class="p">,</span> <span class="n">ys</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">points</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">points</span><span class="p">)):</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>        <span class="n">xs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">));</span> <span class="n">ys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">tokens</span><span class="p">[:</span><span class="n">n</span><span class="p">]))))</span>
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>    <span class="n">mx</span><span class="p">,</span> <span class="n">my</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">xs</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span>
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>    <span class="n">beta</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">mx</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">my</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">ys</span><span class="p">))</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">mx</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">)</span>
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">my</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">mx</span><span class="p">),</span> <span class="n">beta</span>    <span class="c1"># k, beta</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">nltk</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.stem</span><span class="w"> </span><span class="kn">import</span> <span class="n">PorterStemmer</span><span class="p">,</span> <span class="n">SnowballStemmer</span><span class="p">,</span> <span class="n">LancasterStemmer</span><span class="p">,</span> <span class="n">WordNetLemmatizer</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">for</span> <span class="n">pkg</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"punkt_tab"</span><span class="p">,</span> <span class="s2">"wordnet"</span><span class="p">,</span> <span class="s2">"averaged_perceptron_tagger_eng"</span><span class="p">]:</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">nltk</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="n">pkg</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Dr. Rao bought 3.5 kg of apples. He doesn't like the U.S.A. weather!"</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">sent_tokenize</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>                      <span class="c1"># Punkt</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">word_tokenize</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>                      <span class="c1"># PTB-style</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">porter</span> <span class="o">=</span> <span class="n">PorterStemmer</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="n">PorterStemmer</span><span class="o">.</span><span class="n">ORIGINAL_ALGORITHM</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">snow</span><span class="p">,</span> <span class="n">lanc</span> <span class="o">=</span> <span class="n">SnowballStemmer</span><span class="p">(</span><span class="s2">"english"</span><span class="p">),</span> <span class="n">LancasterStemmer</span><span class="p">()</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"generalizations"</span><span class="p">,</span> <span class="s2">"organization"</span><span class="p">,</span> <span class="s2">"ponies"</span><span class="p">,</span> <span class="s2">"happily"</span><span class="p">,</span> <span class="s2">"alumnus"</span><span class="p">]:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">porter</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="n">snow</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="n">lanc</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">wnl</span> <span class="o">=</span> <span class="n">WordNetLemmatizer</span><span class="p">()</span>                            <span class="c1"># POS-aware lemmatization</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">to_wn</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"N"</span><span class="p">:</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"J"</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"R"</span><span class="p">:</span> <span class="s2">"r"</span><span class="p">}</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="k">for</span> <span class="n">word</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">nltk</span><span class="o">.</span><span class="n">pos_tag</span><span class="p">(</span><span class="n">nltk</span><span class="o">.</span><span class="n">word_tokenize</span><span class="p">(</span><span class="s2">"The mice were meeting and saw two saws"</span><span class="p">)):</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">wnl</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="n">word</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">to_wn</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">tag</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"n"</span><span class="p">)))</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="kn">import</span><span class="w"> </span><span class="nn">spacy</span>                                         <span class="c1"># python -m spacy download en_core_web_sm</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">nlp</span> <span class="o">=</span> <span class="n">spacy</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"en_core_web_sm"</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="nb">print</span><span class="p">([(</span><span class="n">t</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">lemma_</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">pos_</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">nlp</span><span class="p">(</span><span class="s2">"The mice were meeting and saw two saws"</span><span class="p">)])</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Normalization + a learned subword tokenizer feeding a PyTorch model</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tokenizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tokenizer</span><span class="p">,</span> <span class="n">models</span><span class="p">,</span> <span class="n">trainers</span><span class="p">,</span> <span class="n">pre_tokenizers</span><span class="p">,</span> <span class="n">normalizers</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">corpus</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"The U.S.A. doesn't sell state-of-the-art fish."</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>          <span class="s2">"Unhappiness and happiness are opposites."</span><span class="p">,</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>          <span class="s2">"Running, runner and ran share a root."</span><span class="p">]</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">tok</span> <span class="o">=</span> <span class="n">Tokenizer</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">BPE</span><span class="p">(</span><span class="n">unk_token</span><span class="o">=</span><span class="s2">"[UNK]"</span><span class="p">))</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">tok</span><span class="o">.</span><span class="n">normalizer</span> <span class="o">=</span> <span class="n">normalizers</span><span class="o">.</span><span class="n">Sequence</span><span class="p">([</span><span class="n">normalizers</span><span class="o">.</span><span class="n">NFKC</span><span class="p">(),</span> <span class="n">normalizers</span><span class="o">.</span><span class="n">Lowercase</span><span class="p">()])</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">tok</span><span class="o">.</span><span class="n">pre_tokenizer</span> <span class="o">=</span> <span class="n">pre_tokenizers</span><span class="o">.</span><span class="n">Whitespace</span><span class="p">()</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">tok</span><span class="o">.</span><span class="n">train_from_iterator</span><span class="p">(</span><span class="n">corpus</span><span class="p">,</span> <span class="n">trainers</span><span class="o">.</span><span class="n">BpeTrainer</span><span class="p">(</span><span class="n">vocab_size</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">special_tokens</span><span class="o">=</span><span class="p">[</span><span class="s2">"[PAD]"</span><span class="p">,</span> <span class="s2">"[UNK]"</span><span class="p">]))</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">enc</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">encode_batch</span><span class="p">([</span><span class="s2">"Unhappiness of runners"</span><span class="p">])</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tokens</span><span class="p">)</span>                                 <span class="c1"># e.g. ['unhappiness', 'of', 'runner', 's']</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">e</span><span class="o">.</span><span class="n">ids</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">enc</span><span class="p">])</span>             <span class="c1"># (batch, seq_len)</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">emb</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">tok</span><span class="o">.</span><span class="n">get_vocab_size</span><span class="p">(),</span> <span class="mi">16</span><span class="p">,</span> <span class="n">padding_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">emb</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">standardize</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">strings</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>                                   <span class="c1"># case folding</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">strings</span><span class="o">.</span><span class="n">regex_replace</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"n't\b"</span><span class="p">,</span> <span class="s2">" not"</span><span class="p">)</span>         <span class="c1"># expand clitic</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">strings</span><span class="o">.</span><span class="n">regex_replace</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\$?\d+(?:[.,]\d+)*"</span><span class="p">,</span> <span class="s2">" &lt;num&gt; "</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">strings</span><span class="o">.</span><span class="n">regex_replace</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"[^\w&lt;&gt;\s-]"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>       <span class="c1"># drop punctuation</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">return</span> <span class="n">x</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">corpus</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">([</span><span class="s2">"The U.S.A. doesn't sell fish for $45.55!"</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>                      <span class="s2">"Prices rose 3.5</span><span class="si">% i</span><span class="s2">n 2024."</span><span class="p">])</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">vec</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">TextVectorization</span><span class="p">(</span><span class="n">standardize</span><span class="o">=</span><span class="n">standardize</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"whitespace"</span><span class="p">)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">vec</span><span class="o">.</span><span class="n">adapt</span><span class="p">(</span><span class="n">corpus</span><span class="p">)</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">vec</span><span class="o">.</span><span class="n">get_vocabulary</span><span class="p">()[:</span><span class="mi">12</span><span class="p">])</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">vec</span><span class="p">(</span><span class="n">corpus</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Compute Porter's measure <span class="arithmatex">\(m\)</span> for <em>troubles</em>, <em>oaten</em>, <em>ivy</em>, <em>by</em>.</summary>
+<p>Map letters to C/V and collapse runs: <em>troubles</em> <code>CCVVCCVC</code> → <code>CVCVC</code> → <strong>2</strong>. <em>oaten</em> <code>VVCVC</code> → <code>VCVC</code> → <strong>2</strong>. <em>ivy</em> <code>VCV</code> (y after a consonant is a vowel) → <strong>1</strong>. <em>by</em> <code>CV</code> → <strong>0</strong>.</p>
+</details>
+<details class="question">
+<summary>Q2. Apply Porter to <em>caresses</em>, <em>hopping</em>, <em>filing</em>, <em>agreed</em>.</summary>
+<p><em>caresses</em> → SSES → SS → <strong>caress</strong>. <em>hopping</em> → ING → ∅ → <em>hopp</em> → double consonant → <strong>hop</strong>. <em>filing</em> → <em>fil</em> → (m=1, *o) +E → <strong>file</strong>. <em>agreed</em> → (m&gt;0) EED → EE → <em>agree</em> → step 5 (m&gt;1) drop E → <strong>agre</strong>.</p>
+</details>
+<details class="question">
+<summary>Q3. A corpus has 3,000 types at 20,000 tokens and 30,000 types at 2,000,000 tokens. Estimate <span class="arithmatex">\(k\)</span>, <span class="arithmatex">\(\beta\)</span>, and <span class="arithmatex">\(\lvert V\rvert\)</span> at <span class="arithmatex">\(2\times10^8\)</span> tokens.</summary>
+<p><span class="arithmatex">\(\beta = \log 10 / \log 100 = 0.5\)</span>. <span class="arithmatex">\(k = 3000/\sqrt{20000} \approx 21.2\)</span>. <span class="arithmatex">\(\lvert V\rvert \approx 21.2 \times \sqrt{2\times10^8} \approx 3.0\times10^5\)</span>. Since <span class="arithmatex">\(\beta = 0.5\)</span>, 100× more text gives only 10× more types.</p>
+</details>
+<details class="question">
+<summary>Q4. Show that Zipf's law with exponent <span class="arithmatex">\(s&gt;1\)</span> implies Heaps' law with <span class="arithmatex">\(\beta = 1/s\)</span>.</summary>
+<p>See the derivation box above. The expected number of seen types is <span class="arithmatex">\(\sum_r (1-e^{-Np_r})\)</span>. Treat each term as a step at the rank where <span class="arithmatex">\(Np_r = 1\)</span>. That gives <span class="arithmatex">\(r^*=(N/H)^{1/s}\)</span>, so <span class="arithmatex">\(\lvert V\rvert \propto N^{1/s}\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q5. Why does MaxMatch work for Chinese but fail for English? Suggest a better method.</summary>
+<p>Chinese words are short and well covered by dictionaries. English words are long and overlap: <em>thetabledownthere</em> → <em>theta bled own there</em>. Better: a <strong>global</strong> search (Viterbi over unigram probabilities) or <strong>character tagging</strong> (BIES + CRF / BiLSTM).</p>
+</details>
+<details class="question">
+<summary>Q6. Give the surface forms of <em>box +N +PL</em> and <em>dog +N +PL</em> using two-level morphology.</summary>
+<p>The lexicon gives <em>box^s#</em> and <em>dog^s#</em>. E-insertion fires only after x/s/z, giving <strong>boxes</strong> and <strong>dogs</strong>.</p>
+</details>
+<details class="question">
+<summary>Q7. For a search engine and for machine translation, would you stem, lemmatize or neither?</summary>
+<p><strong>Search:</strong> stem or lemmatize both queries and documents to raise recall, with a light stemmer to limit over-merging. <strong>MT:</strong> neither. Tense, number and case must be kept to translate correctly. Use subword tokenization, which shares statistics across forms without deleting information.</p>
+</details>
+<details class="question">
+<summary>Q8. Groups {connect, connected, connection}, {universe, universal}, {university}. A stemmer outputs <em>connect</em>×3 and <em>univers</em>×3. Compute UI and OI.</summary>
+<p>Desired merges GDMT = 3 + 1 = 4, all achieved, so GUWT = 0 and <strong>UI = 0</strong>. Desired non-merges GDNT = <span class="arithmatex">\(\binom{6}{2} - 4 = 11\)</span>. Wrong merges: <em>university</em> with <em>universe</em> and with <em>universal</em>, so GWMT = 2 and <strong>OI = 2/11 ≈ 0.18</strong>. The stemmer over-stems this sample.</p>
+</details>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 2. <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Manning, Raghavan &amp; Schütze. <em>Introduction to Information Retrieval</em>, Ch. 2 &amp; 5. <a href="https://nlp.stanford.edu/IR-book/">https://nlp.stanford.edu/IR-book/</a></li>
+<li>Porter, M. F. (1980). <em>An algorithm for suffix stripping.</em> <a href="https://tartarus.org/martin/PorterStemmer/def.txt">https://tartarus.org/martin/PorterStemmer/def.txt</a></li>
+<li>Kiss &amp; Strunk (2006). <em>Unsupervised Multilingual Sentence Boundary Detection.</em> <a href="https://aclanthology.org/J06-4003/">https://aclanthology.org/J06-4003/</a></li>
+<li>Sproat et al. (2001). <em>Normalization of non-standard words.</em> Computer Speech &amp; Language 15(3).</li>
+<li>Paice (1994). <em>An evaluation method for stemming algorithms.</em> SIGIR.</li>
+<li>Koskenniemi (1983). <em>Two-level Morphology.</em></li>
+<li>Unicode Normalization Forms (UAX #15). <a href="https://unicode.org/reports/tr15/">https://unicode.org/reports/tr15/</a></li>
+<li>Sennrich, Haddow &amp; Birch (2016). <em>Neural Machine Translation of Rare Words with Subword Units.</em> <a href="https://arxiv.org/abs/1508.07909">https://arxiv.org/abs/1508.07909</a></li>
+<li>Speer, R. <em>wordfreq</em> (word-frequency data used for the figures). <a href="https://github.com/rspeer/wordfreq">https://github.com/rspeer/wordfreq</a></li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../what-is-nlp/" class="md-footer__link md-footer__link--prev" aria-label="Previous: What is NLP?">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                What is NLP?
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../edit-distance/" class="md-footer__link md-footer__link--next" aria-label="Next: Minimum Edit Distance">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Minimum Edit Distance
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+    
+  </body>
+</html>

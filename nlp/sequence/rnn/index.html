@@ -1,0 +1,3735 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/sequence/rnn/">
+      
+      
+        <link rel="prev" href="../../meaning/word-sense-disambiguation/">
+      
+      
+        <link rel="next" href="../lstm-gru/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Neural Language Models: Fixed-Window, RNNs & BPTT - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#where-we-left-off-the-limits-of-counting" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Neural Language Models: Fixed-Window, RNNs & BPTT
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP?
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-we-left-off-the-limits-of-counting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where we left off: the limits of counting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-neural-language-models-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How neural language models evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-sequential-data-and-why-a-plain-ann-struggles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Sequential data, and why a plain ANN struggles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-fixed-window-neural-language-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The fixed-window neural language model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The fixed-window neural language model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#three-problems-with-a-fixed-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Three problems with a fixed window
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-recurrent-neural-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The recurrent neural network
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. The recurrent neural network">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-goes-in-one-time-step-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data goes in one time step at a time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#counting-the-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting the weights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ann-vs-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ANN vs RNN
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-types-of-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Types of RNN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-training-an-rnn-language-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Training an RNN language model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Training an RNN language model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loss-cross-entropy-at-every-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loss: cross-entropy at every step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#teacher-forcing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teacher forcing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#truncated-bptt-in-practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Truncated BPTT in practice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results-on-penn-treebank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results on Penn Treebank
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-backpropagation-through-time-bptt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Backpropagation through time (BPTT)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Backpropagation through time (BPTT)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-multivariable-chain-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The multivariable chain rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#truncated-bptt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Truncated BPTT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-problems-with-rnns-forgetting-and-instability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Problems with RNNs: forgetting and instability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Problems with RNNs: forgetting and instability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#long-term-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long-term dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vanishing-gradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vanishing gradients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exploding-gradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exploding gradients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-deep-and-bidirectional-rnns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Deep and bidirectional RNNs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-we-left-off-the-limits-of-counting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where we left off: the limits of counting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-neural-language-models-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How neural language models evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-sequential-data-and-why-a-plain-ann-struggles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Sequential data, and why a plain ANN struggles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-fixed-window-neural-language-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The fixed-window neural language model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The fixed-window neural language model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#three-problems-with-a-fixed-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Three problems with a fixed window
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-recurrent-neural-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The recurrent neural network
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. The recurrent neural network">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#data-goes-in-one-time-step-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data goes in one time step at a time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#counting-the-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting the weights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ann-vs-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ANN vs RNN
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-types-of-rnn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Types of RNN
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-training-an-rnn-language-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Training an RNN language model
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Training an RNN language model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loss-cross-entropy-at-every-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loss: cross-entropy at every step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#teacher-forcing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teacher forcing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#truncated-bptt-in-practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Truncated BPTT in practice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#results-on-penn-treebank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results on Penn Treebank
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-backpropagation-through-time-bptt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Backpropagation through time (BPTT)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Backpropagation through time (BPTT)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-multivariable-chain-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The multivariable chain rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#truncated-bptt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Truncated BPTT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-problems-with-rnns-forgetting-and-instability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Problems with RNNs: forgetting and instability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Problems with RNNs: forgetting and instability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#long-term-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long-term dependencies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vanishing-gradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vanishing gradients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exploding-gradients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exploding gradients
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-deep-and-bidirectional-rnns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Deep and bidirectional RNNs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>6. Sequence Models</span>
+      </div>
+    
+    <h1 class="post-title">Neural Language Models: Fixed-Window, RNNs & BPTT</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 25 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#where-we-left-off-the-limits-of-counting">Where we left off: the limits of counting</a>
+              
+            </li>
+          
+            <li>
+              <a href="#how-neural-language-models-evolved">How neural language models evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#1-sequential-data-and-why-a-plain-ann-struggles">1. Sequential data, and why a plain ANN struggles</a>
+              
+            </li>
+          
+            <li>
+              <a href="#2-the-fixed-window-neural-language-model">2. The fixed-window neural language model</a>
+              
+                <ul>
+                  
+                    <li><a href="#three-problems-with-a-fixed-window">Three problems with a fixed window</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#3-the-recurrent-neural-network">3. The recurrent neural network</a>
+              
+                <ul>
+                  
+                    <li><a href="#data-goes-in-one-time-step-at-a-time">Data goes in one time step at a time</a></li>
+                  
+                    <li><a href="#the-architecture">The architecture</a></li>
+                  
+                    <li><a href="#counting-the-weights">Counting the weights</a></li>
+                  
+                    <li><a href="#ann-vs-rnn">ANN vs RNN</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#4-types-of-rnn">4. Types of RNN</a>
+              
+            </li>
+          
+            <li>
+              <a href="#5-training-an-rnn-language-model">5. Training an RNN language model</a>
+              
+                <ul>
+                  
+                    <li><a href="#loss-cross-entropy-at-every-step">Loss: cross-entropy at every step</a></li>
+                  
+                    <li><a href="#teacher-forcing">Teacher forcing</a></li>
+                  
+                    <li><a href="#truncated-bptt-in-practice">Truncated BPTT in practice</a></li>
+                  
+                    <li><a href="#results-on-penn-treebank">Results on Penn Treebank</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#6-backpropagation-through-time-bptt">6. Backpropagation through time (BPTT)</a>
+              
+                <ul>
+                  
+                    <li><a href="#the-setup">The setup</a></li>
+                  
+                    <li><a href="#the-multivariable-chain-rule">The multivariable chain rule</a></li>
+                  
+                    <li><a href="#truncated-bptt">Truncated BPTT</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#7-problems-with-rnns-forgetting-and-instability">7. Problems with RNNs: forgetting and instability</a>
+              
+                <ul>
+                  
+                    <li><a href="#long-term-dependencies">Long-term dependencies</a></li>
+                  
+                    <li><a href="#vanishing-gradients">Vanishing gradients</a></li>
+                  
+                    <li><a href="#exploding-gradients">Exploding gradients</a></li>
+                  
+                    <li><a href="#fixes">Fixes</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#8-deep-and-bidirectional-rnns">8. Deep and bidirectional RNNs</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>An n-gram model predicts the next word by <strong>counting</strong>, so it breaks on anything it has never seen. A <strong>neural language model</strong> predicts the next word with a <strong>neural network over word embeddings</strong>, so similar words share what they learn. This post follows that step through two designs:</p>
+<ul>
+<li>the <strong>fixed-window</strong> neural LM (Bengio et al., 2003): an MLP over the last few words</li>
+<li>the <strong>recurrent neural network</strong> (RNN) LM (Mikolov et al., 2010): one cell reused at every word, carrying a memory</li>
+</ul>
+<p>It then covers how an RNN is trained (<strong>cross-entropy</strong>, <strong>teacher forcing</strong>, <strong>backpropagation through time</strong>), and why it <strong>forgets</strong> long-range context (<strong>vanishing and exploding gradients</strong>). That forgetting is what the LSTM fixes.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>LLMs, Unit 1:</strong> Neural LMs; teacher forcing. <strong>Speech &amp; NLP, Unit 1:</strong> Language modelling.</p>
+<p><strong>Prerequisites:</strong> <a href="../../language-models/ngram-language-models/">n-gram language models and perplexity</a>, <a href="../../embeddings/word2vec/">word embeddings</a>, softmax and cross-entropy, backpropagation and the chain rule.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<p>All language models were trained for this post on the <strong>Penn Treebank</strong> (PTB) in Mikolov's standard version: 930k training words, 74k validation, 82k test, vocabulary <span class="arithmatex">\(V = 10{,}000\)</span> (rarer words are already <code>&lt;unk&gt;</code>). It is the classic benchmark for RNN language models, so our numbers can be checked against published ones. (The <a href="../../language-models/ngram-language-models/">n-gram post</a> used text8, so its perplexities are not comparable; we re-ran the n-gram baselines on PTB below.) Every neural model has 128-d embeddings and 256 hidden units and trained on 4 CPU cores.</p>
+</div>
+<h2 id="where-we-left-off-the-limits-of-counting">Where we left off: the limits of counting<a class="headerlink" href="#where-we-left-off-the-limits-of-counting" title="Permanent link">&para;</a></h2>
+<p>The n-gram models from the previous chapter, re-trained on PTB:</p>
+<table>
+<thead>
+<tr>
+<th>Model (PTB test set)</th>
+<th>Perplexity ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unigram</td>
+<td>639</td>
+</tr>
+<tr>
+<td>Bigram, add-one</td>
+<td>824</td>
+</tr>
+<tr>
+<td>Bigram, Kneser–Ney</td>
+<td>186</td>
+</tr>
+<tr>
+<td>Trigram, Kneser–Ney</td>
+<td>154</td>
+</tr>
+</tbody>
+</table>
+<p>Three problems remain, however good the smoothing:</p>
+<div class="admonition failure">
+<p class="admonition-title">What counting can't fix</p>
+<ul>
+<li><strong>Sparsity:</strong> 19% of the test bigrams and 58% of the test trigrams never occur in the 930k training words. Their probability is guessed by smoothing.</li>
+<li><strong>No similarity:</strong> seeing <em>the cat sat</em> many times teaches nothing about <em>the dog sat</em>. To a count table, <em>cat</em> and <em>dog</em> are just different strings.</li>
+<li><strong>Size:</strong> the table grows with every new n-gram, and a longer context makes all three problems worse.</li>
+</ul>
+</div>
+<p>Word embeddings already solve the similarity problem: similar words have similar vectors. A neural LM feeds those vectors into a network that outputs the next-word distribution.</p>
+<h2 id="how-neural-language-models-evolved">How neural language models evolved<a class="headerlink" href="#how-neural-language-models-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    A["n-gram LM&lt;br/&gt;(counting)"] -- "sparse; no notion of similar words" --&gt; B["Fixed-window neural LM&lt;br/&gt;Bengio 2003"]
+    B -- "window is fixed; W grows with it; no weight sharing across positions" --&gt; C["RNN LM&lt;br/&gt;Mikolov 2010"]
+    C -- "vanishing gradients: forgets long-range context" --&gt; D["LSTM / GRU"]
+    D -- "still sequential; one vector bottleneck" --&gt; E["Attention, Transformers"]</code></pre>
+<h2 id="1-sequential-data-and-why-a-plain-ann-struggles">1. Sequential data, and why a plain ANN struggles<a class="headerlink" href="#1-sequential-data-and-why-a-plain-ann-struggles" title="Permanent link">&para;</a></h2>
+<p>So far we have met two kinds of network: the <strong>ANN</strong> (a multilayer perceptron), used on tabular data, and the <strong>CNN</strong>, used on grid data like images. Neither is built for <strong>sequential data</strong>, where order carries meaning:</p>
+<table>
+<thead>
+<tr>
+<th>Sequential data</th>
+<th>Why order matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text: <em>hey my name is Nitish</em></td>
+<td>each word is read in the context of the ones before it</td>
+</tr>
+<tr>
+<td>Time series (sales by year)</td>
+<td>the future depends on the past</td>
+</tr>
+<tr>
+<td>Audio (a waveform)</td>
+<td>samples only make sense in order</td>
+</tr>
+<tr>
+<td>DNA (A, C, G, T…)</td>
+<td>the order of bases is the information</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition question">
+<p class="admonition-title">Why not just feed a sentence into an ANN?</p>
+<p>Turn each word into a one-hot vector and concatenate them. With a vocabulary of 12 words:</p>
+<ul>
+<li><em>hey my name is Nitish</em> (5 words) → 60 inputs</li>
+<li>a 3-word sentence → 36 inputs; a 4-word sentence → 48 inputs</li>
+</ul>
+<p>An ANN has a <strong>fixed</strong> input layer, so this fails straight away.</p>
+</div>
+<p><strong>Zero padding</strong> is the obvious patch: pad every sentence to the longest one. It doesn't really fix anything:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>With a 10,000-word vocabulary and 100-word sentences</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wasted computation</strong></td>
+<td>100 × 10,000 = <strong>1,000,000 inputs</strong>. A first layer of just 10 units already has 10 million weights, mostly multiplying zeros.</td>
+</tr>
+<tr>
+<td><strong>Breaks at prediction time</strong></td>
+<td>a 200-word review arrives, and the input layer has no room for it</td>
+</tr>
+<tr>
+<td><strong>Order is lost</strong></td>
+<td>all words enter at once. The network has no notion of "before" and "after", and what it learns about a word in slot 3 doesn't transfer to slot 7.</td>
+</tr>
+</tbody>
+</table>
+<p>The fix is a network that reads <strong>one word at a time</strong> and keeps a <strong>memory</strong> of what it has read. Before that, there is a simpler neural model that sidesteps the variable length by looking at only the last few words.</p>
+<h2 id="2-the-fixed-window-neural-language-model">2. The fixed-window neural language model<a class="headerlink" href="#2-the-fixed-window-neural-language-model" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Keep the n-gram idea of a short window, but replace the count table with a neural network over <strong>embeddings</strong>. Similar words get similar vectors, so there are no zero counts, and knowledge about <em>cat</em> transfers to <em>dog</em>.</p>
+</div>
+<p>To predict the blank in <em>as the proctor started the clock, the students opened their ___</em>, keep the last <span class="arithmatex">\(n = 4\)</span> words and discard the rest:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\mathbf{e} &amp;= [\mathbf{e}_1; \mathbf{e}_2; \mathbf{e}_3; \mathbf{e}_4] &amp;&amp;\text{concatenated embeddings of } \textit{the students opened their} \\
+\mathbf{h} &amp;= \tanh(W\mathbf{e} + \mathbf{b}_1) &amp;&amp;\text{hidden layer} \\
+\hat{\mathbf{y}} &amp;= \operatorname{softmax}(U\mathbf{h} + \mathbf{b}_2) \in \mathbb{R}^{|V|} &amp;&amp;\text{distribution over the next word}
+\end{aligned}
+\]</div>
+<p>With 4-d embeddings, <span class="arithmatex">\(\mathbf{e}\)</span> has 16 numbers. If <span class="arithmatex">\(W\)</span> is <span class="arithmatex">\(8 \times 16\)</span>, then <span class="arithmatex">\(\mathbf{h}\)</span> has 8, and <span class="arithmatex">\(U\)</span> (<span class="arithmatex">\(|V| \times 8\)</span>) projects it to one score per vocabulary word. Softmax turns the scores into probabilities, and we pick or sample the next word, hopefully <em>books</em> or <em>laptops</em>.</p>
+<div class="admonition success">
+<p class="admonition-title">What it fixes over n-grams</p>
+<ul>
+<li><strong>No sparsity:</strong> every window gets a smooth, non-zero probability. Nothing is counted, so there is no giant count table to store.</li>
+<li><strong>Similar words share strength:</strong> <em>the dog sat</em> benefits from training on <em>the cat sat</em>, because the embeddings are close.</li>
+<li><strong>Unknown words</strong> are handled systematically, through an embedding.</li>
+</ul>
+</div>
+<p>The lecture views this as a 1-D convolution: a "kernel" <span class="arithmatex">\(W\)</span> slides along the sentence and sees a patch of 4 words at a time.</p>
+<h3 id="three-problems-with-a-fixed-window">Three problems with a fixed window<a class="headerlink" href="#three-problems-with-a-fixed-window" title="Permanent link">&para;</a></h3>
+<figure>
+  <img alt="Fixed window vs RNN weights" src="../img/fixed-window-vs-rnn.svg" width="760" />
+<br />
+<figcaption>Left: in the fixed-window model each slot has its own block of W, so a word is handled differently depending on where it sits. Right: an RNN applies one shared W<sub>e</sub> to every word.</figcaption>
+</figure>
+<ol>
+<li><strong>The window is a hyperparameter.</strong> It must be tuned, and no window is "the whole context".</li>
+<li><strong><span class="arithmatex">\(W\)</span> grows with the window.</strong> <span class="arithmatex">\(W\)</span> has <span class="arithmatex">\(n \cdot d \cdot d_h\)</span> weights, so doubling the window doubles <span class="arithmatex">\(W\)</span>.</li>
+<li><strong>No sharing across positions.</strong> Split <span class="arithmatex">\(W\)</span> into one block per slot: <span class="arithmatex">\(W\mathbf{e} = W^{(1)}\mathbf{e}_1 + W^{(2)}\mathbf{e}_2 + W^{(3)}\mathbf{e}_3 + W^{(4)}\mathbf{e}_4\)</span>. Each word only meets its own block, so the model learns four separate functions. What it learns about <em>students</em> in slot 2 doesn't help when <em>students</em> is in slot 3.</li>
+</ol>
+<details class="example">
+<summary>The lecture's 4 × 4 example of problem 3</summary>
+<p>Take 1-d embeddings <span class="arithmatex">\(e_1, \dots, e_4\)</span> for the four words, and</p>
+<div class="arithmatex">\[
+W = \begin{bmatrix} 4 &amp; 3 &amp; 1 &amp; 5 \\ 7 &amp; 4 &amp; 3 &amp; 2 \\ 1 &amp; 2 &amp; 7 &amp; 5 \\ 1 &amp; 1 &amp; 2 &amp; 5 \end{bmatrix},
+\qquad
+[e_1\; e_2\; e_3\; e_4]\,W = \begin{bmatrix} 4e_1 + 7e_2 + e_3 + e_4 \\ 3e_1 + 4e_2 + 2e_3 + e_4 \\ e_1 + 3e_2 + 7e_3 + 2e_4 \\ 5e_1 + 2e_2 + 5e_3 + 5e_4 \end{bmatrix}^{\!\top}
+\]</div>
+<p><span class="arithmatex">\(e_1\)</span> is only ever multiplied by row 1 of <span class="arithmatex">\(W\)</span>, <span class="arithmatex">\(e_2\)</span> only by row 2, and so on. The gradient for row 1 depends only on the word in slot 1. The lecture calls this the lack of "message passing" between positions. In CS224N's words, there is "no symmetry in how the inputs are processed".</p>
+</details>
+<p>We trained the model on PTB with windows of 2, 4 and 8 words:</p>
+<table>
+<thead>
+<tr>
+<th>Window <span class="arithmatex">\(n\)</span></th>
+<th>Size of <span class="arithmatex">\(W\)</span></th>
+<th>Total parameters</th>
+<th>PTB test perplexity ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>256 × 256 = 65,536</td>
+<td>3,915,792</td>
+<td>177.7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>256 × 512 = 131,072</td>
+<td>3,981,328</td>
+<td>177.7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>256 × 1,024 = 262,144</td>
+<td>4,112,400</td>
+<td>184.4</td>
+</tr>
+<tr>
+<td><em>Trigram KN (for reference)</em></td>
+<td></td>
+<td></td>
+<td><em>154</em></td>
+</tr>
+</tbody>
+</table>
+<p>There are two surprises here:</p>
+<ul>
+<li><strong>Most parameters aren't in <span class="arithmatex">\(W\)</span>.</strong> The embedding table and the output layer hold about 3.85 million (<span class="arithmatex">\(10{,}000 \times 128 + 256 \times 10{,}001\)</span>). <span class="arithmatex">\(W\)</span> is the small part, but it's the part that grows with <span class="arithmatex">\(n\)</span>.</li>
+<li><strong>A longer window didn't help.</strong> Windows 2 and 4 both scored 177.7. Window 8 was worse (184.4) with 4× the <span class="arithmatex">\(W\)</span>: each extra slot has its own weights to learn from scratch, and with the same training budget they didn't pay off.</li>
+</ul>
+<p>None of our fixed-window models beat the Kneser–Ney trigram (154) on its own. Bengio et al. (2003) also got their best results by mixing the neural model with a trigram model.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Context is capped at <span class="arithmatex">\(n\)</span> words, and every extra word costs a new block of weights that learns nothing from the others.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Use <strong>one</strong> set of weights and apply it <strong>once per word</strong>, carrying a running summary forward. That is the recurrent neural network.</p>
+</div>
+<h2 id="3-the-recurrent-neural-network">3. The recurrent neural network<a class="headerlink" href="#3-the-recurrent-neural-network" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>An RNN reads a sequence of any length with a fixed number of weights, uses the same weights for every position, and keeps a <strong>hidden state</strong> that summarizes everything read so far.</p>
+</div>
+<h3 id="data-goes-in-one-time-step-at-a-time">Data goes in one time step at a time<a class="headerlink" href="#data-goes-in-one-time-step-at-a-time" title="Permanent link">&para;</a></h3>
+<p>Take a toy sentiment task with a 5-word vocabulary (<em>movie, was, good, bad, not</em>), each word one-hot encoded. The review <em>movie was good</em> becomes a <span class="arithmatex">\(3 \times 5\)</span> matrix: <strong>(time steps, input features)</strong>. In Keras a batch has shape <strong>(batch size, time steps, input features)</strong>.</p>
+<p>At time <span class="arithmatex">\(t = 1\)</span> the network sees <em>movie</em>, at <span class="arithmatex">\(t = 2\)</span> <em>was</em>, at <span class="arithmatex">\(t = 3\)</span> <em>good</em>. It doesn't receive the whole review at once.</p>
+<h3 id="the-architecture">The architecture<a class="headerlink" href="#the-architecture" title="Permanent link">&para;</a></h3>
+<p>An RNN looks like an ANN with an input, a hidden and an output layer, with two differences:</p>
+<ol>
+<li><strong>Inputs arrive one step at a time</strong>, not all at once.</li>
+<li><strong>The hidden layer feeds back into itself.</strong> Its output at step <span class="arithmatex">\(t-1\)</span> becomes an extra input at step <span class="arithmatex">\(t\)</span>. This feedback loop is the <strong>state</strong>, and it is what makes the network <em>recurrent</em>.</li>
+</ol>
+<div class="arithmatex">\[
+\boxed{\;\mathbf{h}_t = \tanh\!\big(W_h\,\mathbf{h}_{t-1} + W_e\,\mathbf{x}_t + \mathbf{b}\big), \qquad \hat{\mathbf{y}}_t = \operatorname{softmax}\!\big(U\,\mathbf{h}_t + \mathbf{c}\big)\;}
+\]</div>
+<ul>
+<li><span class="arithmatex">\(\mathbf{x}_t\)</span> is the input at step <span class="arithmatex">\(t\)</span> (a one-hot vector or an embedding). In an LM, <span class="arithmatex">\(W_e\mathbf{x}_t\)</span> is just an <strong>embedding lookup</strong>.</li>
+<li><span class="arithmatex">\(\mathbf{h}_0 = \mathbf{0}\)</span>, since nothing has been read before the first word.</li>
+<li><span class="arithmatex">\(\hat{\mathbf{y}}_t\)</span> can be read at every step (language modelling) or only at the last step (sentiment). For a binary label the output is a <strong>sigmoid</strong>, for several classes a softmax, and for regression a linear unit.</li>
+</ul>
+<p><strong>Unrolling</strong> the loop in time shows what really happens: the same cell, copied once per word.</p>
+<figure>
+  <img alt="RNN folded and unrolled" src="../img/rnn-unrolled.svg" width="760" />
+<br />
+<figcaption>An RNN language model reading <i>the students opened their</i>. At every step it predicts the next word and pays a cross-entropy loss J<sub>t</sub>. All copies share W<sub>e</sub>, W<sub>h</sub> and U: this is weight sharing.</figcaption>
+</figure>
+<h3 id="counting-the-weights">Counting the weights<a class="headerlink" href="#counting-the-weights" title="Permanent link">&para;</a></h3>
+<p>The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:</p>
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th>Shape</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(W_e\)</span> (input → hidden)</td>
+<td><span class="arithmatex">\(3 \times 5\)</span></td>
+<td>15</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(W_h\)</span> (hidden → hidden)</td>
+<td><span class="arithmatex">\(3 \times 3\)</span></td>
+<td>9</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{b}\)</span></td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(U\)</span> (hidden → output) and bias</td>
+<td><span class="arithmatex">\(1 \times 3\)</span> + 1</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>31</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Keras' <code>model.summary()</code> prints exactly 31. None of these shapes contains the <strong>sentence length</strong>: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.</p>
+<details class="example">
+<summary>A forward pass with real numbers</summary>
+<p>Vocabulary <em>cat, mat, rat</em> (one-hot, 3-d), 2 hidden units, review <em>cat mat rat</em> with label 1 (positive). Row-vector convention as in the CampusX lecture: <span class="arithmatex">\(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\)</span>, <span class="arithmatex">\(\hat y = \sigma(\mathbf{o}_3 W_{out})\)</span>.</p>
+<div class="arithmatex">\[
+W_{in} = \begin{bmatrix} 0.5 &amp; -0.3 \\ 0.2 &amp; 0.4 \\ -0.1 &amp; 0.6 \end{bmatrix} \begin{matrix} \leftarrow \textit{cat} \\ \leftarrow \textit{mat} \\ \leftarrow \textit{rat} \end{matrix}
+\qquad
+W_h = \begin{bmatrix} 0.8 &amp; -0.2 \\ 0.1 &amp; 0.5 \end{bmatrix}
+\qquad
+W_{out} = \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Input</th>
+<th>Pre-activation <span class="arithmatex">\(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h\)</span></th>
+<th><span class="arithmatex">\(\mathbf{o}_t = \tanh(\cdot)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><em>cat</em></td>
+<td><span class="arithmatex">\([0.500, -0.300] + [0, 0] = [0.500, -0.300]\)</span></td>
+<td><span class="arithmatex">\([0.462, -0.291]\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><em>mat</em></td>
+<td><span class="arithmatex">\([0.200, 0.400] + [0.341, -0.238] = [0.541, 0.162]\)</span></td>
+<td><span class="arithmatex">\([0.493, 0.161]\)</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><em>rat</em></td>
+<td><span class="arithmatex">\([-0.100, 0.600] + [0.411, -0.018] = [0.311, 0.582]\)</span></td>
+<td><span class="arithmatex">\([0.301, 0.524]\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Output: <span class="arithmatex">\(\mathbf{o}_3 W_{out} = 0.301 - 0.262 = 0.039\)</span>, so <span class="arithmatex">\(\hat y = \sigma(0.039) = 0.510\)</span>. The loss is <span class="arithmatex">\(L = -\log 0.510 = 0.674\)</span>: the untrained network is unsure. Notice that <span class="arithmatex">\(\mathbf{o}_3\)</span> depends on <em>cat</em> through <span class="arithmatex">\(\mathbf{o}_1\)</span> and <span class="arithmatex">\(\mathbf{o}_2\)</span>. That chain is the memory.</p>
+</details>
+<h3 id="ann-vs-rnn">ANN vs RNN<a class="headerlink" href="#ann-vs-rnn" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ANN (feed-forward)</th>
+<th>RNN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>whole example at once, fixed size</td>
+<td>one step at a time, any length</td>
+</tr>
+<tr>
+<td>Information flow</td>
+<td>input → output only</td>
+<td>also hidden(<span class="arithmatex">\(t-1\)</span>) → hidden(<span class="arithmatex">\(t\)</span>)</td>
+</tr>
+<tr>
+<td>Weights per position</td>
+<td>separate</td>
+<td><strong>shared</strong> across all steps</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>none</td>
+<td>hidden state <span class="arithmatex">\(\mathbf{h}_t\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition success">
+<p class="admonition-title">Advantages over the fixed window</p>
+<ul>
+<li>Handles <strong>any length</strong> of context.</li>
+<li>In principle, step <span class="arithmatex">\(t\)</span> can use information from <strong>every</strong> earlier step.</li>
+<li><strong>Model size doesn't grow</strong> with the context.</li>
+<li><strong>Same weights at every position</strong>, so each word is treated the same wherever it appears.</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawbacks</p>
+<ul>
+<li><strong>Slow:</strong> <span class="arithmatex">\(\mathbf{h}_t\)</span> needs <span class="arithmatex">\(\mathbf{h}_{t-1}\)</span>, so steps can't run in parallel.</li>
+<li><strong>Forgets in practice:</strong> the influence of early words fades over long distances. Section 7 shows why, with measurements.</li>
+</ul>
+</div>
+<h2 id="4-types-of-rnn">4. Types of RNN<a class="headerlink" href="#4-types-of-rnn" title="Permanent link">&para;</a></h2>
+<p>The same recurrent cell can be wired in different ways, depending on which steps take an input and which give an output:</p>
+<figure>
+  <img alt="Types of RNN" src="../img/rnn-types.svg" width="780" />
+<br />
+<figcaption>The four input/output patterns. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Input → output</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Many-to-one</strong></td>
+<td>sequence → one value</td>
+<td>sentiment analysis, star-rating prediction</td>
+</tr>
+<tr>
+<td><strong>One-to-many</strong></td>
+<td>one input → sequence</td>
+<td>image captioning (<em>a man is playing cricket</em>), music generation</td>
+</tr>
+<tr>
+<td><strong>Many-to-many, same length</strong></td>
+<td>one output per input</td>
+<td>POS tagging, named entity recognition, <strong>language modelling</strong></td>
+</tr>
+<tr>
+<td><strong>Many-to-many, encoder–decoder</strong></td>
+<td>sequence → sequence of another length</td>
+<td>machine translation</td>
+</tr>
+<tr>
+<td>One-to-one</td>
+<td>one input → one output</td>
+<td>image classification (not really an RNN)</td>
+</tr>
+</tbody>
+</table>
+<p>Translation reads the <strong>whole</strong> sentence before writing, because word order and grammar differ between languages and a word-by-word translation would lose meaning. The reading half is the <strong>encoder</strong> and the writing half is the <strong>decoder</strong>; this becomes the <strong>seq2seq</strong> model later in this path.</p>
+<div class="admonition note">
+<p class="admonition-title">In Keras: <code>return_sequences</code></p>
+<p><code>SimpleRNN(32, return_sequences=False)</code> returns only the last <span class="arithmatex">\(\mathbf{h}_T\)</span> (many-to-one). With <code>return_sequences=True</code> it returns <span class="arithmatex">\(\mathbf{h}_t\)</span> for every step (many-to-many), which you need for tagging, NER or a language model, and for stacking RNN layers.</p>
+</div>
+<h2 id="5-training-an-rnn-language-model">5. Training an RNN language model<a class="headerlink" href="#5-training-an-rnn-language-model" title="Permanent link">&para;</a></h2>
+<h3 id="loss-cross-entropy-at-every-step">Loss: cross-entropy at every step<a class="headerlink" href="#loss-cross-entropy-at-every-step" title="Permanent link">&para;</a></h3>
+<p>A language model is a <strong>many-to-many</strong> RNN: at each step it predicts the next word. The target <span class="arithmatex">\(\mathbf{y}_t\)</span> is one-hot, so the cross-entropy keeps only the probability given to the correct word:</p>
+<div class="arithmatex">\[
+J_t(\theta) = -\sum_{w \in V} y_{t,w} \log \hat y_{t,w} = -\log \hat y_t[x_{t+1}],
+\qquad
+J(\theta) = \frac{1}{T}\sum_{t=1}^{T} J_t(\theta)
+\]</div>
+<p>For example, if the model gives the true next word <em>students</em> probability 0.15, then <span class="arithmatex">\(J_t = -\log 0.15 = 1.90\)</span>. The <a href="../../language-models/ngram-language-models/">perplexity</a> is just <span class="arithmatex">\(e^{J}\)</span> on test data.</p>
+<h3 id="teacher-forcing">Teacher forcing<a class="headerlink" href="#teacher-forcing" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>At step <span class="arithmatex">\(t\)</span> the model needs an input word. Should it be the model's own (possibly wrong) prediction from step <span class="arithmatex">\(t-1\)</span>, or the true word?</p>
+</div>
+<p>The lecture's example, with the true text <em>the students opened their</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Teacher forcing: input</th>
+<th>Model predicts</th>
+<th>Free running: input</th>
+<th>Model predicts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><em>the</em></td>
+<td><em>teachers</em> ✗</td>
+<td><em>the</em></td>
+<td><em>teachers</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong><em>students</em></strong> (true word)</td>
+<td><em>opened</em> ✓</td>
+<td><strong><em>teachers</em></strong> (its own guess)</td>
+<td><em>closed</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong><em>opened</em></strong> (true word)</td>
+<td><em>their</em> ✓</td>
+<td><strong><em>closed</em></strong> (its own guess)</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Teacher forcing:</strong> feed the <strong>ground-truth</strong> previous word, whatever the model predicted. One early mistake can't derail the rest of the sequence, and all steps can be computed in one pass. This is how LMs are trained.</li>
+<li><strong>Free running:</strong> feed the model's <strong>own</strong> output back in. This is the only option at generation time, when there is no ground truth.</li>
+</ul>
+<p>The mismatch between the two (trained on perfect history, tested on its own history) is called <strong>exposure bias</strong>. It comes back in seq2seq models and in decoding strategies.</p>
+<h3 id="truncated-bptt-in-practice">Truncated BPTT in practice<a class="headerlink" href="#truncated-bptt-in-practice" title="Permanent link">&para;</a></h3>
+<p>The training text is one long stream of 930k words. We cut it into chunks of 35 steps and carry the hidden state from one chunk to the next, so memory can flow forward across chunks. Gradients, however, only flow back <strong>35 steps</strong>. This is <strong>truncated backpropagation through time</strong> (section 6).</p>
+<h3 id="results-on-penn-treebank">Results on Penn Treebank<a class="headerlink" href="#results-on-penn-treebank" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Context</th>
+<th>Parameters</th>
+<th>PTB test perplexity ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trigram, Kneser–Ney</td>
+<td>2 words</td>
+<td>(count table)</td>
+<td>154</td>
+</tr>
+<tr>
+<td>Fixed-window neural LM, best window (<span class="arithmatex">\(n\)</span> = 4)</td>
+<td>4 words</td>
+<td>3,981,328</td>
+<td>177.7</td>
+</tr>
+<tr>
+<td><strong>RNN LM</strong> (ours: tanh, 256 hidden units, 18 epochs)</td>
+<td>unbounded</td>
+<td>3,948,816</td>
+<td><strong>140.4</strong></td>
+</tr>
+<tr>
+<td><em>Published: KN 5-gram (Mikolov et al., 2011)</em></td>
+<td>4 words</td>
+<td></td>
+<td><em>141</em></td>
+</tr>
+<tr>
+<td><em>Published: RNN LM (Mikolov et al., 2011)</em></td>
+<td>unbounded</td>
+<td></td>
+<td><em>124.7</em></td>
+</tr>
+<tr>
+<td><em>Published: 2-layer LSTM, 650 units, dropout (Zaremba et al., 2014)</em></td>
+<td>unbounded</td>
+<td></td>
+<td><em>82.7</em></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The RNN wins.</strong> At 140.4 it beats the trigram (154) and the fixed-window model (177.7) with about the same number of parameters, and it matches the published 5-gram (141).</li>
+<li><strong>RNN and n-gram models make different mistakes.</strong> Mixing the RNN with the Kneser–Ney trigram (<span class="arithmatex">\(0.6 \times\)</span> RNN <span class="arithmatex">\(+ 0.4 \times\)</span> KN, with the weight tuned on validation data) gives <strong>117.6</strong>.</li>
+<li><strong>LSTMs go much further.</strong> The drop to 82.7 comes from LSTMs, the <a href="../lstm-gru/">next post</a>.</li>
+</ul>
+<p>Text sampled from our RNN LM (one word at a time, free running):</p>
+<ul>
+<li><em>the company has to spend a group of trade and ⟨unk⟩ institutions for the refinery through the law bankruptcy code</em></li>
+<li><em>stock prices are up by selling N N</em></li>
+</ul>
+<p>(PTB replaces every number with <em>N</em>.) The text is locally fluent, and each phrase is plausible, but the meaning drifts.</p>
+<h2 id="6-backpropagation-through-time-bptt">6. Backpropagation through time (BPTT)<a class="headerlink" href="#6-backpropagation-through-time-bptt" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>The weights are shared across all time steps, so a change to <span class="arithmatex">\(W_h\)</span> affects <strong>every</strong> hidden state. Ordinary backpropagation has to be unrolled through time to collect all those effects.</p>
+</div>
+<h3 id="the-setup">The setup<a class="headerlink" href="#the-setup" title="Permanent link">&para;</a></h3>
+<p>Take the many-to-one sentiment RNN from the forward-pass example:</p>
+<div class="arithmatex">\[
+\mathbf{o}_t = f(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h), \qquad \hat y = \sigma(\mathbf{o}_T W_{out}), \qquad L = -y\log\hat y - (1-y)\log(1-\hat y)
+\]</div>
+<p>Gradient descent needs three derivatives:</p>
+<div class="arithmatex">\[
+W_{in} \leftarrow W_{in} - \eta\,\frac{\partial L}{\partial W_{in}}, \qquad
+W_h \leftarrow W_h - \eta\,\frac{\partial L}{\partial W_h}, \qquad
+W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
+\]</div>
+<p><strong><span class="arithmatex">\(W_{out}\)</span> is easy</strong>, because it is used only once, at the end: <span class="arithmatex">\(\frac{\partial L}{\partial W_{out}} = \frac{\partial L}{\partial \hat y}\frac{\partial \hat y}{\partial W_{out}}\)</span>.</p>
+<p><strong><span class="arithmatex">\(W_{in}\)</span> and <span class="arithmatex">\(W_h\)</span> are harder</strong>, because they are used at <strong>every</strong> step. <span class="arithmatex">\(\mathbf{o}_3\)</span> depends on <span class="arithmatex">\(W_h\)</span> directly, but also through <span class="arithmatex">\(\mathbf{o}_2\)</span>, which depends on <span class="arithmatex">\(W_h\)</span> directly and through <span class="arithmatex">\(\mathbf{o}_1\)</span>, and so on.</p>
+<h3 id="the-multivariable-chain-rule">The multivariable chain rule<a class="headerlink" href="#the-multivariable-chain-rule" title="Permanent link">&para;</a></h3>
+<p>If <span class="arithmatex">\(f(x, y)\)</span> and both <span class="arithmatex">\(x\)</span> and <span class="arithmatex">\(y\)</span> depend on <span class="arithmatex">\(p\)</span>, then</p>
+<div class="arithmatex">\[
+\frac{df}{dp} = \frac{\partial f}{\partial x}\frac{dx}{dp} + \frac{\partial f}{\partial y}\frac{dy}{dp}
+\]</div>
+<p>Every route from <span class="arithmatex">\(W_h\)</span> to the loss contributes one term, and the terms add up:</p>
+<figure>
+  <img alt="BPTT paths" src="../img/bptt-paths.svg" width="720" />
+<br />
+<figcaption>Each use of W<sub>h</sub> gives one path back from the loss. The path to an early step passes through more hidden states, so it multiplies more Jacobians ∂h<sub>j</sub>/∂h<sub>j−1</sub>.</figcaption>
+</figure>
+<p>Collecting the paths gives the <strong>BPTT</strong> formula. Here <span class="arithmatex">\(\frac{\partial^{+}\mathbf{h}_k}{\partial W}\)</span> is the "immediate" derivative, which treats <span class="arithmatex">\(\mathbf{h}_{k-1}\)</span> as a constant:</p>
+<div class="arithmatex">\[
+\boxed{\;\frac{\partial L}{\partial W_h} = \sum_{k=1}^{T} \frac{\partial L}{\partial \mathbf{h}_T}\,\frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k}\,\frac{\partial^{+}\mathbf{h}_k}{\partial W_h},
+\qquad
+\frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k} = \prod_{j=k+1}^{T} \frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}}\;}
+\]</div>
+<p>The same form holds for <span class="arithmatex">\(W_{in}\)</span>. In the CampusX notation for three steps:</p>
+<div class="arithmatex">\[
+\frac{\partial L}{\partial W_{in}} = \sum_{j=1}^{3} \frac{\partial L}{\partial \hat y}\,\frac{\partial \hat y}{\partial \mathbf{o}_3}\,\frac{\partial \mathbf{o}_3}{\partial \mathbf{o}_j}\,\frac{\partial^{+} \mathbf{o}_j}{\partial W_{in}}
+\]</div>
+<p>For a <strong>language model</strong> there is a loss at every step, so the total gradient also sums over the losses: <span class="arithmatex">\(\frac{\partial J}{\partial W_h} = \sum_t \frac{\partial J_t}{\partial W_h}\)</span>. <span class="arithmatex">\(W_h\)</span> is updated with contributions from every position.</p>
+<details class="note">
+<summary>Derivation: the Jacobian of one step</summary>
+<p>With <span class="arithmatex">\(\mathbf{h}_j = \tanh(\mathbf{z}_j)\)</span> and <span class="arithmatex">\(\mathbf{z}_j = W_h \mathbf{h}_{j-1} + W_e \mathbf{x}_j + \mathbf{b}\)</span>:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}} = \operatorname{diag}\!\big(1 - \mathbf{h}_j^2\big)\, W_h
+\]</div>
+<p>So <span class="arithmatex">\(\frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k}\)</span> is a product of <span class="arithmatex">\(T-k\)</span> matrices, each one <span class="arithmatex">\(W_h\)</span> scaled by the tanh slope (at most 1). In code, the backward pass simply carries <span class="arithmatex">\(\boldsymbol{\delta}_{j-1} = W_h^\top\big((1-\mathbf{h}_j^2)\odot\boldsymbol{\delta}_j\big)\)</span> one step back at a time, which is what the from-scratch tab does.</p>
+</details>
+<details class="example">
+<summary>BPTT with real numbers (continuing the forward pass)</summary>
+<p>From the forward pass: <span class="arithmatex">\(\hat y = 0.510\)</span>, <span class="arithmatex">\(y = 1\)</span>, so <span class="arithmatex">\(\partial L/\partial(\text{logit}) = \hat y - y = -0.490\)</span>.</p>
+<ul>
+<li><span class="arithmatex">\(\partial L/\partial W_{out} = -0.490 \cdot \mathbf{o}_3 = [-0.148, -0.257]^\top\)</span></li>
+<li>Going back in time, the gradient reaching each pre-activation is:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th><span class="arithmatex">\(\partial L/\partial \mathbf{z}_t\)</span></th>
+<th>Size <span class="arithmatex">\(\lVert\cdot\rVert\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 (<em>rat</em>)</td>
+<td><span class="arithmatex">\([-0.446, 0.178]\)</span></td>
+<td>0.480</td>
+</tr>
+<tr>
+<td>2 (<em>mat</em>)</td>
+<td><span class="arithmatex">\([-0.297, 0.043]\)</span></td>
+<td>0.300</td>
+</tr>
+<tr>
+<td>1 (<em>cat</em>)</td>
+<td><span class="arithmatex">\([-0.193, -0.007]\)</span></td>
+<td>0.194</td>
+</tr>
+</tbody>
+</table>
+<p>Since each word's one-hot picks one row of <span class="arithmatex">\(W_{in}\)</span>, these vectors <strong>are</strong> the rows of <span class="arithmatex">\(\partial L/\partial W_{in}\)</span> for <em>rat</em>, <em>mat</em> and <em>cat</em>. The signal gets <strong>weaker the further back</strong> it goes: 0.48 → 0.30 → 0.19 in only three steps. That is vanishing gradients in miniature.</p>
+<div class="arithmatex">\[
+\frac{\partial L}{\partial W_h} = \sum_t \mathbf{o}_{t-1}^\top \frac{\partial L}{\partial \mathbf{z}_t} = \begin{bmatrix} -0.357 &amp; 0.108 \\ 0.015 &amp; 0.016 \end{bmatrix}
+\]</div>
+<p>These match finite differences to 6 decimal places. One gradient step with <span class="arithmatex">\(\eta = 0.5\)</span> lowers the loss from 0.674 to 0.445.</p>
+</details>
+<h3 id="truncated-bptt">Truncated BPTT<a class="headerlink" href="#truncated-bptt" title="Permanent link">&para;</a></h3>
+<p>On a 930k-word stream, full BPTT would back-propagate through the whole corpus. <strong>Truncated BPTT</strong> stops the gradient after <span class="arithmatex">\(k\)</span> steps (35 in our runs). It is cheaper and more stable, but by design the model can't <strong>learn</strong> dependencies longer than <span class="arithmatex">\(k\)</span> steps through the gradient. The hidden state still carries information further forward.</p>
+<h2 id="7-problems-with-rnns-forgetting-and-instability">7. Problems with RNNs: forgetting and instability<a class="headerlink" href="#7-problems-with-rnns-forgetting-and-instability" title="Permanent link">&para;</a></h2>
+<h3 id="long-term-dependencies">Long-term dependencies<a class="headerlink" href="#long-term-dependencies" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p><em>Maharashtra is a beautiful place. I went there last year, but I could not enjoy it properly because I don't understand ___.</em></p>
+</blockquote>
+<p>The answer, <em>Marathi</em>, depends on <em>Maharashtra</em>, about 20 words back. A short version (<em>Marathi is spoken in Maharashtra</em>) is easy for an RNN; the long version usually isn't. The cause is in the BPTT formula.</p>
+<h3 id="vanishing-gradients">Vanishing gradients<a class="headerlink" href="#vanishing-gradients" title="Permanent link">&para;</a></h3>
+<p>Each factor <span class="arithmatex">\(\frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}} = \operatorname{diag}(1-\mathbf{h}_j^2)\,W_h\)</span> has norm at most <span class="arithmatex">\(\gamma\,\sigma_{\max}(W_h)\)</span>, where <span class="arithmatex">\(\gamma \le 1\)</span> bounds the tanh slope and <span class="arithmatex">\(\sigma_{\max}\)</span> is the largest singular value. So</p>
+<div class="arithmatex">\[
+\left\lVert \frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k} \right\rVert \le \big(\gamma\,\sigma_{\max}(W_h)\big)^{T-k}
+\]</div>
+<p>If <span class="arithmatex">\(\gamma\,\sigma_{\max} &lt; 1\)</span>, the term from a word <span class="arithmatex">\(T-k\)</span> steps back shrinks <strong>exponentially</strong>. The gradient is then dominated by the <strong>last few words</strong>, and <span class="arithmatex">\(W_h\)</span> is never pushed to remember anything older. This is the <strong>vanishing gradient problem</strong> (Bengio et al., 1994; Pascanu et al., 2013).</p>
+<p>We measured it in our trained PTB model: the size of the gradient of the next-word loss with respect to the hidden state <span class="arithmatex">\(d\)</span> steps earlier.</p>
+<figure>
+  <img alt="Gradient vs distance" src="../img/gradient-decay.svg" width="720" />
+<br />
+<figcaption>Left: our trained PTB model. The gradient that reaches the hidden state 59 words back is 230× smaller than at the last word, so updates to W<sub>h</sub> are dominated by recent words. Before training it falls by a factor of 10<sup>18</sup>. Right: random tanh RNNs whose W<sub>h</sub> is an orthogonal matrix scaled by 0.5, 1, 1.5 or 3. Below 1 the gradient vanishes exponentially; above 1 it explodes (10<sup>9</sup> after 60 steps at 3×).</figcaption>
+</figure>
+<p>Our trained <span class="arithmatex">\(W_h\)</span> has <span class="arithmatex">\(\sigma_{\max} = 4.4\)</span>, well above 1, yet the gradient still vanishes. Many hidden units sit in tanh's flat region, where the slope <span class="arithmatex">\(1 - h^2\)</span> is close to 0, so <span class="arithmatex">\(\gamma\)</span> is small. The bound needs the <strong>product</strong> <span class="arithmatex">\(\gamma\,\sigma_{\max}\)</span> to stay near 1 at every step, and that rarely happens.</p>
+<p>A synthetic task shows the effect on what the model can <strong>learn</strong>. The first token of a sequence is <em>A</em> or <em>B</em>. Then come <span class="arithmatex">\(L-1\)</span> random distractor tokens, and at the end the RNN must say which letter came first:</p>
+<figure>
+  <img alt="Memory task" src="../img/long-range-memory.svg" width="600" />
+<br />
+<figcaption>Each dot is one training run (2,000 steps, 64 hidden units, gradient clipping). Up to 30 distractors, all 5 runs learn the task. At 50 and 80, only 2 of 5 runs fully solve it; the rest stay at chance or stall partway. The gradient that links the answer to the cue has to cross L steps, and it often arrives too weak to learn from.</figcaption>
+</figure>
+<h3 id="exploding-gradients">Exploding gradients<a class="headerlink" href="#exploding-gradients" title="Permanent link">&para;</a></h3>
+<p>If <span class="arithmatex">\(\gamma\,\sigma_{\max} &gt; 1\)</span> the same product can <strong>grow</strong> exponentially. This is more likely with ReLU (slope 1, unbounded) or a large learning rate. Then one huge gradient step throws the weights far away, the loss jumps or becomes NaN, and training <strong>stagnates or diverges</strong>.</p>
+<p><strong>Gradient clipping</strong> fixes it: if the gradient norm exceeds a threshold <span class="arithmatex">\(\tau\)</span>, rescale it.</p>
+<div class="arithmatex">\[
+\text{if } \lVert \mathbf{g} \rVert &gt; \tau: \quad \mathbf{g} \leftarrow \tau\,\frac{\mathbf{g}}{\lVert \mathbf{g} \rVert}
+\]</div>
+<p>The direction is kept, only the step size is capped. In our PTB run the total gradient norm never went above 1.6, because tanh saturates and Adam scales its own steps. Clipping at 0.5 therefore acted on almost every step as a simple cap. Explosion is easy to see in the random networks with scale 1.5 and 3 in the chart above.</p>
+<div class="admonition warning">
+<p class="admonition-title">Clipping fixes exploding, not vanishing</p>
+<p>A common mistake: clipping only shrinks gradients that are too <strong>large</strong>. It does nothing for gradients that are too small. Vanishing gradients need a change to the architecture.</p>
+</div>
+<h3 id="fixes">Fixes<a class="headerlink" href="#fixes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+<th>How it helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exploding</td>
+<td><strong>Gradient clipping</strong></td>
+<td>caps the step size</td>
+</tr>
+<tr>
+<td>Exploding</td>
+<td>lower learning rate</td>
+<td>smaller steps</td>
+</tr>
+<tr>
+<td>Vanishing</td>
+<td><strong>ReLU</strong> instead of tanh</td>
+<td>slope 1 instead of &lt; 1 (but risks exploding)</td>
+</tr>
+<tr>
+<td>Vanishing</td>
+<td><strong>identity initialization</strong> of <span class="arithmatex">\(W_h\)</span> (IRNN, Le et al., 2015)</td>
+<td>each factor starts close to 1</td>
+</tr>
+<tr>
+<td>Vanishing</td>
+<td><strong>skip connections</strong> across time</td>
+<td>shorter gradient paths</td>
+</tr>
+<tr>
+<td>Both</td>
+<td><strong>truncated BPTT</strong></td>
+<td>bounds the product length (and the reachable context)</td>
+</tr>
+<tr>
+<td>Vanishing</td>
+<td><strong>gated cells: LSTM, GRU</strong></td>
+<td>an additive memory path whose gradient doesn't shrink</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>A vanilla RNN can in principle remember everything, but training can't teach it to use context more than a few dozen steps back. It is also sequential, so it can't use parallel hardware well.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>The <strong>LSTM</strong> adds a separate <strong>cell state</strong> that is updated by addition, with <strong>gates</strong> that decide what to keep, forget and output. The gradient can flow along the cell state without being multiplied by <span class="arithmatex">\(W_h\)</span> at every step. See <a href="../lstm-gru/">LSTM, GRU, Deep &amp; Bidirectional RNNs</a>.</p>
+</div>
+<h2 id="8-deep-and-bidirectional-rnns">8. Deep and bidirectional RNNs<a class="headerlink" href="#8-deep-and-bidirectional-rnns" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Deep (stacked) RNN:</strong> the sequence of hidden states of one RNN layer is the input sequence of the next (in Keras, <code>return_sequences=True</code> on every layer but the last). Lower layers capture local patterns, higher layers more abstract ones.</li>
+<li><strong>Bidirectional RNN:</strong> one RNN reads left → right, another right → left, and their hidden states are concatenated: <span class="arithmatex">\(\mathbf{h}_t = [\overrightarrow{\mathbf{h}}_t;\overleftarrow{\mathbf{h}}_t]\)</span>. This helps when a word depends on what comes <strong>later</strong>, as in POS tagging and NER. It can't be used for a language model, because the future words are what we are predicting.</li>
+</ul>
+<p>Both are covered in depth, with parameter counts and a POS-tagging experiment, in <a href="../lstm-gru/">LSTM, GRU, Deep &amp; Bidirectional RNNs</a>.</p>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">PyTorch</label><label for="__tabbed_1_3">TensorFlow / Keras</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">corpus</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"the students opened their books . the teacher opened the door . "</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>          <span class="s2">"the students closed their books . the teacher closed the door ."</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">corpus</span><span class="p">));</span> <span class="n">w2i</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vocab</span><span class="p">)};</span> <span class="n">V</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">w2i</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">])</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">H</span> <span class="o">=</span> <span class="mi">16</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">We</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">V</span><span class="p">))</span>      <span class="c1"># input -&gt; hidden (x is one-hot, so this is an embedding lookup)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">Wh</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">H</span><span class="p">))</span>      <span class="c1"># hidden -&gt; hidden (shared across time)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">U</span>  <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">H</span><span class="p">))</span>      <span class="c1"># hidden -&gt; vocabulary scores</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">V</span><span class="p">)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">z</span> <span class="o">=</span> <span class="n">z</span> <span class="o">-</span> <span class="n">z</span><span class="o">.</span><span class="n">max</span><span class="p">();</span> <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">z</span><span class="p">);</span> <span class="k">return</span> <span class="n">e</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">def</span><span class="w"> </span><span class="nf">forward_backward</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span><span class="p">,</span> <span class="n">h0</span><span class="p">):</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="sd">"""Forward over a chunk, then BPTT. Returns loss, grads, last hidden state."""</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">hs</span><span class="p">,</span> <span class="n">ps</span> <span class="o">=</span> <span class="p">{</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span> <span class="n">h0</span><span class="p">},</span> <span class="p">{}</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">loss</span> <span class="o">=</span> <span class="mf">0.0</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">inp</span><span class="p">):</span>                       <span class="c1"># forward: unroll in time</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">hs</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">We</span><span class="p">[:,</span> <span class="n">w</span><span class="p">]</span> <span class="o">+</span> <span class="n">Wh</span> <span class="o">@</span> <span class="n">hs</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="n">ps</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">U</span> <span class="o">@</span> <span class="n">hs</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">loss</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ps</span><span class="p">[</span><span class="n">t</span><span class="p">][</span><span class="n">tgt</span><span class="p">[</span><span class="n">t</span><span class="p">]])</span>                 <span class="c1"># cross-entropy at every step</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">dWe</span><span class="p">,</span> <span class="n">dWh</span><span class="p">,</span> <span class="n">dU</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">We</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">Wh</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">U</span><span class="p">)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">db</span><span class="p">,</span> <span class="n">dc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">dh_next</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">inp</span><span class="p">))):</span>               <span class="c1"># backward: through time</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>        <span class="n">dy</span> <span class="o">=</span> <span class="n">ps</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">();</span> <span class="n">dy</span><span class="p">[</span><span class="n">tgt</span><span class="p">[</span><span class="n">t</span><span class="p">]]</span> <span class="o">-=</span> <span class="mi">1</span>            <span class="c1"># softmax + CE gradient: p - y</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="n">dU</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">dy</span><span class="p">,</span> <span class="n">hs</span><span class="p">[</span><span class="n">t</span><span class="p">]);</span> <span class="n">dc</span> <span class="o">+=</span> <span class="n">dy</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="n">dh</span> <span class="o">=</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">dy</span> <span class="o">+</span> <span class="n">dh_next</span>                       <span class="c1"># from this step's loss + from the future</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="n">dz</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">hs</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">dh</span>                    <span class="c1"># through tanh</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="n">dWe</span><span class="p">[:,</span> <span class="n">inp</span><span class="p">[</span><span class="n">t</span><span class="p">]]</span> <span class="o">+=</span> <span class="n">dz</span><span class="p">;</span> <span class="n">dWh</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">dz</span><span class="p">,</span> <span class="n">hs</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]);</span> <span class="n">db</span> <span class="o">+=</span> <span class="n">dz</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>        <span class="n">dh_next</span> <span class="o">=</span> <span class="n">Wh</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">dz</span>                           <span class="c1"># pass to h_{t-1}</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="n">grads</span> <span class="o">=</span> <span class="p">[</span><span class="n">dWe</span><span class="p">,</span> <span class="n">dWh</span><span class="p">,</span> <span class="n">dU</span><span class="p">,</span> <span class="n">db</span><span class="p">,</span> <span class="n">dc</span><span class="p">]</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>    <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">grads</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">g</span><span class="p">)</span>          <span class="c1"># gradient clipping</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="n">grads</span><span class="p">,</span> <span class="n">hs</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="c1"># gradient check: BPTT vs finite differences on Wh</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:</span><span class="mi">6</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="n">_</span><span class="p">,</span> <span class="n">grads</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">forward_backward</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">))</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">num</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]):</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>    <span class="n">Wh</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1e-5</span><span class="p">;</span> <span class="n">lp</span> <span class="o">=</span> <span class="n">forward_backward</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>    <span class="n">Wh</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">-=</span> <span class="mf">2e-5</span><span class="p">;</span> <span class="n">lm</span> <span class="o">=</span> <span class="n">forward_backward</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>    <span class="n">Wh</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1e-5</span><span class="p">;</span> <span class="n">num</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">lp</span> <span class="o">-</span> <span class="n">lm</span><span class="p">)</span> <span class="o">/</span> <span class="mf">2e-5</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="n">ana</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">grads</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]])</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"grad check, max abs difference:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">num</span> <span class="o">-</span> <span class="n">ana</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="n">lr</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">8</span>                                       <span class="c1"># T = truncated-BPTT window</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">301</span><span class="p">):</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>    <span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">);</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="p">):</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>        <span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">T</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">T</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span> <span class="n">inp</span> <span class="o">=</span> <span class="n">inp</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">tgt</span><span class="p">)]</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>        <span class="n">loss</span><span class="p">,</span> <span class="n">grads</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">forward_backward</span><span class="p">(</span><span class="n">inp</span><span class="p">,</span> <span class="n">tgt</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>        <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="n">We</span><span class="p">,</span> <span class="n">Wh</span><span class="p">,</span> <span class="n">U</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="n">grads</span><span class="p">):</span> <span class="n">p</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">g</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>        <span class="n">total</span> <span class="o">+=</span> <span class="n">loss</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>    <span class="k">if</span> <span class="n">epoch</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epoch </span><span class="si">{</span><span class="n">epoch</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2">  perplexity </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>
+<a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a><span class="c1"># generate: feed the model's own prediction back in (free running)</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">);</span> <span class="n">w</span> <span class="o">=</span> <span class="n">w2i</span><span class="p">[</span><span class="s1">'the'</span><span class="p">];</span> <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'the'</span><span class="p">]</span>
+<a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">):</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>    <span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">We</span><span class="p">[:,</span> <span class="n">w</span><span class="p">]</span> <span class="o">+</span> <span class="n">Wh</span> <span class="o">@</span> <span class="n">h</span> <span class="o">+</span> <span class="n">b</span><span class="p">);</span> <span class="n">w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">U</span> <span class="o">@</span> <span class="n">h</span> <span class="o">+</span> <span class="n">c</span><span class="p">));</span> <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vocab</span><span class="p">[</span><span class="n">w</span><span class="p">])</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a><span class="nb">print</span><span class="p">(</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">))</span>
+</code></pre></div>
+<p>Output: the gradient check difference is about <span class="arithmatex">\(2 \times 10^{-10}\)</span>, so the hand-written BPTT is correct. The perplexity drops from 8.9 to 1.0 (the tiny corpus is memorized), and the model generates <em>the students opened their books . the teacher opened the</em>.</p>
+</div>
+<div class="tabbed-block">
+<p>This is the script behind the RNN numbers in this post. 18 epochs take about 50 minutes on 4 CPU cores and give a test perplexity of 140.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># RNN language model on Penn Treebank (the setup used for the numbers in this post)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">URL</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/wojzaremba/lstm/master/data/ptb.</span><span class="si">{}</span><span class="s2">.txt"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">split</span><span class="p">):</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">text</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">URL</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">split</span><span class="p">))</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"&lt;eos&gt;"</span><span class="p">]]</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">train</span><span class="p">,</span> <span class="n">valid</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"train"</span><span class="p">),</span> <span class="n">load</span><span class="p">(</span><span class="s2">"valid"</span><span class="p">),</span> <span class="n">load</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">train</span><span class="p">));</span> <span class="n">w2i</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vocab</span><span class="p">)};</span> <span class="n">V</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">ids</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">toks</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">w2i</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">])</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">RNNLM</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">H</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.3</span><span class="p">):</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">emb</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">E</span><span class="p">)</span>                     <span class="c1"># W_e as a lookup table</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">rnn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">RNN</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">nonlinearity</span><span class="o">=</span><span class="s2">"tanh"</span><span class="p">)</span>   <span class="c1"># W_h, shared over time</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">out</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">V</span><span class="p">)</span>                        <span class="c1"># U</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">drop</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">dropout</span><span class="p">)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="n">o</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rnn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">emb</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="n">h</span><span class="p">)</span>        <span class="c1"># o: hidden state at every step</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">o</span><span class="p">)),</span> <span class="n">h</span>                  <span class="c1"># many-to-many: a prediction per step</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="k">def</span><span class="w"> </span><span class="nf">batchify</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span>                                    <span class="c1"># B parallel streams of text</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">//</span> <span class="n">B</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="k">return</span> <span class="n">data</span><span class="p">[:</span> <span class="n">n</span> <span class="o">*</span> <span class="n">B</span><span class="p">]</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mi">35</span><span class="p">,</span> <span class="n">opt</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">clip</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">opt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">);</span> <span class="n">h</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mi">0</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="p">):</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">T</span><span class="p">],</span> <span class="n">data</span><span class="p">[:,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">T</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span> <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="p">:</span><span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)]</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        <span class="k">if</span> <span class="n">h</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>            <span class="n">h</span> <span class="o">=</span> <span class="n">h</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>                                <span class="c1"># truncated BPTT: cut the graph here</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">set_grad_enabled</span><span class="p">(</span><span class="n">opt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>            <span class="n">logits</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>                       <span class="c1"># teacher forcing: x is the true text</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>            <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">V</span><span class="p">),</span> <span class="n">y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        <span class="k">if</span> <span class="n">opt</span><span class="p">:</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>            <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>              <span class="c1"># BPTT through the T steps</span>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">clip_grad_norm_</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">clip</span><span class="p">)</span>    <span class="c1"># tames exploding gradients</span>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>            <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>        <span class="n">total</span> <span class="o">+=</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">numel</span><span class="p">();</span> <span class="n">count</span> <span class="o">+=</span> <span class="n">y</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">count</span><span class="p">)</span>                        <span class="c1"># perplexity</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a><span class="n">model</span> <span class="o">=</span> <span class="n">RNNLM</span><span class="p">(</span><span class="n">V</span><span class="p">)</span>
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a><span class="n">sched</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">lr_scheduler</span><span class="o">.</span><span class="n">ReduceLROnPlateau</span><span class="p">(</span><span class="n">opt</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a><span class="n">tr</span><span class="p">,</span> <span class="n">va</span><span class="p">,</span> <span class="n">te</span> <span class="o">=</span> <span class="n">batchify</span><span class="p">(</span><span class="n">ids</span><span class="p">(</span><span class="n">train</span><span class="p">),</span> <span class="mi">32</span><span class="p">),</span> <span class="n">batchify</span><span class="p">(</span><span class="n">ids</span><span class="p">(</span><span class="n">valid</span><span class="p">),</span> <span class="mi">10</span><span class="p">),</span> <span class="n">batchify</span><span class="p">(</span><span class="n">ids</span><span class="p">(</span><span class="n">test</span><span class="p">),</span> <span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">18</span><span class="p">):</span>
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>    <span class="n">run_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">tr</span><span class="p">,</span> <span class="n">opt</span><span class="o">=</span><span class="n">opt</span><span class="p">)</span>
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>    <span class="n">val</span> <span class="o">=</span> <span class="n">run_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">va</span><span class="p">);</span> <span class="n">sched</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epoch </span><span class="si">{</span><span class="n">epoch</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">: validation perplexity </span><span class="si">{</span><span class="n">val</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"test perplexity"</span><span class="p">,</span> <span class="n">run_epoch</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">te</span><span class="p">))</span>
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a><span class="c1"># sample text: free running, the model's output is fed back in</span>
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a><span class="n">x</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">words</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="n">w2i</span><span class="p">[</span><span class="s2">"the"</span><span class="p">]]]),</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[</span><span class="s2">"the"</span><span class="p">]</span>
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>        <span class="n">logits</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>        <span class="n">nxt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>        <span class="n">words</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vocab</span><span class="p">[</span><span class="n">nxt</span><span class="p">]);</span> <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="n">nxt</span><span class="p">]])</span>
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a><span class="nb">print</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">words</span><span class="p">))</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>The CampusX example: tokenize, pad, then Embedding → SimpleRNN → sigmoid on IMDB reviews.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Many-to-one RNN for IMDB sentiment (the CampusX Keras example)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">keras</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras.preprocessing.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tokenizer</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">pad_sequences</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># 1) Text -&gt; integer sequences -&gt; equal length</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">docs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"go india"</span><span class="p">,</span> <span class="s2">"india india"</span><span class="p">,</span> <span class="s2">"hip hip hurray"</span><span class="p">,</span> <span class="s2">"jeetega bhai jeetega india jeetega"</span><span class="p">]</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">tok</span> <span class="o">=</span> <span class="n">Tokenizer</span><span class="p">(</span><span class="n">oov_token</span><span class="o">=</span><span class="s2">"&lt;nothing&gt;"</span><span class="p">)</span>    <span class="c1"># unseen words at prediction time -&gt; &lt;nothing&gt;</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">tok</span><span class="o">.</span><span class="n">fit_on_texts</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">tok</span><span class="o">.</span><span class="n">word_index</span><span class="p">)</span>                     <span class="c1"># word -&gt; integer id</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">seqs</span> <span class="o">=</span> <span class="n">tok</span><span class="o">.</span><span class="n">texts_to_sequences</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">pad_sequences</span><span class="p">(</span><span class="n">seqs</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"post"</span><span class="p">))</span>  <span class="c1"># zeros added at the end</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># 2) IMDB: 25,000 train / 25,000 test reviews, already integer-encoded</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">imdb</span><span class="o">.</span><span class="n">load_data</span><span class="p">(</span><span class="n">num_words</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">X_train</span> <span class="o">=</span> <span class="n">pad_sequences</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">maxlen</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"post"</span><span class="p">)</span>   <span class="c1"># keep the first 50 words</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">X_test</span> <span class="o">=</span> <span class="n">pad_sequences</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">maxlen</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"post"</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># 3) Embedding -&gt; SimpleRNN (returns only the last state) -&gt; sigmoid</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">keras</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">50</span><span class="p">,)),</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">layers</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>                 <span class="c1"># 20,000 parameters</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">layers</span><span class="o">.</span><span class="n">SimpleRNN</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>   <span class="c1"># 2*32 + 32*32 + 32 = 1,120</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"sigmoid"</span><span class="p">),</span>      <span class="c1"># 33</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="p">])</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="n">model</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">clipnorm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span>   <span class="c1"># gradient clipping</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>              <span class="n">loss</span><span class="o">=</span><span class="s2">"binary_crossentropy"</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">])</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">))</span>
+</code></pre></div>
+<p>Output: the model has 20,000 + 1,120 + 33 = 21,153 parameters, as counted in Q3. Validation accuracy reaches 79–81% within 5 epochs, about the 80% shown in the video, while training accuracy climbs to 89%, so it starts to overfit. Only the first 50 words of each review are used.</p>
+</div>
+</div>
+</div>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Give three reasons why a feed-forward ANN on concatenated one-hot words is a poor model for text.</summary>
+<p>(1) Sentences have <strong>different lengths</strong> but the input layer is fixed. Zero padding wastes computation (with <span class="arithmatex">\(|V| = 10{,}000\)</span> and 100 words that is 1M inputs, mostly zeros) and still fails on a longer input at prediction time. (2) <strong>No weight sharing:</strong> a word in slot 3 and the same word in slot 7 meet different weights. (3) <strong>Order and memory are lost:</strong> all words enter at once, so the network has no notion of what came before.</p>
+</details>
+<details class="question">
+<summary>Q2. A fixed-window LM has 100-d embeddings, a window of 5 and 200 hidden units. How many weights does W have? What happens when the window becomes 10?</summary>
+<p><span class="arithmatex">\(W\)</span> is <span class="arithmatex">\(200 \times (5 \cdot 100) = 100{,}000\)</span> weights (plus 200 biases). With a window of 10, it doubles to 200,000. Each new slot adds its own <span class="arithmatex">\(200 \times 100\)</span> block, which shares nothing with the other slots.</p>
+</details>
+<details class="question">
+<summary>Q3. Count the parameters of a Keras model: Embedding(10000, 2) → SimpleRNN(32) → Dense(1, sigmoid). How would PyTorch's nn.RNN differ?</summary>
+<p>Embedding: <span class="arithmatex">\(10{,}000 \times 2 = 20{,}000\)</span>. SimpleRNN: <span class="arithmatex">\(W_e\)</span> <span class="arithmatex">\(2 \times 32 = 64\)</span>, <span class="arithmatex">\(W_h\)</span> <span class="arithmatex">\(32 \times 32 = 1024\)</span>, bias 32, total <strong>1,120</strong>. Dense: <span class="arithmatex">\(32 + 1 = 33\)</span>. Total 21,153. PyTorch's <code>nn.RNN</code> keeps <strong>two</strong> bias vectors (<code>b_ih</code> and <code>b_hh</code>), so its RNN layer has 1,152 parameters. The two biases are simply added, so the model is the same.</p>
+</details>
+<details class="question">
+<summary>Q4. Write the RNN equations and say which quantities depend on the sequence length.</summary>
+<p><span class="arithmatex">\(\mathbf{h}_t = \tanh(W_h\mathbf{h}_{t-1} + W_e\mathbf{x}_t + \mathbf{b})\)</span>, <span class="arithmatex">\(\hat{\mathbf{y}}_t = \operatorname{softmax}(U\mathbf{h}_t + \mathbf{c})\)</span>, <span class="arithmatex">\(\mathbf{h}_0 = \mathbf{0}\)</span>. No <strong>parameter</strong> depends on the length: <span class="arithmatex">\(W_h\)</span> is <span class="arithmatex">\(d_h \times d_h\)</span>, <span class="arithmatex">\(W_e\)</span> is <span class="arithmatex">\(d_h \times d_x\)</span> and <span class="arithmatex">\(U\)</span> is <span class="arithmatex">\(|V| \times d_h\)</span>. Only the <strong>computation</strong> (the number of unrolled steps) grows with the length.</p>
+</details>
+<details class="question">
+<summary>Q5. Classify each task by RNN type: sentiment analysis, image captioning, NER, English→Hindi translation, next-word prediction.</summary>
+<p>Sentiment: many-to-one. Captioning: one-to-many. NER: many-to-many (same length). Translation: many-to-many encoder–decoder (variable length). Next-word prediction: many-to-many (same length; one prediction per input word).</p>
+</details>
+<details class="question">
+<summary>Q6. What is teacher forcing, and what problem does it cause?</summary>
+<p>During training, the input at step <span class="arithmatex">\(t\)</span> is the <strong>true</strong> word <span class="arithmatex">\(x_{t}\)</span>, not the model's own prediction <span class="arithmatex">\(\hat x_t\)</span>. Training is stable and parallel across steps, and one mistake doesn't derail the rest. At generation time the model must consume its own outputs, which it never saw during training, so errors can compound. This train/test mismatch is <strong>exposure bias</strong>.</p>
+</details>
+<details class="question">
+<summary>Q7. Derive ∂L/∂W_h for a 3-step RNN with the loss only at the last step.</summary>
+<p><span class="arithmatex">\(L\)</span> depends on <span class="arithmatex">\(W_h\)</span> through <span class="arithmatex">\(\mathbf{h}_3\)</span>, which depends on <span class="arithmatex">\(W_h\)</span> directly and through <span class="arithmatex">\(\mathbf{h}_2\)</span>, which in turn depends on it directly and through <span class="arithmatex">\(\mathbf{h}_1\)</span>. By the multivariable chain rule:</p>
+<div class="arithmatex">\[
+\frac{\partial L}{\partial W_h} = \frac{\partial L}{\partial \mathbf{h}_3}\left[\frac{\partial^{+}\mathbf{h}_3}{\partial W_h} + \frac{\partial \mathbf{h}_3}{\partial \mathbf{h}_2}\frac{\partial^{+}\mathbf{h}_2}{\partial W_h} + \frac{\partial \mathbf{h}_3}{\partial \mathbf{h}_2}\frac{\partial \mathbf{h}_2}{\partial \mathbf{h}_1}\frac{\partial^{+}\mathbf{h}_1}{\partial W_h}\right]
+= \sum_{k=1}^{3}\frac{\partial L}{\partial \mathbf{h}_3}\frac{\partial \mathbf{h}_3}{\partial \mathbf{h}_k}\frac{\partial^{+}\mathbf{h}_k}{\partial W_h}
+\]</div>
+</details>
+<details class="question">
+<summary>Q8. A linear RNN has W_h = 0.9·I. By how much is the gradient from 50 steps back scaled? And with 1.1·I?</summary>
+<p><span class="arithmatex">\(\partial \mathbf{h}_T/\partial \mathbf{h}_{T-50} = (0.9)^{50} I \approx 0.0052\,I\)</span>: it <strong>vanishes</strong> to half a percent. With <span class="arithmatex">\(1.1\,I\)</span>: <span class="arithmatex">\((1.1)^{50} \approx 117\)</span>: it <strong>explodes</strong>. A 10% change in the per-step factor gives a 20,000-fold difference at distance 50.</p>
+</details>
+<details class="question">
+<summary>Q9. Does gradient clipping solve the vanishing gradient problem? What does?</summary>
+<p>No. Clipping only rescales gradients whose norm is <strong>above</strong> a threshold, so it fixes <strong>exploding</strong> gradients. Vanishing gradients are fixed by changing the architecture or the initialization: gated cells (LSTM, GRU), identity initialization, ReLU, or skip connections. Truncated BPTT limits explosion, but it also limits how far back the model can learn.</p>
+</details>
+<details class="question">
+<summary>Q10. Why can't a bidirectional RNN be used as a language model?</summary>
+<p>A language model predicts <span class="arithmatex">\(x_{t+1}\)</span> from <span class="arithmatex">\(x_{1:t}\)</span>. The backward RNN reads <span class="arithmatex">\(x_{t+1}, x_{t+2}, \dots\)</span>, so the answer would leak into the input. Bidirectional RNNs suit tasks where the whole input is known in advance (tagging, NER, classification).</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=KZPh8F-rymY">
+  <img src="https://img.youtube.com/vi/KZPh8F-rymY/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Neural Language Models: RNNs | Lec 5.1</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">From statistical LMs to the fixed-window (CNN-style) LM and its three problems, then the RNN, cross-entropy training, teacher forcing, BPTT with the multivariable chain rule, vanishing and exploding gradients, clipping and truncated BPTT. This post follows its order.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=4KpRP-YUw6c">
+  <img src="https://img.youtube.com/vi/4KpRP-YUw6c/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Why RNNs are needed | RNNs Vs ANNs | RNN Part 1</span>
+    <span class="video-card__meta">CampusX · YouTube (Hindi)</span>
+    <span class="video-card__text">What sequential data is (text, time series, audio, DNA), why an ANN fails on it (variable length, zero-padding cost, lost order), and RNN applications: sentiment, sentence completion, captioning, translation.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=BjWqCcbusMM">
+  <img src="https://img.youtube.com/vi/BjWqCcbusMM/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Recurrent Neural Network | Forward Propagation | Architecture</span>
+    <span class="video-card__meta">CampusX · YouTube (Hindi)</span>
+    <span class="video-card__text">Input shape (time steps, features), the feedback connection, unfolding through time, the 31-weight example and the compact cell diagram.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=JgnbwKnHMZQ">
+  <img src="https://img.youtube.com/vi/JgnbwKnHMZQ/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">RNN Sentiment Analysis | RNN Code Example in Keras | CampusX</span>
+    <span class="video-card__meta">CampusX · YouTube (Hindi)</span>
+    <span class="video-card__text">Tokenizer, padding, integer encoding vs an Embedding layer, SimpleRNN on IMDB, parameter counts and return_sequences. The Keras tab above is based on it.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=TkOBxzhIySg">
+  <img src="https://img.youtube.com/vi/TkOBxzhIySg/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Types of RNN | Many to Many | One to Many | Many to One RNNs</span>
+    <span class="video-card__meta">CampusX · YouTube (Hindi)</span>
+    <span class="video-card__text">Many-to-one, one-to-many, many-to-many (same and variable length, encoder–decoder) and one-to-one, each with applications.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=OvCz1acvt-k">
+  <img src="https://img.youtube.com/vi/OvCz1acvt-k/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">How Backpropagation works in RNN | Backpropagation Through Time</span>
+    <span class="video-card__meta">CampusX · YouTube (Hindi)</span>
+    <span class="video-card__text">BPTT on a three-word sentiment example: the easy W_out gradient, then the summed paths for W_in and W_h.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=AWHSZzp96kM">
+  <img src="https://img.youtube.com/vi/AWHSZzp96kM/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Problems with RNN | 100 Days of Deep Learning</span>
+    <span class="video-card__meta">CampusX · YouTube (Hindi)</span>
+    <span class="video-card__text">Long-term dependency (the Marathi example), vanishing gradients and their fixes, exploding gradients and clipping, and why LSTMs are needed.</span>
+  </span>
+</a></p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Bengio, Ducharme, Vincent &amp; Jauvin (2003). <em>A Neural Probabilistic Language Model.</em> JMLR 3. <a href="https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf">https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf</a></li>
+<li>Mikolov, Karafiát, Burget, Černocký &amp; Khudanpur (2010). <em>Recurrent neural network based language model.</em> Interspeech.</li>
+<li>Mikolov, Deoras, Kombrink, Burget &amp; Černocký (2011). <em>Empirical Evaluation and Combination of Advanced Language Modeling Techniques.</em> Interspeech.</li>
+<li>Werbos (1990). <em>Backpropagation through time: what it does and how to do it.</em> Proceedings of the IEEE 78(10).</li>
+<li>Bengio, Simard &amp; Frasconi (1994). <em>Learning long-term dependencies with gradient descent is difficult.</em> IEEE Transactions on Neural Networks 5(2).</li>
+<li>Pascanu, Mikolov &amp; Bengio (2013). <em>On the difficulty of training recurrent neural networks.</em> ICML. <a href="https://arxiv.org/abs/1211.5063">https://arxiv.org/abs/1211.5063</a></li>
+<li>Le, Jaitly &amp; Hinton (2015). <em>A Simple Way to Initialize Recurrent Networks of Rectified Linear Units.</em> <a href="https://arxiv.org/abs/1504.00941">https://arxiv.org/abs/1504.00941</a></li>
+<li>Zaremba, Sutskever &amp; Vinyals (2014). <em>Recurrent Neural Network Regularization.</em> <a href="https://arxiv.org/abs/1409.2329">https://arxiv.org/abs/1409.2329</a></li>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 8 "RNNs and LSTMs". <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Stanford CS224N, lectures on language models and RNNs. <a href="https://web.stanford.edu/class/cs224n/">https://web.stanford.edu/class/cs224n/</a></li>
+<li>LCS2 (IIT Delhi). <em>Large Language Models</em> course. <a href="https://lcs2-iitd.github.io/ELL881-AIL821-2401/">https://lcs2-iitd.github.io/ELL881-AIL821-2401/</a></li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../meaning/word-sense-disambiguation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Semantics &amp; Word Sense Disambiguation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Semantics & Word Sense Disambiguation
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../lstm-gru/" class="md-footer__link md-footer__link--next" aria-label="Next: LSTM, GRU, Deep &amp; Bidirectional RNNs">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                LSTM, GRU, Deep & Bidirectional RNNs
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+    
+  </body>
+</html>

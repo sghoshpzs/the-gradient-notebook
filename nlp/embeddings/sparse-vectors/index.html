@@ -1,0 +1,3479 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/sparse-vectors/">
+      
+      
+        <link rel="prev" href="../../language-models/ngram-language-models/">
+      
+      
+        <link rel="next" href="../word2vec/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#why-turn-text-into-numbers" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP?
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-turn-text-into-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why turn text into numbers?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Why turn text into numbers?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#four-terms-used-throughout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Four terms used throughout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-techniques-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the techniques evolved
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#running-example-for-part-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running example for Part 1
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-turning-documents-into-vectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Turning documents into vectors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-one-hot-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. One-hot encoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-bag-of-words-bow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Bag-of-Words (BoW)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-bag-of-n-grams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Bag of n-grams
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-tf-idf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. TF-IDF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-custom-hand-crafted-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Custom (hand-crafted) features
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-turning-words-into-vectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Turning words into vectors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-wordcontext-co-occurrence-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Word–context co-occurrence matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-pointwise-mutual-information-ppmi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Pointwise Mutual Information (PPMI)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-lsa-dense-vectors-by-truncated-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. LSA: dense vectors by truncated SVD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-turn-text-into-numbers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why turn text into numbers?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Why turn text into numbers?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#four-terms-used-throughout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Four terms used throughout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-techniques-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the techniques evolved
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#running-example-for-part-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running example for Part 1
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-turning-documents-into-vectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Turning documents into vectors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-one-hot-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. One-hot encoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-bag-of-words-bow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Bag-of-Words (BoW)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-bag-of-n-grams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Bag of n-grams
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-tf-idf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. TF-IDF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-custom-hand-crafted-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Custom (hand-crafted) features
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-turning-words-into-vectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Turning words into vectors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-wordcontext-co-occurrence-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Word–context co-occurrence matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-pointwise-mutual-information-ppmi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Pointwise Mutual Information (PPMI)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-lsa-dense-vectors-by-truncated-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. LSA: dense vectors by truncated SVD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>3. Word Representations</span>
+      </div>
+    
+    <h1 class="post-title">Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 16 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#why-turn-text-into-numbers">Why turn text into numbers?</a>
+              
+                <ul>
+                  
+                    <li><a href="#four-terms-used-throughout">Four terms used throughout</a></li>
+                  
+                    <li><a href="#how-the-techniques-evolved">How the techniques evolved</a></li>
+                  
+                    <li><a href="#running-example-for-part-1">Running example for Part 1</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-1-turning-documents-into-vectors">Part 1 — Turning documents into vectors</a>
+              
+            </li>
+          
+            <li>
+              <a href="#1-one-hot-encoding">1. One-hot encoding</a>
+              
+            </li>
+          
+            <li>
+              <a href="#2-bag-of-words-bow">2. Bag-of-Words (BoW)</a>
+              
+            </li>
+          
+            <li>
+              <a href="#3-bag-of-n-grams">3. Bag of n-grams</a>
+              
+            </li>
+          
+            <li>
+              <a href="#4-tf-idf">4. TF-IDF</a>
+              
+            </li>
+          
+            <li>
+              <a href="#5-custom-hand-crafted-features">5. Custom (hand-crafted) features</a>
+              
+            </li>
+          
+            <li>
+              <a href="#part-2-turning-words-into-vectors">Part 2 — Turning words into vectors</a>
+              
+            </li>
+          
+            <li>
+              <a href="#6-wordcontext-co-occurrence-matrix">6. Word–context co-occurrence matrix</a>
+              
+            </li>
+          
+            <li>
+              <a href="#7-pointwise-mutual-information-ppmi">7. Pointwise Mutual Information (PPMI)</a>
+              
+            </li>
+          
+            <li>
+              <a href="#8-lsa-dense-vectors-by-truncated-svd">8. LSA: dense vectors by truncated SVD</a>
+              
+            </li>
+          
+            <li>
+              <a href="#summary">Summary</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>Machine-learning models only understand <strong>numbers</strong>, so text must be turned into vectors before any model can use it. This step is called <strong>text representation</strong>, <strong>feature extraction from text</strong>, or <strong>text vectorization</strong>. This post follows the first generation of techniques, all built by <strong>counting</strong>. Part 1 turns <strong>documents</strong> into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns <strong>words</strong> into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Information Retrieval, Module 1:</strong> vector space model, TF-IDF and term weighting, cosine similarity.
+<strong>Speech &amp; NLP, Unit 1 / LLMs, Unit 1:</strong> word embeddings. Sparse vectors are the baseline that Word2Vec and GloVe improve on.</p>
+<p><strong>Prerequisites:</strong> <a href="../../foundations/text-normalization/">Text Normalization</a>, dot product, basic probability.</p>
+</div>
+<h2 id="why-turn-text-into-numbers">Why turn text into numbers?<a class="headerlink" href="#why-turn-text-into-numbers" title="Permanent link">&para;</a></h2>
+<p>Feature extraction is the step between cleaning the text and training a model:</p>
+<pre class="mermaid"><code>flowchart LR
+    A["Data&lt;br/&gt;acquisition"] --&gt; B["Text&lt;br/&gt;pre-processing"] --&gt; C["Feature extraction&lt;br/&gt;text → numbers"] --&gt; D["Modelling&lt;br/&gt;ML algorithm"] --&gt; E["Evaluation &amp;&lt;br/&gt;deployment"]
+    style C fill:#3c5ac8,color:#fff</code></pre>
+<div class="admonition question">
+<p class="admonition-title">Why it matters so much</p>
+<p><strong>Garbage in, garbage out.</strong> A simple algorithm with good features usually beats a clever algorithm with poor features. In classical (non-deep-learning) NLP, this is the step that decides the result.</p>
+</div>
+<p><strong>Why is text harder than images or audio?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Already numbers?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image</td>
+<td>✓</td>
+<td>a grid of pixel intensities</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>✓</td>
+<td>amplitude sampled at regular time intervals</td>
+</tr>
+<tr>
+<td><strong>Text</strong></td>
+<td>✗</td>
+<td><em>"Hello, how are you?"</em> has no natural numeric form. <strong>We must design one.</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">The goal</p>
+<p>The numbers should carry the text's <strong>meaning</strong>. Texts with similar meaning should get similar vectors. Every technique below is judged by how well it does this.</p>
+</div>
+<h3 id="four-terms-used-throughout">Four terms used throughout<a class="headerlink" href="#four-terms-used-throughout" title="Permanent link">&para;</a></h3>
+<p>Using a dataset of 50,000 IMDB movie reviews as the example:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>IMDB example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Corpus</strong></td>
+<td>all the text joined together, repeats included</td>
+<td>every word of all 50,000 reviews (millions of words)</td>
+</tr>
+<tr>
+<td><strong>Vocabulary</strong> <span class="arithmatex">\(V\)</span></td>
+<td>the set of <strong>unique</strong> words in the corpus</td>
+<td>perhaps 100,000 distinct words</td>
+</tr>
+<tr>
+<td><strong>Document</strong></td>
+<td>one unit of text that gets its own vector</td>
+<td>one review</td>
+</tr>
+<tr>
+<td><strong>Word</strong> (term)</td>
+<td>one token inside a document</td>
+<td><em>"brilliant"</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-the-techniques-evolved">How the techniques evolved<a class="headerlink" href="#how-the-techniques-evolved" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart TD
+    OH["One-hot encoding"] -- "sparse, variable size,&lt;br/&gt;unknown words, no meaning" --&gt; BOW["Bag-of-Words (counts)"]
+    BOW -- "word order lost&lt;br/&gt;('not good' = 'good')" --&gt; NG["Bag of n-grams"]
+    NG -- "every word weighted equally" --&gt; TFIDF["TF-IDF"]
+    TFIDF -- "documents fine, but word&lt;br/&gt;synonyms stay unrelated" --&gt; CO["Word–context co-occurrence"]
+    CO -- "frequent words dominate" --&gt; PPMI["PPMI"]
+    PPMI -- "huge, sparse" --&gt; LSA["LSA (truncated SVD)"]
+    LSA -- "expensive, static" --&gt; W2V["Word2Vec →"]</code></pre>
+<h3 id="running-example-for-part-1">Running example for Part 1<a class="headerlink" href="#running-example-for-part-1" title="Permanent link">&para;</a></h3>
+<p>Four tiny documents, with a vocabulary of 5 words: <em>people, watch, cricket, write, comment</em>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Document</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>people watch cricket</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>cricket watch cricket</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>people write comment</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>cricket write comment</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-1-turning-documents-into-vectors">Part 1 — Turning documents into vectors<a class="headerlink" href="#part-1-turning-documents-into-vectors" title="Permanent link">&para;</a></h2>
+<h2 id="1-one-hot-encoding">1. One-hot encoding<a class="headerlink" href="#1-one-hot-encoding" title="Permanent link">&para;</a></h2>
+<p>Give each vocabulary word a vector of length <span class="arithmatex">\(\lvert V\rvert\)</span> with a single 1. A document becomes the <strong>stack</strong> of its words' vectors.</p>
+<div class="admonition example">
+<p class="admonition-title">D1 = <em>people watch cricket</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>people</th>
+<th>watch</th>
+<th>cricket</th>
+<th>write</th>
+<th>comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>people</td>
+<td><strong>1</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>watch</td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>cricket</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>D1 is a <strong>3 × 5</strong> matrix. D2 is also 3 × 5, with the <em>cricket</em> row appearing twice.</p>
+</div>
+<p><strong>Pros:</strong> intuitive and easy to implement. <strong>But it is never used on its own today</strong>, because of four problems:</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawbacks</p>
+<ol>
+<li><strong>Sparsity.</strong> With a 50,000-word vocabulary, each word is 49,999 zeros and a single 1. That wastes memory and encourages overfitting.</li>
+<li><strong>No fixed size.</strong> A 3-word document is 3 × 5, but <em>"people watch cricket today"</em> is 4 × 5. Most ML algorithms need the <strong>same input size</strong> for every example.</li>
+<li><strong>Out-of-vocabulary (OOV) words.</strong> At prediction time, <em>"hello people"</em> contains <em>hello</em>, which has no column, so it can't be encoded.</li>
+<li><strong>No meaning.</strong> All vectors are equally far apart, so <em>walk</em> is as far from <em>run</em> as from <em>bottle</em>:</li>
+</ol>
+</div>
+<figure>
+  <img alt="One-hot vectors are equidistant" src="../img/one-hot-equidistant.svg" width="720" />
+<br />
+<figcaption>Left: in one-hot space every pair of words is exactly √2 apart, so similarity is invisible. Right: what we want, where similar words have similar directions.</figcaption>
+</figure>
+<h2 id="2-bag-of-words-bow">2. Bag-of-Words (BoW)<a class="headerlink" href="#2-bag-of-words-bow" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Fix the size problem: represent each <strong>document</strong> by <strong>one</strong> vector of length <span class="arithmatex">\(\lvert V\rvert\)</span> that counts how often each vocabulary word appears.</p>
+</div>
+<div class="arithmatex">\[
+\mathbf{d} = \big(\operatorname{count}(w_1, d),\ \operatorname{count}(w_2, d),\ \dots,\ \operatorname{count}(w_{\lvert V\rvert}, d)\big)
+\]</div>
+<div class="admonition example">
+<p class="admonition-title">BoW vectors</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>people</th>
+<th>watch</th>
+<th>cricket</th>
+<th>write</th>
+<th>comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>0</td>
+<td>1</td>
+<td><strong>2</strong></td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>The core idea:</strong> documents of the same class use <strong>similar words with similar frequencies</strong>. Word order is ignored, as if all the words were tipped into a <strong>bag</strong> and counted.</p>
+<p><strong>Geometric view:</strong> each document is a point (an arrow) in a <span class="arithmatex">\(\lvert V\rvert\)</span>-dimensional space. Documents with a small <strong>angle</strong> between them are similar, measured by <strong>cosine similarity</strong>:</p>
+<div class="arithmatex">\[
+\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
+\]</div>
+<div class="admonition example">
+<p class="admonition-title">Cosine similarity between BoW vectors</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Same class?</th>
+<th><span class="arithmatex">\(\cos\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1, D2</td>
+<td>✓ (1, 1)</td>
+<td><strong>0.77</strong></td>
+</tr>
+<tr>
+<td>D3, D4</td>
+<td>✓ (0, 0)</td>
+<td><strong>0.67</strong></td>
+</tr>
+<tr>
+<td>D1, D3</td>
+<td>✗</td>
+<td>0.33</td>
+</tr>
+<tr>
+<td>D1, D4</td>
+<td>✗</td>
+<td>0.33</td>
+</tr>
+</tbody>
+</table>
+<p>Same-class documents point in similar directions, which is all a classifier needs.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What BoW fixes</p>
+<ul>
+<li><strong>Fixed size:</strong> every document has <span class="arithmatex">\(\lvert V\rvert\)</span> numbers, however long it is.</li>
+<li><strong>OOV no longer breaks anything:</strong> we only count vocabulary words, so <em>hello</em> is simply skipped.</li>
+<li><strong>Some meaning:</strong> similar documents get similar vectors.</li>
+</ul>
+</div>
+<details class="tip">
+<summary>Useful <code>CountVectorizer</code> options</summary>
+<ul>
+<li><code>binary=True</code>: record <strong>presence</strong> (0/1) instead of counts. This often works better for <strong>sentiment analysis</strong>.</li>
+<li><code>max_features=k</code>: keep only the <span class="arithmatex">\(k\)</span> most frequent words, dropping rare noise.</li>
+<li><code>ngram_range=(1, 2)</code>: add bigrams (next section).</li>
+<li><code>lowercase</code>, <code>stop_words="english"</code>: pre-processing built in.</li>
+</ul>
+</details>
+<div class="admonition failure">
+<p class="admonition-title">Drawbacks</p>
+<ol>
+<li><strong>Still sparse:</strong> with 50k words, most counts are 0.</li>
+<li><strong>OOV words are silently dropped</strong>, along with whatever information they carried.</li>
+<li><strong>Word order is lost.</strong> <em>"this is a very good movie"</em> and <em>"this is not a very good movie"</em> differ by one word and get cosine <strong>0.93</strong>, though their meanings are opposite.</li>
+</ol>
+</div>
+<h2 id="3-bag-of-n-grams">3. Bag of n-grams<a class="headerlink" href="#3-bag-of-n-grams" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Recover some word <strong>order</strong>. Instead of single words, use sequences of <span class="arithmatex">\(n\)</span> consecutive words as vocabulary items: <strong>bigrams</strong> (<span class="arithmatex">\(n=2\)</span>), <strong>trigrams</strong> (<span class="arithmatex">\(n=3\)</span>), …</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Bigram vocabulary of the running example (6 items)</p>
+<p><em>people watch · watch cricket · cricket watch · people write · write comment · cricket write</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>people watch</th>
+<th>watch cricket</th>
+<th>cricket watch</th>
+<th>people write</th>
+<th>write comment</th>
+<th>cricket write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Plain BoW is simply the <strong>unigram</strong> case, <code>ngram_range=(1, 1)</code>. With <code>(1, 2)</code> the vocabulary holds both: 5 + 6 = 11 items.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">n-grams capture negation</p>
+<p><em>A: "this is a very good movie"</em> vs <em>B: "this is not a very good movie"</em></p>
+<table>
+<thead>
+<tr>
+<th>Features</th>
+<th>B's new items</th>
+<th><span class="arithmatex">\(\cos(A, B)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>unigrams <code>(1,1)</code></td>
+<td><em>not</em></td>
+<td>0.93</td>
+</tr>
+<tr>
+<td>bigrams <code>(2,2)</code></td>
+<td><em>is not</em>, <em>not a</em></td>
+<td>0.73</td>
+</tr>
+<tr>
+<td>trigrams <code>(3,3)</code></td>
+<td><em>this is not</em>, <em>is not a</em>, <em>not a very</em></td>
+<td><strong>0.45</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The more context each feature holds, the further apart the opposite reviews move.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawbacks</p>
+<p>The vocabulary <strong>explodes</strong>, which slows training and prediction and makes the vectors even sparser. OOV is still unsolved.</p>
+</div>
+<figure>
+  <img alt="Vocabulary size by n-gram range" src="../img/ngram-vocab.svg" width="560" />
+<br />
+<figcaption>On 1 million real words of Wikipedia, adding bigrams multiplies the vocabulary by about 9, and adding trigrams by about 24.</figcaption>
+</figure>
+<h2 id="4-tf-idf">4. TF-IDF<a class="headerlink" href="#4-tf-idf" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>BoW and n-grams treat every word as <strong>equally important</strong>: in D1, <em>people</em>, <em>watch</em> and <em>cricket</em> each count 1. But a word that is <strong>frequent in this document</strong> yet <strong>rare in the rest of the corpus</strong> tells us much more about the document than a word found everywhere.</p>
+</div>
+<div class="arithmatex">\[
+\text{TF}(t, d) = \frac{\operatorname{count}(t, d)}{\text{number of terms in } d}
+\]</div>
+<div class="arithmatex">\[
+\text{IDF}(t) = \log\frac{N}{\text{number of documents containing } t}
+\]</div>
+<div class="arithmatex">\[
+w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
+\]</div>
+<ul>
+<li><strong>TF</strong> measures how important <span class="arithmatex">\(t\)</span> is <strong>in this document</strong>. It is between 0 and 1: the probability of drawing <span class="arithmatex">\(t\)</span> from <span class="arithmatex">\(d\)</span>.</li>
+<li><strong>IDF</strong> measures how <strong>rare</strong> <span class="arithmatex">\(t\)</span> is across the corpus. It is <strong>0</strong> for a word in every document and <strong>largest</strong> for a word in just one.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">Worked TF-IDF (log base 10, N = 4)</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Documents containing it</th>
+<th>IDF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>people</td>
+<td>2 (D1, D3)</td>
+<td><span class="arithmatex">\(\log_{10}(4/2) = 0.301\)</span></td>
+</tr>
+<tr>
+<td>watch</td>
+<td>2</td>
+<td>0.301</td>
+</tr>
+<tr>
+<td><strong>cricket</strong></td>
+<td><strong>3</strong> (D1, D2, D4)</td>
+<td><span class="arithmatex">\(\log_{10}(4/3) = \mathbf{0.125}\)</span></td>
+</tr>
+<tr>
+<td>write</td>
+<td>2</td>
+<td>0.301</td>
+</tr>
+<tr>
+<td>comment</td>
+<td>2</td>
+<td>0.301</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>people</th>
+<th>watch</th>
+<th>cricket</th>
+<th>write</th>
+<th>comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>0.100</td>
+<td>0.100</td>
+<td>0.042</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>0</td>
+<td>0.100</td>
+<td>0.083</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>0.100</td>
+<td>0</td>
+<td>0</td>
+<td>0.100</td>
+<td>0.100</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>0</td>
+<td>0</td>
+<td>0.042</td>
+<td>0.100</td>
+<td>0.100</td>
+</tr>
+</tbody>
+</table>
+<p>For example, <span class="arithmatex">\(w_{\text{people}, D1} = \tfrac{1}{3} \times 0.301 = 0.100\)</span>. <em>cricket</em> appears almost everywhere, so its weight is cut. D1–D4 similarity falls from 0.33 (BoW) to <strong>0.08</strong>, while D3–D4 rises to <strong>0.78</strong>: the shared-but-common word <em>cricket</em> no longer pulls different classes together.</p>
+</div>
+<details class="note">
+<summary>Why take the log in IDF?</summary>
+<p>Without the log, IDF = <span class="arithmatex">\(N/n\)</span>. With 1,000 reviews, a word in <strong>one</strong> review gets IDF = 1,000, while TF is always ≤ 1. The IDF would swamp the TF and the product would mean nothing. With <span class="arithmatex">\(\log_{10}\)</span>, the same word gets IDF = 3, and a word in <strong>every</strong> review gets <span class="arithmatex">\(\log 1 = 0\)</span>. The log keeps both factors on comparable scales.</p>
+</details>
+<details class="note">
+<summary>Why scikit-learn's numbers differ</summary>
+<p><code>TfidfVectorizer</code> uses <span class="arithmatex">\(\text{TF} = \text{raw count}\)</span>, <span class="arithmatex">\(\text{IDF} = \ln\dfrac{1+N}{1+\text{df}} + 1\)</span>, then L2-normalizes each document. The <strong>+1</strong> means a word in every document still gets a small weight instead of exactly 0. For our corpus: IDF(cricket) = 1.223 and every other word = 1.511. The ranking is the same as ours. Other common variants: <span class="arithmatex">\(\text{TF} = \log(1+\text{count})\)</span> (Jurafsky &amp; Martin), and <strong>BM25</strong>, which adds TF saturation and length normalization (see the Information Retrieval chapter).</p>
+</details>
+<div class="admonition success">
+<p class="admonition-title">Where TF-IDF shines</p>
+<p><strong>Information retrieval and search:</strong> ranking millions of pages for a query. It is still a strong baseline for document classification.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawbacks</p>
+<ul>
+<li>Still <strong>sparse</strong> and <strong>high-dimensional</strong>, with an OOV problem.</li>
+<li><strong>No word meaning:</strong> <em>"this is beautiful"</em> and <em>"this is gorgeous"</em> share nothing, because <em>beautiful</em> and <em>gorgeous</em> are unrelated columns.</li>
+</ul>
+</div>
+<h2 id="5-custom-hand-crafted-features">5. Custom (hand-crafted) features<a class="headerlink" href="#5-custom-hand-crafted-features" title="Permanent link">&para;</a></h2>
+<p>Sometimes the best features come from <strong>domain knowledge</strong>. For sentiment analysis, for example:</p>
+<div class="admonition example">
+<p class="admonition-title">Hand-crafted features for two reviews</p>
+<table>
+<thead>
+<tr>
+<th>Review</th>
+<th>words</th>
+<th>characters</th>
+<th>positive words</th>
+<th>negative words</th>
+<th>positive share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>"Brilliant acting, loved it, great fun!"</em></td>
+<td>6</td>
+<td>38</td>
+<td>4 (<em>brilliant, loved, great, fun</em>)</td>
+<td>0</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td><em>"Boring plot. Terrible."</em></td>
+<td>3</td>
+<td>22</td>
+<td>0</td>
+<td>2 (<em>boring, terrible</em>)</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In real projects you usually combine both kinds into <strong>hybrid features</strong>:</p>
+<pre class="mermaid"><code>flowchart LR
+    T["Text"] --&gt; A["Automatic features&lt;br/&gt;BoW · n-grams · TF-IDF"]
+    T --&gt; B["Custom features&lt;br/&gt;counts · lexicons · ratios"]
+    A --&gt; H["Hybrid feature vector"]
+    B --&gt; H
+    H --&gt; M["ML model"]</code></pre>
+<div class="admonition failure">
+<p class="admonition-title">Drawback of every Part 1 technique</p>
+<p>They describe <strong>documents</strong> well, but <strong>words</strong> stay unrelated: <em>beautiful</em> ≠ <em>gorgeous</em>, <em>car</em> ≠ <em>automobile</em>. Part 2 tackles word meaning directly.</p>
+</div>
+<h2 id="part-2-turning-words-into-vectors">Part 2 — Turning words into vectors<a class="headerlink" href="#part-2-turning-words-into-vectors" title="Permanent link">&para;</a></h2>
+<p>To compare <strong>words</strong>, we need a richer example. Seven tiny documents about vehicles and pets:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d1</td>
+<td>the car engine needs fuel</td>
+</tr>
+<tr>
+<td>d2</td>
+<td>the automobile engine needs fuel and oil</td>
+</tr>
+<tr>
+<td>d3</td>
+<td>she drove the car to the garage</td>
+</tr>
+<tr>
+<td>d4</td>
+<td>the automobile was parked in the garage</td>
+</tr>
+<tr>
+<td>d5</td>
+<td>the cat drinks milk</td>
+</tr>
+<tr>
+<td>d6</td>
+<td>the kitten drinks warm milk</td>
+</tr>
+<tr>
+<td>d7</td>
+<td>the cat chased the kitten</td>
+</tr>
+</tbody>
+</table>
+<figure>
+  <img alt="TF-IDF term-document matrix" src="../img/tfidf-matrix.svg" width="520" />
+<br />
+<figcaption>The TF-IDF matrix of these 7 documents (rows = words). 80% of the cells are zero. <i>car</i> appears only in d1 and d3, and <i>automobile</i> only in d2 and d4, so their rows share no non-zero position: cos(car, automobile) = 0.</figcaption>
+</figure>
+<p>Synonyms rarely appear in the <strong>same</strong> short document, but they appear next to the <strong>same words</strong>. That is the key to Part 2.</p>
+<h2 id="6-wordcontext-co-occurrence-matrix">6. Word–context co-occurrence matrix<a class="headerlink" href="#6-wordcontext-co-occurrence-matrix" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>To compare <strong>words</strong>, use a smaller context than a document: the words <strong>within ± k positions</strong>. Synonyms rarely share a document, but they share neighbours.</p>
+</div>
+<p><span class="arithmatex">\(C \in \mathbb{R}^{\lvert V\rvert \times \lvert V\rvert}\)</span>, where <span class="arithmatex">\(C_{w,c}\)</span> is the number of times context word <span class="arithmatex">\(c\)</span> appears within the window of <span class="arithmatex">\(w\)</span>.</p>
+<pre class="mermaid"><code>flowchart LR
+    A["she"] --- B["drove"] --- T(("the")) --- C["car"] --- D["to"] --- E["the"]
+    style C fill:#3c5ac8,color:#fff
+    style B fill:#dfe6fb
+    style T fill:#dfe6fb
+    style D fill:#dfe6fb
+    style E fill:#dfe6fb</code></pre>
+<p><em>Window ±2 around <strong>car</strong> in d3: the contexts are drove, the, to, the.</em></p>
+<div class="admonition example">
+<p class="admonition-title">Example: rows of <span class="arithmatex">\(C\)</span> (window ±2)</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Non-zero contexts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car</td>
+<td><strong>the 3</strong>, drove 1, engine 1, needs 1, to 1</td>
+</tr>
+<tr>
+<td>automobile</td>
+<td><strong>the 2</strong>, engine 1, needs 1, parked 1, was 1</td>
+</tr>
+<tr>
+<td>cat</td>
+<td><strong>the 3</strong>, chased 1, drinks 1, milk 1</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Word pair</th>
+<th><span class="arithmatex">\(\cos\)</span> on raw counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car, automobile</td>
+<td><strong>0.78</strong> ✓ (they share <em>engine</em>, <em>needs</em>)</td>
+</tr>
+<tr>
+<td>car, cat</td>
+<td><strong>0.72</strong> ✗ (they share only <em>the</em>)</td>
+</tr>
+<tr>
+<td>cat, kitten</td>
+<td>0.87</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Raw counts are again dominated by <strong>frequent context words</strong> (<em>the</em>). <em>car</em> and <em>cat</em> look almost as similar as <em>car</em> and <em>automobile</em>.</p>
+</div>
+<h2 id="7-pointwise-mutual-information-ppmi">7. Pointwise Mutual Information (PPMI)<a class="headerlink" href="#7-pointwise-mutual-information-ppmi" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>We want to know whether two words co-occur <strong>more than chance</strong>, not just how often.</p>
+</div>
+<div class="arithmatex">\[
+\text{PMI}(w, c) = \log_2 \frac{P(w, c)}{P(w)\,P(c)}, \qquad
+\text{PPMI}(w, c) = \max\big(0,\ \text{PMI}(w, c)\big)
+\]</div>
+<p>with <span class="arithmatex">\(P(w,c) = C_{w,c} / \sum C\)</span>, <span class="arithmatex">\(P(w) = \sum_c C_{w,c} / \sum C\)</span> and <span class="arithmatex">\(P(c) = \sum_w C_{w,c} / \sum C\)</span>.</p>
+<ul>
+<li>PMI &gt; 0: the pair co-occurs more than expected if the words were independent.</li>
+<li><strong>Negative PMI is unreliable</strong> (it needs huge corpora to estimate), so we clip it to 0 and get <strong>P</strong>PMI.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">Example: PPMI(car, engine)</p>
+<p>Total co-occurrences <span class="arithmatex">\(\sum C = 118\)</span>. Row <em>car</em> sums to 7 and column <em>engine</em> sums to 8.</p>
+<div class="arithmatex">\[
+\text{PMI} = \log_2 \frac{1/118}{(7/118)(8/118)} = \log_2 \frac{0.00847}{0.0593 \times 0.0678} = \log_2 2.11 = 1.08
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Word pair</th>
+<th>Raw-count <span class="arithmatex">\(\cos\)</span></th>
+<th>PPMI <span class="arithmatex">\(\cos\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car, automobile</td>
+<td>0.78</td>
+<td>0.27</td>
+</tr>
+<tr>
+<td>car, cat</td>
+<td>0.72</td>
+<td><strong>0.09</strong> ✓</td>
+</tr>
+<tr>
+<td>cat, kitten</td>
+<td>0.87</td>
+<td>0.58</td>
+</tr>
+</tbody>
+</table>
+<p>PPMI separates the topics: <em>car–cat</em> drops from 0.72 to 0.09.</p>
+</div>
+<details class="note">
+<summary>Fixing PMI's bias towards rare words</summary>
+<p>PMI is very high for rare pairs: one co-occurrence of two rare words gives a huge ratio. Common fixes:</p>
+<ul>
+<li><strong>Context-distribution smoothing:</strong> <span class="arithmatex">\(P_\alpha(c) = \dfrac{\text{count}(c)^{\alpha}}{\sum_{c'} \text{count}(c')^{\alpha}}\)</span> with <span class="arithmatex">\(\alpha = 0.75\)</span>. This raises the probability of rare contexts. The same trick appears in Word2Vec's negative sampling.</li>
+<li><strong>Add-k (Laplace) smoothing</strong> of the counts before computing PMI.</li>
+</ul>
+</details>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>The vectors are still <strong><span class="arithmatex">\(\lvert V\rvert\)</span>-dimensional</strong> (50k+) and <strong>sparse</strong>. <em>car</em> and <em>automobile</em> are only similar where they share the <strong>exact same</strong> context words (0.27 here), and every noisy count counts.</p>
+</div>
+<h2 id="8-lsa-dense-vectors-by-truncated-svd">8. LSA: dense vectors by truncated SVD<a class="headerlink" href="#8-lsa-dense-vectors-by-truncated-svd" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Compress the big sparse matrix into a few <strong>latent dimensions</strong> ("topics"). Words that share <em>similar</em> contexts, not only identical ones, then end up close together. This is <strong>Latent Semantic Analysis</strong> (Deerwester et al., 1990).</p>
+</div>
+<p>Any matrix <span class="arithmatex">\(X \in \mathbb{R}^{m \times n}\)</span> can be factored with the <strong>Singular Value Decomposition</strong>:</p>
+<div class="arithmatex">\[
+X = U \Sigma V^{T}, \qquad \sigma_1 \ge \sigma_2 \ge \dots \ge 0
+\]</div>
+<p>Keep only the top <span class="arithmatex">\(k\)</span> singular values:</p>
+<div class="arithmatex">\[
+X \approx X_k = U_k\, \Sigma_k\, V_k^{T}, \qquad \text{word vectors} = U_k \Sigma_k \in \mathbb{R}^{m \times k}
+\]</div>
+<pre class="mermaid"><code>flowchart LR
+    X["X&lt;br/&gt;|V| × N&lt;br/&gt;sparse"] --&gt; U["U_k&lt;br/&gt;|V| × k&lt;br/&gt;word ↔ topic"]
+    X --&gt; S["Σ_k&lt;br/&gt;k × k&lt;br/&gt;topic strength"]
+    X --&gt; V["V_kᵀ&lt;br/&gt;k × N&lt;br/&gt;topic ↔ doc"]</code></pre>
+<p><strong>Why it is the best possible compression (Eckart–Young theorem):</strong> among all matrices of rank <span class="arithmatex">\(k\)</span>, <span class="arithmatex">\(X_k\)</span> is the closest to <span class="arithmatex">\(X\)</span>:</p>
+<div class="arithmatex">\[
+\min_{\operatorname{rank}(B)=k} \lVert X - B \rVert_F = \lVert X - X_k \rVert_F = \sqrt{\textstyle\sum_{i&gt;k} \sigma_i^2}
+\]</div>
+<figure>
+  <img alt="Words in 2 latent dimensions" src="../img/lsa-2d.svg" width="560" />
+<br />
+<figcaption>Truncated SVD (k = 2) of the PPMI matrix. Vehicle words (blue) and pet words (orange) form two clear groups, and <i>car</i> sits next to <i>automobile</i> even though they never appear in the same document.</figcaption>
+</figure>
+<div class="admonition example">
+<p class="admonition-title">Example: <em>car</em> vs <em>automobile</em> across the whole evolution</p>
+<table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>car, automobile</th>
+<th>car, cat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-hot</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Term–document (TF-IDF)</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Co-occurrence, raw counts</td>
+<td>0.78</td>
+<td>0.72 ✗</td>
+</tr>
+<tr>
+<td>PPMI</td>
+<td>0.27</td>
+<td>0.09</td>
+</tr>
+<tr>
+<td><strong>SVD of PPMI, k = 2</strong></td>
+<td><strong>0.99</strong> ✓</td>
+<td>0.47</td>
+</tr>
+<tr>
+<td>SVD of PPMI, k = 3</td>
+<td>0.88</td>
+<td>0.35</td>
+</tr>
+</tbody>
+</table>
+<p>Each step fixes something. The choice of <span class="arithmatex">\(k\)</span> is a trade-off: a smaller <span class="arithmatex">\(k\)</span> merges more, which finds synonyms but also blurs different topics together.</p>
+</div>
+<details class="note">
+<summary>Practical details</summary>
+<ul>
+<li><strong>Adding a new document without recomputing</strong> (folding in): <span class="arithmatex">\(\hat{\mathbf{q}} = \Sigma_k^{-1} U_k^{T} \mathbf{q}\)</span>. It is approximate and drifts as the vocabulary changes.</li>
+<li><strong>Cost:</strong> a full SVD costs <span class="arithmatex">\(O(mn\min(m,n))\)</span>. Truncated or randomized SVD costs about <span class="arithmatex">\(O(mnk)\)</span>. Typical <span class="arithmatex">\(k\)</span> is 100–300.</li>
+<li><strong>LSA for retrieval (LSI):</strong> project queries and documents into the same <span class="arithmatex">\(k\)</span>-dim space and rank by cosine.</li>
+</ul>
+</details>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<ul>
+<li><strong>Expensive:</strong> the SVD must be recomputed when the corpus grows, and new words can't be added cheaply.</li>
+<li><strong>Linear and count-based:</strong> it squeezes co-occurrence statistics, but doesn't <em>learn</em> to predict context.</li>
+<li><strong>One vector per word:</strong> <em>bank</em> (river) and <em>bank</em> (money) share a single vector.</li>
+<li><strong>Sparse inputs still need <span class="arithmatex">\(O(\lvert V\rvert^2)\)</span> storage</strong> for the co-occurrence matrix.</li>
+</ul>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p><strong>Prediction-based embeddings.</strong> Instead of counting then factorizing, train a small network to <strong>predict</strong> context words, learning dense 300-dim vectors directly and incrementally: <a href="../word2vec/">Word2Vec</a> (2013). <strong>GloVe</strong> (2014) later showed that the two views meet: it factorizes log co-occurrence counts with a learned objective. Levy &amp; Goldberg (2014) proved that skip-gram with negative sampling implicitly factorizes a <strong>shifted PMI matrix</strong>, so this chapter is the theory behind Word2Vec.</p>
+</div>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Vector for</th>
+<th>Size</th>
+<th>Fixes</th>
+<th>Main drawback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-hot</td>
+<td>word (doc = stack)</td>
+<td><span class="arithmatex">\(\lvert V\rvert\)</span> per word</td>
+<td>—</td>
+<td>sparse, variable size, OOV, no meaning</td>
+</tr>
+<tr>
+<td>Bag-of-Words</td>
+<td>document</td>
+<td><span class="arithmatex">\(\lvert V\rvert\)</span></td>
+<td>fixed size, OOV doesn't crash</td>
+<td>order lost, common words dominate</td>
+</tr>
+<tr>
+<td>Bag of n-grams</td>
+<td>document</td>
+<td><span class="arithmatex">\(\gg \lvert V\rvert\)</span></td>
+<td>some word order (negation)</td>
+<td>vocabulary explodes</td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>document</td>
+<td><span class="arithmatex">\(\lvert V\rvert\)</span></td>
+<td>weights informative words</td>
+<td>synonyms unrelated</td>
+</tr>
+<tr>
+<td>Custom features</td>
+<td>document</td>
+<td>a few</td>
+<td>domain knowledge</td>
+<td>manual, problem-specific</td>
+</tr>
+<tr>
+<td>Co-occurrence</td>
+<td>word</td>
+<td><span class="arithmatex">\(\lvert V\rvert\)</span></td>
+<td>words compared by neighbours</td>
+<td>frequent words dominate</td>
+</tr>
+<tr>
+<td>PPMI</td>
+<td>word</td>
+<td><span class="arithmatex">\(\lvert V\rvert\)</span></td>
+<td>"more than chance" association</td>
+<td>sparse, exact contexts only</td>
+</tr>
+<tr>
+<td>LSA (SVD)</td>
+<td>word &amp; document</td>
+<td><span class="arithmatex">\(k \approx 300\)</span></td>
+<td>dense, finds synonyms</td>
+<td>costly, static, one sense per word</td>
+</tr>
+</tbody>
+</table>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch (NumPy)</label><label for="__tabbed_1_2">scikit-learn</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">docs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"the car engine needs fuel"</span><span class="p">,</span> <span class="s2">"the automobile engine needs fuel and oil"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="s2">"she drove the car to the garage"</span><span class="p">,</span> <span class="s2">"the automobile was parked in the garage"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">"the cat drinks milk"</span><span class="p">,</span> <span class="s2">"the kitten drinks warm milk"</span><span class="p">,</span> <span class="s2">"the cat chased the kitten"</span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">toks</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">]</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">w</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">t</span><span class="p">});</span> <span class="n">ix</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vocab</span><span class="p">)}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">V</span><span class="p">,</span> <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">cos</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">return</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">b</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">one_hot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">V</span><span class="p">)</span>                                     <span class="c1"># 1. one-hot</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">t</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">vocab</span><span class="p">],</span> <span class="nb">float</span><span class="p">)</span>   <span class="c1"># 2-3. BoW / term-document</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>                                     <span class="c1"># 4. TF-IDF</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">tfidf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">X</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">N</span> <span class="o">/</span> <span class="n">df</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"doc cos d1,d5 raw </span><span class="si">%.2f</span><span class="s2"> tfidf </span><span class="si">%.2f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">cos</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]),</span> <span class="n">cos</span><span class="p">(</span><span class="n">tfidf</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">tfidf</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">])))</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">C</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">V</span><span class="p">,</span> <span class="n">V</span><span class="p">))</span>                                    <span class="c1"># 5. co-occurrence, window ±2</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">:</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)):</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>            <span class="k">if</span> <span class="n">j</span> <span class="o">!=</span> <span class="n">i</span><span class="p">:</span> <span class="n">C</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">w</span><span class="p">],</span> <span class="n">ix</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="n">j</span><span class="p">]]]</span> <span class="o">+=</span> <span class="mi">1</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">P</span> <span class="o">=</span> <span class="n">C</span> <span class="o">/</span> <span class="n">C</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                                         <span class="c1"># 6. PPMI</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">pmi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="n">P</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">P</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">ppmi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">pmi</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="n">U</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">ppmi</span><span class="p">)</span>                          <span class="c1"># 7. LSA / truncated SVD</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="n">W</span> <span class="o">=</span> <span class="n">U</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">S</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">M</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"cooc"</span><span class="p">,</span> <span class="n">C</span><span class="p">),</span> <span class="p">(</span><span class="s2">"ppmi"</span><span class="p">,</span> <span class="n">ppmi</span><span class="p">),</span> <span class="p">(</span><span class="s2">"svd-2"</span><span class="p">,</span> <span class="n">W</span><span class="p">)]:</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">6s</span><span class="si">}</span><span class="s2"> car-automobile </span><span class="si">{</span><span class="n">cos</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="s1">'car'</span><span class="p">]],</span><span class="w"> </span><span class="n">M</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="s1">'automobile'</span><span class="p">]])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">  "</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>          <span class="sa">f</span><span class="s2">"car-cat </span><span class="si">{</span><span class="n">cos</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="s1">'car'</span><span class="p">]],</span><span class="w"> </span><span class="n">M</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="s1">'cat'</span><span class="p">]])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span><span class="p">,</span> <span class="n">TfidfVectorizer</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">TruncatedSVD</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosine_similarity</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">docs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"people watch cricket"</span><span class="p">,</span> <span class="s2">"cricket watch cricket"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="s2">"people write comment"</span><span class="p">,</span> <span class="s2">"cricket write comment"</span><span class="p">]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">bow</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">()</span>                                     <span class="c1"># Bag-of-Words (counts)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">X</span> <span class="o">=</span> <span class="n">bow</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>                                 <span class="c1"># sparse matrix (docs × vocab)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">bow</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">());</span> <span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">CountVectorizer</span><span class="p">(</span><span class="n">binary</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>     <span class="c1"># presence 0/1</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">bi</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>                    <span class="c1"># unigrams + bigrams</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">bi</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span><span class="o">.</span><span class="n">vocabulary_</span><span class="p">))</span>                        <span class="c1"># 11 features</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">bow</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="s2">"hello people watch cricket"</span><span class="p">])</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>  <span class="c1"># OOV 'hello' is ignored</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">tfidf</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">()</span>                                   <span class="c1"># smoothed idf + L2 norm</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">T</span> <span class="o">=</span> <span class="n">tfidf</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">tfidf</span><span class="o">.</span><span class="n">idf_</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">));</span> <span class="nb">print</span><span class="p">(</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">lsa</span> <span class="o">=</span> <span class="n">TruncatedSVD</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>          <span class="c1"># LSA on the documents</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="nb">print</span><span class="p">(</span><span class="n">lsa</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">vocab</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"car"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"cat"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"engine"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"the"</span><span class="p">:</span> <span class="mi">4</span><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">vocab</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="s2">"the car engine"</span><span class="o">.</span><span class="n">split</span><span class="p">()])</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">one_hot</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">one_hot</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">num_classes</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">))</span><span class="o">.</span><span class="n">float</span><span class="p">()</span>     <span class="c1"># (3, |V|)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">bow</span> <span class="o">=</span> <span class="n">one_hot</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                                         <span class="c1"># Bag-of-Words for the sentence</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># The same BoW, computed efficiently with a fixed identity "embedding"</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">bag</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">EmbeddingBag</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">)),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">bag</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span>                                 <span class="c1"># == bow</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Truncated SVD of any co-occurrence / PPMI matrix</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">M</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">))</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">U</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">Vh</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">word_vecs</span> <span class="o">=</span> <span class="n">U</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">S</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>                                 <span class="c1"># k = 2 dense vectors</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">word_vecs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">word_vecs</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">docs</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">([</span><span class="s2">"the car engine needs fuel"</span><span class="p">,</span> <span class="s2">"the cat drinks milk"</span><span class="p">])</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"multi_hot"</span><span class="p">,</span> <span class="s2">"count"</span><span class="p">,</span> <span class="s2">"tf_idf"</span><span class="p">]:</span>                <span class="c1"># binary BoW, BoW, TF-IDF</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">vec</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">TextVectorization</span><span class="p">(</span><span class="n">output_mode</span><span class="o">=</span><span class="n">mode</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">vec</span><span class="o">.</span><span class="n">adapt</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">mode</span><span class="p">,</span> <span class="n">vec</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">one_hot</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">depth</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>                        <span class="c1"># one-hot vectors</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">M</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>                                <span class="c1"># truncated SVD</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">s</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">word_vecs</span> <span class="o">=</span> <span class="n">u</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Give four reasons one-hot encoding isn't used to represent documents today.</summary>
+<p>(1) <strong>Sparsity:</strong> <span class="arithmatex">\(\lvert V\rvert - 1\)</span> zeros per word. (2) <strong>No fixed size:</strong> a document's matrix grows with its length. (3) <strong>OOV:</strong> unseen words can't be encoded. (4) <strong>No meaning:</strong> every pair of words is equidistant (√2).</p>
+</details>
+<details class="question">
+<summary>Q2. Using TF = count / document length and IDF = log₁₀(N/df): a term occurs 3 times in a 30-word document, and appears in 10 of 1,000 documents. Compute its TF-IDF.</summary>
+<p><span class="arithmatex">\(\text{TF} = 3/30 = 0.1\)</span> and <span class="arithmatex">\(\text{IDF} = \log_{10}(1000/10) = 2\)</span>, so <span class="arithmatex">\(w = \mathbf{0.2}\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q3. Why is the log used in IDF?</summary>
+<p>Without it, a word in 1 of 1,000 documents gets IDF = 1,000, which swamps TF (≤ 1). The log compresses the scale (<span class="arithmatex">\(\log_{10} 1000 = 3\)</span>) and gives exactly 0 to words that appear in every document.</p>
+</details>
+<details class="question">
+<summary>Q4. Show why BoW can't separate 'this is a very good movie' from 'this is not a very good movie', and how n-grams help.</summary>
+<p>The unigram vectors differ only in <em>not</em>, so their cosine is 0.93. Bigrams add <em>is not</em> and <em>not a</em> and remove <em>is a</em>, which drops the cosine to 0.73. Trigrams drop it to 0.45. The cost is a vocabulary that grows roughly 9× (bigrams) and 24× (trigrams) on real text.</p>
+</details>
+<details class="question">
+<summary>Q5. When would you set binary=True in CountVectorizer?</summary>
+<p>When <strong>presence</strong> matters more than <strong>frequency</strong>, as in sentiment analysis, where one <em>"terrible"</em> is as telling as three. It also reduces the influence of long documents.</p>
+</details>
+<details class="question">
+<summary>Q6. From 1,000 co-occurrence pairs: count(w, c) = 10, count(w) = 50, count(c) = 40. Compute PMI and PPMI.</summary>
+<p><span class="arithmatex">\(P(w,c) = 0.01\)</span>, <span class="arithmatex">\(P(w) = 0.05\)</span>, <span class="arithmatex">\(P(c) = 0.04\)</span>.
+<span class="arithmatex">\(\text{PMI} = \log_2 \frac{0.01}{0.05 \times 0.04} = \log_2 5 = \mathbf{2.32}\)</span>, and <span class="arithmatex">\(\text{PPMI} = 2.32\)</span> because it is positive.</p>
+</details>
+<details class="question">
+<summary>Q7. Why is cos(car, automobile) = 0 in the term–document matrix, and how does LSA fix it?</summary>
+<p>The words never occur in the same document, so their row vectors have no non-zero position in common and their dot product is 0. LSA projects the words onto <span class="arithmatex">\(k\)</span> latent dimensions learned from <strong>all</strong> co-occurrence patterns. <em>car</em> and <em>automobile</em> load on the same "vehicle" dimension through shared neighbours (<em>engine, garage</em>), so their projected vectors are close (0.99 in the running example).</p>
+</details>
+<details class="question">
+<summary>Q8. A matrix has singular values 5, 3, 1 and 0.5. Keeping k = 2, what fraction of the energy is kept, and what is the Frobenius error?</summary>
+<p>Energy kept: <span class="arithmatex">\(\frac{25 + 9}{25 + 9 + 1 + 0.25} = \frac{34}{35.25} = \mathbf{96.5\%}\)</span>.
+By Eckart–Young, the error is <span class="arithmatex">\(\sqrt{1^2 + 0.5^2} = \sqrt{1.25} = \mathbf{1.12}\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q9. With |V| = 50,000 and 1 million documents, how much memory does a dense float32 term–document matrix need? Why are sparse formats used?</summary>
+<p><span class="arithmatex">\(5\times10^{4} \times 10^{6} \times 4\ \text{bytes} = 2\times10^{11}\ \text{bytes} = \mathbf{200\ GB}\)</span>. A document has only a few hundred distinct words, so more than 99% of the cells are 0. Sparse formats (CSR / inverted index) store only the non-zeros: about <span class="arithmatex">\(10^{6} \times 300\)</span> entries, i.e. a few GB.</p>
+</details>
+<details class="question">
+<summary>Q10. Why clip PMI at zero, and why raise context counts to the power 0.75?</summary>
+<p>Negative PMI means "co-occur less than chance". Estimating that reliably needs enormous corpora, so the values are noisy and get clipped to 0. PMI also over-rewards <strong>rare</strong> contexts. Raising counts to <span class="arithmatex">\(\alpha = 0.75\)</span> flattens the context distribution, which gives rare contexts a slightly higher <span class="arithmatex">\(P(c)\)</span> and reduces their inflated PMI.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=vo6gQz5lYRI">
+  <img src="https://img.youtube.com/vi/vo6gQz5lYRI/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Text Representation | NLP Lecture 4 | Bag of Words | Tf-Idf | N-grams, Bi-grams and Uni-grams</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">Why text needs feature extraction, then one-hot encoding, Bag-of-Words, n-grams, TF-IDF and custom features, with scikit-learn code on IMDB reviews. Part 1 of this post follows the same order.</span>
+  </span>
+</a></p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 6 "Vector Semantics and Embeddings". <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Manning, Raghavan &amp; Schütze. <em>Introduction to Information Retrieval</em>, Ch. 6 (TF-IDF, vector space model) and Ch. 18 (LSI). <a href="https://nlp.stanford.edu/IR-book/">https://nlp.stanford.edu/IR-book/</a></li>
+<li>Deerwester et al. (1990). <em>Indexing by Latent Semantic Analysis.</em> JASIS 41(6).</li>
+<li>Church &amp; Hanks (1990). <em>Word Association Norms, Mutual Information, and Lexicography.</em> <a href="https://aclanthology.org/J90-1003/">https://aclanthology.org/J90-1003/</a></li>
+<li>Levy, Goldberg &amp; Dagan (2015). <em>Improving Distributional Similarity with Lessons Learned from Word Embeddings.</em> <a href="https://aclanthology.org/Q15-1016/">https://aclanthology.org/Q15-1016/</a></li>
+<li>Levy &amp; Goldberg (2014). <em>Neural Word Embedding as Implicit Matrix Factorization.</em> NeurIPS.</li>
+<li>Eckart &amp; Young (1936). <em>The approximation of one matrix by another of lower rank.</em> Psychometrika 1(3).</li>
+<li>scikit-learn: text feature extraction. <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction">https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction</a></li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../language-models/ngram-language-models/" class="md-footer__link md-footer__link--prev" aria-label="Previous: N-gram Language Models, Smoothing &amp; Perplexity">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                N-gram Language Models, Smoothing & Perplexity
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../word2vec/" class="md-footer__link md-footer__link--next" aria-label="Next: Word2Vec: Skip-gram, CBOW &amp; Negative Sampling">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Word2Vec: Skip-gram, CBOW & Negative Sampling
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+    
+  </body>
+</html>

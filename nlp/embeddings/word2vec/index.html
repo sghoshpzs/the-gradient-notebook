@@ -1,0 +1,3165 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/word2vec/">
+      
+      
+        <link rel="prev" href="../sparse-vectors/">
+      
+      
+        <link rel="next" href="../../structure/constituency-parsing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Word2Vec: Skip-gram, CBOW & Negative Sampling - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#1-what-is-a-word-embedding" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Word2Vec: Skip-gram, CBOW & Negative Sampling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP?
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-is-a-word-embedding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What is a word embedding?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. What is a word embedding?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#intuition-hand-made-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intuition: hand-made features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-word2vec-beats-bag-of-words-and-tf-idf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Word2Vec beats Bag-of-Words and TF-IDF
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-what-can-word2vec-do-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. What can Word2Vec do? (demo)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-big-idea-learn-by-playing-a-guessing-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The big idea: learn by playing a guessing game
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-step-1-turn-text-into-training-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Step 1: Turn text into training examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-step-2-cbow-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Step 2: CBOW, step by step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-step-3-skip-gram-cbow-in-reverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Step 3: Skip-gram, CBOW in reverse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-step-4-make-it-fast-with-negative-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Step 4: Make it fast with negative sampling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Step 4: Make it fast with negative sampling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#skip-the-boring-words-subsampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skip the boring words: subsampling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-step-5-train-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Step 5: Train your own
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-why-does-king-man-woman-queen-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Why does king − man + woman ≈ queen work?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-limitations-and-what-came-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Limitations, and what came next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-what-is-a-word-embedding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What is a word embedding?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. What is a word embedding?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#intuition-hand-made-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intuition: hand-made features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-word2vec-beats-bag-of-words-and-tf-idf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why Word2Vec beats Bag-of-Words and TF-IDF
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-what-can-word2vec-do-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. What can Word2Vec do? (demo)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-big-idea-learn-by-playing-a-guessing-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The big idea: learn by playing a guessing game
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-step-1-turn-text-into-training-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Step 1: Turn text into training examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-step-2-cbow-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Step 2: CBOW, step by step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-step-3-skip-gram-cbow-in-reverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Step 3: Skip-gram, CBOW in reverse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-step-4-make-it-fast-with-negative-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Step 4: Make it fast with negative sampling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Step 4: Make it fast with negative sampling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#skip-the-boring-words-subsampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Skip the boring words: subsampling
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-step-5-train-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Step 5: Train your own
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-why-does-king-man-woman-queen-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Why does king − man + woman ≈ queen work?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-limitations-and-what-came-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Limitations, and what came next
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>3. Word Representations</span>
+      </div>
+    
+    <h1 class="post-title">Word2Vec: Skip-gram, CBOW & Negative Sampling</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 16 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#1-what-is-a-word-embedding">1. What is a word embedding?</a>
+              
+                <ul>
+                  
+                    <li><a href="#intuition-hand-made-features">Intuition: hand-made features</a></li>
+                  
+                    <li><a href="#why-word2vec-beats-bag-of-words-and-tf-idf">Why Word2Vec beats Bag-of-Words and TF-IDF</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#2-what-can-word2vec-do-demo">2. What can Word2Vec do? (demo)</a>
+              
+            </li>
+          
+            <li>
+              <a href="#3-the-big-idea-learn-by-playing-a-guessing-game">3. The big idea: learn by playing a guessing game</a>
+              
+            </li>
+          
+            <li>
+              <a href="#4-step-1-turn-text-into-training-examples">4. Step 1: Turn text into training examples</a>
+              
+            </li>
+          
+            <li>
+              <a href="#5-step-2-cbow-step-by-step">5. Step 2: CBOW, step by step</a>
+              
+            </li>
+          
+            <li>
+              <a href="#6-step-3-skip-gram-cbow-in-reverse">6. Step 3: Skip-gram, CBOW in reverse</a>
+              
+            </li>
+          
+            <li>
+              <a href="#7-step-4-make-it-fast-with-negative-sampling">7. Step 4: Make it fast with negative sampling</a>
+              
+                <ul>
+                  
+                    <li><a href="#skip-the-boring-words-subsampling">Skip the boring words: subsampling</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#8-step-5-train-your-own">8. Step 5: Train your own</a>
+              
+            </li>
+          
+            <li>
+              <a href="#9-why-does-king-man-woman-queen-work">9. Why does king − man + woman ≈ queen work?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#10-limitations-and-what-came-next">10. Limitations, and what came next</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p><strong>Word2Vec</strong> (Mikolov et al., 2013) turns every word into a short list of numbers, about 100 of them, so that words with similar meanings get similar numbers. The trick: it never tries to learn <em>meaning</em> directly. It plays a guessing game, <em>"which words appear near this word?"</em>, and the meaning falls out as a side effect.</p>
+<p>We start with <strong>what</strong> an embedding is and <strong>what it can do</strong>, then build up <strong>how</strong> it is trained, one step at a time. The maths is kept in collapsible boxes so the main story stays easy to follow.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Speech &amp; NLP, Unit 1:</strong> Word2Vec. <strong>LLMs, Unit 1:</strong> Word embeddings. <strong>Information Retrieval, Module 5:</strong> Word embeddings in IR. <strong>Deep Learning:</strong> shallow neural networks.</p>
+<p><strong>Prerequisites:</strong> <a href="../sparse-vectors/">Sparse Word Vectors</a>, dot product, softmax, sigmoid.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">All examples are real</p>
+<p>Every neighbour, similarity, analogy and plot on this page comes from a skip-gram model <strong>trained for this post</strong> on <em>text8</em>, the first 17 million words of English Wikipedia (100 dimensions, window 5, 5 epochs). Section 8 shows how to train it yourself.</p>
+</div>
+<h2 id="1-what-is-a-word-embedding">1. What is a word embedding?<a class="headerlink" href="#1-what-is-a-word-embedding" title="Permanent link">&para;</a></h2>
+<p>A <strong>word embedding</strong> is any technique that turns a word into a vector of real numbers, so that words with similar meanings end up close together. You have already met some of them:</p>
+<pre class="mermaid"><code>flowchart TD
+    E["Word embeddings&lt;br/&gt;word → vector"] --&gt; F["Frequency-based&lt;br/&gt;numbers come from counting"]
+    E --&gt; P["Prediction-based&lt;br/&gt;numbers come from a model's predictions"]
+    F --&gt; F1["Bag-of-Words · TF-IDF"]
+    F --&gt; F2["GloVe (matrix factorization)"]
+    P --&gt; P1["Word2Vec: CBOW, skip-gram"]
+    P --&gt; P2["fastText · contextual models"]</code></pre>
+<h3 id="intuition-hand-made-features">Intuition: hand-made features<a class="headerlink" href="#intuition-hand-made-features" title="Permanent link">&para;</a></h3>
+<p>Suppose our whole vocabulary is <em>king, queen, man, woman, monkey</em>. Describe each word with features we choose ourselves:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>gender (male = 1)</th>
+<th>wealth</th>
+<th>power</th>
+<th>weight</th>
+<th>can speak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>king</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0.8</td>
+<td>1</td>
+</tr>
+<tr>
+<td>queen</td>
+<td>0</td>
+<td>1</td>
+<td>0.7</td>
+<td>0.4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>man</td>
+<td>1</td>
+<td>0.3</td>
+<td>0.2</td>
+<td>0.6</td>
+<td>1</td>
+</tr>
+<tr>
+<td>woman</td>
+<td>0</td>
+<td>0.3</td>
+<td>0.2</td>
+<td>0.5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>monkey</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.3</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Each row is a <strong>vector</strong>, and vector arithmetic now means something:</p>
+<div class="arithmatex">\[
+\text{king} - \text{man} + \text{woman} = (0,\ 1,\ 1,\ 0.7,\ 1) \;\approx\; \text{queen} = (0,\ 1,\ 0.7,\ 0.4,\ 1)
+\]</div>
+<div class="admonition failure">
+<p class="admonition-title">Why we can't do this by hand</p>
+<p>A real vocabulary has <strong>millions</strong> of words. Nobody can hand-craft features for all of them.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What Word2Vec does instead</p>
+<p>A small neural network <strong>learns</strong> around 100–300 features automatically from raw text. The catch is that the features have <strong>no names</strong>: we only know feature F₁ = 0.21, F₂ = −0.43, …, not that F₁ means "gender".</p>
+</div>
+<p>We can still peek at what the learned features capture by colouring each number: red for positive, blue for negative.</p>
+<figure>
+  <img alt="Colour strips of learned embeddings" src="../img/embedding-strips.svg" width="760" />
+<br />
+<figcaption>The first 50 of 100 learned dimensions for seven words (our text8 model). Rows that look alike are similar words: king–queen correlate at 0.71, boy–girl at 0.65, but king–water only at 0.10. Dimension 8 is positive for every person and negative for <i>water</i>: it behaves a bit like a "person vs thing" feature that nobody programmed.</figcaption>
+</figure>
+<h3 id="why-word2vec-beats-bag-of-words-and-tf-idf">Why Word2Vec beats Bag-of-Words and TF-IDF<a class="headerlink" href="#why-word2vec-beats-bag-of-words-and-tf-idf" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bag-of-Words / TF-IDF</th>
+<th>Word2Vec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Meaning</strong></td>
+<td><em>happy</em> and <em>joyful</em> are unrelated columns</td>
+<td>similar words get similar vectors</td>
+</tr>
+<tr>
+<td><strong>Size</strong></td>
+<td>one dimension per vocabulary word (10k–1M)</td>
+<td>100–300 dimensions, so computation is faster</td>
+</tr>
+<tr>
+<td><strong>Density</strong></td>
+<td>mostly zeros (sparse)</td>
+<td>almost every number is non-zero (dense), giving compact features that are easier for downstream models to learn from</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-what-can-word2vec-do-demo">2. What can Word2Vec do? (demo)<a class="headerlink" href="#2-what-can-word2vec-do-demo" title="Permanent link">&para;</a></h2>
+<p>Before looking inside, here is what the trained vectors can do.</p>
+<div class="admonition example">
+<p class="admonition-title">Most similar words</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Top 5 neighbours (cosine similarity)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>car</td>
+<td>cars 0.81 · driver 0.77 · motorcycle 0.77 · <strong>automobile 0.76</strong> · truck 0.73</td>
+</tr>
+<tr>
+<td>computer</td>
+<td>computers 0.82 · computing 0.76 · bootstrap 0.76 · hardware 0.76 · microcontroller 0.76</td>
+</tr>
+<tr>
+<td>india</td>
+<td>pakistan 0.80 · bangladesh 0.77 · indian 0.75 · malaysia 0.75 · lanka 0.75</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Similarity and odd one out</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Similarity</th>
+<th></th>
+<th>Group</th>
+<th>Odd one out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cat, dog</td>
+<td>0.65</td>
+<td></td>
+<td>breakfast, lunch, dinner, car</td>
+<td><strong>car</strong></td>
+</tr>
+<tr>
+<td>man, woman</td>
+<td>0.65</td>
+<td></td>
+<td>india, france, germany, banana</td>
+<td><strong>banana</strong></td>
+</tr>
+<tr>
+<td>cat, car</td>
+<td>0.32</td>
+<td></td>
+<td>python, java, perl, snake</td>
+<td><strong>snake</strong></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>red, green, blue, monday</td>
+<td><strong>monday</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Analogies by vector arithmetic</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Top answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>delhi − india + japan</td>
+<td><strong>tokyo</strong></td>
+</tr>
+<tr>
+<td>bigger − big + small</td>
+<td><strong>smaller</strong></td>
+</tr>
+<tr>
+<td>king − man + woman</td>
+<td>throne, then <strong>queen</strong> (2nd)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nobody told the model that Tokyo is Japan's capital or that <em>smaller</em> is a comparative. It learned all of this from which words appear near which.</p>
+<div class="admonition tip">
+<p class="admonition-title">Two ways to get vectors</p>
+<ol>
+<li><strong>Use a pre-trained model.</strong> Google's <em>GoogleNews-vectors-negative300</em> has 300-dim vectors for 3 million words and phrases, trained on about 100 billion words of news: <code>gensim.downloader.load("word2vec-google-news-300")</code> (≈1.6 GB).</li>
+<li><strong>Train your own</strong> on your domain's text, as in section 8. This is better when your vocabulary is specialised: medical notes, legal text, or the books of a TV series.</li>
+</ol>
+</div>
+<h2 id="3-the-big-idea-learn-by-playing-a-guessing-game">3. The big idea: learn by playing a guessing game<a class="headerlink" href="#3-the-big-idea-learn-by-playing-a-guessing-game" title="Permanent link">&para;</a></h2>
+<p>The <strong>distributional hypothesis</strong>: <em>"You shall know a word by the company it keeps"</em> (Firth, 1957). Two words that appear in <strong>similar contexts</strong> get <strong>similar vectors</strong>:</p>
+<blockquote>
+<p>The <strong>football</strong> player ran fast.
+The <strong>hockey</strong> player ran fast.</p>
+</blockquote>
+<p><em>football</em> and <em>hockey</em> fill the same slot, so the model learns they are similar (both sports). Likewise, <em>car</em> and <em>automobile</em> keep appearing near <em>engine</em>, <em>drove</em> and <em>garage</em>.</p>
+<p>Word2Vec turns this into a <strong>fake task</strong>:</p>
+<pre class="mermaid"><code>flowchart LR
+    A["Raw text&lt;br/&gt;(no labels needed)"] --&gt; B["Fake task:&lt;br/&gt;predict nearby words"]
+    B --&gt; C["Train a tiny network&lt;br/&gt;with one weight matrix&lt;br/&gt;per role"]
+    C --&gt; D["Throw away&lt;br/&gt;the predictions"]
+    D --&gt; E["Keep the weights&lt;br/&gt;= word embeddings ✓"]</code></pre>
+<div class="admonition tip">
+<p class="admonition-title">Key insight</p>
+<p>We don't care how well the model predicts neighbours. We care that, <strong>to</strong> predict neighbours well, it is forced to give similar words similar vectors. The embeddings are a <strong>by-product</strong>.</p>
+</div>
+<p>This is <strong>self-supervised learning</strong>: the text supplies its own "labels", so any amount of raw text can be used.</p>
+<h2 id="4-step-1-turn-text-into-training-examples">4. Step 1: Turn text into training examples<a class="headerlink" href="#4-step-1-turn-text-into-training-examples" title="Permanent link">&para;</a></h2>
+<p>Slide a <strong>window</strong> (here ±2 words) over the text. The word in the middle is the <strong>centre</strong> (target) word; the words around it are its <strong>context</strong>.</p>
+<pre class="mermaid"><code>flowchart LR
+    w1["the"] --- w2["cat"] --- w3(("drinks")) --- w4["warm"] --- w5["milk"]
+    style w3 fill:#3c5ac8,color:#fff
+    style w2 fill:#dfe6fb
+    style w4 fill:#dfe6fb
+    style w1 fill:#dfe6fb
+    style w5 fill:#dfe6fb</code></pre>
+<p><em>Centre = <strong>drinks</strong>; context (±2) = the, cat, warm, milk. Then the window slides one word to the right and repeats.</em></p>
+<p>A window of <strong>3</strong> words means one context word on each side; a window of <strong>5</strong> means two on each side, and so on. Every slide produces new training examples, so a book becomes millions of examples with no human labelling.</p>
+<p>From this one window, the two Word2Vec architectures create different examples:</p>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Input</th>
+<th>Predict</th>
+<th>Examples from this window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CBOW</strong> (Continuous Bag of Words)</td>
+<td>the context words</td>
+<td>the centre word</td>
+<td>1: <em>(the, cat, warm, milk) → drinks</em></td>
+</tr>
+<tr>
+<td><strong>Skip-gram</strong></td>
+<td>the centre word</td>
+<td>each context word</td>
+<td>4: <em>drinks → the</em>, <em>drinks → cat</em>, <em>drinks → warm</em>, <em>drinks → milk</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-step-2-cbow-step-by-step">5. Step 2: CBOW, step by step<a class="headerlink" href="#5-step-2-cbow-step-by-step" title="Permanent link">&para;</a></h2>
+<p>CBOW is a neural network with <strong>no hidden activation</strong>: just two weight matrices, <span class="arithmatex">\(W\)</span> (input → hidden) and <span class="arithmatex">\(W'\)</span> (hidden → output).</p>
+<ul>
+<li><strong>V</strong> = vocabulary size, <strong>N</strong> = embedding size (100–300).</li>
+<li>Multiplying a one-hot vector by <span class="arithmatex">\(W\)</span> just <strong>picks one row</strong> of <span class="arithmatex">\(W\)</span>. That row <em>is</em> the word's embedding.</li>
+<li>After training, <strong><span class="arithmatex">\(W\)</span> is the embedding table</strong>. (<span class="arithmatex">\(W'\)</span> holds a second, "context" vector per word.)</li>
+</ul>
+<p>Here is one complete training step, with real numbers, for the context <em>(cat, warm)</em> and target <em>drinks</em> (vocabulary of 5 words, embedding size 3):</p>
+<figure>
+  <img alt="CBOW forward pass with numbers" src="../img/cbow-forward-pass.svg" width="780" />
+<br />
+<figcaption>One CBOW step. The one-hot inputs select the rows of W for <i>cat</i> and <i>warm</i> (blue lines); their average is the hidden layer h. Multiplying by W′ gives a score for every word, and softmax turns the scores into probabilities. The model gives the target <i>drinks</i> only 0.230, so the loss is 1.47, and backpropagation adjusts both matrices.</figcaption>
+</figure>
+<div class="admonition tip">
+<p class="admonition-title">Where is the embedding?</p>
+<p>The embedding of a word is <strong>the set of weights connecting its input node to the hidden layer</strong>, i.e. its row of <span class="arithmatex">\(W\)</span>. In the figure, <em>cat</em>'s embedding is (0.5, 0.1, 0.3). With 3 hidden nodes every word gets 3 numbers; with 300 hidden nodes, 300 numbers. The hidden-layer size <strong>is</strong> the embedding size you choose.</p>
+</div>
+<details class="note">
+<summary>CBOW formulas</summary>
+<div class="arithmatex">\[
+\mathbf{h} = \frac{1}{2m}\sum_{\substack{-m\le j\le m\\ j\ne 0}} \mathbf{v}_{w_{t+j}}, \qquad
+P(w_t \mid \text{context}) = \frac{\exp(\mathbf{u}_{w_t}^{\top}\mathbf{h})}{\sum_{w \in V}\exp(\mathbf{u}_{w}^{\top}\mathbf{h})}
+\]</div>
+<p>Here <span class="arithmatex">\(\mathbf{v}_w\)</span> is a row of <span class="arithmatex">\(W\)</span> (input vector) and <span class="arithmatex">\(\mathbf{u}_w\)</span> a column of <span class="arithmatex">\(W'\)</span> (output vector).</p>
+</details>
+<h2 id="6-step-3-skip-gram-cbow-in-reverse">6. Step 3: Skip-gram, CBOW in reverse<a class="headerlink" href="#6-step-3-skip-gram-cbow-in-reverse" title="Permanent link">&para;</a></h2>
+<p>Skip-gram takes <strong>one</strong> word and predicts <strong>each</strong> of its neighbours separately.</p>
+<pre class="mermaid"><code>flowchart LR
+    C["drinks&lt;br/&gt;(one-hot)"] -- "× W" --&gt; V["v_drinks&lt;br/&gt;1 × N"]
+    V -- "× W′ + softmax" --&gt; O1["P(the)"]
+    V -- "× W′ + softmax" --&gt; O2["P(cat)"]
+    V -- "× W′ + softmax" --&gt; O3["P(warm)"]
+    V -- "× W′ + softmax" --&gt; O4["P(milk)"]</code></pre>
+<details class="note">
+<summary>Skip-gram objective and its gradient</summary>
+<p>Maximize the log-probability of every context word given its centre word, over a corpus of <span class="arithmatex">\(T\)</span> words and window <span class="arithmatex">\(m\)</span>:</p>
+<div class="arithmatex">\[
+J = \frac{1}{T}\sum_{t=1}^{T}\sum_{\substack{-m\le j\le m\\ j\ne 0}} \log P(w_{t+j}\mid w_t),
+\qquad
+P(o\mid c) = \frac{\exp(\mathbf{u}_o^{\top}\mathbf{v}_c)}{\sum_{w\in V}\exp(\mathbf{u}_w^{\top}\mathbf{v}_c)}
+\]</div>
+<p>For one pair, the gradient with respect to the centre vector is</p>
+<div class="arithmatex">\[
+\frac{\partial(-\log P(o\mid c))}{\partial \mathbf{v}_c} = \underbrace{\sum_{w} P(w\mid c)\,\mathbf{u}_w}_{\text{what the model expects}} - \underbrace{\mathbf{u}_o}_{\text{what it saw}}
+\]</div>
+<p>So <span class="arithmatex">\(\mathbf{v}_c\)</span> moves towards the real neighbour and away from the model's current guess. The expectation sums over <strong>all</strong> <span class="arithmatex">\(V\)</span> words, which is the speed problem below.</p>
+</details>
+<p><strong>CBOW vs skip-gram, measured on text8 (same settings):</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Skip-gram</th>
+<th>CBOW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predicts</td>
+<td>neighbours from the centre word</td>
+<td>centre word from its neighbours</td>
+</tr>
+<tr>
+<td>Training time</td>
+<td>192 s</td>
+<td><strong>63 s</strong> (3× faster)</td>
+</tr>
+<tr>
+<td>Analogy accuracy</td>
+<td><strong>27.9%</strong></td>
+<td>22.9%</td>
+</tr>
+<tr>
+<td>Word similarity (WordSim-353, ρ)</td>
+<td><strong>0.68</strong></td>
+<td>0.64</td>
+</tr>
+<tr>
+<td>Rare word <em>sitar</em> → neighbours</td>
+<td><em>tabla, shankar</em> ✓</td>
+<td><em>kora, rockabilly</em></td>
+</tr>
+<tr>
+<td>Use when</td>
+<td>rare words matter, accuracy matters</td>
+<td>speed matters, frequent words matter</td>
+</tr>
+</tbody>
+</table>
+<p>Skip-gram is better at rare words because each rare word is a centre word with its own updates. In CBOW it is averaged with its neighbours and its signal gets diluted.</p>
+<div class="admonition note">
+<p class="admonition-title">Advice differs between sources</p>
+<p>Some tutorials recommend CBOW for small datasets (because it is faster) and skip-gram for large ones. The original authors put it the other way round: skip-gram <em>works well with small data and represents rare words well</em>, while CBOW is <em>several times faster with slightly better accuracy for frequent words</em>. On a new project, try both: it is one flag (<code>sg=1</code> / <code>sg=0</code>).</p>
+</div>
+<h2 id="7-step-4-make-it-fast-with-negative-sampling">7. Step 4: Make it fast with negative sampling<a class="headerlink" href="#7-step-4-make-it-fast-with-negative-sampling" title="Permanent link">&para;</a></h2>
+<div class="admonition failure">
+<p class="admonition-title">The problem</p>
+<p>The softmax divides by a sum over <strong>all</strong> <span class="arithmatex">\(V\)</span> words. With <span class="arithmatex">\(V = 71{,}290\)</span> (our model) and 17 million words × 10 neighbours each, that is far too slow.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">The fix: ask an easier question</p>
+<p>Replace <em>"which of 71,290 words is the neighbour?"</em> with a <strong>yes/no</strong> question: <em>"is this word a real neighbour, or a random word?"</em> That is a <strong>binary classifier</strong>. We only need to score the real neighbour plus a few (<span class="arithmatex">\(K = 5\)</span>–<span class="arithmatex">\(20\)</span>) random <strong>negative</strong> words.</p>
+</div>
+<p><strong>Example</strong> (Jurafsky &amp; Martin's): <em>"… lemon, a [tablespoon of <strong>apricot</strong> jam, a] pinch …"</em>, centre = <strong>apricot</strong>, window ±2.</p>
+<table>
+<thead>
+<tr>
+<th>Positive pairs (real neighbours)</th>
+<th>Negative pairs (random words, K = 2 each)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>apricot, tablespoon</td>
+<td>apricot, aardvark · apricot, my</td>
+</tr>
+<tr>
+<td>apricot, of</td>
+<td>apricot, where · apricot, coaxial</td>
+</tr>
+<tr>
+<td>apricot, jam</td>
+<td>apricot, seven · apricot, forever</td>
+</tr>
+<tr>
+<td>apricot, a</td>
+<td>apricot, dear · apricot, if</td>
+</tr>
+</tbody>
+</table>
+<p>The classifier says "real neighbour" with probability <span class="arithmatex">\(\sigma(\mathbf{u}_c^{\top}\mathbf{v}_w)\)</span>: <strong>large dot product = probably a real neighbour</strong>.</p>
+<div class="arithmatex">\[
+\mathcal{L} = -\log \sigma(\mathbf{u}_{\text{pos}}^{\top}\mathbf{v}_w) \;-\; \sum_{k=1}^{K}\log \sigma(-\mathbf{u}_{\text{neg}_k}^{\top}\mathbf{v}_w)
+\qquad \sigma(x) = \frac{1}{1+e^{-x}}
+\]</div>
+<p>In words: <strong>pull</strong> the real pair together, <strong>push</strong> the random pairs apart.</p>
+<p><strong>How negatives are chosen.</strong> Sample by frequency raised to the power 3/4:</p>
+<div class="arithmatex">\[
+P_n(w) \propto \operatorname{count}(w)^{3/4}
+\]</div>
+<p>This gives rare words a fair chance of being picked. Without it, nearly every negative would be <em>the</em>, <em>of</em> or <em>and</em>.</p>
+<details class="example">
+<summary>Worked example: one training step by hand (d = 3, K = 2, η = 0.5)</summary>
+<p><span class="arithmatex">\(\mathbf{v}_w = (0.2, -0.1, 0.4)\)</span>, real neighbour <span class="arithmatex">\(\mathbf{u}_{\text{pos}} = (0.3, 0.2, 0.1)\)</span>, negatives <span class="arithmatex">\(\mathbf{u}_1 = (-0.2, 0.4, 0.1)\)</span>, <span class="arithmatex">\(\mathbf{u}_2 = (0.1, -0.3, -0.2)\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dot product</th>
+<th>Probability the model assigns</th>
+<th>Ideal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>real pair</td>
+<td>0.080</td>
+<td><span class="arithmatex">\(\sigma(0.080) = 0.520\)</span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>negative 1</td>
+<td>−0.040</td>
+<td><span class="arithmatex">\(\sigma(+0.040) = 0.510\)</span> "not neighbour"</td>
+<td>1</td>
+</tr>
+<tr>
+<td>negative 2</td>
+<td>−0.030</td>
+<td><span class="arithmatex">\(\sigma(+0.030) = 0.507\)</span> "not neighbour"</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Loss <span class="arithmatex">\(= -\ln 0.520 - \ln 0.510 - \ln 0.507 = 2.006\)</span>.</p>
+<p>Gradient <span class="arithmatex">\(\nabla_{\mathbf{v}_w} = (0.520-1)\mathbf{u}_{\text{pos}} + 0.490\,\mathbf{u}_1 + 0.493\,\mathbf{u}_2 = (-0.193, -0.048, -0.098)\)</span>, so <span class="arithmatex">\(\mathbf{v}_w \leftarrow \mathbf{v}_w - 0.5\nabla = (0.296, -0.076, 0.449)\)</span>.</p>
+<p>After also updating the three context vectors, the real pair's probability rises from 0.520 to <strong>0.544</strong> and the loss falls from 2.006 to <strong>1.896</strong>. Repeat a billion times.</p>
+</details>
+<details class="note">
+<summary>Gradients of the negative-sampling loss</summary>
+<p>With <span class="arithmatex">\(s_+ = \mathbf{u}_{\text{pos}}^{\top}\mathbf{v}_w\)</span> and <span class="arithmatex">\(s_k = \mathbf{u}_k^{\top}\mathbf{v}_w\)</span>:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathcal{L}}{\partial \mathbf{v}_w} = (\sigma(s_+)-1)\,\mathbf{u}_{\text{pos}} + \sum_k \sigma(s_k)\,\mathbf{u}_k, \quad
+\frac{\partial \mathcal{L}}{\partial \mathbf{u}_{\text{pos}}} = (\sigma(s_+)-1)\,\mathbf{v}_w, \quad
+\frac{\partial \mathcal{L}}{\partial \mathbf{u}_k} = \sigma(s_k)\,\mathbf{v}_w
+\]</div>
+<p>Only <span class="arithmatex">\(K+2\)</span> vectors change per example, instead of all <span class="arithmatex">\(V\)</span>.</p>
+</details>
+<details class="note">
+<summary>The alternative: hierarchical softmax</summary>
+<p>Put the vocabulary at the leaves of a binary (Huffman) tree. <span class="arithmatex">\(P(w\mid c)\)</span> becomes a product of about <span class="arithmatex">\(\log_2 V\)</span> left/right sigmoid decisions along the path to <span class="arithmatex">\(w\)</span>, so the cost drops from <span class="arithmatex">\(O(V)\)</span> to <span class="arithmatex">\(O(\log V)\)</span>: about 17 steps for 100k words. Frequent words get shorter paths. Negative sampling is simpler and usually gives better vectors for frequent words.</p>
+</details>
+<h3 id="skip-the-boring-words-subsampling">Skip the boring words: subsampling<a class="headerlink" href="#skip-the-boring-words-subsampling" title="Permanent link">&para;</a></h3>
+<p><em>the</em> is about 6% of all text8 tokens. A pair like <em>(car, the)</em> teaches nothing about <em>car</em>. With a window of 10, every <em>the</em> we drop removes 10 useless training pairs. Each occurrence of word <span class="arithmatex">\(w\)</span> is thrown away with probability</p>
+<div class="arithmatex">\[
+P_{\text{drop}}(w) = 1 - \sqrt{\frac{t}{f(w)}}, \qquad t \approx 10^{-5}
+\]</div>
+<figure>
+  <img alt="Negative-sampling distribution and subsampling" src="../img/sampling.svg" width="760" />
+<br />
+<figcaption>Left: the 3/4 power makes <i>the</i> about 4× less likely and <i>sitar</i> about 4× more likely to be drawn as a negative. Right: subsampling drops 99% of <i>the</i>, 70% of <i>car</i>, and none of rare words like <i>sitar</i>.</figcaption>
+</figure>
+<h2 id="8-step-5-train-your-own">8. Step 5: Train your own<a class="headerlink" href="#8-step-5-train-your-own" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    T["Raw text&lt;br/&gt;17M words"] --&gt; V["Vocabulary&lt;br/&gt;keep words seen ≥ 5×&lt;br/&gt;→ 71,290 words"] --&gt; S["Subsample&lt;br/&gt;frequent words"] --&gt; W["Slide window&lt;br/&gt;make pairs"] --&gt; N["Add K random&lt;br/&gt;negatives per pair"] --&gt; G["SGD updates"] --&gt; E["Embedding table W&lt;br/&gt;71,290 × 100"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Our value</th>
+<th>Typical range</th>
+<th>What it controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vector_size</code></td>
+<td>100</td>
+<td>100–300</td>
+<td>how many "features" per word</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td>5</td>
+<td>2–10</td>
+<td>small = similar <em>grammar</em> (good, bad); large = similar <em>topic</em> (car, engine)</td>
+</tr>
+<tr>
+<td><code>negative</code></td>
+<td>5</td>
+<td>5–20 small data · 2–5 big data</td>
+<td>random words per real pair</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td>1e-4</td>
+<td>1e-3 – 1e-5</td>
+<td>how aggressively to drop frequent words</td>
+</tr>
+<tr>
+<td><code>min_count</code></td>
+<td>5</td>
+<td>2–10</td>
+<td>rarer words are ignored</td>
+</tr>
+<tr>
+<td><code>epochs</code></td>
+<td>5</td>
+<td>5–15</td>
+<td>passes over the corpus</td>
+</tr>
+<tr>
+<td><code>sg</code></td>
+<td>1</td>
+<td>0 or 1</td>
+<td>1 = skip-gram, 0 = CBOW</td>
+</tr>
+</tbody>
+</table>
+<p>The gensim tab in <a href="#code">Code</a> below is the exact script used. On a 2-core laptop it trains in about 3 minutes.</p>
+<p><strong>The usual workflow</strong> (the same for any corpus: Wikipedia, a TV-show script, the <em>Game of Thrones</em> books):</p>
+<pre class="mermaid"><code>flowchart LR
+    A["Read text files"] --&gt; B["Split into sentences&lt;br/&gt;nltk.sent_tokenize"] --&gt; C["Clean &amp; tokenize&lt;br/&gt;gensim simple_preprocess"] --&gt; D["Word2Vec(...)&lt;br/&gt;build_vocab()"] --&gt; E["train(epochs)"] --&gt; F["Explore: most_similar,&lt;br/&gt;doesnt_match, similarity,&lt;br/&gt;PCA plot"]</code></pre>
+<div class="admonition tip">
+<p class="admonition-title">How to get better embeddings</p>
+<ol>
+<li><strong>More training data.</strong> This matters most.</li>
+<li><strong>More dimensions</strong> (<code>vector_size</code> 100 → 300), if you have enough data.</li>
+<li><strong>A larger window</strong> for topical similarity, at the cost of slower training.</li>
+<li><strong>Remove stop words</strong> or use subsampling, so that plots and neighbours aren't dominated by <em>the, of, and</em>.</li>
+</ol>
+</div>
+<div class="admonition question">
+<p class="admonition-title">Try it yourself</p>
+<p>Pick any text you enjoy (a novel, a TV-show script, your own notes), train a Word2Vec model on it, and test it. Do characters who appear together get similar vectors? Does <code>doesnt_match</code> find the odd character out? Reduce the vectors to 2-D or 3-D with PCA and plot the 100 most frequent words.</p>
+</div>
+<h2 id="9-why-does-king-man-woman-queen-work">9. Why does king − man + woman ≈ queen work?<a class="headerlink" href="#9-why-does-king-man-woman-queen-work" title="Permanent link">&para;</a></h2>
+<p>If every <em>capital-of</em> pair sits at about the same <strong>offset</strong> in vector space, then adding that offset to a new country should land near its capital. In our model it roughly does:</p>
+<figure>
+  <img alt="Country to capital offsets" src="../img/country-capital.svg" width="620" />
+<br />
+<figcaption>Country → capital arrows in our model, projected to 2-D with PCA. The arrows point in roughly the same direction, so "capital of" is approximately one vector.</figcaption>
+</figure>
+<p>The analogy <em>a : b :: c : ?</em> is answered by the word closest to <span class="arithmatex">\(\mathbf{v}_b - \mathbf{v}_a + \mathbf{v}_c\)</span>, excluding <span class="arithmatex">\(a\)</span>, <span class="arithmatex">\(b\)</span> and <span class="arithmatex">\(c\)</span> themselves (<strong>3CosAdd</strong>):</p>
+<div class="arithmatex">\[
+d^{*} = \arg\max_{d\,\notin\,\{a,b,c\}} \cos\!\big(\mathbf{v}_d,\; \mathbf{v}_b - \mathbf{v}_a + \mathbf{v}_c\big)
+\]</div>
+<div class="admonition warning">
+<p class="admonition-title">Analogies are less magical than they look</p>
+<p>In our 17M-word model, <em>king − man + woman</em> gives <strong>throne</strong> first and <strong>queen</strong> second. The original results used billions of words, and the exclusion rule above does a lot of the work (Linzen, 2016). Treat analogies as a probe, not a proof.</p>
+</div>
+<details class="note">
+<summary>Theory: Word2Vec secretly factorizes a PMI matrix</summary>
+<p>Levy &amp; Goldberg (2014) proved that, at its optimum, skip-gram with <span class="arithmatex">\(K\)</span> negatives satisfies</p>
+<div class="arithmatex">\[
+\mathbf{u}_c^{\top}\mathbf{v}_w = \operatorname{PMI}(w, c) - \log K
+\]</div>
+<p>It learns the same statistic as the count-based <a href="../sparse-vectors/">PPMI + SVD</a> pipeline, but online, one window at a time, without ever building the huge matrix.</p>
+</details>
+<h2 id="10-limitations-and-what-came-next">10. Limitations, and what came next<a class="headerlink" href="#10-limitations-and-what-came-next" title="Permanent link">&para;</a></h2>
+<div class="admonition failure">
+<p class="admonition-title">Where Word2Vec fails (seen in our model)</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Evidence from our model</th>
+<th>Fixed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One vector per word</strong></td>
+<td>All top-10 neighbours of <em>bank</em> are financial (<em>monetary, fund, hsbc</em>); the river sense is lost</td>
+<td>contextual embeddings (ELMo, BERT)</td>
+</tr>
+<tr>
+<td><strong>Antonyms look similar</strong></td>
+<td>similarity(<em>good</em>, <em>bad</em>) = <strong>0.79</strong>, higher than (<em>good</em>, <em>excellent</em>) = 0.67, because both appear in the same contexts</td>
+<td>task-specific fine-tuning, contextual models</td>
+</tr>
+<tr>
+<td><strong>No vector for unknown words</strong></td>
+<td>a typo, a new word, or anything seen &lt; 5 times has no embedding</td>
+<td><strong>fastText</strong>: <em>where</em> → ⟨wh, whe, her, ere, re⟩ + ⟨where⟩</td>
+</tr>
+<tr>
+<td><strong>Ignores word structure</strong></td>
+<td><em>kingfisher</em> learns nothing from <em>king</em> + <em>fisher</em></td>
+<td>fastText, subword tokenizers</td>
+</tr>
+<tr>
+<td><strong>Only local windows</strong></td>
+<td>global corpus statistics are used only implicitly</td>
+<td><strong>GloVe</strong> (fits global co-occurrence counts)</td>
+</tr>
+<tr>
+<td><strong>Learns bias in the text</strong></td>
+<td>gender stereotypes appear in analogies (Bolukbasi et al., 2016)</td>
+<td>debiasing, careful data</td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre class="mermaid"><code>flowchart LR
+    W["Word2Vec 2013&lt;br/&gt;static, word-level"] --&gt; G["GloVe 2014&lt;br/&gt;global counts"]
+    W --&gt; F["fastText 2016&lt;br/&gt;character n-grams"]
+    G --&gt; E["ELMo 2018&lt;br/&gt;context-dependent"]
+    F --&gt; E
+    E --&gt; B["BERT / GPT&lt;br/&gt;Transformer embeddings"]</code></pre>
+<p>Next: GloVe &amp; fastText <em>(planned; see the <a href="../../#embeddings">NLP path</a>)</em>.</p>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch (NumPy)</label><label for="__tabbed_1_2">gensim (used for this post)</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">corpus</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"the cat drinks milk . the kitten drinks warm milk . the cat chased the kitten . "</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>          <span class="s2">"the car needs fuel . the automobile needs fuel and oil . she drove the car"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">corpus</span><span class="p">));</span> <span class="n">ix</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vocab</span><span class="p">)}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">V</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">lr</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">),</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.05</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">W_in</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span>          <span class="c1"># W  : centre vectors (the embeddings)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">W_out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">V</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span>                   <span class="c1"># W' : context vectors</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">([</span><span class="n">ix</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">V</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">noise</span> <span class="o">=</span> <span class="n">counts</span> <span class="o">**</span> <span class="mf">0.75</span> <span class="o">/</span> <span class="p">(</span><span class="n">counts</span> <span class="o">**</span> <span class="mf">0.75</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>            <span class="c1"># P_n(w) ∝ count^0.75</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">sig</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">x</span><span class="p">))</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">300</span><span class="p">):</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">corpus</span><span class="p">):</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="n">c</span> <span class="o">=</span> <span class="n">ix</span><span class="p">[</span><span class="n">w</span><span class="p">]</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">t</span> <span class="o">-</span> <span class="n">m</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">corpus</span><span class="p">),</span> <span class="n">t</span> <span class="o">+</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>            <span class="k">if</span> <span class="n">j</span> <span class="o">==</span> <span class="n">t</span><span class="p">:</span> <span class="k">continue</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(([</span><span class="n">ix</span><span class="p">[</span><span class="n">corpus</span><span class="p">[</span><span class="n">j</span><span class="p">]]],</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">noise</span><span class="p">)))</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>            <span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">K</span><span class="p">)</span>           <span class="c1"># 1 real neighbour, K random</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>            <span class="n">g</span> <span class="o">=</span> <span class="n">sig</span><span class="p">(</span><span class="n">W_out</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">@</span> <span class="n">W_in</span><span class="p">[</span><span class="n">c</span><span class="p">])</span> <span class="o">-</span> <span class="n">labels</span>          <span class="c1"># prediction error</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>            <span class="n">grad_in</span> <span class="o">=</span> <span class="n">g</span> <span class="o">@</span> <span class="n">W_out</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>            <span class="n">W_out</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">W_in</span><span class="p">[</span><span class="n">c</span><span class="p">])</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>            <span class="n">W_in</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">grad_in</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">def</span><span class="w"> </span><span class="nf">sim</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">W_in</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">W_in</span><span class="p">[</span><span class="n">ix</span><span class="p">[</span><span class="n">b</span><span class="p">]];</span> <span class="k">return</span> <span class="n">x</span> <span class="o">@</span> <span class="n">y</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"cat-kitten </span><span class="si">%.2f</span><span class="s2">  car-automobile </span><span class="si">%.2f</span><span class="s2">  cat-car </span><span class="si">%.2f</span><span class="s2">"</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>      <span class="o">%</span> <span class="p">(</span><span class="n">sim</span><span class="p">(</span><span class="s2">"cat"</span><span class="p">,</span> <span class="s2">"kitten"</span><span class="p">),</span> <span class="n">sim</span><span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="s2">"automobile"</span><span class="p">),</span> <span class="n">sim</span><span class="p">(</span><span class="s2">"cat"</span><span class="p">,</span> <span class="s2">"car"</span><span class="p">)))</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># pip install gensim ; text8: http://mattmahoney.net/dc/text8.zip</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">gensim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Word2Vec</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">gensim.models.word2vec</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text8Corpus</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">gensim.test.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">datapath</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">model</span> <span class="o">=</span> <span class="n">Word2Vec</span><span class="p">(</span><span class="n">Text8Corpus</span><span class="p">(</span><span class="s2">"text8"</span><span class="p">),</span> <span class="n">vector_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">min_count</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>                 <span class="n">sg</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">negative</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">sample</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">wv</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">wv</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">wv</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="s2">"car"</span><span class="p">,</span> <span class="n">topn</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>                                   <span class="c1"># neighbours</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">wv</span><span class="o">.</span><span class="n">similarity</span><span class="p">(</span><span class="s2">"cat"</span><span class="p">,</span> <span class="s2">"dog"</span><span class="p">))</span>                                      <span class="c1"># similarity</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">wv</span><span class="o">.</span><span class="n">doesnt_match</span><span class="p">([</span><span class="s2">"breakfast"</span><span class="p">,</span> <span class="s2">"lunch"</span><span class="p">,</span> <span class="s2">"dinner"</span><span class="p">,</span> <span class="s2">"car"</span><span class="p">]))</span>         <span class="c1"># odd one out</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">wv</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="n">positive</span><span class="o">=</span><span class="p">[</span><span class="s2">"delhi"</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">],</span> <span class="n">negative</span><span class="o">=</span><span class="p">[</span><span class="s2">"india"</span><span class="p">],</span> <span class="n">topn</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>  <span class="c1"># analogy</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">wv</span><span class="o">.</span><span class="n">evaluate_word_analogies</span><span class="p">(</span><span class="n">datapath</span><span class="p">(</span><span class="s2">"questions-words.txt"</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># accuracy</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">SkipGramNS</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vocab_size</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">vocab_size</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>               <span class="c1"># W  (centre)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">vocab_size</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>               <span class="c1"># W' (context)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">uniform_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">v</span><span class="o">.</span><span class="n">weight</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">/</span> <span class="n">dim</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="n">dim</span><span class="p">);</span> <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">centre</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">negatives</span><span class="p">):</span>           <span class="c1"># (B,), (B,), (B, K)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">vc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">v</span><span class="p">(</span><span class="n">centre</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="o">*</span> <span class="n">vc</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">neg</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">bmm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">(</span><span class="n">negatives</span><span class="p">),</span> <span class="n">vc</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="k">return</span> <span class="o">-</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">logsigmoid</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span> <span class="o">+</span> <span class="n">F</span><span class="o">.</span><span class="n">logsigmoid</span><span class="p">(</span><span class="o">-</span><span class="n">neg</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">batch</span><span class="o">=</span><span class="mi">1024</span><span class="p">):</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="sd">"""pairs: LongTensor (N, 2) of (centre, context); counts: word frequencies"""</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">SkipGramNS</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">counts</span><span class="p">),</span> <span class="n">dim</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">noise</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">**</span> <span class="mf">0.75</span><span class="p">;</span> <span class="n">noise</span> <span class="o">/=</span> <span class="n">noise</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">torch</span><span class="o">.</span><span class="n">randperm</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>            <span class="n">negs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">noise</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="n">K</span><span class="p">,</span> <span class="n">replacement</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">K</span><span class="p">)</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>            <span class="n">loss</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">pairs</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">negs</span><span class="p">)</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>            <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">v</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># ids: token ids of the corpus; V: vocabulary size</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">pairs</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">preprocessing</span><span class="o">.</span><span class="n">sequence</span><span class="o">.</span><span class="n">skipgrams</span><span class="p">(</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">ids</span><span class="p">,</span> <span class="n">vocabulary_size</span><span class="o">=</span><span class="n">V</span><span class="p">,</span> <span class="n">window_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">negative_samples</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">sampling_table</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">preprocessing</span><span class="o">.</span><span class="n">sequence</span><span class="o">.</span><span class="n">make_sampling_table</span><span class="p">(</span><span class="n">V</span><span class="p">))</span>   <span class="c1"># subsampling</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">Word2Vec</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>            <span class="c1"># W  (centre)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">u</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>            <span class="c1"># W' (context)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>                                       <span class="c1"># x: (B, 2)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="k">return</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">v</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="n">model</span> <span class="o">=</span> <span class="n">Word2Vec</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="s2">"adam"</span><span class="p">,</span> <span class="n">loss</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">BinaryCrossentropy</span><span class="p">(</span><span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">constant</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="n">embeddings</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">v</span><span class="o">.</span><span class="n">get_weights</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Explain in two lines why Word2Vec's training task is called a 'fake task'.</summary>
+<p>The model is trained to predict nearby words, but we never use those predictions. We keep only the learned weight matrix <span class="arithmatex">\(W\)</span>, because predicting neighbours well forces similar words to get similar vectors.</p>
+</details>
+<details class="question">
+<summary>Q2. In CBOW with V = 10,000 and N = 300, give the shapes of the input, W, h, W′ and the output. What does multiplying a one-hot vector by W do?</summary>
+<p>Input <span class="arithmatex">\(1\times10{,}000\)</span> (one-hot, per context word). <span class="arithmatex">\(W\)</span>: <span class="arithmatex">\(10{,}000\times300\)</span>. <span class="arithmatex">\(h\)</span>: <span class="arithmatex">\(1\times300\)</span>. <span class="arithmatex">\(W'\)</span>: <span class="arithmatex">\(300\times10{,}000\)</span>. Output: <span class="arithmatex">\(1\times10{,}000\)</span> probabilities. Multiplying a one-hot vector by <span class="arithmatex">\(W\)</span> <strong>selects one row</strong> of <span class="arithmatex">\(W\)</span>, which is that word's embedding.</p>
+</details>
+<details class="question">
+<summary>Q3. In the CBOW forward-pass figure, why is the error for 'drinks' negative while the others are positive?</summary>
+<p>The error is <span class="arithmatex">\(p - y\)</span>. For the true word, <span class="arithmatex">\(y = 1\)</span>, so <span class="arithmatex">\(0.230 - 1 = -0.77\)</span>. For every other word, <span class="arithmatex">\(y = 0\)</span>, so the error equals its probability. Gradient descent therefore increases the score of <em>drinks</em> and decreases the rest.</p>
+</details>
+<details class="question">
+<summary>Q4. With V = 100,000, d = 300 and K = 5, compare the cost per training pair of full softmax, hierarchical softmax and negative sampling.</summary>
+<p>Full softmax: <span class="arithmatex">\(V \cdot d = 3\times10^7\)</span>. Hierarchical softmax: <span class="arithmatex">\(\log_2 V \cdot d \approx 17\times300 = 5{,}100\)</span>. Negative sampling: <span class="arithmatex">\((K+1)\,d = 1{,}800\)</span>, about 16,000× cheaper than the full softmax.</p>
+</details>
+<details class="question">
+<summary>Q5. A word has relative frequency 0.01. With t = 10⁻⁵, what fraction of its occurrences is dropped? What about a word with frequency 10⁻⁶?</summary>
+<p><span class="arithmatex">\(1-\sqrt{10^{-5}/10^{-2}} = 1 - 0.032 = 96.8\%\)</span>. For <span class="arithmatex">\(f = 10^{-6} &lt; t\)</span>, the formula is negative, so <strong>0%</strong> is dropped.</p>
+</details>
+<details class="question">
+<summary>Q6. Two words have counts 10,000 and 10. How does the 3/4 power change their relative chance of being picked as negatives?</summary>
+<p>Raw ratio = 1000. With the 3/4 power: <span class="arithmatex">\(1000^{0.75} \approx 178\)</span>. The rare word becomes about 5.6× more likely <em>relative to</em> the frequent one.</p>
+</details>
+<details class="question">
+<summary>Q7. Why does skip-gram handle rare words better than CBOW? Use the text8 result.</summary>
+<p>In skip-gram, each occurrence of a rare word is a centre word that gets <span class="arithmatex">\(2m\)</span> updates of its own. In CBOW it is one of <span class="arithmatex">\(2m\)</span> context vectors that are <strong>averaged</strong>, so its signal is diluted. In our model, <em>sitar</em> → <em>tabla, shankar</em> (skip-gram) vs <em>kora, rockabilly</em> (CBOW).</p>
+</details>
+<details class="question">
+<summary>Q8. similarity(good, bad) = 0.79 in our model. Why, and what does this mean for sentiment analysis?</summary>
+<p><em>good</em> and <em>bad</em> appear in the same contexts (<em>"the movie was ___"</em>), so the distributional hypothesis makes them similar. For sentiment, raw Word2Vec features blur opposite polarities. You need supervised fine-tuning, sentiment-specific embeddings, or contextual models.</p>
+</details>
+<details class="question">
+<summary>Q9. State the Levy–Goldberg result. What does it say about count-based vs prediction-based methods?</summary>
+<p>At the optimum, <span class="arithmatex">\(\mathbf{u}_c^{\top}\mathbf{v}_w = \operatorname{PMI}(w,c) - \log K\)</span>. Skip-gram with negative sampling implicitly factorizes a shifted PMI matrix, the same quantity count-based methods factorize with SVD. They differ in weighting and scalability more than in what they capture.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=DDfLc5AHoJI">
+  <img src="https://img.youtube.com/vi/DDfLc5AHoJI/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">Word2vec Complete Tutorial | CBOW and Skip-gram | Game of Thrones Word2vec</span>
+    <span class="video-card__meta">CampusX · YouTube · Hindi</span>
+    <span class="video-card__text">A demo with Google's pre-trained vectors, the hand-made feature intuition, CBOW and skip-gram as shallow networks on a 5-word corpus, and training your own model on the Game of Thrones books.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=VS5N6vuqYfA">
+  <img src="https://img.youtube.com/vi/VS5N6vuqYfA/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Word Representation: Word2Vec | Lec 4.1</span>
+    <span class="video-card__meta">LCS2, IIT Delhi (Prof. Tanmoy Chakraborty) · YouTube</span>
+    <span class="video-card__text">From one-hot and count-based vectors to Word2Vec as a binary classifier, negative sampling and fastText. Slides: lcs2-iitd.github.io/ELL881-AIL821-2401</span>
+  </span>
+</a></p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Mikolov, Chen, Corrado &amp; Dean (2013). <em>Efficient Estimation of Word Representations in Vector Space.</em> <a href="https://arxiv.org/abs/1301.3781">https://arxiv.org/abs/1301.3781</a></li>
+<li>Mikolov, Sutskever, Chen, Corrado &amp; Dean (2013). <em>Distributed Representations of Words and Phrases and their Compositionality.</em> <a href="https://arxiv.org/abs/1310.4546">https://arxiv.org/abs/1310.4546</a></li>
+<li>Jurafsky &amp; Martin. <em>Speech and Language Processing</em> (3rd ed.), Ch. 6.8 "Word2vec". <a href="https://web.stanford.edu/~jurafsky/slp3/">https://web.stanford.edu/~jurafsky/slp3/</a></li>
+<li>Rong, X. (2014). <em>word2vec Parameter Learning Explained.</em> <a href="https://arxiv.org/abs/1411.2738">https://arxiv.org/abs/1411.2738</a></li>
+<li>Goldberg &amp; Levy (2014). <em>word2vec Explained.</em> <a href="https://arxiv.org/abs/1402.3722">https://arxiv.org/abs/1402.3722</a></li>
+<li>Levy &amp; Goldberg (2014). <em>Neural Word Embedding as Implicit Matrix Factorization.</em> NeurIPS.</li>
+<li>Bojanowski, Grave, Joulin &amp; Mikolov (2017). <em>Enriching Word Vectors with Subword Information</em> (fastText). <a href="https://arxiv.org/abs/1607.04606">https://arxiv.org/abs/1607.04606</a></li>
+<li>Linzen (2016). <em>Issues in evaluating semantic spaces using word analogies.</em> <a href="https://aclanthology.org/W16-2503/">https://aclanthology.org/W16-2503/</a></li>
+<li>Bolukbasi et al. (2016). <em>Man is to Computer Programmer as Woman is to Homemaker?</em> <a href="https://arxiv.org/abs/1607.06520">https://arxiv.org/abs/1607.06520</a></li>
+<li>Řehůřek &amp; Sojka. <em>gensim</em> Word2Vec. <a href="https://radimrehurek.com/gensim/models/word2vec.html">https://radimrehurek.com/gensim/models/word2vec.html</a></li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../sparse-vectors/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI &amp; LSA">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../structure/constituency-parsing/" class="md-footer__link md-footer__link--next" aria-label="Next: Context-Free Grammars &amp; Constituency Parsing (CKY)">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Context-Free Grammars & Constituency Parsing (CKY)
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+    
+  </body>
+</html>
