@@ -2498,12 +2498,12 @@ The <strong>hockey</strong> player ran fast.</p>
 <h2 id="4-step-1-turn-text-into-training-examples">4. Step 1: Turn text into training examples<a class="headerlink" href="#4-step-1-turn-text-into-training-examples" title="Permanent link">&para;</a></h2>
 <p>Slide a <strong>window</strong> (here ±2 words) over the text. The word in the middle is the <strong>centre</strong> (target) word; the words around it are its <strong>context</strong>.</p>
 <pre class="mermaid"><code>flowchart LR
-    w1["the"] --- w2["cat"] --- w3(("drinks")) --- w4["warm"] --- w5["milk"]
+    w1["&lt;span style='color:#1f1f1f'&gt;the&lt;/span&gt;"] --- w2["&lt;span style='color:#1f1f1f'&gt;cat&lt;/span&gt;"] --- w3(("&lt;span style='color:#fff'&gt;drinks&lt;/span&gt;")) --- w4["&lt;span style='color:#1f1f1f'&gt;warm&lt;/span&gt;"] --- w5["&lt;span style='color:#1f1f1f'&gt;milk&lt;/span&gt;"]
     style w3 fill:#3c5ac8,color:#fff
-    style w2 fill:#dfe6fb
-    style w4 fill:#dfe6fb
-    style w1 fill:#dfe6fb
-    style w5 fill:#dfe6fb</code></pre>
+    style w2 fill:#dfe6fb,color:#1f1f1f
+    style w4 fill:#dfe6fb,color:#1f1f1f
+    style w1 fill:#dfe6fb,color:#1f1f1f
+    style w5 fill:#dfe6fb,color:#1f1f1f</code></pre>
 <p><em>Centre = <strong>drinks</strong>; context (±2) = the, cat, warm, milk. Then the window slides one word to the right and repeats.</em></p>
 <p>A window of <strong>3</strong> words means one context word on each side; a window of <strong>5</strong> means two on each side, and so on. Every slide produces new training examples, so a book becomes millions of examples with no human labelling.</p>
 <p>From this one window, the two Word2Vec architectures create different examples:</p>
