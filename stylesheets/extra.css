@@ -236,3 +236,11 @@ code, kbd, pre { font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
   .md-typeset a.video-card { flex-direction: column; }
   .md-typeset a.video-card img { width: 100%; }
 }
+
+/* ---------- Tables inside call-out boxes: centred ---------- */
+.md-typeset .admonition .md-typeset__scrollwrap,
+.md-typeset details .md-typeset__scrollwrap { text-align: center; }
+.md-typeset .admonition .md-typeset__table,
+.md-typeset details .md-typeset__table { text-align: left; }
+.md-typeset .admonition .md-typeset__table table:not([class]),
+.md-typeset details .md-typeset__table table:not([class]) { margin-left: auto; margin-right: auto; }
