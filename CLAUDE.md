@@ -92,6 +92,7 @@ Each post answers four questions: **why is it needed → how does it work → wh
     </span>
   </a>
   ```
+- Write each video card as its own paragraph, one after another. `docs/javascripts/video-row.js` turns consecutive cards into one horizontal row with arrows, so no extra markup is needed.
 - **Course syllabi:** map every syllabus item to a post in `COURSES` in `build_site.py`.
 
 ## 8. Checks before delivering
