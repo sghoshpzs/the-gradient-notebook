@@ -61,7 +61,7 @@ Text: I think the vacation is okay.
 Sentiment:
 ```
 
-Instruction-tuned models (with RLHF) answer this well (*Neutral*), because instruction tuning (in the *Adapting LLMs* chapter) trained them on thousands of tasks phrased as instructions. Pre-trained-only models often fail at it.
+Instruction-tuned models (with RLHF) answer this well (*Neutral*), because [instruction tuning](../../nlp/adapting-llms/instruction-tuning.md) trained them on thousands of tasks phrased as instructions. Pre-trained-only models often fail at it.
 
 **Few-shot** prompting adds demonstrations (Brown et al., 2020). The slides' example teaches a made-up word's usage from **one** example:
 

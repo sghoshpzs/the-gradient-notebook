@@ -73,6 +73,10 @@ nav:
           - "Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning": nlp/pretrained-lms/bert.md
           - "GPT: Causal LM Pre-training & In-Context Learning": nlp/pretrained-lms/gpt.md
           - "Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p": nlp/pretrained-lms/decoding-strategies.md
+          - "Scaling Laws & Mixture of Experts": nlp/pretrained-lms/scaling-moe.md
+          - "Efficient Attention: KV Cache, MQA, GQA & FlashAttention": nlp/pretrained-lms/efficient-attention.md
+      - "10. Adapting LLMs":
+          - "Instruction Tuning: FLAN, Self-Instruct & LIMA": nlp/adapting-llms/instruction-tuning.md
       - "12. Practice":
           - "NLP Practice Questions": nlp/practice/practice-questions.md
   - "GenAI Apps: Build & Deploy":

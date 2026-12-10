@@ -303,7 +303,7 @@ Gradient training of the attention weights found (almost exactly) the gradient-d
     A pre-trained GPT continues text; it does not follow instructions, and ICL is sensitive to which examples are chosen, their order, and the format of the prompt. Every demonstration also uses context and compute on every call. And the model only gives distributions: how to turn them into text is a separate choice.
 
 !!! success "What came next"
-    [Decoding Strategies](decoding-strategies.md) turn the distributions into text (greedy, beam, temperature, top-k, top-p), and **instruction tuning** (in the *Adapting LLMs* chapter) fine-tunes the model to follow instructions directly. Encoder–decoder models (BART, T5) combine BERT's bidirectional encoder with GPT's generative decoder.
+    [Decoding Strategies](decoding-strategies.md) turn the distributions into text (greedy, beam, temperature, top-k, top-p), and [instruction tuning](../adapting-llms/instruction-tuning.md) fine-tunes the model to follow instructions directly. Encoder–decoder models (BART, T5) combine BERT's bidirectional encoder with GPT's generative decoder.
 
 ## Code
 

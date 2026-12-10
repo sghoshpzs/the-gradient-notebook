@@ -5,8 +5,8 @@ kind: path
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:41%"></div></div>
-<p class="path-progress__label">21 of 51 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:47%"></div></div>
+<p class="path-progress__label">24 of 51 posts written</p>
 
 
 ## 1. Foundations: From Raw Text to Tokens {#foundations}
@@ -92,8 +92,8 @@ Train one big model on raw text once, then reuse it for many tasks.
 <a class="post-item" href="pretrained-lms/decoding-strategies/"><span class="post-item__title">Decoding: Greedy, Beam Search, Temperature, Top-k &amp; Top-p</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Encoder-Decoder LMs: BART &amp; T5 (Text-to-Text)</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Pre-training vs Fine-tuning</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Scaling Laws &amp; Mixture of Experts</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Efficient Attention: KV Cache, MQA, GQA &amp; FlashAttention</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="pretrained-lms/scaling-moe/"><span class="post-item__title">Scaling Laws &amp; Mixture of Experts</span><span class="pill pill--deep">In-depth</span></a>
+<a class="post-item" href="pretrained-lms/efficient-attention/"><span class="post-item__title">Efficient Attention: KV Cache, MQA, GQA &amp; FlashAttention</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Small Language Models</span><span class="pill pill--planned">Planned</span></div>
 </div>
 
@@ -117,7 +117,7 @@ Finding the right documents is the oldest language task and the backbone of RAG.
 A pre-trained LM only continues text. Adapting it makes it follow instructions, match human preferences and fit on cheap hardware.
 
 <div class="post-list">
-<div class="post-item post-item--planned"><span class="post-item__title">Instruction Tuning: FLAN, Self-Instruct &amp; LIMA</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="adapting-llms/instruction-tuning/"><span class="post-item__title">Instruction Tuning: FLAN, Self-Instruct &amp; LIMA</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Aligning LLMs: Reward Models, RLHF (PPO) &amp; DPO</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">PEFT: Prompt Tuning, Adapters, LoRA &amp; QLoRA</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Model Compression: Quantization, Pruning &amp; Distillation</span><span class="pill pill--planned">Planned</span></div>
