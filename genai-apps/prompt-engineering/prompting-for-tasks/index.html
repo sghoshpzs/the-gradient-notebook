@@ -1786,6 +1786,8 @@
       
         
       
+        
+      
     
     
     
@@ -1841,6 +1843,41 @@
     
   
     Instruction Tuning: FLAN, Self-Instruct & LIMA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/adapting-llms/peft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PEFT: Prompt Tuning, Adapters, LoRA & QLoRA
   
 
     
@@ -4035,7 +4072,7 @@ F_N = \frac{2 P_N R_N}{P_N + R_N},
 </details>
 <details class="question">
 <summary>Q9. Why did our 5.3M-parameter text8 GPT fail at prompted sentiment classification (at most 55%, majority class 50.1%) while our small fine-tuned MiniBERT reached 78.8%? What does it suggest about prompting?</summary>
-<p>Prompted classification relies on abilities that come from scale and from the right training data: the model must have learned, from pre-training alone, that review text predicts words like "good" or "bad" after a cue. Our model saw only Wikipedia text and has 5.3M parameters, so its label-word scores mostly reflect word frequency, not the review. Fine-tuning (<a href="../../../nlp/pretrained-lms/bert/">BERT</a>; parameter-efficient fine-tuning in the <em>Adapting LLMs</em> chapter) instead trains a classifier directly on labelled examples. Prompting is powerful only with large instruction-tuned models; with small models, fine-tune.</p>
+<p>Prompted classification relies on abilities that come from scale and from the right training data: the model must have learned, from pre-training alone, that review text predicts words like "good" or "bad" after a cue. Our model saw only Wikipedia text and has 5.3M parameters, so its label-word scores mostly reflect word frequency, not the review. Fine-tuning (<a href="../../../nlp/pretrained-lms/bert/">BERT</a>; <a href="../../../nlp/adapting-llms/peft/">parameter-efficient fine-tuning</a>) instead trains a classifier directly on labelled examples. Prompting is powerful only with large instruction-tuned models; with small models, fine-tune.</p>
 </details>
 <h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
 <ul>
