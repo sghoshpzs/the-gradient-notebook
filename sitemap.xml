@@ -41,6 +41,10 @@
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/adapting-llms/instruction-tuning/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/sparse-vectors/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
@@ -89,7 +93,15 @@
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/efficient-attention/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/gpt/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/scaling-moe/</loc>
          <lastmod>2026-12-10</lastmod>
     </url>
     <url>

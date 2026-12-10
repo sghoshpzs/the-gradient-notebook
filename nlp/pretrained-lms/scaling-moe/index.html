@@ -1,0 +1,3768 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/scaling-moe/">
+      
+      
+        <link rel="prev" href="../decoding-strategies/">
+      
+      
+        <link rel="next" href="../efficient-attention/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Scaling Laws & Mixture of Experts - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#why-care-about-model-size" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Scaling Laws & Mixture of Experts
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP? Ambiguity, Layers & Tasks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/subword-tokenization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subword Tokenization: BPE, WordPiece & SentencePiece
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Pre-trained Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Pre-trained Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPT: Causal LM Pre-training & In-Context Learning
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decoding-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling Laws & Mixture of Experts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling Laws & Mixture of Experts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-care-about-model-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why care about model size?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-scaling-laws" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Scaling laws
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Scaling laws">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-neural-scaling-laws-kaplan-et-al-2020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Neural scaling laws (Kaplan et al., 2020)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-chinchilla-compute-optimal-training-hoffmann-et-al-2022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Chinchilla: compute-optimal training (Hoffmann et al., 2022)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-emergent-abilities-real-or-a-mirage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Emergent abilities: real or a mirage?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-mixture-of-experts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Mixture of Experts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Mixture of Experts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-the-mixture-of-experts-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The mixture-of-experts idea
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sparse MoE: noisy top-k gating (Shazeer et al., 2017)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-why-do-experts-not-collapse-load-balancing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Why do experts not collapse? Load balancing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-switch-transformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Switch Transformer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-mixtral-8x7b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Mixtral 8x7B
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-dense-vs-moe-on-our-small-gpt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Dense vs MoE on our small GPT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../efficient-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Efficient Attention: KV Cache, MQA, GQA & FlashAttention
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_10" id="__nav_4_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Adapting LLMs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    10. Adapting LLMs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adapting-llms/instruction-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction Tuning: FLAN, Self-Instruct & LIMA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_11" id="__nav_4_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Prompt Engineering
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../genai-apps/prompt-engineering/prompt-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Elements, Structure & Model Controls
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../genai-apps/prompt-engineering/prompting-for-tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompting for Tasks: Summarization, QA, Classification, Code & Role-play
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../genai-apps/prompt-engineering/advanced-prompting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../genai-apps/prompt-engineering/prompt-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Injection, Leaking & Jailbreaking
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-care-about-model-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why care about model size?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-scaling-laws" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Scaling laws
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Scaling laws">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-neural-scaling-laws-kaplan-et-al-2020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Neural scaling laws (Kaplan et al., 2020)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-chinchilla-compute-optimal-training-hoffmann-et-al-2022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Chinchilla: compute-optimal training (Hoffmann et al., 2022)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-emergent-abilities-real-or-a-mirage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Emergent abilities: real or a mirage?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-mixture-of-experts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Mixture of Experts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Mixture of Experts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-the-mixture-of-experts-idea" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The mixture-of-experts idea
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sparse MoE: noisy top-k gating (Shazeer et al., 2017)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-why-do-experts-not-collapse-load-balancing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Why do experts not collapse? Load balancing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-switch-transformer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Switch Transformer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-mixtral-8x7b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Mixtral 8x7B
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-dense-vs-moe-on-our-small-gpt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Dense vs MoE on our small GPT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>8. Pre-trained Language Models</span>
+      </div>
+    
+    <h1 class="post-title">Scaling Laws & Mixture of Experts</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 21 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#why-care-about-model-size">Why care about model size?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#how-the-ideas-evolved">How the ideas evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#part-1-scaling-laws">Part 1 — Scaling laws</a>
+              
+                <ul>
+                  
+                    <li><a href="#1-neural-scaling-laws-kaplan-et-al-2020">1. Neural scaling laws (Kaplan et al., 2020)</a></li>
+                  
+                    <li><a href="#2-chinchilla-compute-optimal-training-hoffmann-et-al-2022">2. Chinchilla: compute-optimal training (Hoffmann et al., 2022)</a></li>
+                  
+                    <li><a href="#3-emergent-abilities-real-or-a-mirage">3. Emergent abilities: real or a mirage?</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-2-mixture-of-experts">Part 2 — Mixture of Experts</a>
+              
+                <ul>
+                  
+                    <li><a href="#4-the-mixture-of-experts-idea">4. The mixture-of-experts idea</a></li>
+                  
+                    <li><a href="#5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017">5. Sparse MoE: noisy top-k gating (Shazeer et al., 2017)</a></li>
+                  
+                    <li><a href="#6-why-do-experts-not-collapse-load-balancing">6. Why do experts not collapse? Load balancing</a></li>
+                  
+                    <li><a href="#7-switch-transformer">7. Switch Transformer</a></li>
+                  
+                    <li><a href="#8-mixtral-8x7b">8. Mixtral 8x7B</a></li>
+                  
+                    <li><a href="#9-dense-vs-moe-on-our-small-gpt">9. Dense vs MoE on our small GPT</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>Bigger language models are better, and the gain is <strong>predictable</strong>: loss falls as a power law in parameters, data and compute. This post asks how to spend a compute budget (scaling laws, Chinchilla) and how to add parameters <strong>without</strong> adding compute per token (mixture of experts), and tests both on our small text8 GPT:</p>
+<ul>
+<li><strong>Kaplan</strong> and <strong>Chinchilla</strong> scaling laws, the compute-optimal split, and a power law fitted to our own models;</li>
+<li><strong>emergent abilities</strong>, and why the choice of metric can create them;</li>
+<li><strong>sparse mixture of experts</strong>: noisy top-<span class="arithmatex">\(k\)</span> gating, load balancing, the <strong>Switch Transformer</strong> and <strong>Mixtral</strong>, with dense vs MoE runs measured on text8.</li>
+</ul>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Large Language Models, Unit 3:</strong> Mixture of Experts (Lecture 9); scaling laws and emergent abilities (Lecture 11). <strong>Generative AI Applications, Module 1:</strong> why model size matters.</p>
+<p><strong>Prerequisites:</strong> <a href="../gpt/">GPT: Causal LM Pre-training</a> (the model and the text8 setup used here), <a href="../../transformers/transformer/">The Transformer</a> (the FFN sub-layer that MoE replaces).</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<p>All on 4 CPU cores, text8 with the SentencePiece BPE tokenizer (8k vocabulary) from the <a href="../gpt/">GPT post</a>, 128-token contexts. <strong>Scaling:</strong> four GPTs with 4 layers and widths <span class="arithmatex">\(d = 32, 64, 128, 256\)</span>, each trained for 2,000 steps. <strong>MoE:</strong> 4-layer, <span class="arithmatex">\(d = 128\)</span> models trained for 2,000 steps, comparing a dense FFN, a dense FFN 2× wider, top-2 MoE with and without the balance loss, and a top-1 Switch layer with capacity factor 1.25.</p>
+</div>
+<h2 id="why-care-about-model-size">Why care about model size?<a class="headerlink" href="#why-care-about-model-size" title="Permanent link">&para;</a></h2>
+<p>From GPT-1 (117M parameters, 2018) to GPT-3 (175B, 2020) the parameter count grew 1,500 times, and each jump brought abilities the smaller model lacked: coherent paragraphs, few-shot learning, arithmetic, code. Two practical questions follow:</p>
+<ol>
+<li><strong>Is the gain predictable?</strong> Before spending millions on one training run, can we predict the loss of a model 100× bigger from small runs? And for a fixed compute budget, should we buy a bigger model or more data? → <strong>scaling laws</strong> (Part 1).</li>
+<li><strong>Can we grow the parameters without growing the compute?</strong> A dense model uses every weight for every token. → <strong>mixture of experts</strong>, where each token uses only a few "expert" sub-networks (Part 2).</li>
+</ol>
+<h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    A["Bigger models do better&lt;br/&gt;(GPT-1 → GPT-3)"] -- "how much better? which to grow?" --&gt; K["Kaplan scaling laws (2020)&lt;br/&gt;loss is a power law in N, D, C"]
+    K -- "fixed-length schedules biased the fit&lt;br/&gt;towards big models, little data" --&gt; C["Chinchilla (2022)&lt;br/&gt;grow N and D equally: ~20 tokens/param"]
+    C -- "abilities seem to appear suddenly" --&gt; E["Emergence (2022)&lt;br/&gt;or a mirage of the metric? (2023)"]
+    A -- "every token uses every weight:&lt;br/&gt;compute grows with size" --&gt; M["Sparsely-gated MoE (2017)&lt;br/&gt;noisy top-k routing over experts"]
+    M -- "top-2 routing is costly and complex;&lt;br/&gt;training is unstable" --&gt; S["Switch Transformer (2021)&lt;br/&gt;top-1, capacity factor, balance loss"]
+    S --&gt; X["Mixtral 8x7B (2024)&lt;br/&gt;open sparse MoE LLM"]
+    style C fill:#3c5ac8
+    C["&lt;span style='color:#fff'&gt;Chinchilla (2022)&lt;br/&gt;grow N and D equally: ~20 tokens/param&lt;/span&gt;"]
+    style S fill:#3c5ac8
+    S["&lt;span style='color:#fff'&gt;Switch Transformer (2021)&lt;br/&gt;top-1, capacity factor, balance loss&lt;/span&gt;"]</code></pre>
+<h2 class="part" id="part-1-scaling-laws">Part 1 — Scaling laws<a class="headerlink" href="#part-1-scaling-laws" title="Permanent link">&para;</a></h2>
+<h3 id="1-neural-scaling-laws-kaplan-et-al-2020">1. Neural scaling laws (Kaplan et al., 2020)<a class="headerlink" href="#1-neural-scaling-laws-kaplan-et-al-2020" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Training a frontier model once costs months of compute. We need a way to choose its size and data <strong>before</strong> training, from cheap small runs.</p>
+</div>
+<p>Kaplan et al. trained hundreds of Transformer language models (768 to 1.5B non-embedding parameters, up to 23B tokens) and found that test loss follows a <strong>power law</strong> in each of three quantities, when the other two are not the bottleneck:</p>
+<div class="arithmatex">\[
+L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad
+L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \qquad
+L(C_{\min}) = \left(\frac{C_c}{C_{\min}}\right)^{\alpha_C},
+\]</div>
+<p>where <span class="arithmatex">\(N\)</span> = number of <strong>non-embedding</strong> parameters, <span class="arithmatex">\(D\)</span> = number of training tokens, <span class="arithmatex">\(C\)</span> = training compute in FLOPs (about <span class="arithmatex">\(6ND\)</span>: 2 FLOPs per parameter per token forward, 4 backward), and <span class="arithmatex">\(N_c, D_c, C_c\)</span> are fitted constants. Fitted exponents: <span class="arithmatex">\(\alpha_N \approx 0.076\)</span>, <span class="arithmatex">\(\alpha_D \approx 0.095\)</span>, <span class="arithmatex">\(\alpha_C \approx 0.050\)</span>. On a log–log plot each law is a straight line with slope <span class="arithmatex">\(-\alpha\)</span>.</p>
+<div class="admonition example">
+<p class="admonition-title">What α = 0.076 means</p>
+<p>Multiply <span class="arithmatex">\(N\)</span> by 10: the loss is multiplied by <span class="arithmatex">\(10^{-0.076} = 0.839\)</span>, a 16% drop. To halve the loss you would need <span class="arithmatex">\(2^{1/0.076} = 2^{13.2} \approx 9{,}000\)</span> times more parameters. Steady, predictable, and expensive.</p>
+</div>
+<p>The paper's main observations (the slides' "key takeaways"):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Observation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1a</td>
+<td><strong>universality of overfitting</strong>: <span class="arithmatex">\(L(N, D) = \Big[\big(\tfrac{N_c}{N}\big)^{\alpha_N/\alpha_D} + \tfrac{D_c}{D}\Big]^{\alpha_D}\)</span></td>
+<td>the overfitting penalty depends on <span class="arithmatex">\(N^{0.74}/D\)</span>: grow data 5× when you grow the model 8×</td>
+</tr>
+<tr>
+<td>1b</td>
+<td><strong>sample efficiency</strong>: big models reach a given loss with fewer tokens</td>
+<td>per token seen, bigger is better</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>universality of training</strong>: learning curves have a predictable shape</td>
+<td>extrapolate a run from its early part</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>model shape does not matter</strong> (much)</td>
+<td>depth vs width vs heads change loss by a few % at fixed <span class="arithmatex">\(N\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>embedding parameters do not matter</strong></td>
+<td>the laws are clean only when embeddings are excluded from <span class="arithmatex">\(N\)</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>dataset composition</strong> shifts the loss by a constant</td>
+<td>transfer to other text distributions follows the same slope</td>
+</tr>
+</tbody>
+</table>
+<p>From these fits Kaplan concluded that, as compute grows, most of it should go into <strong>model size</strong>: <span class="arithmatex">\(N_{\text{opt}} \propto C^{0.73}\)</span>, <span class="arithmatex">\(D_{\text{opt}} \propto C^{0.27}\)</span>. GPT-3 (175B parameters, 300B tokens, under 2 tokens per parameter) followed this advice.</p>
+<h3 id="2-chinchilla-compute-optimal-training-hoffmann-et-al-2022">2. Chinchilla: compute-optimal training (Hoffmann et al., 2022)<a class="headerlink" href="#2-chinchilla-compute-optimal-training-hoffmann-et-al-2022" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Kaplan's small models were all trained with the same learning-rate schedule length, so they were not trained to their best for each token count. That biased the fit towards "big model, little data".</p>
+</div>
+<p>Hoffmann et al. trained over 400 models (70M to 16B parameters, 5B to 500B tokens), each with a cosine schedule matched to its own number of tokens, and fitted a law with an irreducible term:</p>
+<div class="arithmatex">\[
+L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}, \qquad E = 1.69,\; A = 406.4,\; B = 410.7,\; \alpha = 0.34,\; \beta = 0.28,
+\]</div>
+<p>where <span class="arithmatex">\(E\)</span> is the entropy of natural text (loss no model can beat), the second term is the penalty for a finite model and the third for finite data. Minimising <span class="arithmatex">\(L\)</span> subject to <span class="arithmatex">\(C = 6ND\)</span> gives</p>
+<div class="arithmatex">\[
+N_{\text{opt}} \propto C^{a}, \quad D_{\text{opt}} \propto C^{b}, \qquad a = \frac{\beta}{\alpha + \beta} \approx 0.45\text{–}0.5, \quad b = \frac{\alpha}{\alpha+\beta} \approx 0.5\text{–}0.55,
+\]</div>
+<p>(their three fitting approaches gave <span class="arithmatex">\(a\)</span> between 0.46 and 0.50): <strong>scale parameters and tokens equally</strong>, about <strong>20 tokens per parameter</strong>.</p>
+<details class="note">
+<summary>Derivation of the compute-optimal split</summary>
+<p>Substitute <span class="arithmatex">\(D = C/(6N)\)</span>: <span class="arithmatex">\(L(N) = E + A N^{-\alpha} + B (6N/C)^{\beta}\)</span>. Set <span class="arithmatex">\(dL/dN = 0\)</span>:</p>
+<div class="arithmatex">\[
+-\alpha A N^{-\alpha-1} + \beta B\, 6^{\beta} C^{-\beta} N^{\beta-1} = 0
+\;\Rightarrow\; N^{\alpha+\beta} = \frac{\alpha A}{\beta B\, 6^{\beta}}\, C^{\beta}
+\;\Rightarrow\; N_{\text{opt}} = G \left(\frac{C}{6}\right)^{\beta/(\alpha+\beta)},
+\]</div>
+<p>with <span class="arithmatex">\(G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha+\beta)}\)</span>, and <span class="arithmatex">\(D_{\text{opt}} = G^{-1}(C/6)^{\alpha/(\alpha+\beta)}\)</span>. With <span class="arithmatex">\(\alpha = 0.34\)</span>, <span class="arithmatex">\(\beta = 0.28\)</span>: <span class="arithmatex">\(N_{\text{opt}} \propto C^{0.45}\)</span>, <span class="arithmatex">\(D_{\text{opt}} \propto C^{0.55}\)</span>.</p>
+</details>
+<div class="admonition example">
+<p class="admonition-title">Gopher vs Chinchilla, same compute</p>
+<p>Gopher: <span class="arithmatex">\(N = 280\)</span>B, <span class="arithmatex">\(D = 300\)</span>B tokens: <span class="arithmatex">\(C = 6 \times 280\text{B} \times 300\text{B} = 5.04 \times 10^{23}\)</span> FLOPs.
+Chinchilla: <span class="arithmatex">\(N = 70\)</span>B, <span class="arithmatex">\(D = 1.4\)</span>T tokens: <span class="arithmatex">\(C = 6 \times 70\text{B} \times 1.4\text{T} = 5.88 \times 10^{23}\)</span> FLOPs (about the same).</p>
+<p>Plug into the fitted law:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><span class="arithmatex">\(A/N^{\alpha}\)</span></th>
+<th><span class="arithmatex">\(B/D^{\beta}\)</span></th>
+<th><span class="arithmatex">\(L = 1.69 + \ldots\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gopher (280B, 300B)</td>
+<td><span class="arithmatex">\(406.4 / (2.8\times10^{11})^{0.34} = 0.052\)</span></td>
+<td><span class="arithmatex">\(410.7 / (3\times10^{11})^{0.28} = 0.251\)</span></td>
+<td><strong>1.993</strong></td>
+</tr>
+<tr>
+<td>Chinchilla (70B, 1.4T)</td>
+<td><span class="arithmatex">\(406.4/(7\times10^{10})^{0.34} = 0.083\)</span></td>
+<td><span class="arithmatex">\(410.7/(1.4\times10^{12})^{0.28} = 0.163\)</span></td>
+<td><strong>1.937</strong></td>
+</tr>
+</tbody>
+</table>
+<p>A model 4× smaller, trained on 4.7× more data, has lower loss for the same compute. In practice Chinchilla beat Gopher on almost every benchmark, and it is 4× cheaper to run.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Kaplan vs Chinchilla, and the revised fit</p>
+<p>The two papers disagree on the exponents mainly because of (1) the learning-rate schedule issue above, (2) counting non-embedding vs all parameters, and (3) the small model sizes in Kaplan's fits. A replication by Besiroglu et al. (2024) refitted Chinchilla's own data and found the published parametric fit was off; their <strong>revised</strong> fit, <span class="arithmatex">\(E = 1.82\)</span>, <span class="arithmatex">\(A = 482\)</span>, <span class="arithmatex">\(B = 2085\)</span>, <span class="arithmatex">\(\alpha = 0.35\)</span>, <span class="arithmatex">\(\beta = 0.37\)</span>, agrees with the "about 20 tokens per parameter" rule from Chinchilla's other two methods. Modern models (LLaMA-3 8B on 15T tokens: about 1,900 tokens per parameter) deliberately train far past compute-optimal, because a smaller model is cheaper to <strong>serve</strong>.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">A scaling curve from our own GPTs</p>
+<p>We trained four GPTs that differ only in width (<span class="arithmatex">\(d = 32, 64, 128, 256\)</span>; 4 layers, 4 heads, the 8k-token vocabulary) for the same 2,000 steps (8.2M tokens) on text8, and fitted the held-out loss against the number of <strong>non-embedding</strong> parameters <span class="arithmatex">\(N\)</span>, as Kaplan et al. do.</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(d\)</span></th>
+<th>non-embedding <span class="arithmatex">\(N\)</span></th>
+<th>all parameters</th>
+<th>held-out loss</th>
+<th>slope to the next size, <span class="arithmatex">\(\Delta \ln L / \Delta \ln N\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32</td>
+<td>50,880</td>
+<td>310,976</td>
+<td>5.890</td>
+<td>−0.032</td>
+</tr>
+<tr>
+<td>64</td>
+<td>200,064</td>
+<td>720,256</td>
+<td>5.640</td>
+<td>−0.031</td>
+</tr>
+<tr>
+<td>128</td>
+<td>793,344</td>
+<td>1,833,728</td>
+<td>5.402</td>
+<td>−0.019</td>
+</tr>
+<tr>
+<td>256</td>
+<td>3,159,552</td>
+<td>5,240,320</td>
+<td>5.265</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The first three points lie on a straight line in log–log (slope −0.031, i.e. <span class="arithmatex">\(\alpha \approx 0.03\)</span>); the biggest model falls short of it. A pure power law over all four gives <span class="arithmatex">\(\alpha = 0.028\)</span>; adding an irreducible term, <span class="arithmatex">\(L = E + A N^{-\alpha}\)</span>, fits better with <span class="arithmatex">\(E = 4.73\)</span>, <span class="arithmatex">\(A = 9.13\)</span>, <span class="arithmatex">\(\alpha = 0.19\)</span> (with four points and three parameters, treat these numbers as a description, not a law).</p>
+<p>Why the bend, and why our <span class="arithmatex">\(\alpha\)</span> differs from Kaplan's 0.076: every model saw only 8.2M tokens, so the data term <span class="arithmatex">\(B/D^{\beta}\)</span> of the Chinchilla law is the same large constant for all of them and acts as a floor; the biggest model is the most <strong>data-limited</strong> (Chinchilla's rule would give it about 20 × 3.2M ≈ 63M tokens). The same <span class="arithmatex">\(d = 256\)</span> model trained 3× longer (6,000 steps, the <a href="../gpt/">GPT post</a>'s main run) reached 4.696: more tokens helped far more than more width. This is the Chinchilla lesson in miniature.</p>
+</div>
+<figure>
+  <img alt="Training curves of four GPT widths, and their final loss against non-embedding parameters on log-log axes with two fits" src="../img/scaling-fit.svg" width="700" />
+<br />
+<figcaption>(a) Wider models learn faster from the same data. (b) Final loss vs non-embedding parameters: straight on log–log axes at first (a power law), then flattening towards a floor set by the fixed 8.2M training tokens.</figcaption>
+</figure>
+<h3 id="3-emergent-abilities-real-or-a-mirage">3. Emergent abilities: real or a mirage?<a class="headerlink" href="#3-emergent-abilities-real-or-a-mirage" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Loss falls smoothly, yet some benchmark scores stay near zero and then jump at a certain scale (Wei et al., 2022, "Emergent Abilities of Large Language Models", on BIG-Bench tasks such as 3-digit arithmetic). If abilities appear suddenly, we cannot predict them from small models.</p>
+</div>
+<p>Schaeffer et al. (2023) argued that much of the "emergence" comes from the <strong>metric</strong>, not the model:</p>
+<table>
+<thead>
+<tr>
+<th>Metric type</th>
+<th>Example</th>
+<th>Why it looks sudden</th>
+<th>Smooth alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>non-linear</strong></td>
+<td>exact string match on a 5-digit answer</td>
+<td>if per-token accuracy <span class="arithmatex">\(p\)</span> improves smoothly, all 5 tokens are right with probability <span class="arithmatex">\(p^5\)</span>, which stays near 0 and then rises steeply</td>
+<td>token <strong>edit distance</strong></td>
+</tr>
+<tr>
+<td><strong>discontinuous</strong></td>
+<td>multiple-choice grade (1 if the top option is right, else 0)</td>
+<td>a small shift in probabilities flips the argmax all at once</td>
+<td><strong>Brier score</strong> (squared error of the probabilities)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Smooth per-token accuracy, sudden exact match</p>
+<table>
+<thead>
+<tr>
+<th>per-token accuracy <span class="arithmatex">\(p\)</span></th>
+<th>0.5</th>
+<th>0.7</th>
+<th>0.8</th>
+<th>0.9</th>
+<th>0.95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exact match on 5 tokens, <span class="arithmatex">\(p^5\)</span></td>
+<td>0.031</td>
+<td>0.168</td>
+<td>0.328</td>
+<td>0.590</td>
+<td>0.774</td>
+</tr>
+</tbody>
+</table>
+<p><span class="arithmatex">\(p\)</span> rises steadily, but <span class="arithmatex">\(p^5\)</span> is almost flat at first and then climbs fast. Plotted against log model size, this looks like a capability "switching on".</p>
+</div>
+<p>Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed; the slides frame it as "is the value of scaling laws only in predicting?" The practical lesson: <strong>measure abilities with continuous metrics</strong> when you want to extrapolate.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Scaling laws tell us bigger is better, but a <strong>dense</strong> model's compute per token grows with its size: a 10× bigger model is 10× more expensive for every token, in training and in serving.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Decouple <strong>parameters</strong> from <strong>compute per token</strong>: a mixture of experts.</p>
+</div>
+<h2 class="part" id="part-2-mixture-of-experts">Part 2 — Mixture of Experts<a class="headerlink" href="#part-2-mixture-of-experts" title="Permanent link">&para;</a></h2>
+<h3 id="4-the-mixture-of-experts-idea">4. The mixture-of-experts idea<a class="headerlink" href="#4-the-mixture-of-experts-idea" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>To grow capacity (knowledge) without growing the computation for each token: have many sub-networks, but run only a few of them per input.</p>
+</div>
+<p>A <strong>mixture of experts</strong> (MoE) has <span class="arithmatex">\(n\)</span> <strong>experts</strong> <span class="arithmatex">\(E_1, \dots, E_n\)</span> (each a small network) and a <strong>gating network</strong> (router) <span class="arithmatex">\(G\)</span> that decides how much each expert contributes:</p>
+<div class="arithmatex">\[
+y = \sum_{i=1}^{n} G(x)_i\, E_i(x), \qquad G(x) = \operatorname{softmax}(x W_g),
+\]</div>
+<p>where <span class="arithmatex">\(W_g\)</span> (<span class="arithmatex">\(d \times n\)</span>) is a trainable matrix and <span class="arithmatex">\(G(x)_i\)</span> is the weight of expert <span class="arithmatex">\(i\)</span> for input <span class="arithmatex">\(x\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Work</th>
+<th>Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1991</td>
+<td>Jacobs, Jordan, Nowlan, Hinton, <em>Adaptive Mixtures of Local Experts</em></td>
+<td>experts + gate trained together; each expert specialises on part of the input space</td>
+</tr>
+<tr>
+<td>1994</td>
+<td>Jordan &amp; Jacobs, <em>Hierarchical MoE</em></td>
+<td>tree of gates, trained with EM</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>Eigen, Ranzato, Sutskever</td>
+<td>MoE as a <strong>layer</strong> inside a deep network, stacked</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>Shazeer et al., <em>Sparsely-Gated MoE</em></td>
+<td><strong>sparse</strong> top-k gating with noise; 137B-parameter LSTM LM</td>
+</tr>
+<tr>
+<td>2020</td>
+<td>GShard (Lepikhin et al.)</td>
+<td>top-2 MoE in every other Transformer FFN; 600B parameters for translation</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>Switch Transformer (Fedus et al.)</td>
+<td><strong>top-1</strong> routing, capacity factor, up to 1.6T parameters</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>Mixtral 8x7B (Jiang et al.)</td>
+<td>open-weight sparse MoE LLM, top-2 of 8 experts</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Backpropagation</strong> through a (dense) MoE layer is ordinary: <span class="arithmatex">\(\partial y / \partial E_i(x) = G(x)_i\)</span>, so each expert's gradient is scaled by its gate weight, and <span class="arithmatex">\(\partial y / \partial G(x)_i = E_i(x)\)</span> trains the router to give more weight to experts whose output reduces the loss. Experts that a token routes to strongly learn more from it; this is what makes them <strong>specialise</strong>.</p>
+<h3 id="5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017">5. Sparse MoE: noisy top-k gating (Shazeer et al., 2017)<a class="headerlink" href="#5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>A dense mixture computes all <span class="arithmatex">\(n\)</span> experts for every token: no saving. Keep only the <span class="arithmatex">\(k\)</span> largest gate values (<span class="arithmatex">\(k = 1\)</span> or 2) and skip the other experts.</p>
+</div>
+<p><strong>Greedy top-k selection.</strong> Compute the router logits, keep the top <span class="arithmatex">\(k\)</span>, set the others to <span class="arithmatex">\(-\infty\)</span>, then softmax:</p>
+<div class="arithmatex">\[
+G(x) = \operatorname{softmax}\big(\operatorname{KeepTopK}(H(x), k)\big), \qquad
+\operatorname{KeepTopK}(v, k)_i = \begin{cases} v_i &amp; \text{if } v_i \text{ is among the top } k \\ -\infty &amp; \text{otherwise.}\end{cases}
+\]</div>
+<p><strong>Noisy gating.</strong> Add trainable, input-dependent Gaussian noise to the logits before choosing:</p>
+<div class="arithmatex">\[
+H(x)_i = (x W_g)_i + \varepsilon_i \cdot \operatorname{softplus}\big((x W_{\text{noise}})_i\big), \qquad \varepsilon_i \sim \mathcal{N}(0, 1),
+\]</div>
+<p>where <span class="arithmatex">\(W_{\text{noise}}\)</span> is a second trainable matrix that learns how much noise each expert gets. The noise lets tokens sometimes try experts they would not otherwise pick, which helps balance the load.</p>
+<div class="admonition example">
+<p class="admonition-title">Routing one token, n = 4 experts, k = 2</p>
+<p>Logits <span class="arithmatex">\(H(x) = (2.0, 0.5, 1.5, -1.0)\)</span>. Top-2: experts 1 and 3. Softmax over <span class="arithmatex">\((2.0, 1.5)\)</span>: <span class="arithmatex">\(e^{2}/(e^{2}+e^{1.5}) = 7.389/(7.389+4.482) = 0.622\)</span> and <span class="arithmatex">\(0.378\)</span>.</p>
+<div class="arithmatex">\[
+y = 0.622\, E_1(x) + 0.378\, E_3(x).
+\]</div>
+<p>Experts 2 and 4 are never run for this token: half the FFN compute of a dense 4-expert mixture, and a quarter of the parameters touched.</p>
+</div>
+<h3 id="6-why-do-experts-not-collapse-load-balancing">6. Why do experts not collapse? Load balancing<a class="headerlink" href="#6-why-do-experts-not-collapse-load-balancing" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Training is self-reinforcing: an expert that is chosen early gets more gradient, becomes better, and is chosen even more. Left alone, the router sends almost all tokens to a few experts (<strong>collapse</strong>), the others never train, and the model is effectively dense and small.</p>
+</div>
+<p>Shazeer et al. add auxiliary losses. The <strong>importance loss</strong> penalises unequal total gate weight per expert over a batch <span class="arithmatex">\(X\)</span>:</p>
+<div class="arithmatex">\[
+\operatorname{Importance}(X) = \sum_{x \in X} G(x), \qquad
+\mathcal{L}_{\text{importance}} = w \cdot \operatorname{CV}\big(\operatorname{Importance}(X)\big)^2,
+\]</div>
+<p>where CV is the coefficient of variation (standard deviation / mean) across experts and <span class="arithmatex">\(w\)</span> a hand-set weight. A second <strong>load loss</strong> uses the noise to make the expected <strong>number</strong> of tokens per expert smooth and differentiable, and balances that too.</p>
+<p>The <strong>Switch Transformer</strong> uses one simpler loss for <span class="arithmatex">\(n\)</span> experts and a batch of <span class="arithmatex">\(T\)</span> tokens:</p>
+<div class="arithmatex">\[
+\mathcal{L}_{\text{balance}} = \alpha \cdot n \sum_{i=1}^{n} f_i \, P_i, \qquad
+f_i = \frac{1}{T}\sum_{x} \mathbb{1}\{\operatorname{argmax} p(x) = i\}, \quad
+P_i = \frac{1}{T}\sum_x p_i(x),
+\]</div>
+<p>where <span class="arithmatex">\(f_i\)</span> is the fraction of tokens <strong>dispatched</strong> to expert <span class="arithmatex">\(i\)</span> (not differentiable), <span class="arithmatex">\(P_i\)</span> the average router <strong>probability</strong> for expert <span class="arithmatex">\(i\)</span> (differentiable), and <span class="arithmatex">\(\alpha = 0.01\)</span>. It equals <span class="arithmatex">\(\alpha\)</span> when routing is perfectly uniform (<span class="arithmatex">\(f_i = P_i = 1/n\)</span>) and grows as routing concentrates; the gradient flows through <span class="arithmatex">\(P_i\)</span>.</p>
+<div class="admonition example">
+<p class="admonition-title">Balanced vs collapsed, n = 4</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><span class="arithmatex">\(f\)</span></th>
+<th><span class="arithmatex">\(P\)</span></th>
+<th><span class="arithmatex">\(n \sum f_i P_i\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>uniform</td>
+<td>(0.25, 0.25, 0.25, 0.25)</td>
+<td>(0.25, 0.25, 0.25, 0.25)</td>
+<td><span class="arithmatex">\(4 \times 4 \times 0.0625 = 1.00\)</span></td>
+</tr>
+<tr>
+<td>skewed</td>
+<td>(0.7, 0.1, 0.1, 0.1)</td>
+<td>(0.6, 0.15, 0.15, 0.1)</td>
+<td><span class="arithmatex">\(4\,(0.42 + 0.015 + 0.015 + 0.01) = 1.84\)</span></td>
+</tr>
+<tr>
+<td>collapsed</td>
+<td>(1, 0, 0, 0)</td>
+<td>(0.97, 0.01, 0.01, 0.01)</td>
+<td><span class="arithmatex">\(4 \times 0.97 = 3.88\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Learning dynamics.</strong> Theory and experiments (Chen et al., 2022, "Towards Understanding the Mixture-of-Experts Layer in Deep Learning") suggest the router and experts co-evolve: early in training small random differences make each expert slightly better on some cluster of inputs; the router learns to send that cluster there; the expert then specialises further. Noise and the balance loss keep this from running away into collapse.</p>
+<div class="admonition note">
+<p class="admonition-title">Pros and cons of a sparse MoE layer</p>
+<table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>many more parameters at about the same FLOPs per token</td>
+<td>all experts must sit in memory: a lot of GPU memory</td>
+</tr>
+<tr>
+<td>faster pre-training to a given loss</td>
+<td>load imbalance, dropped tokens, unstable training</td>
+</tr>
+<tr>
+<td>experts can be spread over devices (expert parallelism)</td>
+<td>all-to-all communication between devices</td>
+</tr>
+<tr>
+<td></td>
+<td>harder to fine-tune (overfits), harder to serve at small batch sizes</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="7-switch-transformer">7. Switch Transformer<a class="headerlink" href="#7-switch-transformer" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Top-2 routing doubles expert compute and needs two all-to-all exchanges. Fedus et al. (2021) asked: is <strong>one</strong> expert per token enough?</p>
+</div>
+<p>The Switch layer replaces the FFN of a Transformer block: the router picks the <strong>single</strong> best expert, and the output is that expert's output scaled by its router probability <span class="arithmatex">\(p_i(x)\)</span> (so the router still gets a gradient).</p>
+<p><strong>Expert capacity.</strong> On hardware, each expert processes a fixed-size buffer:</p>
+<div class="arithmatex">\[
+\text{expert capacity} = \left(\frac{\text{tokens per batch}}{\text{number of experts}}\right) \times \text{capacity factor}.
+\]</div>
+<p>Tokens routed to a full expert <strong>overflow</strong>: they skip the layer and pass through unchanged on the residual connection ("dropped"). A capacity factor of 1.0–1.25 worked well; higher wastes compute on padding, lower drops more tokens.</p>
+<div class="admonition example">
+<p class="admonition-title">Capacity, one batch</p>
+<p>1,024 tokens, 8 experts, capacity factor 1.25: capacity <span class="arithmatex">\(= 1{,}024/8 \times 1.25 = 160\)</span> tokens per expert. If the router sends 230 tokens to expert 3, then 70 of them are dropped for this layer.</p>
+</div>
+<p><strong>Training tricks</strong> from the paper (the slides' list):</p>
+<table>
+<thead>
+<tr>
+<th>Trick</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>selective precision</strong>: router computed in float32, rest in bfloat16</td>
+<td>the softmax's exponentials are unstable in low precision; float32 only where needed keeps the speed</td>
+</tr>
+<tr>
+<td><strong>smaller initialisation</strong> (weights scaled by 0.1)</td>
+<td>fewer early divergences</td>
+</tr>
+<tr>
+<td><strong>expert dropout</strong> 0.4 inside experts during fine-tuning (0.1 elsewhere)</td>
+<td>experts have many parameters and overfit small fine-tuning sets</td>
+</tr>
+<tr>
+<td><strong>expert parallelism</strong>: each device holds some experts; tokens are exchanged all-to-all</td>
+<td>scales parameters with the number of devices</td>
+</tr>
+</tbody>
+</table>
+<p>Results: Switch-Base reached T5-Base quality <strong>7× faster</strong> at the same FLOPs per token, and a 1.6T-parameter Switch-C was trained. Compared with top-2 MoE at the same compute, Switch (top-1) was faster per step and reached better quality per unit of wall-clock time.</p>
+<h3 id="8-mixtral-8x7b">8. Mixtral 8x7B<a class="headerlink" href="#8-mixtral-8x7b" title="Permanent link">&para;</a></h3>
+<p>Mixtral (Jiang et al., 2024) replaces every FFN of a Mistral-7B-style model with <strong>8 experts</strong> and top-2 routing. Attention weights are shared, so the total is <strong>46.7B parameters</strong>, not 56B, and each token uses <strong>12.9B</strong> (two experts plus the shared parts). It matched or beat LLaMA-2-70B on most benchmarks while using about 5× fewer active parameters per token.</p>
+<p>What the routing analysis found (the slides' "interpreting routing decisions"):</p>
+<ul>
+<li>experts do <strong>not</strong> specialise by topic (biology, philosophy, code, maths get similar expert distributions);</li>
+<li>they specialise by <strong>syntax</strong>: e.g. <code>self</code> in Python, indentation, and consecutive tokens often go to the same expert;</li>
+<li>on <strong>knowledge-intensive</strong> tasks the MoE gains most (more parameters store more facts); on <strong>reasoning</strong> tasks it gains less than its total size would suggest.</li>
+</ul>
+<h3 id="9-dense-vs-moe-on-our-small-gpt">9. Dense vs MoE on our small GPT<a class="headerlink" href="#9-dense-vs-moe-on-our-small-gpt" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why do this?</p>
+<p>To see on a model we can train here what the load-balancing loss does, and whether a sparse model beats a dense one at the same compute per token.</p>
+</div>
+<p><strong>Setup.</strong> Five 4-layer GPTs with <span class="arithmatex">\(d = 128\)</span>, trained identically for 2,000 steps (32 × 128 tokens per step) on text8; only the FFN of every block differs. The MoE layers have 8 experts, each the size of the dense FFN, and a linear router; the balance loss is the Switch loss above with <span class="arithmatex">\(\alpha = 0.01\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>total parameters</th>
+<th>active per token</th>
+<th>held-out loss, step 500</th>
+<th>step 1,000</th>
+<th>step 2,000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dense FFN</td>
+<td>1.83M</td>
+<td>1.83M</td>
+<td>5.993</td>
+<td>5.640</td>
+<td><strong>5.397</strong></td>
+</tr>
+<tr>
+<td>dense, FFN 2× wider</td>
+<td>2.36M</td>
+<td>2.36M</td>
+<td>5.979</td>
+<td>5.643</td>
+<td><strong>5.391</strong></td>
+</tr>
+<tr>
+<td>MoE top-2 of 8 + balance loss</td>
+<td>5.53M</td>
+<td>2.37M</td>
+<td>6.062</td>
+<td>5.680</td>
+<td>5.419</td>
+</tr>
+<tr>
+<td>MoE top-2 of 8, no balance loss</td>
+<td>5.53M</td>
+<td>2.37M</td>
+<td>6.030</td>
+<td>5.652</td>
+<td>5.400</td>
+</tr>
+<tr>
+<td>Switch top-1 of 8, capacity factor 1.25</td>
+<td>5.53M</td>
+<td>1.84M</td>
+<td>6.169</td>
+<td>5.826</td>
+<td>5.558</td>
+</tr>
+</tbody>
+</table>
+<figure>
+  <img alt="Held-out loss of each model minus the dense model's, and the share of tokens routed to each expert with and without the balance loss" src="../img/moe-runs.svg" width="700" />
+<br />
+<figcaption>(a) Loss relative to the dense model: in this short run the MoE models are slightly behind, and the gap shrinks with training. (b) Without the balance loss, two experts per layer take over 80% of the routed tokens and several experts receive none (collapse); with it, every expert gets a share close to uniform.</figcaption>
+</figure>
+<p>What we found, honestly:</p>
+<ul>
+<li><strong>The balance loss prevents collapse.</strong> Without it, routing collapsed in every layer: in layer 1, 97% of tokens chose expert 1 and 86% chose expert 8 among their two experts, while four experts were chosen by under 1% of tokens. With it, every expert in every layer received between 8% and 21% of the routed tokens (uniform is 12.5%). The Switch model's balance was even closer to uniform (10–15% each), and its capacity buffers dropped 6.7% of tokens at step 500 and none by step 2,000.</li>
+<li><strong>Sparse did not beat dense here.</strong> At 2,000 steps, top-2 MoE (5.53M parameters, 2.37M active) is 0.02 nats <strong>worse</strong> than a dense model with the same active size (5.391), and Switch is 0.16 worse than the dense model of equal compute. Each expert sees only a fraction of the tokens, so in a short run it is under-trained; the gap shrinks steadily (top-2 vs dense: 0.069 at step 500, 0.021 at step 2,000). The MoE gains in the papers come from much larger models trained for far more tokens (Switch: 7× faster pre-training to the same quality at billions of parameters). With 8M training tokens and 2,000 steps we could not reach that regime.</li>
+<li><strong>Collapse did not hurt the loss yet.</strong> The collapsed model even scored slightly better (5.400 vs 5.419), because the balance loss constrains routing early on. Collapse matters at scale: experts that receive no tokens are wasted parameters, and a few overloaded experts limit throughput and overflow their capacity.</li>
+</ul>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>MoE reduces compute per token but <strong>not memory</strong>: all experts must be loaded. And neither scaling nor MoE addresses the other big cost of serving LLMs: attention over long contexts, whose KV cache grows with length, layers and heads.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Make attention itself cheaper: KV caching, grouped-query attention and FlashAttention in <a href="../efficient-attention/">Efficient Attention</a>.</p>
+</div>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">Hugging Face</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">softplus</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">z</span><span class="p">))</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">noisy_top_k</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Wg</span><span class="p">,</span> <span class="n">Wn</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="sd">"""Shazeer et al. (2017): H = XWg + eps * softplus(XWn); keep top-k; softmax over them."""</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">H</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">Wg</span> <span class="o">+</span> <span class="n">b</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">if</span> <span class="n">train</span><span class="p">:</span> <span class="n">H</span> <span class="o">=</span> <span class="n">H</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">H</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="n">softplus</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">Wn</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">top</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">H</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="p">:</span><span class="n">k</span><span class="p">]</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">);</span> <span class="n">np</span><span class="o">.</span><span class="n">put_along_axis</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">take_along_axis</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">G</span> <span class="o">-</span> <span class="n">G</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">));</span> <span class="k">return</span> <span class="n">G</span> <span class="o">/</span> <span class="n">G</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">H</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">balance_loss</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">G</span><span class="p">):</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="sd">"""Switch Transformer: n * sum_i f_i * P_i (equals 1 when routing is uniform)."""</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">n</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span> <span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">H</span> <span class="o">-</span> <span class="n">H</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">));</span> <span class="n">P</span> <span class="o">/=</span> <span class="n">P</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">minlength</span><span class="o">=</span><span class="n">n</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="p">)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">return</span> <span class="n">n</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">f</span> <span class="o">*</span> <span class="n">P</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">def</span><span class="w"> </span><span class="nf">moe_layer</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">G</span><span class="p">):</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">W2</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">experts</span><span class="p">):</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">G</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>                     <span class="c1"># only the tokens routed to expert i</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span> <span class="n">Y</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">+=</span> <span class="n">G</span><span class="p">[</span><span class="n">rows</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">X</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">@</span> <span class="n">W1</span><span class="p">)</span> <span class="o">@</span> <span class="n">W2</span><span class="p">)</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">return</span> <span class="n">Y</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1000</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">experts</span> <span class="o">=</span> <span class="p">[(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">)),</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">)))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="n">Wn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="n">Wg</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"balanced router "</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"expert 1 favoured"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))]:</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>    <span class="n">G</span><span class="p">,</span> <span class="n">H</span> <span class="o">=</span> <span class="n">noisy_top_k</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Wg</span><span class="p">,</span> <span class="n">Wn</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="n">load</span> <span class="o">=</span> <span class="p">(</span><span class="n">G</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"share of tokens per expert"</span><span class="p">,</span> <span class="n">load</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="s2">"balance loss </span><span class="si">%.2f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">balance_loss</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">G</span><span class="p">))</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="n">Y</span> <span class="o">=</span> <span class="n">moe_layer</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">G</span><span class="p">)</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"expert evaluations: </span><span class="si">%d</span><span class="s2"> of </span><span class="si">%d</span><span class="s2"> (dense)"</span> <span class="o">%</span> <span class="p">((</span><span class="n">G</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">T</span> <span class="o">*</span> <span class="n">n</span><span class="p">))</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="c1"># One token from the text: logits (2.0, 0.5, 1.5, -1.0), k = 2</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]);</span> <span class="n">top</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">H</span><span class="p">)[:</span><span class="mi">2</span><span class="p">];</span> <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">H</span><span class="p">[</span><span class="n">top</span><span class="p">])</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">H</span><span class="p">[</span><span class="n">top</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"experts"</span><span class="p">,</span> <span class="n">top</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"weights"</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>          <span class="c1"># experts [1 3] weights [0.622 0.378]</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="c1"># Fitting a scaling law L(N) = (Nc / N)^alpha from small runs: a straight line in log-log space</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="n">N</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1e6</span><span class="p">,</span> <span class="mf">3e6</span><span class="p">,</span> <span class="mf">1e7</span><span class="p">,</span> <span class="mf">3e7</span><span class="p">,</span> <span class="mf">1e8</span><span class="p">]);</span> <span class="n">L</span> <span class="o">=</span> <span class="p">(</span><span class="mf">8.8e13</span> <span class="o">/</span> <span class="n">N</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.076</span>            <span class="c1"># Kaplan's fitted law</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="n">slope</span><span class="p">,</span> <span class="n">intercept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">L</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"fitted alpha = </span><span class="si">%.3f</span><span class="s2">, Nc = </span><span class="si">%.2e</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="o">-</span><span class="n">slope</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">intercept</span> <span class="o">/</span> <span class="o">-</span><span class="n">slope</span><span class="p">)))</span>  <span class="c1"># 0.076, 8.80e+13</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">MixtralConfig</span><span class="p">,</span> <span class="n">MixtralForCausalLM</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">MixtralConfig</span><span class="p">(</span><span class="n">vocab_size</span><span class="o">=</span><span class="mi">8000</span><span class="p">,</span> <span class="n">hidden_size</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">intermediate_size</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">num_hidden_layers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>                    <span class="n">num_attention_heads</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">num_key_value_heads</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">num_local_experts</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">num_experts_per_tok</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                    <span class="n">output_router_logits</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">router_aux_loss_coef</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">m</span> <span class="o">=</span> <span class="n">MixtralForCausalLM</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">one_expert</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()</span> <span class="k">if</span> <span class="s2">"experts"</span> <span class="ow">in</span> <span class="n">n</span><span class="p">)</span> <span class="o">//</span> <span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">active</span> <span class="o">=</span> <span class="n">total</span> <span class="o">-</span> <span class="mi">4</span> <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">one_expert</span>           <span class="c1"># 6 unused experts per layer per token</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"total </span><span class="si">%.2f</span><span class="s2">M, active per token </span><span class="si">%.2f</span><span class="s2">M"</span> <span class="o">%</span> <span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">active</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">))</span>   <span class="c1"># total 8.61M, active per token 3.89M</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8000</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">64</span><span class="p">))</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">out</span> <span class="o">=</span> <span class="n">m</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"LM loss </span><span class="si">%.3f</span><span class="s2">, load-balancing aux loss </span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">((</span><span class="n">out</span><span class="o">.</span><span class="n">loss</span> <span class="o">-</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">out</span><span class="o">.</span><span class="n">aux_loss</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">out</span><span class="o">.</span><span class="n">aux_loss</span><span class="o">.</span><span class="n">item</span><span class="p">()))</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># LM loss 9.029, load-balancing aux loss 2.014   (HF counts both top-2 picks: uniform = 2.0)</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">probs</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">router_logits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>               <span class="c1"># layer 0 router: (tokens, 8 experts)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">top2</span> <span class="o">=</span> <span class="n">probs</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">indices</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"tokens per expert in layer 0:"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">top2</span><span class="o">.</span><span class="n">flatten</span><span class="p">(),</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># tokens per expert in layer 0: [18, 27, 33, 24, 26, 39, 39, 50]   (128 tokens x 2 picks)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">SparseMoE</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="sd">"""Replaces a Transformer FFN: E experts, top-k noisy gating, Switch balance loss, optional capacity."""</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">noisy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">capacity_factor</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">noisy</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cf</span> <span class="o">=</span> <span class="n">E</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">noisy</span><span class="p">,</span> <span class="n">capacity_factor</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">experts</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">ModuleList</span><span class="p">([</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">GELU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>                                      <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">E</span><span class="p">)])</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">w_gate</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_noise</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w_noise</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">D</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">D</span><span class="p">);</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">logits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">w_gate</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">noisy</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">training</span><span class="p">:</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="n">logits</span> <span class="o">=</span> <span class="n">logits</span> <span class="o">+</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">logits</span><span class="p">)</span> <span class="o">*</span> <span class="n">F</span><span class="o">.</span><span class="n">softplus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w_noise</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="n">top_v</span><span class="p">,</span> <span class="n">top_i</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="n">gates</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">logits</span><span class="p">)</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">top_i</span><span class="p">,</span> <span class="n">top_v</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>        <span class="n">probs</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                                   <span class="c1"># Switch loss: E * sum f_i P_i</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="n">f</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">top_i</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">aux_loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">*</span> <span class="p">(</span><span class="n">f</span> <span class="o">*</span> <span class="n">probs</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>        <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">expert</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">experts</span><span class="p">):</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>            <span class="n">rows</span> <span class="o">=</span> <span class="n">gates</span><span class="p">[:,</span> <span class="n">e</span><span class="p">]</span><span class="o">.</span><span class="n">nonzero</span><span class="p">()</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>                                  <span class="c1"># overflow tokens are dropped</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>                <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cf</span> <span class="o">*</span> <span class="n">n</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">)]</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span> <span class="n">out</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">+=</span> <span class="n">gates</span><span class="p">[</span><span class="n">rows</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">expert</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">rows</span><span class="p">])</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">D</span><span class="p">)</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="n">moe</span> <span class="o">=</span> <span class="n">SparseMoE</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">128</span><span class="p">)</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="n">y</span> <span class="o">=</span> <span class="n">moe</span><span class="p">(</span><span class="n">x</span><span class="p">);</span> <span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">moe</span><span class="o">.</span><span class="n">aux_loss</span><span class="p">)</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="nb">print</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span> <span class="s2">"aux </span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">moe</span><span class="o">.</span><span class="n">aux_loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>      <span class="s2">"router grad norm </span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">moe</span><span class="o">.</span><span class="n">w_gate</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>   <span class="c1"># (4, 32, 128) aux 1.012 router grad norm 0.0078</span>
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a><span class="c1"># In a GPT block: replace  x = x + ffn(ln2(x))  with  x = x + moe(ln2(x)),</span>
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="c1"># and add 0.01 * sum of the layers' aux_loss to the language-model loss (as in our experiment).</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">TopKMoE</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Layer</span><span class="p">):</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">();</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">=</span> <span class="n">E</span><span class="p">,</span> <span class="n">k</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">gate</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">use_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">experts</span> <span class="o">=</span> <span class="p">[</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="s2">"gelu"</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">d</span><span class="p">)])</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>                        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">E</span><span class="p">)]</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>                                       <span class="c1"># x: (tokens, d)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">logits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">top_v</span><span class="p">,</span> <span class="n">top_i</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">top_k</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="n">w</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">top_v</span><span class="p">)</span>                             <span class="c1"># softmax over the k chosen experts</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="n">gates</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">one_hot</span><span class="p">(</span><span class="n">top_i</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">)</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>    <span class="c1"># (tokens, E), k non-zeros</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">f</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_mean</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">one_hot</span><span class="p">(</span><span class="n">top_i</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">),</span> <span class="mi">0</span><span class="p">);</span> <span class="n">P</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_mean</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">add_loss</span><span class="p">(</span><span class="mf">0.01</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span> <span class="o">*</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">(</span><span class="n">f</span> <span class="o">*</span> <span class="n">P</span><span class="p">))</span>  <span class="c1"># Switch load-balancing loss</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="c1"># for clarity every expert runs on every token here; real kernels gather only routed tokens</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="k">return</span> <span class="n">tf</span><span class="o">.</span><span class="n">add_n</span><span class="p">([</span><span class="n">gates</span><span class="p">[:,</span> <span class="n">e</span><span class="p">:</span><span class="n">e</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">experts</span><span class="p">[</span><span class="n">e</span><span class="p">](</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">)]),</span> <span class="n">gates</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># toy regression: 4 clusters of inputs, each needs a different function -&gt; experts should specialise</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">d</span> <span class="o">=</span> <span class="mi">8</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="n">centres</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">d</span><span class="p">));</span> <span class="n">c</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4000</span><span class="p">)</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="n">X</span> <span class="o">=</span> <span class="p">(</span><span class="n">centres</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">d</span><span class="p">)))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">5</span><span class="p">,</span> <span class="o">-</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">])],</span> <span class="mi">1</span><span class="p">)[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">4000</span><span class="p">),</span> <span class="n">c</span><span class="p">][:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="n">moe</span> <span class="o">=</span> <span class="n">TopKMoE</span><span class="p">(</span><span class="n">d</span><span class="p">);</span> <span class="n">head</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span> <span class="n">opt</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="mf">3e-3</span><span class="p">)</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1501</span><span class="p">):</span>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="n">idx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4000</span><span class="p">,</span> <span class="mi">256</span><span class="p">)</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="k">with</span> <span class="n">tf</span><span class="o">.</span><span class="n">GradientTape</span><span class="p">()</span> <span class="k">as</span> <span class="n">tape</span><span class="p">:</span>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>        <span class="n">h</span><span class="p">,</span> <span class="n">gates</span> <span class="o">=</span> <span class="n">moe</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">]);</span> <span class="n">loss</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_mean</span><span class="p">((</span><span class="n">head</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">-</span> <span class="n">Y</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">tf</span><span class="o">.</span><span class="n">add_n</span><span class="p">(</span><span class="n">moe</span><span class="o">.</span><span class="n">losses</span><span class="p">)</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="n">vars_</span> <span class="o">=</span> <span class="n">moe</span><span class="o">.</span><span class="n">trainable_variables</span> <span class="o">+</span> <span class="n">head</span><span class="o">.</span><span class="n">trainable_variables</span>
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>    <span class="n">opt</span><span class="o">.</span><span class="n">apply_gradients</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">tape</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">vars_</span><span class="p">),</span> <span class="n">vars_</span><span class="p">))</span>
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">500</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">loss</span><span class="p">),</span> <span class="mi">4</span><span class="p">))</span>    <span class="c1"># 0 4.1568 | 500 0.0443 | 1000 0.0206 | 1500 0.0198</span>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a><span class="n">_</span><span class="p">,</span> <span class="n">gates</span> <span class="o">=</span> <span class="n">moe</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="n">top1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">gates</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"cluster -&gt; most used expert:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">top1</span><span class="p">[</span><span class="n">c</span> <span class="o">==</span> <span class="n">j</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">())</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span>
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a><span class="c1"># cluster -&gt; most used expert: [0, 0, 2, 1]   (three experts used; two clusters share expert 0)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>All four tabs were run on CPU (NumPy, Transformers, PyTorch, TensorFlow). The PyTorch tab is the MoE layer used in our text8 runs; the Hugging Face tab builds a tiny randomly initialised Mixtral (8.61M parameters, 3.89M active per token) to show the router outputs and auxiliary loss.</p>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. A model has α_N = 0.076. By what factor does the loss change when N grows 100×? How much bigger must N be to cut the loss by 25%?</summary>
+<p><span class="arithmatex">\(L \propto N^{-0.076}\)</span>: <span class="arithmatex">\(100^{-0.076} = 10^{-0.152} = 0.705\)</span>, a 29.5% drop. For <span class="arithmatex">\(L_2/L_1 = 0.75\)</span>: <span class="arithmatex">\(N_2/N_1 = 0.75^{-1/0.076} = e^{0.2877/0.076} = e^{3.785} \approx 44\times\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q2. Estimate the training compute of GPT-3 (175B parameters, 300B tokens) and of LLaMA-2-7B (2T tokens). Which used more?</summary>
+<p><span class="arithmatex">\(C \approx 6ND\)</span>. GPT-3: <span class="arithmatex">\(6 \times 1.75\times10^{11} \times 3\times10^{11} = 3.15\times10^{23}\)</span> FLOPs. LLaMA-2-7B: <span class="arithmatex">\(6 \times 7\times10^{9} \times 2\times10^{12} = 8.4\times10^{22}\)</span> FLOPs, 3.75× less. GPT-3 saw 1.7 tokens per parameter, LLaMA-2-7B 286.</p>
+</details>
+<details class="question">
+<summary>Q3. Derive the Chinchilla compute-optimal split from L = E + A/N^α + B/D^β with C = 6ND, and evaluate the exponents for α = 0.34, β = 0.28.</summary>
+<p>Substitute <span class="arithmatex">\(D = C/(6N)\)</span> and set <span class="arithmatex">\(dL/dN = 0\)</span>: <span class="arithmatex">\(\alpha A N^{-\alpha-1} = \beta B 6^{\beta} C^{-\beta} N^{\beta-1}\)</span>, so <span class="arithmatex">\(N^{\alpha+\beta} \propto C^{\beta}\)</span>: <span class="arithmatex">\(N_{\text{opt}} \propto C^{\beta/(\alpha+\beta)} = C^{0.28/0.62} = C^{0.45}\)</span> and <span class="arithmatex">\(D_{\text{opt}} \propto C^{0.55}\)</span>. Both grow roughly as <span class="arithmatex">\(\sqrt{C}\)</span>: a 10× bigger budget should buy about 2.8× more parameters and 3.5× more tokens (Kaplan's 0.73/0.27 would say 5.4× and 1.9×).</p>
+</details>
+<details class="question">
+<summary>Q4. Using the Chinchilla fit, compute the loss of a 1B model trained on 20B tokens and on 200B tokens. What does the difference tell you?</summary>
+<p><span class="arithmatex">\(A/N^{\alpha} = 406.4/(10^9)^{0.34} = 406.4/1{,}148 = 0.354\)</span>. <span class="arithmatex">\(B/D^{\beta}\)</span>: <span class="arithmatex">\(410.7/(2\times10^{10})^{0.28} = 410.7/766 = 0.536\)</span>; for <span class="arithmatex">\(2\times10^{11}\)</span>: <span class="arithmatex">\(410.7/1{,}460 = 0.281\)</span>. Losses: <span class="arithmatex">\(1.69 + 0.354 + 0.536 = 2.580\)</span> and <span class="arithmatex">\(1.69 + 0.354 + 0.281 = 2.325\)</span>. 10× more data cuts the loss by 0.255 nats, but the model term 0.354 stays: past a point only a bigger model helps. (LLaMA-style over-training buys a smaller, cheaper-to-serve model at extra training cost.)</p>
+</details>
+<details class="question">
+<summary>Q5. Per-token accuracy rises from 0.6 to 0.9 smoothly with scale. What does exact match on a 10-token answer do? Why does this matter for 'emergence'?</summary>
+<p>Exact match <span class="arithmatex">\(= p^{10}\)</span>: <span class="arithmatex">\(0.6^{10} = 0.006\)</span>, <span class="arithmatex">\(0.7^{10} = 0.028\)</span>, <span class="arithmatex">\(0.8^{10} = 0.107\)</span>, <span class="arithmatex">\(0.9^{10} = 0.349\)</span>. It is near zero for most of the range and then rises steeply, which on a log-scale x-axis looks like a sudden ability. The underlying per-token skill improved smoothly the whole time (Schaeffer et al., 2023): a non-linear metric manufactures the jump.</p>
+</details>
+<details class="question">
+<summary>Q6. Router logits for one token are (1.0, 3.0, 0.0, 2.0, −1.0, 2.5, 0.5, 1.5). Give the top-2 gate weights. What fraction of the expert FLOPs of a dense 8-expert mixture does this token use?</summary>
+<p>Top-2: experts 2 (3.0) and 6 (2.5). Weights <span class="arithmatex">\(e^{3}/(e^{3}+e^{2.5}) = 20.09/(20.09 + 12.18) = 0.622\)</span> and <span class="arithmatex">\(0.378\)</span> (the same as any pair 0.5 apart). The token runs 2 of 8 experts: 25% of the expert FLOPs; total parameters touched in the layer are 2/8 of the experts plus the router.</p>
+</details>
+<details class="question">
+<summary>Q7. Compute the Switch balance loss (α = 0.01, n = 4) when f = (0.4, 0.3, 0.2, 0.1) and P = (0.35, 0.3, 0.2, 0.15). Which expert's router probability gets the largest push down?</summary>
+<p><span class="arithmatex">\(n\sum f_i P_i = 4\,(0.14 + 0.09 + 0.04 + 0.015) = 4 \times 0.285 = 1.14\)</span>; loss <span class="arithmatex">\(= 0.0114\)</span> (uniform would give 0.0100). <span class="arithmatex">\(\partial \mathcal{L}/\partial P_i = \alpha n f_i\)</span>, largest for expert 1 (<span class="arithmatex">\(f_1 = 0.4\)</span>): the gradient lowers the probability of the most-loaded expert most.</p>
+</details>
+<details class="question">
+<summary>Q8. 4,096 tokens, 16 experts, capacity factor 1.0 and 1.5. The busiest expert receives 400 tokens. How many tokens are dropped? What is the cost of the larger factor?</summary>
+<p>Capacity <span class="arithmatex">\(= 4{,}096/16 \times \text{CF}\)</span>: 256 at CF = 1.0, 384 at CF = 1.5. Dropped from the busiest expert: <span class="arithmatex">\(400 - 256 = 144\)</span> and <span class="arithmatex">\(400 - 384 = 16\)</span>. Cost: every expert buffer is padded to 384 slots, so the layer's expert compute and memory are 1.5× the balanced amount, even for experts that received fewer tokens.</p>
+</details>
+<details class="question">
+<summary>Q9. Mixtral 8x7B has 46.7B parameters but 12.9B active per token. Explain both numbers, and say which one sets GPU memory and which sets FLOPs.</summary>
+<p>Each of the 32 layers has 8 expert FFNs and one shared attention block; embeddings are shared too. Total = shared (attention, embeddings, norms) + 8 × expert FFNs ≈ 46.7B, less than 8 × 7B = 56B because attention is not replicated. Active = shared + 2 × expert FFNs ≈ 12.9B, because top-2 routing runs two experts per token. <strong>Memory</strong> is set by the total (all experts must be loaded: about 93 GB in fp16); <strong>FLOPs per token</strong> by the active count (about <span class="arithmatex">\(2 \times 12.9\)</span>B), close to a 13B dense model.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=wbG71yjomgY">
+  <img src="https://img.youtube.com/vi/wbG71yjomgY/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Mixture of Experts-I | Lec 10.1</span>
+    <span class="video-card__meta">LCS2 IIT Delhi · YouTube</span>
+    <span class="video-card__text">The history of mixtures of experts, gating and the sparsely-gated MoE layer with noisy top-k routing.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=ZrhfnJY9Gjs">
+  <img src="https://img.youtube.com/vi/ZrhfnJY9Gjs/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Mixture of Experts-II | Lec 10.2</span>
+    <span class="video-card__meta">LCS2 IIT Delhi · YouTube</span>
+    <span class="video-card__text">Load balancing, the Switch Transformer, capacity and Mixtral's routing analysis. This post adds dense vs MoE runs on text8.</span>
+  </span>
+</a></p>
+<p><a class="video-card" href="https://www.youtube.com/watch?v=S7GOt85DWBs">
+  <img src="https://img.youtube.com/vi/S7GOt85DWBs/hqdefault.jpg" alt="Video thumbnail" loading="lazy">
+  <span class="video-card__body">
+    <span class="video-card__title">LLMs | Scaling Laws | Lec 11</span>
+    <span class="video-card__meta">LCS2 IIT Delhi · YouTube</span>
+    <span class="video-card__text">Kaplan and Chinchilla scaling laws and the emergence debate. This post fits a power law to our own four GPTs.</span>
+  </span>
+</a></p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Course slides: <em>Large Language Models, Lecture 9: Mixture of Experts</em> and <em>Lecture 11: Scaling Laws</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>J. Kaplan et al. (2020). <em>Scaling Laws for Neural Language Models.</em> arXiv:2001.08361.</li>
+<li>J. Hoffmann et al. (2022). <em>Training Compute-Optimal Large Language Models.</em> NeurIPS (Chinchilla).</li>
+<li>T. Besiroglu, E. Erdil, M. Barnett, J. You (2024). <em>Chinchilla Scaling: A replication attempt.</em> arXiv:2404.10102.</li>
+<li>J. Wei et al. (2022). <em>Emergent Abilities of Large Language Models.</em> TMLR.</li>
+<li>R. Schaeffer, B. Miranda, S. Koyejo (2023). <em>Are Emergent Abilities of Large Language Models a Mirage?</em> NeurIPS.</li>
+<li>R. A. Jacobs, M. I. Jordan, S. J. Nowlan, G. E. Hinton (1991). <em>Adaptive Mixtures of Local Experts.</em> Neural Computation 3(1).</li>
+<li>N. Shazeer et al. (2017). <em>Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer.</em> ICLR.</li>
+<li>D. Lepikhin et al. (2021). <em>GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding.</em> ICLR.</li>
+<li>W. Fedus, B. Zoph, N. Shazeer (2022). <em>Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity.</em> JMLR.</li>
+<li>A. Q. Jiang et al. (2024). <em>Mixtral of Experts.</em> arXiv:2401.04088.</li>
+<li>Z. Chen, Y. Deng, Y. Wu, Q. Gu, Y. Li (2022). <em>Towards Understanding the Mixture-of-Experts Layer in Deep Learning.</em> NeurIPS.</li>
+<li>Hugging Face Transformers documentation: <em>Mixtral</em> (<code>MixtralConfig</code>, <code>router_aux_loss_coef</code>).</li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../decoding-strategies/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Decoding: Greedy, Beam Search, Temperature, Top-k &amp; Top-p">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../efficient-attention/" class="md-footer__link md-footer__link--next" aria-label="Next: Efficient Attention: KV Cache, MQA, GQA &amp; FlashAttention">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Efficient Attention: KV Cache, MQA, GQA & FlashAttention
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+        <script src="../../../javascripts/video-row.js"></script>
+      
+    
+  </body>
+</html>

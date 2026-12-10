@@ -452,6 +452,8 @@
       
         
       
+        
+      
     
     
     
@@ -1544,6 +1546,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1689,6 +1695,76 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/pretrained-lms/scaling-moe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling Laws & Mixture of Experts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/pretrained-lms/efficient-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Efficient Attention: KV Cache, MQA, GQA & FlashAttention
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1726,7 +1802,7 @@
   <span class="md-ellipsis">
     
   
-    12. Practice
+    10. Adapting LLMs
   
 
     
@@ -1739,6 +1815,100 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    10. Adapting LLMs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/adapting-llms/instruction-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction Tuning: FLAN, Self-Instruct & LIMA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_11" id="__nav_4_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2755,7 +2925,7 @@
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Text: I think the vacation is okay.
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Sentiment:
 </code></pre></div>
-<p>Instruction-tuned models (with RLHF) answer this well (<em>Neutral</em>), because instruction tuning (in the <em>Adapting LLMs</em> chapter) trained them on thousands of tasks phrased as instructions. Pre-trained-only models often fail at it.</p>
+<p>Instruction-tuned models (with RLHF) answer this well (<em>Neutral</em>), because <a href="../../../nlp/adapting-llms/instruction-tuning/">instruction tuning</a> trained them on thousands of tasks phrased as instructions. Pre-trained-only models often fail at it.</p>
 <p><strong>Few-shot</strong> prompting adds demonstrations (Brown et al., 2020). The slides' example teaches a made-up word's usage from <strong>one</strong> example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>A "whatpu" is a small, furry animal native to Tanzania. An example of a sentence that
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uses the word whatpu is: We saw very cute whatpus.

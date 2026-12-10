@@ -454,6 +454,8 @@
       
         
       
+        
+      
     
     
     
@@ -1546,6 +1548,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1691,6 +1697,76 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pretrained-lms/scaling-moe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling Laws & Mixture of Experts
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pretrained-lms/efficient-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Efficient Attention: KV Cache, MQA, GQA & FlashAttention
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1728,7 +1804,7 @@
   <span class="md-ellipsis">
     
   
-    12. Practice
+    10. Adapting LLMs
   
 
     
@@ -1741,6 +1817,100 @@
         
         <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_10_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    10. Adapting LLMs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="adapting-llms/instruction-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instruction Tuning: FLAN, Self-Instruct & LIMA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_11" id="__nav_4_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2286,8 +2456,8 @@
   <div class="post-content">
     <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:41%"></div></div>
-<p class="path-progress__label">21 of 51 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:47%"></div></div>
+<p class="path-progress__label">24 of 51 posts written</p>
 
 <h2 id="foundations">1. Foundations: From Raw Text to Tokens<a class="headerlink" href="#foundations" title="Permanent link">&para;</a></h2>
 <p>Models can't read characters. They need clean, consistent units (tokens) first.</p>
@@ -2356,8 +2526,8 @@
 <a class="post-item" href="pretrained-lms/decoding-strategies/"><span class="post-item__title">Decoding: Greedy, Beam Search, Temperature, Top-k &amp; Top-p</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Encoder-Decoder LMs: BART &amp; T5 (Text-to-Text)</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Pre-training vs Fine-tuning</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Scaling Laws &amp; Mixture of Experts</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Efficient Attention: KV Cache, MQA, GQA &amp; FlashAttention</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="pretrained-lms/scaling-moe/"><span class="post-item__title">Scaling Laws &amp; Mixture of Experts</span><span class="pill pill--deep">In-depth</span></a>
+<a class="post-item" href="pretrained-lms/efficient-attention/"><span class="post-item__title">Efficient Attention: KV Cache, MQA, GQA &amp; FlashAttention</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Small Language Models</span><span class="pill pill--planned">Planned</span></div>
 </div>
 
@@ -2377,7 +2547,7 @@
 <h2 id="adapting-llms">10. Adapting LLMs<a class="headerlink" href="#adapting-llms" title="Permanent link">&para;</a></h2>
 <p>A pre-trained LM only continues text. Adapting it makes it follow instructions, match human preferences and fit on cheap hardware.</p>
 <div class="post-list">
-<div class="post-item post-item--planned"><span class="post-item__title">Instruction Tuning: FLAN, Self-Instruct &amp; LIMA</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="adapting-llms/instruction-tuning/"><span class="post-item__title">Instruction Tuning: FLAN, Self-Instruct &amp; LIMA</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Aligning LLMs: Reward Models, RLHF (PPO) &amp; DPO</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">PEFT: Prompt Tuning, Adapters, LoRA &amp; QLoRA</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Model Compression: Quantization, Pruning &amp; Distillation</span><span class="pill pill--planned">Planned</span></div>
