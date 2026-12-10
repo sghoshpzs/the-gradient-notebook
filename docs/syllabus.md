@@ -27,7 +27,7 @@ kind: page
 | GANs, VAEs, diffusion models | GANs: DCGAN, WGAN, WGAN-GP & StyleGAN <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small><br>Variational Autoencoders: ELBO, Reparameterization, β-VAE <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small><br>Diffusion Models: DDPM, Guidance & Text-to-Image <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small> |
 | Introduction to LLMs | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 | Tools for text, image, audio, video & code | Tools for Text, Image, Audio, Video & Code Generation <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › The Generative AI Landscape</small> |
-| Basics of prompt engineering | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Basics of prompt engineering | [Prompt Elements, Structure & Model Controls](genai-apps/prompt-engineering/prompt-basics.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
 
 ### Unit 3 — Applications
 
@@ -189,7 +189,7 @@ kind: page
 | PEFT: prompt/prefix tuning, adapters, LoRA, QLoRA | PEFT: Prompt Tuning, Adapters, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
 | Quantization, pruning & distillation | Model Compression: Quantization, Pruning & Distillation <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
 | Retrieval & tool augmentation | RAG Pipeline: Chunking, Indexing & Re-ranking <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Retrieval-Augmented Generation</small><br>Tool & API Augmentation <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Retrieval-Augmented Generation</small> |
-| Prompt engineering, chains, memory, agents | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>LangChain & LangGraph: Chains, Tools & Memory <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small><br>AI Agents: Planning, Memory & Tool Use <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small> |
+| Prompt engineering, chains, memory, agents | [Prompt Elements, Structure & Model Controls](genai-apps/prompt-engineering/prompt-basics.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>LangChain & LangGraph: Chains, Tools & Memory <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small><br>AI Agents: Planning, Memory & Tool Use <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small> |
 
 ### Unit 4 — Practice & Future
 
@@ -208,20 +208,20 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| Motivation; temperature & top-p; instruction, context, input, output format | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Motivation; temperature & top-p; instruction, context, input, output format | [Prompt Elements, Structure & Model Controls](genai-apps/prompt-engineering/prompt-basics.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 
 ### 3 — Prompting for Tasks
 
 | Syllabus item | Covered in |
 |---|---|
-| Summarization, QA, classification, code, reasoning, role-play | Prompting for Tasks: Summarization, QA, Classification, Code & Role-play <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
-| Settings per task (temperature, top-p, top-k); evaluating outputs (F1, pass@k, LLM-as-judge) | Prompting for Tasks: Summarization, QA, Classification, Code & Role-play <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Summarization, QA, classification, code, reasoning, role-play | [Prompting for Tasks: Summarization, QA, Classification, Code & Role-play](genai-apps/prompt-engineering/prompting-for-tasks.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Settings per task (temperature, top-p, top-k); evaluating outputs (F1, pass@k, LLM-as-judge) | [Prompting for Tasks: Summarization, QA, Classification, Code & Role-play](genai-apps/prompt-engineering/prompting-for-tasks.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 
 ### 4 — Advanced Techniques
 
 | Syllabus item | Covered in |
 |---|---|
-| Zero/few-shot, CoT, knowledge-augmented, self-consistency, PAL, ReAct | Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Zero/few-shot, CoT, knowledge-augmented, self-consistency, PAL, ReAct | [Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct](genai-apps/prompt-engineering/advanced-prompting.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
 
 ### 5 — Safety and Risks
 
@@ -237,7 +237,7 @@ kind: page
 |---|---|
 | Language models, attention, Transformers; GPT-1/2/3 | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>[Transformer Architecture: Encoder & Decoder](nlp/transformers/transformer.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small> |
 | SFT and RLHF (how ChatGPT was trained) | Instruction Tuning: FLAN, Self-Instruct & LIMA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small><br>Aligning LLMs: Reward Models, RLHF (PPO) & DPO <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
-| Prompting: zero/few-shot, CoT, meta prompting, self-consistency, ART, Reflexion | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Prompting: zero/few-shot, CoT, meta prompting, self-consistency, ART, Reflexion | [Prompt Elements, Structure & Model Controls](genai-apps/prompt-engineering/prompt-basics.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct](genai-apps/prompt-engineering/advanced-prompting.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
 | Retrieval-augmented generation | RAG Pipeline: Chunking, Indexing & Re-ranking <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Retrieval-Augmented Generation</small> |
 | Training LLMs: pre-training, continued pre-training, instruction & task fine-tuning | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>Instruction Tuning: FLAN, Self-Instruct & LIMA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small><br>PEFT: Prompt Tuning, Adapters, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
 | Fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization | PEFT: Prompt Tuning, Adapters, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small><br>Model Compression: Quantization, Pruning & Distillation <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |

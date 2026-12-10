@@ -77,6 +77,10 @@ nav:
           - "NLP Practice Questions": nlp/practice/practice-questions.md
   - "GenAI Apps: Build & Deploy":
       - genai-apps/index.md
+      - "2. Prompt Engineering":
+          - "Prompt Elements, Structure & Model Controls": genai-apps/prompt-engineering/prompt-basics.md
+          - "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play": genai-apps/prompt-engineering/prompting-for-tasks.md
+          - "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct": genai-apps/prompt-engineering/advanced-prompting.md
   - Syllabus Map: syllabus.md
 # <<< nav
 

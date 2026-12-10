@@ -251,9 +251,9 @@ PATHS = [
             {"key": "prompt-engineering", "title": "Prompt Engineering",
              "why": "The cheapest way to steer a model is to change what you ask it.",
              "topics": [
-                 T("prompt-basics", "Prompt Elements, Structure & Model Controls", None, "One generic prompt fails on specific tasks"),
-                 T("prompting-for-tasks", "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play", None, "Hard reasoning still fails in one shot"),
-                 T("advanced-prompting", "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct", None, "Prompts can be attacked"),
+                 T("prompt-basics", "Prompt Elements, Structure & Model Controls", "deep", "One generic prompt fails on specific tasks"),
+                 T("prompting-for-tasks", "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play", "deep", "Hard reasoning still fails in one shot"),
+                 T("advanced-prompting", "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct", "deep", "Prompts can be attacked"),
                  T("prompt-security", "Prompt Injection, Leaking & Jailbreaking"),
              ]},
             {"key": "rag", "title": "Retrieval-Augmented Generation",
