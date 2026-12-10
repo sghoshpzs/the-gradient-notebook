@@ -5,8 +5,8 @@ kind: path
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:53%"></div></div>
-<p class="path-progress__label">27 of 51 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:55%"></div></div>
+<p class="path-progress__label">28 of 51 posts written</p>
 
 
 ## 1. Foundations: From Raw Text to Tokens {#foundations}
@@ -118,7 +118,7 @@ A pre-trained LM only continues text. Adapting it makes it follow instructions, 
 
 <div class="post-list">
 <a class="post-item" href="adapting-llms/instruction-tuning/"><span class="post-item__title">Instruction Tuning: FLAN, Self-Instruct &amp; LIMA</span><span class="pill pill--deep">In-depth</span></a>
-<div class="post-item post-item--planned"><span class="post-item__title">Aligning LLMs: Reward Models, RLHF (PPO) &amp; DPO</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="adapting-llms/rlhf-dpo/"><span class="post-item__title">Aligning LLMs: Reward Models, RLHF (PPO) &amp; DPO</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="adapting-llms/peft/"><span class="post-item__title">PEFT: Prompt Tuning, Adapters, LoRA &amp; QLoRA</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="adapting-llms/model-compression/"><span class="post-item__title">Model Compression: Quantization, Pruning &amp; Distillation</span><span class="pill pill--deep">In-depth</span></a>
 </div>
