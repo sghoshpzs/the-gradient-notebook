@@ -2,94 +2,110 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/syllabus/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/cv/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/genai-apps/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/ml/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/sparse-vectors/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/thesaurus-wordnet/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/embeddings/word2vec/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/foundations/edit-distance/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/foundations/subword-tokenization/</loc>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/foundations/text-normalization/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/foundations/what-is-nlp/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/language-models/ngram-language-models/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/meaning/word-sense-disambiguation/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/practice/practice-questions/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/bert/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/decoding-strategies/</loc>
+         <lastmod>2026-12-10</lastmod>
+    </url>
+    <url>
+         <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/gpt/</loc>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/sequence/attention/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/sequence/lstm-gru/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/sequence/rnn/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/sequence/seq2seq/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/structure/constituency-parsing/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/transformers/multihead-positional/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/transformers/self-attention/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://sghoshpzs.github.io/the-gradient-notebook/nlp/transformers/transformer/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
 </urlset>

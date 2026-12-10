@@ -1,0 +1,3228 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/nlp/pretrained-lms/decoding-strategies/">
+      
+      
+        <link rel="prev" href="../gpt/">
+      
+      
+        <link rel="next" href="../../practice/practice-questions/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#why-do-we-need-a-decoding-strategy" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../">NLP</a></li>
+        
+          <li><a href="../../../genai-apps/">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP? Ambiguity, Layers & Tasks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/subword-tokenization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subword Tokenization: BPE, WordPiece & SentencePiece
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../embeddings/word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Pre-trained Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Pre-trained Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPT: Causal LM Pre-training & In-Context Learning
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-do-we-need-a-decoding-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why do we need a decoding strategy?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-greedy-decoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Greedy decoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-beam-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Beam search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sampling-and-temperature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Sampling and temperature
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-top-k-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Top-k sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-top-p-nucleus-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Top-p (nucleus) sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-all-the-methods-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. All the methods, measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-choosing-settings-for-a-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Choosing settings for a task
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_10" id="__nav_4_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../genai-apps/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-do-we-need-a-decoding-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why do we need a decoding strategy?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-greedy-decoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Greedy decoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-beam-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Beam search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sampling-and-temperature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Sampling and temperature
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-top-k-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Top-k sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-top-p-nucleus-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Top-p (nucleus) sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-all-the-methods-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. All the methods, measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-choosing-settings-for-a-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Choosing settings for a task
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">NLP & Large Language Models</a><span class="post-crumb__sep">›</span>
+        <span>8. Pre-trained Language Models</span>
+      </div>
+    
+    <h1 class="post-title">Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 20 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#why-do-we-need-a-decoding-strategy">Why do we need a decoding strategy?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#how-the-ideas-evolved">How the ideas evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#1-greedy-decoding">1. Greedy decoding</a>
+              
+            </li>
+          
+            <li>
+              <a href="#2-beam-search">2. Beam search</a>
+              
+            </li>
+          
+            <li>
+              <a href="#3-sampling-and-temperature">3. Sampling and temperature</a>
+              
+            </li>
+          
+            <li>
+              <a href="#4-top-k-sampling">4. Top-k sampling</a>
+              
+            </li>
+          
+            <li>
+              <a href="#5-top-p-nucleus-sampling">5. Top-p (nucleus) sampling</a>
+              
+            </li>
+          
+            <li>
+              <a href="#6-all-the-methods-measured">6. All the methods, measured</a>
+              
+            </li>
+          
+            <li>
+              <a href="#7-choosing-settings-for-a-task">7. Choosing settings for a task</a>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p>A language model does not output text. At every step it outputs a <strong>probability distribution over the vocabulary</strong>, and a <strong>decoding strategy</strong> turns that distribution into one chosen token. The same trained model can sound dull and repetitive, creative, or incoherent depending only on this choice. This post builds the strategies in the order they were invented:</p>
+<ul>
+<li><strong>search</strong> for the most likely text: greedy decoding and beam search;</li>
+<li><strong>sample</strong> from the distribution, reshaped by <strong>temperature</strong>;</li>
+<li><strong>truncate</strong> the unreliable tail first: <strong>top-k</strong>, then <strong>top-p (nucleus) sampling</strong>;</li>
+<li>and how to pick settings per task, as the Prompt Engineering course teaches.</li>
+</ul>
+<p>It follows <a href="../gpt/">GPT: Causal LM Pre-training</a> (which produces the distributions) and extends the greedy and beam search of <a href="../../sequence/seq2seq/#3-inference-greedy-decoding">Seq2Seq</a>.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Large Language Models, Unit 2:</strong> Decoding: greedy, beam, top-k, top-p. <strong>Prompt Engineering, Modules 1–3:</strong> language model control (temperature, top-k, top-p); which settings suit summarisation, QA, classification, code and reasoning.</p>
+<p><strong>Prerequisites:</strong> softmax and logits, <a href="../../language-models/ngram-language-models/">N-gram Language Models</a> (perplexity), <a href="../../sequence/seq2seq/">Seq2Seq</a> (greedy and beam search), <a href="../../foundations/subword-tokenization/">Subword Tokenization</a>.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<ul>
+<li><strong>Model:</strong> a small GPT trained for this series on text8 (100M characters of Wikipedia, lower-case, numbers spelled out as words): SentencePiece BPE with 8,000 tokens, 4 Transformer decoder layers, <span class="arithmatex">\(d = 256\)</span>, 4 heads, 128-token context, 5.2M parameters, about 24M training tokens on 4 CPU cores. Its held-out perplexity is 110 per token (406 per word). It is a weak model by modern standards, which makes the failure modes of each decoding method easy to see.</li>
+<li><strong>Generation test:</strong> 40 random 40-token prompts from the held-out last 5% of text8; each method writes 60 tokens. We measure repetition, diversity and how probable the model finds the text, and compare with the real 60-token continuation.</li>
+<li>The small worked examples (four words, seven words) use the numbers from the Prompt Engineering course slides, re-computed exactly.</li>
+</ul>
+</div>
+<h2 id="why-do-we-need-a-decoding-strategy">Why do we need a decoding strategy?<a class="headerlink" href="#why-do-we-need-a-decoding-strategy" title="Permanent link">&para;</a></h2>
+<p>A causal language model factorises the probability of a text <span class="arithmatex">\(\mathbf{y} = (y_1, \dots, y_T)\)</span> given a prompt <span class="arithmatex">\(\mathbf{x}\)</span> as</p>
+<div class="arithmatex">\[
+P(\mathbf{y}\mid\mathbf{x}) = \prod_{t=1}^{T} P(y_t \mid y_{&lt;t}, \mathbf{x}),
+\]</div>
+<p>and at step <span class="arithmatex">\(t\)</span> the network gives a vector of <strong>logits</strong> <span class="arithmatex">\(\mathbf{z} \in \mathbb{R}^{|V|}\)</span> (one unnormalised score per vocabulary token), turned into probabilities by the softmax <span class="arithmatex">\(p_i = e^{z_i}/\sum_j e^{z_j}\)</span>. Generation is a loop: pick a token, append it, run the model again.</p>
+<pre class="mermaid"><code>flowchart TD
+    A["prompt tokens"] --&gt; B["Transformer decoder"]
+    B --&gt; C["logits z for every token in V"]
+    C --&gt; D["decoding strategy:&lt;br/&gt;reshape (temperature), cut (top-k / top-p),&lt;br/&gt;then choose (argmax or sample)"]
+    D --&gt; E["next token"]
+    E -- "append and repeat until end-of-text or max length" --&gt; A
+    style D fill:#3c5ac8
+    D["&lt;span style='color:#fff'&gt;decoding strategy:&lt;br/&gt;reshape (temperature), cut (top-k / top-p),&lt;br/&gt;then choose (argmax or sample)&lt;/span&gt;"]</code></pre>
+<p>The model is the same in every row of this post. <strong>Only the box in blue changes.</strong> The two families answer different questions:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Question it answers</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Search</strong> (greedy, beam)</td>
+<td>"Which text is <em>most likely</em>?"</td>
+<td>tasks with one right answer: translation, classification, extraction, code</td>
+</tr>
+<tr>
+<td><strong>Sampling</strong> (temperature, top-k, top-p)</td>
+<td>"Which text is <em>typical</em> of what a writer might say?"</td>
+<td>open-ended text: stories, dialogue, brainstorming</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    G["Greedy decoding&lt;br/&gt;argmax at every step"] -- "locally best ≠ globally best" --&gt; B["Beam search&lt;br/&gt;keep the k best prefixes"]
+    B -- "most likely text is dull and repetitive&lt;br/&gt;(degeneration)" --&gt; S["Pure sampling&lt;br/&gt;draw from p"]
+    S -- "the long tail of bad tokens&lt;br/&gt;gets picked often" --&gt; T["Temperature&lt;br/&gt;sharpen or flatten p"]
+    T -- "low T is repetitive again,&lt;br/&gt;high T is incoherent" --&gt; K["Top-k sampling (2018)&lt;br/&gt;keep the k best tokens"]
+    K -- "fixed k: too many when confident,&lt;br/&gt;too few when unsure" --&gt; P["Top-p / nucleus sampling (2020)&lt;br/&gt;keep the smallest set with mass ≥ p"]
+    style P fill:#3c5ac8
+    P["&lt;span style='color:#fff'&gt;Top-p / nucleus sampling (2020)&lt;br/&gt;keep the smallest set with mass ≥ p&lt;/span&gt;"]</code></pre>
+<h2 id="1-greedy-decoding">1. Greedy decoding<a class="headerlink" href="#1-greedy-decoding" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>The simplest possible rule, and the baseline every other method is compared with.</p>
+</div>
+<p>Pick the most probable token at every step:</p>
+<div class="arithmatex">\[
+y_t = \arg\max_{w \in V} P(w \mid y_{&lt;t}, \mathbf{x}).
+\]</div>
+<p>It is deterministic and cheap (one forward pass per token). The <a href="../../sequence/seq2seq/#3-inference-greedy-decoding">Seq2Seq post</a> showed its weakness for translation: a locally best choice can lead to a globally worse sentence. With step-1 probabilities A 0.5, B 0.4, and step-2 probabilities after A at most 0.4 but after B 0.9, greedy takes A and ends with <span class="arithmatex">\(0.5 \times 0.4 = 0.20\)</span>, while B then its best token gives <span class="arithmatex">\(0.4 \times 0.9 = 0.36\)</span>.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Greedy decoding cannot go back. One early mistake is permanent, and the text it finds is often not the most likely one overall.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Keep several candidates alive instead of one.</p>
+</div>
+<h2 id="2-beam-search">2. Beam search<a class="headerlink" href="#2-beam-search" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Exhaustive search over all <span class="arithmatex">\(|V|^T\)</span> texts is impossible, but we can keep a few good prefixes and extend all of them.</p>
+</div>
+<p>Keep the <span class="arithmatex">\(k\)</span> best partial sequences (the <strong>beam</strong>, <span class="arithmatex">\(k\)</span> = beam width). At each step extend every beam by every token, score each candidate by its total log-probability <span class="arithmatex">\(\sum_t \log P(y_t\mid y_{&lt;t}, \mathbf{x})\)</span>, and keep the best <span class="arithmatex">\(k\)</span>. Finished hypotheses are compared after <strong>length normalisation</strong> (dividing by <span class="arithmatex">\(|\mathbf{y}|^{\alpha}\)</span>), because every extra token lowers the total. Greedy decoding is beam search with <span class="arithmatex">\(k = 1\)</span>. The full algorithm, a worked tree and length normalisation are in the <a href="../../sequence/seq2seq/#4-beam-search">Seq2Seq post</a>.</p>
+<p>Beam search works well when the output is tightly constrained by the input (translation, summarisation, speech recognition). For <strong>open-ended</strong> generation it fails in a surprising way.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback: neural text degeneration</p>
+<p>Holtzman et al. (2020) showed that maximising probability gives <strong>bland, repetitive text</strong>. Once a phrase is repeated, the model becomes <em>more</em> confident that it will repeat again, so search falls into loops. And human text is not the most probable text: people regularly choose words the model finds surprising.</p>
+</div>
+<p>We measured this on our text8 GPT. Prompt: <em>"the river flows through the old town and"</em>.</p>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>continuation (first 35 tokens)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>greedy</td>
+<td><em>the river is the capital of the river the river is the capital of the river is the capital of the river the river is the capital…</em></td>
+</tr>
+<tr>
+<td>beam search, <span class="arithmatex">\(k = 5\)</span></td>
+<td><em>the city of the city is the largest city in the city the city is the largest city in the city the city is the largest city in the city…</em></td>
+</tr>
+</tbody>
+</table>
+<p>Over 40 held-out prompts (60 new tokens each), <strong>75.6%</strong> of the 4-grams written by greedy decoding and <strong>79.5%</strong> by beam search were repeats of an earlier 4-gram in the same output; the real continuations had <strong>0.8%</strong>. Beam search found text the model rates as <em>more</em> probable (mean log-probability −0.89 per token versus −1.19 for greedy), and it is even more repetitive. Higher probability made the text worse.</p>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Stop searching for the most likely text; <strong>sample</strong> from the distribution instead.</p>
+</div>
+<h2 id="3-sampling-and-temperature">3. Sampling and temperature<a class="headerlink" href="#3-sampling-and-temperature" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Sampling produces varied text with the statistics of real writing. Temperature gives one knob to move between "safe" and "creative".</p>
+</div>
+<p><strong>Pure (ancestral) sampling</strong> draws <span class="arithmatex">\(y_t \sim P(\cdot\mid y_{&lt;t}, \mathbf{x})\)</span> at every step. Every token keeps its chance, so the output is diverse. <strong>Temperature</strong> <span class="arithmatex">\(T &gt; 0\)</span> divides the logits before the softmax:</p>
+<div class="arithmatex">\[
+p_i(T) = \frac{\exp(z_i / T)}{\sum_{j} \exp(z_j / T)} .
+\]</div>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(T\)</span></th>
+<th>effect</th>
+<th>limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(T &lt; 1\)</span></td>
+<td>sharper: likely tokens gain, unlikely ones lose</td>
+<td><span class="arithmatex">\(T \to 0\)</span>: all mass on the argmax = <strong>greedy</strong></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T = 1\)</span></td>
+<td>the model's own distribution</td>
+<td>pure sampling</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T &gt; 1\)</span></td>
+<td>flatter: unlikely tokens gain</td>
+<td><span class="arithmatex">\(T \to \infty\)</span>: <strong>uniform</strong> over the vocabulary</td>
+</tr>
+</tbody>
+</table>
+<p>Temperature never removes a token and never changes the <strong>order</strong> of tokens; it only changes how far apart their probabilities are. Dividing logits by <span class="arithmatex">\(T\)</span> is the same as raising each probability to the power <span class="arithmatex">\(1/T\)</span> and renormalising: <span class="arithmatex">\(p_i(T) \propto p_i^{1/T}\)</span>.</p>
+<div class="admonition example">
+<p class="admonition-title">Worked example: <em>The best way to learn is by ___</em> (from the Prompting for Tasks slides, verified)</p>
+<p>The model's probabilities at <span class="arithmatex">\(T = 1\)</span>: <em>doing</em> 50%, <em>reading</em> 30%, <em>teaching</em> 15%, <em>guessing</em> 5%. Raise to the power <span class="arithmatex">\(1/T\)</span> and renormalise.</p>
+<p><strong><span class="arithmatex">\(T = 0.5\)</span></strong> (square each, since <span class="arithmatex">\(1/T = 2\)</span>): <span class="arithmatex">\(0.25, 0.09, 0.0225, 0.0025\)</span>, total <span class="arithmatex">\(0.365\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>word</th>
+<th><span class="arithmatex">\(T = 0.5\)</span></th>
+<th><span class="arithmatex">\(T = 1\)</span></th>
+<th><span class="arithmatex">\(T = 2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doing</td>
+<td>0.25 / 0.365 = <strong>68.5%</strong></td>
+<td>50.0%</td>
+<td>0.707 / 1.866 = <strong>37.9%</strong></td>
+</tr>
+<tr>
+<td>reading</td>
+<td>0.09 / 0.365 = 24.7%</td>
+<td>30.0%</td>
+<td>0.548 / 1.866 = 29.4%</td>
+</tr>
+<tr>
+<td>teaching</td>
+<td>0.0225 / 0.365 = 6.2%</td>
+<td>15.0%</td>
+<td>0.387 / 1.866 = 20.8%</td>
+</tr>
+<tr>
+<td>guessing</td>
+<td>0.0025 / 0.365 = 0.7%</td>
+<td>5.0%</td>
+<td>0.224 / 1.866 = 12.0%</td>
+</tr>
+<tr>
+<td>entropy</td>
+<td>1.17 bits</td>
+<td>1.65 bits</td>
+<td>1.89 bits</td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="arithmatex">\(T = 2\)</span> the column is the square roots (<span class="arithmatex">\(1/T = 0.5\)</span>), total 1.866. No word is removed: <em>guessing</em> can still appear at <span class="arithmatex">\(T = 0.5\)</span>, with probability 0.7%.</p>
+</div>
+<p>On our model, temperature changes the next-token distribution like this:</p>
+<table>
+<thead>
+<tr>
+<th>context</th>
+<th><span class="arithmatex">\(T\)</span></th>
+<th>top token</th>
+<th>its probability</th>
+<th>entropy (bits)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>he was elected president of the united</em></td>
+<td>0.5</td>
+<td>states</td>
+<td>0.956</td>
+<td>0.31</td>
+</tr>
+<tr>
+<td></td>
+<td>1.0</td>
+<td>states</td>
+<td>0.695 (then kingdom 0.111, nations 0.099)</td>
+<td>2.23</td>
+</tr>
+<tr>
+<td></td>
+<td>2.0</td>
+<td>states</td>
+<td>0.049</td>
+<td>11.77</td>
+</tr>
+<tr>
+<td><em>she was born in</em></td>
+<td>0.5</td>
+<td>one</td>
+<td>0.608</td>
+<td>2.17</td>
+</tr>
+<tr>
+<td></td>
+<td>1.0</td>
+<td>one</td>
+<td>0.117 (then the 0.070, new 0.031)</td>
+<td>8.60</td>
+</tr>
+<tr>
+<td></td>
+<td>2.0</td>
+<td>one</td>
+<td>0.008</td>
+<td>12.07</td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="arithmatex">\(T = 2\)</span> even the near-certain <em>states</em> falls to 4.9%: the 7,999 other tokens together take 95% of the probability. (Entropy of a uniform distribution over 8,000 tokens is <span class="arithmatex">\(\log_2 8000 = 12.97\)</span> bits.)</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Temperature treats the whole vocabulary the same. To make the head of the distribution varied enough (higher <span class="arithmatex">\(T\)</span>), we also raise thousands of nonsense tokens in the tail; to suppress the tail (lower <span class="arithmatex">\(T\)</span>), we drift back toward greedy repetition. The tail is the problem: each tail token is unlikely, but with 8,000 (or 100,000) of them, their <strong>total</strong> probability is large, and one bad token derails everything after it.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Cut the tail off before sampling.</p>
+</div>
+<h2 id="4-top-k-sampling">4. Top-k sampling<a class="headerlink" href="#4-top-k-sampling" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Remove the unreliable tail entirely, then sample from what is left.</p>
+</div>
+<p>Keep only the <span class="arithmatex">\(k\)</span> most probable tokens <span class="arithmatex">\(V^{(k)}\)</span>, set the others to zero, and renormalise (Fan et al., 2018, used <span class="arithmatex">\(k = 40\)</span> for story generation; GPT-2's samples used <span class="arithmatex">\(k = 40\)</span> too):</p>
+<div class="arithmatex">\[
+p'_i = \begin{cases} \dfrac{p_i}{\sum_{j \in V^{(k)}} p_j} &amp; i \in V^{(k)} \\[4pt] 0 &amp; \text{otherwise.} \end{cases}
+\]</div>
+<p><span class="arithmatex">\(k = 1\)</span> is greedy decoding; <span class="arithmatex">\(k = |V|\)</span> is pure sampling.</p>
+<div class="admonition example">
+<p class="admonition-title">Worked example (same four words)</p>
+<p>Top-<span class="arithmatex">\(k = 2\)</span> keeps <em>doing</em> and <em>reading</em>: total <span class="arithmatex">\(0.50 + 0.30 = 0.80\)</span>, so <span class="arithmatex">\(0.50/0.80 = 62.5\%\)</span> and <span class="arithmatex">\(0.30/0.80 = 37.5\%\)</span>.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>A <strong>fixed</strong> <span class="arithmatex">\(k\)</span> ignores how confident the model is. After <em>the capital of France is</em>, almost all mass is on one token, and <span class="arithmatex">\(k = 40\)</span> still lets 39 poor candidates in. After <em>a good name for my bakery is</em>, there may be hundreds of fine answers, and <span class="arithmatex">\(k = 40\)</span> throws most of them away.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Let the size of the kept set depend on the distribution itself.</p>
+</div>
+<h2 id="5-top-p-nucleus-sampling">5. Top-p (nucleus) sampling<a class="headerlink" href="#5-top-p-nucleus-sampling" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Keep many tokens when the model is unsure and few when it is sure.</p>
+</div>
+<p>Sort tokens by probability and keep the <strong>smallest set whose total probability reaches <span class="arithmatex">\(p\)</span></strong>, the <em>nucleus</em> <span class="arithmatex">\(V^{(p)}\)</span> (Holtzman et al., 2020):</p>
+<div class="arithmatex">\[
+V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w \mid y_{&lt;t}) \ge p,
+\]</div>
+<p>then renormalise inside <span class="arithmatex">\(V^{(p)}\)</span> as in top-k. Typical values are <span class="arithmatex">\(p = 0.9\)</span>–<span class="arithmatex">\(0.95\)</span>. The token that makes the running total cross <span class="arithmatex">\(p\)</span> is <strong>included</strong>.</p>
+<div class="admonition example">
+<p class="admonition-title">Worked example (same four words)</p>
+<p>Cumulative: <em>doing</em> 50%, + <em>reading</em> 80%, + <em>teaching</em> 95% ≥ 90%. So top-<span class="arithmatex">\(p = 0.9\)</span> keeps three words: <span class="arithmatex">\(0.50/0.95 = 52.6\%\)</span>, <span class="arithmatex">\(0.30/0.95 = 31.6\%\)</span>, <span class="arithmatex">\(0.15/0.95 = 15.8\%\)</span>. <em>Guessing</em> is cut.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Correction to the Prompt Engineering introduction slides</p>
+<p>The slides list seven next-token probabilities, <em>the</em> 37%, <em>a</em> 18%, <em>cat</em> 8%, <em>dog</em> 5%, <em>pizza</em> 2%, <em>moon</em> 1%, <em>void</em> 0.7%, and conclude that with <span class="arithmatex">\(p = 0.9\)</span> "we haven't hit 90%, so we keep all of them". These seven numbers add up to only <strong>72.4%</strong>, so they cannot be a complete softmax; the other 27.6% belongs to tokens not shown, and the slide's own code output keeps 5 tokens at <span class="arithmatex">\(p = 0.9\)</span>, not 7. If the seven tokens were the whole vocabulary, renormalising gives cumulative totals 51.0%, 76.2%, 87.6%, 94.5%, …, so <span class="arithmatex">\(p = 0.7\)</span> keeps 2 tokens (<em>the</em>, <em>a</em>), <span class="arithmatex">\(p = 0.9\)</span> keeps 4 (<em>the, a, cat, dog</em>) and <span class="arithmatex">\(p = 0.95\)</span> keeps 5. Either way, the rule is: add tokens from the top until the running total first reaches <span class="arithmatex">\(p\)</span>.</p>
+</div>
+<p>How much does the nucleus size really vary? We measured the top-<span class="arithmatex">\(p = 0.9\)</span> nucleus at 2,048 held-out positions of text8.</p>
+<p><figure markdown="span">
+  <img alt="Distribution of nucleus sizes" src="../img/nucleus-size.svg" width="680" />
+<br />
+<figcaption>Size of the top-p = 0.9 nucleus at 2,048 positions of held-out text, our text8 GPT. It ranges from 1 token (7% of positions need at most 5) to 2,698 tokens, with a median of 850. A fixed top-k = 40 is far too large at the confident positions on the left and far too small at most others.</figcaption></p>
+</figure>
+<table>
+<thead>
+<tr>
+<th>context</th>
+<th>top tokens</th>
+<th>nucleus (<span class="arithmatex">\(p = 0.9\)</span>)</th>
+<th>mass inside top-40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>he was elected president of the united</em></td>
+<td>states 0.695, kingdom 0.111, nations 0.099</td>
+<td><strong>3 tokens</strong></td>
+<td>94.6%</td>
+</tr>
+<tr>
+<td><em>the theory of general</em></td>
+<td>rel(ativity) 0.248, theory 0.041, …izations 0.028</td>
+<td>1,562 tokens</td>
+<td>49.6%</td>
+</tr>
+<tr>
+<td><em>she was born in</em></td>
+<td>one 0.117, the 0.070, new 0.031</td>
+<td>1,107 tokens</td>
+<td>46.9%</td>
+</tr>
+</tbody>
+</table>
+<p>In the first row top-k = 40 keeps 37 tokens that share only 5% of the mass; in the other two it throws away half the distribution. Top-p adapts to both. (The flat distributions also show how weak our 5M-parameter model is: a large LLM is far more certain after <em>the theory of general</em>.)</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Top-p still trusts the model's ranking inside the nucleus, and when the model is very unsure (a flat distribution) the nucleus can contain thousands of tokens, some of them poor. It also does nothing about repetition over long outputs, and it does not make results <strong>reproducible</strong>: two runs give two texts.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Newer truncation rules adapt the cut-off further, for example <strong>min-p</strong> sampling (keep tokens with <span class="arithmatex">\(p_i \ge p_{\min}\cdot p_{\max}\)</span>, Nguyen et al., 2024), <strong>typical sampling</strong> (Meister et al., 2023) and <strong>η-sampling</strong> (Hewitt et al., 2022). Production systems combine temperature with top-p and add <strong>repetition</strong> or <strong>frequency penalties</strong>. Decoding can also be made faster without changing its output distribution: speculative decoding is covered in the <em>Efficient LLM Inference</em> post later on this path.</p>
+</div>
+<h2 id="6-all-the-methods-measured">6. All the methods, measured<a class="headerlink" href="#6-all-the-methods-measured" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why measure?</p>
+<p>"Sampling is more human-like" is a claim we can test: compare each method's output with real text on repetition, diversity and probability.</p>
+</div>
+<p>For 40 random 40-token prompts from held-out text8, each method wrote 60 tokens (sampling methods with a fixed seed per prompt). We report the mean over prompts of three measures, and the same measures for the <strong>real</strong> 60-token continuation:</p>
+<ul>
+<li><strong>repeated 4-grams:</strong> share of 4-token sequences that already occurred earlier in the same output (degeneration);</li>
+<li><strong>distinct-2:</strong> number of different 2-grams divided by the number of 2-grams (diversity);</li>
+<li><strong>log-probability per token</strong> of the output under the model (how "safe" the text is).</li>
+</ul>
+<figure>
+  <img alt="Repetition and likelihood by decoding method" src="../img/decoding-compare.svg" width="700" />
+<br />
+<figcaption>Left: greedy and beam search repeat themselves; every sampling method is close to human text. Right: search finds text the model considers far more probable than anything a human wrote (dashed line = the real continuation, −4.78 per token); pure sampling matches the human level, while temperature and truncation sit in between.</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>repeated 4-grams</th>
+<th>distinct-2</th>
+<th>log-prob / token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>greedy</td>
+<td>75.6%</td>
+<td>0.19</td>
+<td>−1.19</td>
+</tr>
+<tr>
+<td>beam search (<span class="arithmatex">\(k = 5\)</span>)</td>
+<td><strong>79.5%</strong></td>
+<td>0.16</td>
+<td><strong>−0.89</strong></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T = 0.7\)</span></td>
+<td>5.2%</td>
+<td>0.80</td>
+<td>−2.83</td>
+</tr>
+<tr>
+<td>top-<span class="arithmatex">\(p = 0.9\)</span>, <span class="arithmatex">\(T = 0.8\)</span></td>
+<td>5.7%</td>
+<td>0.82</td>
+<td>−2.90</td>
+</tr>
+<tr>
+<td>top-<span class="arithmatex">\(k = 40\)</span></td>
+<td>1.7%</td>
+<td>0.89</td>
+<td>−3.09</td>
+</tr>
+<tr>
+<td>top-<span class="arithmatex">\(p = 0.9\)</span></td>
+<td>0.4%</td>
+<td>0.97</td>
+<td>−4.33</td>
+</tr>
+<tr>
+<td>pure sampling (<span class="arithmatex">\(T = 1\)</span>)</td>
+<td>0.3%</td>
+<td>0.98</td>
+<td>−5.01</td>
+</tr>
+<tr>
+<td><strong>human text</strong></td>
+<td>0.8%</td>
+<td>0.94</td>
+<td>−4.78</td>
+</tr>
+</tbody>
+</table>
+<p>Same prompt, <em>"the river flows through the old town and"</em>, 35 tokens:</p>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pure sampling</td>
+<td><em>road district that election begins home to the belbast port new trip the town s base is stay paved twice as one five days laterhire is accused of in cryon</em></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T = 0.7\)</span></td>
+<td><em>the district has its own capital the province of the river port is located in the ninth town of pontloquification the state of the ninth council is located in</em></td>
+</tr>
+<tr>
+<td>top-<span class="arithmatex">\(k = 40\)</span></td>
+<td><em>the town has its heights the highest altitude runs from the city of great poland is situated on paved of finland and the state of the city has a considerable point of</em></td>
+</tr>
+<tr>
+<td>top-<span class="arithmatex">\(p = 0.9\)</span></td>
+<td><em>road district that is finally caught the province of the river port is far from the nahi river pour of saification since the laterjjana province in northe</em></td>
+</tr>
+<tr>
+<td>top-<span class="arithmatex">\(p = 0.9\)</span>, <span class="arithmatex">\(T = 0.8\)</span></td>
+<td><em>the district has its own capital the province of the river port is located in the ninth town s pour of ninthde to the area is the main way and the</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What the numbers say:</strong></p>
+<ol>
+<li><strong>Search is the wrong goal for open-ended text.</strong> Greedy and beam repeat 76–80% of their 4-grams, a hundred times more than real text.</li>
+<li><strong>Human text is not high-probability text.</strong> The real continuations score −4.78 per token, close to pure sampling (−5.01), and very far from beam search (−0.89). This is Holtzman et al.'s main observation, reproduced on a 5M-parameter model.</li>
+<li><strong>Pure sampling has the right statistics but poor quality.</strong> It invents words (<em>laterhire</em>, <em>cryon</em>) because it often lands in the tail: a 5M-parameter model's tail is large.</li>
+<li><strong>Truncation and temperature trade diversity for safety.</strong> Top-<span class="arithmatex">\(p = 0.9\)</span> stays close to human statistics while removing the worst tail tokens; adding <span class="arithmatex">\(T = 0.8\)</span> or using top-<span class="arithmatex">\(k = 40\)</span> gives safer, slightly more repetitive text. With a weak model, the safer settings read better; with a strong model, <span class="arithmatex">\(p = 0.9\)</span>–<span class="arithmatex">\(0.95\)</span> alone is a common default.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">A word of caution</p>
+<p>These are automatic measures on a small model. Holtzman et al. also ran human evaluations on GPT-2 Large, where nucleus sampling was judged best. Our measures cannot judge meaning, only the statistical symptoms.</p>
+</div>
+<h2 id="7-choosing-settings-for-a-task">7. Choosing settings for a task<a class="headerlink" href="#7-choosing-settings-for-a-task" title="Permanent link">&para;</a></h2>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>The Prompt Engineering course frames decoding as a <strong>randomness budget</strong>: spend it only where many different answers are acceptable.</p>
+</div>
+<p>The course's guiding question: <strong>how many different answers would I accept?</strong> If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Acceptable answers</th>
+<th>Temperature</th>
+<th>Top-p</th>
+<th>Top-k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>classification, extraction, JSON</td>
+<td>one label</td>
+<td>0</td>
+<td>n/a</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Q&amp;A from a given text</td>
+<td>one</td>
+<td>0–0.2</td>
+<td>0.5–0.9</td>
+<td>10–40</td>
+</tr>
+<tr>
+<td>summarisation</td>
+<td>one faithful summary, many wordings</td>
+<td>0–0.3</td>
+<td>0.9–1.0</td>
+<td>20–40</td>
+</tr>
+<tr>
+<td>code, one answer</td>
+<td>one working program</td>
+<td>0–0.2</td>
+<td>0.9–0.95</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>code, many tries + unit tests</td>
+<td>any that passes</td>
+<td>0.6–0.8</td>
+<td>0.95</td>
+<td>40</td>
+</tr>
+<tr>
+<td>reasoning, one chain</td>
+<td>one final answer</td>
+<td>0–0.3</td>
+<td>0.9</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>reasoning, vote over N chains (self-consistency)</td>
+<td>one answer, many routes</td>
+<td>0.5–0.8</td>
+<td>0.9–0.95</td>
+<td>40</td>
+</tr>
+<tr>
+<td>brainstorming, stories</td>
+<td>many</td>
+<td>0.8–1.2</td>
+<td>0.95</td>
+<td>50+</td>
+</tr>
+</tbody>
+</table>
+<p>These are the course's starting points, to be tuned on your own data. Four rules go with them:</p>
+<ul>
+<li><strong>Change one setting at a time</strong>, otherwise you cannot tell what caused a change. Many providers advise tuning temperature <em>or</em> top-p, not both.</li>
+<li><strong><span class="arithmatex">\(T = 0\)</span> switches the other knobs off</strong>: the top token always wins, so top-k and top-p do nothing.</li>
+<li><strong><span class="arithmatex">\(T = 0\)</span> is not a guarantee of identical outputs.</strong> If two tokens have almost equal scores (the course's example: 14.3021 and 14.3020), tiny floating-point differences between runs, batch sizes or hardware can swap them, and every later token changes. Keep outputs short and structured, pin the model version, and set a seed where offered.</li>
+<li><strong>Self-consistency needs randomness.</strong> Voting over 5 reasoning chains at <span class="arithmatex">\(T = 0\)</span> gives 5 identical chains; use <span class="arithmatex">\(T \approx 0.7\)</span> (covered with the other prompting techniques in the Prompt Engineering chapter).</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Faithfulness and temperature</p>
+<p>For summaries of legal, medical or financial text the course recommends staying near <span class="arithmatex">\(T = 0\)</span>: the risky words are numbers, negations (<em>not</em>, <em>no</em>) and near-pairs (<em>may/must</em>, <em>increase/decrease</em>). A random slip to <em>60 days' notice</em> instead of <em>30</em> still reads smoothly, so a reader may not notice.</p>
+</div>
+<p>Some newer hosted reasoning models fix or ignore these parameters; then the prompt (format, examples, length) is the only control.</p>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">Hugging Face</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">z</span><span class="o">.</span><span class="n">max</span><span class="p">());</span> <span class="k">return</span> <span class="n">e</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply_temperature</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="p">):</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">return</span> <span class="n">logits</span> <span class="o">/</span> <span class="n">T</span>                         <span class="c1"># T -&gt; 0: argmax, T -&gt; inf: uniform</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">top_k_filter</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">kth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">logits</span><span class="p">)[</span><span class="o">-</span><span class="n">k</span><span class="p">]</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">logits</span> <span class="o">&gt;=</span> <span class="n">kth</span><span class="p">,</span> <span class="n">logits</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">top_p_filter</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">logits</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">probs</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">)[</span><span class="n">order</span><span class="p">]</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">before</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">probs</span><span class="p">)</span> <span class="o">-</span> <span class="n">probs</span>         <span class="c1"># mass of the tokens ranked above</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">keep</span> <span class="o">=</span> <span class="n">order</span><span class="p">[</span><span class="n">before</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">]</span>                  <span class="c1"># the token that crosses p is kept</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">);</span> <span class="n">out</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span> <span class="o">=</span> <span class="n">logits</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="k">return</span> <span class="n">out</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">def</span><span class="w"> </span><span class="nf">next_token</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">greedy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>               <span class="n">rng</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)):</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="k">if</span> <span class="n">greedy</span><span class="p">:</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">logits</span><span class="p">))</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">z</span> <span class="o">=</span> <span class="n">apply_temperature</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="k">if</span> <span class="n">k</span><span class="p">:</span> <span class="n">z</span> <span class="o">=</span> <span class="n">top_k_filter</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="k">if</span> <span class="n">p</span><span class="p">:</span> <span class="n">z</span> <span class="o">=</span> <span class="n">top_p_filter</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="n">softmax</span><span class="p">(</span><span class="n">z</span><span class="p">)))</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="c1"># doing 50%, reading 30%, teaching 15%, guessing 5%</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="n">logits</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">([</span><span class="mf">0.50</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">])</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">):</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"T=</span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">softmax</span><span class="p">(</span><span class="n">apply_temperature</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="p">)),</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"top-k=2:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">softmax</span><span class="p">(</span><span class="n">top_k_filter</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"top-p=0.9:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">softmax</span><span class="p">(</span><span class="n">top_p_filter</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)),</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="c1"># T=0.5: [68.5 24.7  6.2  0.7]   T=1.0: [50. 30. 15. 5.]   T=2.0: [37.9 29.4 20.8 12.]</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="c1"># top-k=2: [62.5 37.5  0.  0.]   top-p=0.9: [52.6 31.6 15.8  0.]</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">sentencepiece</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">spm</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">GPT2LMHeadModel</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Our text8 GPT, converted to a GPT2LMHeadModel (same architecture;</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># max logit difference after conversion: 1.8e-5)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">sp</span> <span class="o">=</span> <span class="n">spm</span><span class="o">.</span><span class="n">SentencePieceProcessor</span><span class="p">(</span><span class="n">model_file</span><span class="o">=</span><span class="s2">"bpe8k.model"</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">model</span> <span class="o">=</span> <span class="n">GPT2LMHeadModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"text8-gpt"</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">prompt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">sp</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"the river flows through the old town and"</span><span class="p">)])</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">settings</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="s2">"greedy"</span><span class="p">:</span>      <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="s2">"beam search"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">num_beams</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="s2">"temperature"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="s2">"top-k"</span><span class="p">:</span>       <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">40</span><span class="p">),</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="s2">"top-p"</span><span class="p">:</span>       <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="s2">"top-p + T"</span><span class="p">:</span>   <span class="nb">dict</span><span class="p">(</span><span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">}</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">kw</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">pad_token_id</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">12s</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">sp</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">prompt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c1"># greedy       the river is the capital of the river the river is the capital of ...</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="c1"># beam search  the city of the city is the largest city in the city the city is ...</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># top-p        road district that is finally caught the province of the river port ...</span>
+</code></pre></div>
+<p>Note <code>top_k=0</code>: <code>generate</code> applies top-k = 50 by default, so it must be switched off to get pure temperature or pure top-p sampling.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">filter_logits</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">lo</span> <span class="o">=</span> <span class="n">lo</span> <span class="o">/</span> <span class="n">T</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">if</span> <span class="n">k</span><span class="p">:</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="n">kth</span> <span class="o">=</span> <span class="n">lo</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">lo</span> <span class="o">=</span> <span class="n">lo</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">lo</span> <span class="o">&lt;</span> <span class="n">kth</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">if</span> <span class="n">p</span><span class="p">:</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">s</span><span class="p">,</span> <span class="n">idx</span> <span class="o">=</span> <span class="n">lo</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">probs</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="n">drop</span> <span class="o">=</span> <span class="n">probs</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">probs</span> <span class="o">&gt;=</span> <span class="n">p</span>          <span class="c1"># mass above &gt;= p: outside nucleus</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">drop</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">lo</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">idx</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="k">return</span> <span class="n">lo</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">greedy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">g</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">prompt</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="n">lo</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">128</span><span class="p">:])[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>                 <span class="c1"># logits for the next token</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="n">nxt</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">greedy</span> <span class="k">else</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>               <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">filter_logits</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">generator</span><span class="o">=</span><span class="n">g</span><span class="p">))</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">nxt</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="k">return</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">prompt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:]</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="k">def</span><span class="w"> </span><span class="nf">beam_search</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    <span class="n">beams</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">prompt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())]</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">beams</span><span class="p">])</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>        <span class="n">lp</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">128</span><span class="p">:])[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">log_softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>        <span class="n">cand</span> <span class="o">=</span> <span class="p">[(</span><span class="n">s</span> <span class="o">+</span> <span class="n">v</span><span class="p">,</span> <span class="n">seq</span> <span class="o">+</span> <span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">seq</span><span class="p">),</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">beams</span><span class="p">,</span> <span class="n">lp</span><span class="p">)</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>                <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="o">.</span><span class="n">tolist</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">B</span><span class="p">)))]</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>        <span class="n">beams</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="o">-</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">])[:</span><span class="n">B</span><span class="p">]</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">beams</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="n">prompt</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:])[</span><span class="kc">None</span><span class="p">]</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample_next</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="sd">"""logits: (batch, vocab). Returns one sampled token id per row."""</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">z</span> <span class="o">=</span> <span class="n">logits</span> <span class="o">/</span> <span class="n">temperature</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="k">if</span> <span class="n">top_k</span><span class="p">:</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">kth</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">top_k</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">top_k</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:]</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">z</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">z</span> <span class="o">&lt;</span> <span class="n">kth</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">if</span> <span class="n">top_p</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">sorted_z</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"DESCENDING"</span><span class="p">)</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="n">before</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">sorted_z</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">exclusive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="n">cutoff</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_min</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">before</span> <span class="o">&lt;</span> <span class="n">top_p</span><span class="p">,</span> <span class="n">sorted_z</span><span class="p">,</span> <span class="mf">1e9</span><span class="p">),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="n">z</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">z</span> <span class="o">&lt;</span> <span class="n">cutoff</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">return</span> <span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">stateless_categorical</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="p">[</span><span class="n">seed</span><span class="p">,</span> <span class="mi">0</span><span class="p">])[:,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="n">logits</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">([[</span><span class="mf">0.50</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]])</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">draws</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">sample_next</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5000</span><span class="p">)],</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">print</span><span class="p">((</span><span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="n">tf</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">5000</span><span class="p">)</span><span class="o">.</span><span class="n">numpy</span><span class="p">())</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1"># [0.526  0.3196 0.1544 0.    ]   (expected 0.526, 0.316, 0.158, 0)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>All four tabs were run (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlow 2.22, CPU); the outputs shown are real. The PyTorch functions produced every number and sample in this post.</p>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Logits for four tokens are (2.0, 1.0, 0.5, −1.0). Give the probabilities at T = 1 and T = 0.5.</summary>
+<p><span class="arithmatex">\(T = 1\)</span>: <span class="arithmatex">\(e^{2} = 7.389\)</span>, <span class="arithmatex">\(e^{1} = 2.718\)</span>, <span class="arithmatex">\(e^{0.5} = 1.649\)</span>, <span class="arithmatex">\(e^{-1} = 0.368\)</span>; total 12.124 → (0.609, 0.224, 0.136, 0.030). <span class="arithmatex">\(T = 0.5\)</span>: logits double to (4, 2, 1, −2): <span class="arithmatex">\(54.598, 7.389, 2.718, 0.135\)</span>; total 64.840 → (0.842, 0.114, 0.042, 0.002). Lower temperature sharpens; the order is unchanged.</p>
+</details>
+<details class="question">
+<summary>Q2. Show that T → 0 gives greedy decoding and T → ∞ gives the uniform distribution.</summary>
+<p><span class="arithmatex">\(p_i(T) = e^{z_i/T}/\sum_j e^{z_j/T}\)</span>. Divide top and bottom by <span class="arithmatex">\(e^{z_{\max}/T}\)</span>: <span class="arithmatex">\(p_i = e^{(z_i - z_{\max})/T}/\sum_j e^{(z_j-z_{\max})/T}\)</span>. As <span class="arithmatex">\(T\to 0\)</span>, every term with <span class="arithmatex">\(z_j &lt; z_{\max}\)</span> goes to <span class="arithmatex">\(e^{-\infty} = 0\)</span>, so all mass goes to the argmax (split equally if there are ties). As <span class="arithmatex">\(T\to\infty\)</span>, every exponent goes to 0, every term to 1, so <span class="arithmatex">\(p_i = 1/|V|\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q3. Probabilities (0.40, 0.25, 0.15, 0.10, 0.06, 0.04). Which tokens does top-p = 0.8 keep, and what are their new probabilities? What does top-k = 2 give?</summary>
+<p>Cumulative: 0.40, 0.65, 0.80 → the third token brings the total to 0.80 ≥ 0.8, so keep the first three. Renormalise by 0.80: (0.50, 0.3125, 0.1875). Top-k = 2: (0.40, 0.25)/0.65 = (0.615, 0.385).</p>
+</details>
+<details class="question">
+<summary>Q4. Why does beam search produce worse open-ended text than sampling, even though it finds more probable sequences?</summary>
+<p>The most probable continuation of a language model is generic and repetitive, and repetition reinforces itself: after one repeat the model is more confident of the next. Human text regularly contains lower-probability tokens. On our text8 GPT, beam search reached −0.89 log-prob per token but 79.5% repeated 4-grams; the real continuation had −4.78 and 0.8%. Maximising likelihood is the wrong objective when many outputs are valid.</p>
+</details>
+<details class="question">
+<summary>Q5. Give one situation where top-k = 40 is too permissive and one where it is too restrictive. How does top-p fix both?</summary>
+<p>Too permissive: after <em>president of the united</em>, our model puts 90% on 3 tokens (<em>states, kingdom, nations</em>); top-40 also allows 37 tokens holding 5% of the mass. Too restrictive: after <em>she was born in</em>, the top 40 tokens cover only 47% of the mass, so half of the plausible continuations are cut. Top-p = 0.9 keeps 3 tokens in the first case and 1,107 in the second, because the nucleus size follows the model's confidence.</p>
+</details>
+<details class="question">
+<summary>Q6. Is temperature applied before or after top-k / top-p? Does it matter?</summary>
+<p>Usually before (Hugging Face applies temperature first). For top-k it does not matter which tokens are kept (temperature preserves the order) but it changes their final probabilities. For top-p it matters: a lower <span class="arithmatex">\(T\)</span> sharpens the distribution, so the nucleus for the same <span class="arithmatex">\(p\)</span> gets smaller.</p>
+</details>
+<details class="question">
+<summary>Q7. A support-ticket classifier must output one of 4 labels. Which settings and why? What if you also want a confidence score?</summary>
+<p><span class="arithmatex">\(T = 0\)</span> (or top-k = 1): one correct label, and the same input should always get the same label; top-p is irrelevant at <span class="arithmatex">\(T = 0\)</span>. For a confidence estimate, sample the answer 5 times at <span class="arithmatex">\(T \approx 0.7\)</span> and report how often the labels agree (the course's suggestion), or read the label token's probability if the API exposes log-probabilities.</p>
+</details>
+<details class="question">
+<summary>Q8. Why can T = 0 still give different outputs on two runs?</summary>
+<p>Greedy decoding picks the argmax, but when two tokens have nearly equal logits (e.g. 14.3021 vs 14.3020), floating-point differences from batching, parallel reductions or different hardware can swap them. After one different token, the whole continuation differs. Mitigate with short, structured outputs, pinned model versions and seeds where available.</p>
+</details>
+<details class="question">
+<summary>Q9. In self-consistency, 5 reasoning chains give the answers 42, 42, 38, 42, 40. What is the output, and why is T = 0 useless here?</summary>
+<p>The majority answer, 42 (3 of 5 votes). At <span class="arithmatex">\(T = 0\)</span> all 5 chains are identical, so the vote adds nothing; a moderate temperature (0.5–0.8) is needed so that the chains take different routes, letting wrong answers scatter while the right one repeats.</p>
+</details>
+<details class="question">
+<summary>Q10. Compute the entropy of (0.5, 0.3, 0.15, 0.05) and of its T = 0.5 version (0.685, 0.247, 0.062, 0.007).</summary>
+<p><span class="arithmatex">\(H = -\sum p\log_2 p\)</span>. Original: <span class="arithmatex">\(0.5(1) + 0.3(1.737) + 0.15(2.737) + 0.05(4.322) = 0.5 + 0.521 + 0.411 + 0.216 = 1.65\)</span> bits. At <span class="arithmatex">\(T = 0.5\)</span>: <span class="arithmatex">\(0.685(0.546) + 0.247(2.017) + 0.062(4.012) + 0.007(7.16) = 0.374 + 0.498 + 0.249 + 0.050 = 1.17\)</span> bits. Lower temperature, lower entropy, less randomness.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<p>There is no single lecture video for this topic in the course; the Prompt Engineering course points to the Hugging Face blog post <em>How to generate text: using different decoding methods for language generation with Transformers</em> (von Platen, 2020), which walks through greedy, beam, top-k and top-p with GPT-2 examples. For the theory of degeneration, read the first four pages of Holtzman et al. (2020).</p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Course material: <em>Prompt Engineering, Course Introduction</em> (language model control: temperature, top-k, top-p) and <em>Prompting for Tasks</em> (settings per task, randomness budget, evaluation).</li>
+<li>D. Jurafsky &amp; J. H. Martin, <em>Speech and Language Processing</em> (3rd ed. draft), Ch. 10 "Large Language Models", §10.2 "Sampling for LLM generation" (top-k, top-p, temperature).</li>
+<li>A. Holtzman, J. Buys, L. Du, M. Forbes, Y. Choi (2020). <em>The Curious Case of Neural Text Degeneration.</em> ICLR.</li>
+<li>A. Fan, M. Lewis, Y. Dauphin (2018). <em>Hierarchical Neural Story Generation.</em> ACL (top-k sampling).</li>
+<li>A. Radford et al. (2019). <em>Language Models are Unsupervised Multitask Learners</em> (GPT-2; top-k = 40 samples).</li>
+<li>I. Sutskever, O. Vinyals, Q. Le (2014). <em>Sequence to Sequence Learning with Neural Networks</em> (beam search for NMT).</li>
+<li>Y. Wu et al. (2016). <em>Google's Neural Machine Translation System</em> (length normalisation).</li>
+<li>J. Hewitt, C. Manning, P. Liang (2022). <em>Truncation Sampling as Language Model Desmoothing</em> (η-sampling).</li>
+<li>C. Meister, T. Pimentel, G. Wiher, R. Cotterell (2023). <em>Locally Typical Sampling.</em> TACL.</li>
+<li>M. Nguyen et al. (2024). <em>Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs.</em> arXiv:2407.01082.</li>
+<li>X. Wang et al. (2023). <em>Self-Consistency Improves Chain of Thought Reasoning in Language Models.</em> ICLR.</li>
+<li>P. von Platen (2020). <em>How to generate text: using different decoding methods for language generation with Transformers.</em> Hugging Face blog.</li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../gpt/" class="md-footer__link md-footer__link--prev" aria-label="Previous: GPT: Causal LM Pre-training &amp; In-Context Learning">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                GPT: Causal LM Pre-training & In-Context Learning
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../practice/practice-questions/" class="md-footer__link md-footer__link--next" aria-label="Next: NLP Practice Questions">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                NLP Practice Questions
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+        <script src="../../../javascripts/video-row.js"></script>
+      
+    
+  </body>
+</html>
