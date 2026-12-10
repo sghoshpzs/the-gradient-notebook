@@ -2024,6 +2024,8 @@
       
         
       
+        
+      
     
     
     
@@ -2114,6 +2116,41 @@
     
   
     PEFT: Prompt Tuning, Adapters, LoRA & QLoRA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adapting-llms/model-compression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Compression: Quantization, Pruning & Distillation
   
 
     
@@ -3596,11 +3633,36 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
 <div class="admonition example">
 <p class="admonition-title">FlashAttention in NumPy</p>
 <p>We implemented the tiled forward pass (code below) and compared it with ordinary softmax attention on random <span class="arithmatex">\(Q, K, V\)</span> with <span class="arithmatex">\(d = 64\)</span>:</p>
-<p>| <span class="arithmatex">\(N\)</span> | max <span class="arithmatex">\(|O_{\text{flash}} - O_{\text{exact}}|\)</span> | floats moved, standard | floats moved, tiled (<span class="arithmatex">\(B = 64\)</span>) |
-|---|---|---|---|
-| 256 | <span class="arithmatex">\(6.1\times10^{-16}\)</span> | 0.46M | 0.16M |
-| 1,024 | <span class="arithmatex">\(2.9\times10^{-16}\)</span> | 6.55M | 2.23M |
-| 4,096 | <span class="arithmatex">\(1.5\times10^{-16}\)</span> | 101.7M | 34.1M |</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(N\)</span></th>
+<th>max <span class="arithmatex">\(\lvert O_{\text{flash}} - O_{\text{exact}} \rvert\)</span></th>
+<th>floats moved, standard</th>
+<th>floats moved, tiled (<span class="arithmatex">\(B = 64\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256</td>
+<td><span class="arithmatex">\(6.1\times10^{-16}\)</span></td>
+<td>0.46M</td>
+<td>0.16M</td>
+</tr>
+<tr>
+<td>1,024</td>
+<td><span class="arithmatex">\(2.9\times10^{-16}\)</span></td>
+<td>6.55M</td>
+<td>2.23M</td>
+</tr>
+<tr>
+<td>4,096</td>
+<td><span class="arithmatex">\(1.5\times10^{-16}\)</span></td>
+<td>101.7M</td>
+<td>34.1M</td>
+</tr>
+</tbody>
+</table>
 <p>The result is exact to floating-point round-off. "Floats moved" counts reads and writes to the slow memory: for standard attention <span class="arithmatex">\(3Nd\)</span> to read <span class="arithmatex">\(Q, K, V\)</span>, <span class="arithmatex">\(6N^2\)</span> to write and read the score matrix in three passes (scores, masked scores, probabilities) and <span class="arithmatex">\(Nd\)</span> for the output; for the tiled version, <span class="arithmatex">\(Q\)</span> and <span class="arithmatex">\(O\)</span> once and <span class="arithmatex">\(K, V\)</span> once per query block. Bigger tiles move less, as long as a tile fits in SRAM:</p>
 <table>
 <thead>
