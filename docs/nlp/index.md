@@ -5,8 +5,8 @@ kind: path
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:36%"></div></div>
-<p class="path-progress__label">17 of 47 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:41%"></div></div>
+<p class="path-progress__label">21 of 51 posts written</p>
 
 
 ## 1. Foundations: From Raw Text to Tokens {#foundations}
@@ -16,7 +16,7 @@ Models can't read characters. They need clean, consistent units (tokens) first.
 <div class="post-list">
 <a class="post-item" href="foundations/what-is-nlp/"><span class="post-item__title">What is NLP? Ambiguity, Layers &amp; Tasks</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="foundations/text-normalization/"><span class="post-item__title">Text Normalization: Tokenization, Stemming &amp; Lemmatization</span><span class="pill pill--deep">In-depth</span></a>
-<div class="post-item post-item--planned"><span class="post-item__title">Subword Tokenization: BPE, WordPiece &amp; SentencePiece</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="foundations/subword-tokenization/"><span class="post-item__title">Subword Tokenization: BPE, WordPiece &amp; SentencePiece</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="foundations/edit-distance/"><span class="post-item__title">Minimum Edit Distance</span><span class="pill pill--basic">Draft</span></a>
 </div>
 
@@ -87,13 +87,13 @@ Train one big model on raw text once, then reuse it for many tasks.
 
 <div class="post-list">
 <div class="post-item post-item--planned"><span class="post-item__title">Evolution of Language Models: N-grams to LLMs</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">BERT: Encoder-only Masked LMs</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">GPT: Decoder-only Causal LMs</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Decoding: Greedy, Beam Search, Temperature, Top-k &amp; Top-p</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="pretrained-lms/bert/"><span class="post-item__title">Contextual Embeddings &amp; BERT: ELMo, Masked LM &amp; Fine-tuning</span><span class="pill pill--deep">In-depth</span></a>
+<a class="post-item" href="pretrained-lms/gpt/"><span class="post-item__title">GPT: Causal LM Pre-training &amp; In-Context Learning</span><span class="pill pill--deep">In-depth</span></a>
+<a class="post-item" href="pretrained-lms/decoding-strategies/"><span class="post-item__title">Decoding: Greedy, Beam Search, Temperature, Top-k &amp; Top-p</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Encoder-Decoder LMs: BART &amp; T5 (Text-to-Text)</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Pre-training vs Fine-tuning</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Scaling Laws &amp; Instruction Tuning</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Efficient Attention &amp; Mixture of Experts</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Scaling Laws &amp; Mixture of Experts</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Efficient Attention: KV Cache, MQA, GQA &amp; FlashAttention</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Small Language Models</span><span class="pill pill--planned">Planned</span></div>
 </div>
 
@@ -114,10 +114,13 @@ Finding the right documents is the oldest language task and the backbone of RAG.
 
 ## 10. Adapting LLMs {#adapting-llms}
 
-Full fine-tuning of billions of parameters is too expensive for most teams.
+A pre-trained LM only continues text. Adapting it makes it follow instructions, match human preferences and fit on cheap hardware.
 
 <div class="post-list">
-<div class="post-item post-item--planned"><span class="post-item__title">PEFT: Adapters, Prefix Tuning, LoRA &amp; QLoRA</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Instruction Tuning: FLAN, Self-Instruct &amp; LIMA</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Aligning LLMs: Reward Models, RLHF (PPO) &amp; DPO</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">PEFT: Prompt Tuning, Adapters, LoRA &amp; QLoRA</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Model Compression: Quantization, Pruning &amp; Distillation</span><span class="pill pill--planned">Planned</span></div>
 </div>
 
 ## 11. LLM Challenges & Frontiers {#llm-frontiers}
@@ -125,10 +128,11 @@ Full fine-tuning of billions of parameters is too expensive for most teams.
 Powerful models can be biased, wrong or unsafe, and are hard to understand.
 
 <div class="post-list">
-<div class="post-item post-item--planned"><span class="post-item__title">Bias, Toxicity, Hallucination &amp; Alignment (RLHF, DPO)</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Bias, Toxicity &amp; Hallucination</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Interpretability of LLMs</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Multimodal &amp; Long-Context LLMs</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Model Editing, Self-Evolving LLMs &amp; Efficient Inference</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Efficient LLM Inference: PagedAttention, Speculative Decoding &amp; Batching</span><span class="pill pill--planned">Planned</span></div>
+<div class="post-item post-item--planned"><span class="post-item__title">Model Editing &amp; Self-Evolving LLMs</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Ethics &amp; the Future of LLMs</span><span class="pill pill--planned">Planned</span></div>
 </div>
 

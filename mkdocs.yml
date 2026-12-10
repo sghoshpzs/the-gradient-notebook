@@ -48,6 +48,7 @@ nav:
       - "1. Foundations":
           - "What is NLP? Ambiguity, Layers & Tasks": nlp/foundations/what-is-nlp.md
           - "Text Normalization: Tokenization, Stemming & Lemmatization": nlp/foundations/text-normalization.md
+          - "Subword Tokenization: BPE, WordPiece & SentencePiece": nlp/foundations/subword-tokenization.md
           - "Minimum Edit Distance": nlp/foundations/edit-distance.md
       - "2. Statistical Language Models":
           - "N-gram Language Models, Smoothing & Perplexity": nlp/language-models/ngram-language-models.md
@@ -68,6 +69,10 @@ nav:
           - "Self-Attention: Queries, Keys, Values & Scaled Dot-Product": nlp/transformers/self-attention.md
           - "Multi-Head Attention & Positional Encoding": nlp/transformers/multihead-positional.md
           - "Transformer Architecture: Encoder & Decoder": nlp/transformers/transformer.md
+      - "8. Pre-trained Language Models":
+          - "Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning": nlp/pretrained-lms/bert.md
+          - "GPT: Causal LM Pre-training & In-Context Learning": nlp/pretrained-lms/gpt.md
+          - "Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p": nlp/pretrained-lms/decoding-strategies.md
       - "12. Practice":
           - "NLP Practice Questions": nlp/practice/practice-questions.md
   - "GenAI Apps: Build & Deploy":

@@ -25,7 +25,7 @@ kind: page
 | Syllabus item | Covered in |
 |---|---|
 | GANs, VAEs, diffusion models | GANs: DCGAN, WGAN, WGAN-GP & StyleGAN <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small><br>Variational Autoencoders: ELBO, Reparameterization, β-VAE <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small><br>Diffusion Models: DDPM, Guidance & Text-to-Image <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small> |
-| Introduction to LLMs | GPT: Decoder-only Causal LMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Introduction to LLMs | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 | Tools for text, image, audio, video & code | Tools for Text, Image, Audio, Video & Code Generation <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › The Generative AI Landscape</small> |
 | Basics of prompt engineering | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
 
@@ -64,7 +64,7 @@ kind: page
 | Syllabus item | Covered in |
 |---|---|
 | Generative vs discriminative; VAE; GAN | Generative vs Discriminative: MLE, KL & Explicit vs Implicit Models <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small><br>Variational Autoencoders: ELBO, Reparameterization, β-VAE <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small><br>GANs: DCGAN, WGAN, WGAN-GP & StyleGAN <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Deep Generative Models</small> |
-| Generative pre-trained transformer (GPT) | GPT: Decoder-only Causal LMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Generative pre-trained transformer (GPT) | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 
 ## Reinforcement Learning
 
@@ -169,10 +169,10 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| GPT; pre-training vs fine-tuning | GPT: Decoder-only Causal LMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>Pre-training vs Fine-tuning <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
-| Decoding: greedy, beam, top-k, top-p | Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
-| BERT and its applications | BERT: Encoder-only Masked LMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
-| BPE, WordPiece, SentencePiece | Subword Tokenization: BPE, WordPiece & SentencePiece <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Foundations</small> |
+| GPT; pre-training vs fine-tuning | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>Pre-training vs Fine-tuning <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Decoding: greedy, beam, top-k, top-p | [Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| BERT and its applications | [Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning](nlp/pretrained-lms/bert.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| BPE, WordPiece, SentencePiece | [Subword Tokenization: BPE, WordPiece & SentencePiece](nlp/foundations/subword-tokenization.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Foundations</small> |
 | Small language models | Small Language Models <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 
 ### Unit 3 — Advanced Architectures & Adaptation
@@ -180,9 +180,14 @@ kind: page
 | Syllabus item | Covered in |
 |---|---|
 | BART, T5, text-to-text, zero-shot | Encoder-Decoder LMs: BART & T5 (Text-to-Text) <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
-| Pre-training strategies, scaling laws, instruction tuning | Scaling Laws & Instruction Tuning <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
-| Advanced attention, Mixture of Experts | Efficient Attention & Mixture of Experts <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
-| PEFT | PEFT: Adapters, Prefix Tuning, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| Pre-training strategies: ELMo, encoder/decoder/encoder-decoder pre-training | [Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning](nlp/pretrained-lms/bert.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>[GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>Encoder-Decoder LMs: BART & T5 (Text-to-Text) <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Advanced attention: KV cache, sliding window, MQA, GQA, FlashAttention | Efficient Attention: KV Cache, MQA, GQA & FlashAttention <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Mixture of Experts; scaling laws | Scaling Laws & Mixture of Experts <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Pre-training causal LMs; in-context learning | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Instruction tuning: Self-Instruct, Evol-Instruct, LIMA | Instruction Tuning: FLAN, Self-Instruct & LIMA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| Alignment: reward models, RLHF with PPO, DPO | Aligning LLMs: Reward Models, RLHF (PPO) & DPO <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| PEFT: prompt/prefix tuning, adapters, LoRA, QLoRA | PEFT: Prompt Tuning, Adapters, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| Quantization, pruning & distillation | Model Compression: Quantization, Pruning & Distillation <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
 | Retrieval & tool augmentation | RAG Pipeline: Chunking, Indexing & Re-ranking <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Retrieval-Augmented Generation</small><br>Tool & API Augmentation <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Retrieval-Augmented Generation</small> |
 | Prompt engineering, chains, memory, agents | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>LangChain & LangGraph: Chains, Tools & Memory <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small><br>AI Agents: Planning, Memory & Tool Use <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small> |
 
@@ -190,10 +195,11 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| Bias, toxicity, hallucination, alignment | Bias, Toxicity, Hallucination & Alignment (RLHF, DPO) <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
+| Bias, toxicity, hallucination, alignment | Bias, Toxicity & Hallucination <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small><br>Aligning LLMs: Reward Models, RLHF (PPO) & DPO <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
 | Interpreting LLMs | Interpretability of LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
 | Multimodal, vision-language, long-context | Multimodal & Long-Context LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small><br>Vision-Language Models: CLIP & Image Captioning <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Self-Supervised & Vision-Language Models</small> |
-| Model editing, self-evolving LLMs, efficient inference | Model Editing, Self-Evolving LLMs & Efficient Inference <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
+| Model editing, self-evolving LLMs | Model Editing & Self-Evolving LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
+| Efficient decoding: PagedAttention, speculative decoding, Medusa, continuous batching | Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
 | Ethics & future | Ethics & the Future of LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
 
 ## Prompt Engineering
@@ -202,13 +208,14 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| Motivation; temperature & top-p; instruction, context, input, output format | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
+| Motivation; temperature & top-p; instruction, context, input, output format | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 
 ### 3 — Prompting for Tasks
 
 | Syllabus item | Covered in |
 |---|---|
 | Summarization, QA, classification, code, reasoning, role-play | Prompting for Tasks: Summarization, QA, Classification, Code & Role-play <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Settings per task (temperature, top-p, top-k); evaluating outputs (F1, pass@k, LLM-as-judge) | Prompting for Tasks: Summarization, QA, Classification, Code & Role-play <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>[Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p](nlp/pretrained-lms/decoding-strategies.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small> |
 
 ### 4 — Advanced Techniques
 
@@ -228,9 +235,14 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| Fine-tuning LLMs for domains | PEFT: Adapters, Prefix Tuning, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| Language models, attention, Transformers; GPT-1/2/3 | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>[Transformer Architecture: Encoder & Decoder](nlp/transformers/transformer.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › The Transformer</small> |
+| SFT and RLHF (how ChatGPT was trained) | Instruction Tuning: FLAN, Self-Instruct & LIMA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small><br>Aligning LLMs: Reward Models, RLHF (PPO) & DPO <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| Prompting: zero/few-shot, CoT, meta prompting, self-consistency, ART, Reflexion | Prompt Elements, Structure & Model Controls <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small><br>Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Retrieval-augmented generation | RAG Pipeline: Chunking, Indexing & Re-ranking <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Retrieval-Augmented Generation</small> |
+| Training LLMs: pre-training, continued pre-training, instruction & task fine-tuning | [GPT: Causal LM Pre-training & In-Context Learning](nlp/pretrained-lms/gpt.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Pre-trained Language Models</small><br>Instruction Tuning: FLAN, Self-Instruct & LIMA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small><br>PEFT: Prompt Tuning, Adapters, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
+| Fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization | PEFT: Prompt Tuning, Adapters, LoRA & QLoRA <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small><br>Model Compression: Quantization, Pruning & Distillation <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Adapting LLMs</small> |
 | Prompt chaining for complex tasks | LangChain & LangGraph: Chains, Tools & Memory <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Orchestration & Agents</small> |
-| Case studies: reports, creative writing, summarization | Case Studies: Report Generator, Content Assistant & Q&A Bot <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Projects</small> |
+| Case studies: reports, creative writing, summarization; LLM-corrected medical transcripts, explainable stock forecasting | Case Studies: Report Generator, Content Assistant & Q&A Bot <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Projects</small> |
 
 ### 2 — Image & Multimedia Synthesis
 

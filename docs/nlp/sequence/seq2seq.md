@@ -8,7 +8,7 @@ Translation, summarisation and chatbots all map a **sequence to a sequence**: th
 This post builds the encoder–decoder in the order of the CampusX lecture: the simplest version, how it is **trained** (teacher forcing), how it **generates** (greedy decoding and **beam search**, from the LCS2 lecture), the three **improvements** of the original paper, and finally the problem that sank it: **one vector cannot hold a long sentence**. That problem is what [attention](attention.md) fixes.
 
 !!! abstract "Syllabus"
-    **Deep Learning:** Seq2seq models. **LLMs, Unit 1:** Teacher forcing; encoder–decoder. **LLMs, Unit 2:** Decoding (greedy and beam search; sampling methods come in the planned *Decoding strategies* post).
+    **Deep Learning:** Seq2seq models. **LLMs, Unit 1:** Teacher forcing; encoder–decoder. **LLMs, Unit 2:** Decoding (greedy and beam search; sampling methods are in [Decoding Strategies](../pretrained-lms/decoding-strategies.md)).
 
     **Prerequisites:** [RNN language models, teacher forcing and BPTT](rnn.md), [LSTM & GRU, deep and bidirectional RNNs](lstm-gru.md), softmax and cross-entropy, log-probabilities.
 

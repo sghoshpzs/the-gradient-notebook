@@ -378,7 +378,7 @@ Today's split is:
 | Neural NLP and LLMs | Unicode NFKC (+ lower-casing for "uncased" models) + **subword tokenizer**. No stemming |
 | Speech (TTS / ASR) | heavy rule-based or seq2seq **text normalization** of numbers, dates and abbreviations |
 
-Full treatment: Subword Tokenization: BPE, WordPiece & SentencePiece *(next post, planned; see the [NLP path](../index.md#foundations))*.
+Full treatment, with BPE, WordPiece and Unigram worked by hand and compared on text8: [Subword Tokenization: BPE, WordPiece & SentencePiece](subword-tokenization.md) (next post).
 
 ## Code
 
