@@ -1,0 +1,3867 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+      
+      
+        <meta name="author" content="Sourav Ghosh">
+      
+      
+        <link rel="canonical" href="https://sghoshpzs.github.io/the-gradient-notebook/genai-apps/prompt-engineering/prompting-for-tasks/">
+      
+      
+        <link rel="prev" href="../prompt-basics/">
+      
+      
+        <link rel="next" href="../advanced-prompting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Prompting for Tasks: Summarization, QA, Classification, Code & Role-play - The Gradient Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#why-does-each-task-need-its-own-prompt" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="The Gradient Notebook" class="md-header__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Gradient Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Prompting for Tasks: Summarization, QA, Classification, Code & Role-play
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      <ul class="pm-menu">
+        
+          <li><a href="../../../ml/">ML</a></li>
+        
+          <li><a href="../../../cv/">Vision</a></li>
+        
+          <li><a href="../../../nlp/">NLP</a></li>
+        
+          <li><a href="../../">GenAI Apps</a></li>
+        
+          <li><a href="../../../syllabus/">Syllabus</a></li>
+        
+      </ul>
+    
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="The Gradient Notebook" class="md-nav__button md-logo" aria-label="The Gradient Notebook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.5c-1.35-.85-3.8-1.5-5.5-1.5-1.65 0-3.35.3-4.75 1.05-.1.05-.15.05-.25.05-.25 0-.5-.25-.5-.5V6c.6-.45 1.25-.75 2-1 1.11-.35 2.33-.5 3.5-.5 1.95 0 4.05.4 5.5 1.5 1.45-1.1 3.55-1.5 5.5-1.5 1.17 0 2.39.15 3.5.5.75.25 1.4.55 2 1v14.6c0 .25-.25.5-.5.5-.1 0-.15 0-.25-.05-1.4-.75-3.1-1.05-4.75-1.05-1.7 0-4.15.65-5.5 1.5M12 8v11.5c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5V7c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5m1 3.5c1.11-.68 2.6-1 4.5-1 .91 0 1.76.09 2.5.28V9.23c-.87-.15-1.71-.23-2.5-.23q-2.655 0-4.5.84zm4.5.17c-1.71 0-3.21.26-4.5.79v1.69c1.11-.65 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24v-1.5c-.87-.16-1.71-.23-2.5-.23m2.5 2.9c-.87-.16-1.71-.24-2.5-.24-1.83 0-3.33.27-4.5.8v1.69c1.11-.66 2.6-.99 4.5-.99 1.04 0 1.88.08 2.5.24z"/></svg>
+
+    </a>
+    The Gradient Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sghoshpzs/the-gradient-notebook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sghoshpzs/the-gradient-notebook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ml/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ML Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cv/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Computer Vision
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Computer Vision
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../nlp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP & Large Language Models
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    NLP & Large Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/foundations/what-is-nlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is NLP? Ambiguity, Layers & Tasks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/foundations/text-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Text Normalization: Tokenization, Stemming & Lemmatization
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/foundations/subword-tokenization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subword Tokenization: BPE, WordPiece & SentencePiece
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/foundations/edit-distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Minimum Edit Distance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Statistical Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Statistical Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/language-models/ngram-language-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N-gram Language Models, Smoothing & Perplexity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Word Representations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Word Representations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/embeddings/thesaurus-wordnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thesaurus-based Meaning: WordNet & Word Similarity
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/embeddings/sparse-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/embeddings/word2vec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Word2Vec: Skip-gram, CBOW & Negative Sampling
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Linguistic Structure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Linguistic Structure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/structure/constituency-parsing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context-Free Grammars & Constituency Parsing (CKY)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Meaning in Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Meaning in Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/meaning/word-sense-disambiguation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantics & Word Sense Disambiguation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Sequence Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Sequence Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/sequence/rnn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Neural Language Models: Fixed-Window, RNNs & BPTT
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/sequence/lstm-gru/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LSTM, GRU, Deep & Bidirectional RNNs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/sequence/seq2seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/sequence/attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention: Bahdanau & Luong
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Transformer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. The Transformer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/transformers/self-attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-Attention: Queries, Keys, Values & Scaled Dot-Product
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/transformers/multihead-positional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Head Attention & Positional Encoding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/transformers/transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformer Architecture: Encoder & Decoder
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Pre-trained Language Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Pre-trained Language Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/pretrained-lms/bert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/pretrained-lms/gpt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPT: Causal LM Pre-training & In-Context Learning
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/pretrained-lms/decoding-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_10" id="__nav_4_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Practice
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    12. Practice
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../nlp/practice/practice-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NLP Practice Questions
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--basic"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GenAI Apps: Build & Deploy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GenAI Apps: Build & Deploy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Prompt Engineering
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prompt-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Elements, Structure & Model Controls
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompting for Tasks: Summarization, QA, Classification, Code & Role-play
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompting for Tasks: Summarization, QA, Classification, Code & Role-play
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-each-task-need-its-own-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does each task need its own prompt?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-prompt-formulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Prompt formulation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Prompt formulation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-zero-shot-one-shot-and-few-shot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Zero-shot, one-shot and few-shot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-prompting-for-each-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Prompting for each task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Prompting for each task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-summarisation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Summarisation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-question-answering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Question answering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Classification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-code-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Code generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-reasoning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Reasoning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-role-play-and-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Role-play and scenarios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings-cheat-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings cheat sheet
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-evaluating-the-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3 — Evaluating the outputs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 3 — Evaluating the outputs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#8-matching-the-metric-to-the-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Matching the metric to the task
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced-prompting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--deep"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-each-task-need-its-own-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does each task need its own prompt?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-ideas-evolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the ideas evolved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-prompt-formulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1 — Prompt formulation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1 — Prompt formulation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-zero-shot-one-shot-and-few-shot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Zero-shot, one-shot and few-shot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-prompting-for-each-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2 — Prompting for each task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2 — Prompting for each task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-summarisation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Summarisation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-question-answering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Question answering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Classification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-code-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Code generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-reasoning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Reasoning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-role-play-and-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Role-play and scenarios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings-cheat-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings cheat sheet
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-evaluating-the-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3 — Evaluating the outputs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 3 — Evaluating the outputs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#8-matching-the-metric-to-the-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Matching the metric to the task
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exam-style-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exam-style questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#further-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Further learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+  
+
+  <header class="post-header">
+    
+      <div class="post-crumb">
+        
+        <a href="../../">GenAI Apps: Build & Deploy</a><span class="post-crumb__sep">›</span>
+        <span>2. Prompt Engineering</span>
+      </div>
+    
+    <h1 class="post-title">Prompting for Tasks: Summarization, QA, Classification, Code & Role-play</h1>
+    
+      <div class="post-meta">
+        <span>Estimated reading time: 22 min</span>
+        
+          <span class="badge badge--deep">In-depth</span>
+        
+      </div>
+    
+  </header>
+
+  
+    <details class="post-toc" open>
+      <summary>Table of Contents</summary>
+      <nav class="post-toc__inner">
+        <ul>
+          
+            <li>
+              <a href="#why-does-each-task-need-its-own-prompt">Why does each task need its own prompt?</a>
+              
+            </li>
+          
+            <li>
+              <a href="#how-the-ideas-evolved">How the ideas evolved</a>
+              
+            </li>
+          
+            <li>
+              <a href="#part-1-prompt-formulation">Part 1 — Prompt formulation</a>
+              
+                <ul>
+                  
+                    <li><a href="#1-zero-shot-one-shot-and-few-shot">1. Zero-shot, one-shot and few-shot</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-2-prompting-for-each-task">Part 2 — Prompting for each task</a>
+              
+                <ul>
+                  
+                    <li><a href="#2-summarisation">2. Summarisation</a></li>
+                  
+                    <li><a href="#3-question-answering">3. Question answering</a></li>
+                  
+                    <li><a href="#4-classification">4. Classification</a></li>
+                  
+                    <li><a href="#5-code-generation">5. Code generation</a></li>
+                  
+                    <li><a href="#6-reasoning">6. Reasoning</a></li>
+                  
+                    <li><a href="#7-role-play-and-scenarios">7. Role-play and scenarios</a></li>
+                  
+                    <li><a href="#settings-cheat-sheet">Settings cheat sheet</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#part-3-evaluating-the-outputs">Part 3 — Evaluating the outputs</a>
+              
+                <ul>
+                  
+                    <li><a href="#8-matching-the-metric-to-the-task">8. Matching the metric to the task</a></li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li>
+              <a href="#code">Code</a>
+              
+            </li>
+          
+            <li>
+              <a href="#exam-style-questions">Exam-style questions</a>
+              
+            </li>
+          
+            <li>
+              <a href="#further-learning">Further learning</a>
+              
+            </li>
+          
+            <li>
+              <a href="#references">References</a>
+              
+            </li>
+          
+        </ul>
+      </nav>
+    </details>
+  
+
+  <div class="post-content">
+    <p><a href="../prompt-basics/">Prompt Basics</a> gave the general recipe: building blocks, roles and model controls. Real applications need a specific task done well and a way to <strong>prove</strong> it was done well. This post follows the <em>Prompting for Tasks</em> slides task by task, giving the prompt pattern, the settings and the failure to watch for, and then shows how to evaluate the outputs with numbers:</p>
+<ul>
+<li>prompt formulation: zero-, one- and few-shot, and examples chosen to teach edge cases;</li>
+<li><strong>summarisation</strong>, <strong>question answering</strong>, <strong>classification</strong>, <strong>code generation</strong>, <strong>reasoning</strong> and <strong>role-play</strong>;</li>
+<li><strong>evaluation</strong>: accuracy, precision, recall and F1, exact match, ROUGE (and why it misses wrong facts), pass@k, LLM-as-a-judge and inter-rater agreement;</li>
+<li>an experiment: can a small model classify sentiment from a prompt alone?</li>
+</ul>
+<div class="admonition abstract">
+<p class="admonition-title">Syllabus</p>
+<p><strong>Prompt Engineering course, Module 3:</strong> summarisation and question answering, classification, reasoning and code generation, role-play and scenarios; settings per task; evaluating outputs. <strong>Generative AI Applications, Module 1:</strong> zero-shot and few-shot prompting.</p>
+<p><strong>Prerequisites:</strong> <a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a>, <a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (in-context learning), <a href="../../../nlp/pretrained-lms/decoding-strategies/">Decoding Strategies</a>.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">The experiments on this page</p>
+<p>As in Prompt Basics, no commercial LLM can be called from this site's build sandbox, so example <strong>model answers are illustrative</strong> (written for this post and labelled). The numbers come from code that was run: every metric on its worked example, the pass@k estimator checked by simulation, and <strong>prompted sentiment classification</strong> with our text8 GPT (5.3M parameters) on the 1,821 SST-2 test sentences, with four templates, zero-shot, few-shot and calibrated.</p>
+</div>
+<h2 id="why-does-each-task-need-its-own-prompt">Why does each task need its own prompt?<a class="headerlink" href="#why-does-each-task-need-its-own-prompt" title="Permanent link">&para;</a></h2>
+<p>One general prompt fails on specific tasks because tasks differ in what a good answer is:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>A good answer is…</th>
+<th>Typical failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>summarisation</td>
+<td>short, faithful to the source, keeps key numbers</td>
+<td>invented or altered facts, dropped numbers, length ignored</td>
+</tr>
+<tr>
+<td>question answering</td>
+<td>correct, and grounded when a text is supplied</td>
+<td>confident wrong answer; answering from memory instead of the text</td>
+</tr>
+<tr>
+<td>classification</td>
+<td>exactly one label from a fixed set</td>
+<td>a label outside the set, chatty output, inconsistent boundary</td>
+</tr>
+<tr>
+<td>code generation</td>
+<td>a program that runs <strong>and</strong> is correct</td>
+<td>made-up functions, outdated syntax, code that runs but is wrong</td>
+</tr>
+<tr>
+<td>reasoning</td>
+<td>the right final answer</td>
+<td>one arithmetic slip ruins it</td>
+</tr>
+<tr>
+<td>role-play</td>
+<td>consistent persona, useful practice</td>
+<td>drifting out of character; persona overrides facts or safety</td>
+</tr>
+</tbody>
+</table>
+<p>The slides' single question decides the settings for each: <strong>how many different answers would I accept?</strong> (the cheat sheet is in §7).</p>
+<h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    A["Zero-shot instruction&lt;br/&gt;'Summarize this'"] -- "model guesses format,&lt;br/&gt;labels, length" --&gt; B["Specific prompts&lt;br/&gt;format, grounding, an exit"]
+    B -- "custom labels and formats&lt;br/&gt;are hard to describe" --&gt; C["Few-shot examples&lt;br/&gt;show edge cases once"]
+    C -- "each task fails differently" --&gt; D["Task patterns&lt;br/&gt;summarise, QA, classify, code, reason, role-play"]
+    D -- "one good-looking answer&lt;br/&gt;proves nothing" --&gt; E["Evaluation&lt;br/&gt;F1, exact match, pass@k, rubrics, judges"]
+    style D fill:#3c5ac8
+    D["&lt;span style='color:#fff'&gt;Task patterns&lt;br/&gt;summarise, QA, classify, code, reason, role-play&lt;/span&gt;"]</code></pre>
+<h2 class="part" id="part-1-prompt-formulation">Part 1 — Prompt formulation<a class="headerlink" href="#part-1-prompt-formulation" title="Permanent link">&para;</a></h2>
+<h3 id="1-zero-shot-one-shot-and-few-shot">1. Zero-shot, one-shot and few-shot<a class="headerlink" href="#1-zero-shot-one-shot-and-few-shot" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Describing a label set or an output format in words is hard; showing it is easy. A <strong>shot</strong> is a worked example placed inside the prompt (the idea behind <a href="../../../nlp/pretrained-lms/gpt/">in-context learning</a>).</p>
+</div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Prompt contains</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>zero-shot</strong></td>
+<td>the instruction only</td>
+<td>common tasks with well-known labels (spam, sentiment)</td>
+</tr>
+<tr>
+<td><strong>one-shot</strong></td>
+<td>instruction + 1 example</td>
+<td>showing an exact output format</td>
+</tr>
+<tr>
+<td><strong>few-shot</strong></td>
+<td>instruction + 2–5 examples, including tricky ones</td>
+<td>your own labels, formats and tone; borderline cases</td>
+</tr>
+</tbody>
+</table>
+<p>Examples must be <strong>correct and balanced</strong>: four "Positive" out of five pushes the model to answer Positive (majority-label bias, Zhao et al. 2021), and the last example has extra pull (recency bias).</p>
+<div class="admonition example">
+<p class="admonition-title">Few-shot that teaches edge cases (the slides' sentiment prompt)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Classify each review as Positive, Negative or Mixed. Return only the label.
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Review: "Battery lasts two days, love it!" → Positive
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Review: "Stopped working after a week." → Negative
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Review: "Great screen, but the battery is awful." → Mixed
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Review: "Oh great, another update that breaks my phone." → Negative
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Review: "Not bad at all." → Positive
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Review: "Works fine, but I expected better for the price." →
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Why it is there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td>the easy cases, one per main label</td>
+</tr>
+<tr>
+<td>3</td>
+<td>good <strong>and</strong> bad in one review: defines <em>Mixed</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>sarcasm: positive words, negative meaning</td>
+</tr>
+<tr>
+<td>5</td>
+<td>negation: "not bad" is good</td>
+</tr>
+</tbody>
+</table>
+<p>Pick examples from your own past mistakes: a tricky example is one where the model would otherwise guess wrong.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Few-shot that teaches a format (JSON extraction)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Extract the person and amount. Return JSON only.
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Text: "Ravi paid 1,200 rupees for the course."   → {"person": "Ravi", "amount": 1200}
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Text: "Meera got a refund of ₹450."             → {"person": "Meera", "amount": 450}
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Text: "The fee was waived for Arjun."           → {"person": "Arjun", "amount": 0}
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Text: "Sana and Dev split the 900 bill."        → {"person": "Sana, Dev", "amount": 900}
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Text: "Kiran bought a pen for 20 rupees."       →
+</code></pre></div>
+<p>Examples 1–2 fix the keys and the number style (no commas, no currency); 3 says what to do when no amount is given (0, not a guess); 4 says how to write two people. Each edge case is decided once and reused on every call.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Examples cost tokens on every call, and the right prompt pattern differs by task: a summary needs grounding and length control, QA needs an exit, a classifier a closed label set.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Task-specific patterns, below. Few-shot, chain-of-thought and their extensions are developed further in <a href="../advanced-prompting/">Advanced Prompting</a>.</p>
+</div>
+<h2 class="part" id="part-2-prompting-for-each-task">Part 2 — Prompting for each task<a class="headerlink" href="#part-2-prompting-for-each-task" title="Permanent link">&para;</a></h2>
+<h3 id="2-summarisation">2. Summarisation<a class="headerlink" href="#2-summarisation" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Summaries are read instead of the source, so a summary that changes a number or drops a negation does real damage, and the reader will not notice.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Prompt element</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>audience and purpose</td>
+<td>"You write briefings for executives."</td>
+</tr>
+<tr>
+<td>length and format</td>
+<td>"4 bullets, each under 20 words."</td>
+</tr>
+<tr>
+<td>what to keep</td>
+<td>"Include decisions made, owners, key numbers and risks."</td>
+</tr>
+<tr>
+<td>grounding</td>
+<td>"Use only the transcript."</td>
+</tr>
+<tr>
+<td>data in delimiters</td>
+<td><code>&lt;transcript&gt; … &lt;/transcript&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Long documents</strong> that exceed the context window are summarised in pieces, then the pieces' summaries are summarised (<strong>map-reduce</strong>); a refinement variant carries a running summary forward chunk by chunk.</p>
+<p><strong>Settings.</strong> Temperature 0–0.3 (near 0 for legal, medical and financial text; up to about 0.5 for a friendly newsletter), top-p left at 0.9–1.0. The source already contains the facts; the model's job is to select and compress, not to invent, so variety in wording adds nothing and a variation is more likely to be a mistake than an improvement.</p>
+<div class="admonition example">
+<p class="admonition-title">The risky words (the slides' contract example)</p>
+<p>Source: <em>"Either party may terminate this agreement with 30 days' written notice. Late payments incur 1.5% monthly interest."</em></p>
+<table>
+<thead>
+<tr>
+<th>Summary</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Either party can terminate with 30 days' written notice; late payments carry 1.5% monthly interest.</td>
+<td>faithful</td>
+</tr>
+<tr>
+<td>Either party can terminate with 60 days' written notice; late payments carry 2% monthly interest.</td>
+<td>two wrong numbers</td>
+</tr>
+<tr>
+<td>Neither party can terminate with 30 days' notice; late payments carry 1.5% monthly interest.</td>
+<td>meaning reversed, "written" dropped</td>
+</tr>
+</tbody>
+</table>
+<p>Numbers, negations and pairs like <em>may/must</em>, <em>increase/decrease</em> look alike to the model, so a random slip is easy, and the summary still reads smoothly. §8 shows that the standard overlap metric barely notices these errors.</p>
+</div>
+<h3 id="3-question-answering">3. Question answering<a class="headerlink" href="#3-question-answering" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>A question can be answered from a supplied text (<strong>open-book</strong>) or from the model's own memory (<strong>closed-book</strong>). They fail differently and need different prompts.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Open-book</th>
+<th>Closed-book</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>prompt</td>
+<td>"Answer using only the context below. If the answer is not there, reply exactly: <em>Not found in context.</em> Give one sentence, then quote the supporting line."</td>
+<td>"Answer from your own knowledge in one sentence. If you are not sure, say <em>I am not sure</em> instead of guessing."</td>
+</tr>
+<tr>
+<td>strength</td>
+<td>facts come from your text; the quote can be checked</td>
+<td>no text needed</td>
+</tr>
+<tr>
+<td>risk</td>
+<td>answering from memory when the text says something else</td>
+<td>wrong or outdated facts</td>
+</tr>
+</tbody>
+</table>
+<p>Open-book QA is the core of <strong>retrieval-augmented generation</strong>: retrieve relevant passages, then prompt open-book.</p>
+<p><strong>By question type.</strong> The subject does not decide the prompt; the number of acceptable answers does.</p>
+<table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Prompt pattern</th>
+<th>Temperature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCQ, one correct</td>
+<td>list options A–D; "Reply with one letter."</td>
+<td>0</td>
+</tr>
+<tr>
+<td>MCQ, several correct</td>
+<td>"Mark each option True/False, then list all correct letters."</td>
+<td>0</td>
+</tr>
+<tr>
+<td>maths (one attempt)</td>
+<td>"Solve step by step. End with: <em>Answer: <number></em>."</td>
+<td>0–0.3</td>
+</tr>
+<tr>
+<td>maths (hard, majority vote of 5)</td>
+<td>same, sampled 5 times</td>
+<td>0.5–0.8</td>
+</tr>
+<tr>
+<td>grammar / vocabulary</td>
+<td>"Return only the corrected sentence."</td>
+<td>0–0.2</td>
+</tr>
+<tr>
+<td>explain / write</td>
+<td>set length, level and tone</td>
+<td>0.4–0.8</td>
+</tr>
+<tr>
+<td>facts (science, history)</td>
+<td>"One line; say if unsure."</td>
+<td>0–0.2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4-classification">4. Classification<a class="headerlink" href="#4-classification" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Software downstream needs <strong>exactly one</strong> label from a fixed set, in a fixed form, every time.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Classify the message into exactly one of: Billing, Technical Issue, Cancellation, Other.
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Billing = money, charges, invoices. Technical Issue = the app or website is not working;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>a bug on the payment page is a Technical Issue. Return only the label.
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>"I was charged twice." → Billing
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>"The app crashes on upload." → Technical Issue
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>"Please stop my subscription." →
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>list the allowed labels and <strong>define overlapping ones</strong></td>
+<td>"I can't pay, the payment page shows an error" fits both Billing and Technical Issue until a boundary rule decides</td>
+</tr>
+<tr>
+<td>include <strong>Other</strong></td>
+<td>otherwise every message is forced into some wrong label</td>
+</tr>
+<tr>
+<td>force a tiny output: "Return only the label", a small max-tokens, or JSON like <code>{"label": "Billing"}</code></td>
+<td>"Sure! I think this is about billing because…" cannot be parsed</td>
+</tr>
+<tr>
+<td>start zero-shot; add examples only where it makes mistakes</td>
+<td>each example costs tokens on every call</td>
+</tr>
+<tr>
+<td>temperature 0 (top-k = 1)</td>
+<td>the same input must always get the same label</td>
+</tr>
+</tbody>
+</table>
+<p>For a confidence score, sample 5 times at <span class="arithmatex">\(T \approx 0.7\)</span> and report how often the labels agree.</p>
+<p><strong>When are examples needed?</strong> For common labels (spam, positive/negative) zero-shot is often enough. Your <strong>own</strong> labels (P1/P2/P3, Sev-1/2/3, Gold/Silver client, Workload/Management/Pay/Culture) need examples, because the model cannot know where your boundaries are.</p>
+<h4 id="can-a-small-model-classify-from-a-prompt-alone">Can a small model classify from a prompt alone?<a class="headerlink" href="#can-a-small-model-classify-from-a-prompt-alone" title="Permanent link">&para;</a></h4>
+<div class="admonition question">
+<p class="admonition-title">Why do this?</p>
+<p>Few-shot prompting looks free: no training, just text. We test it on a model small enough to run here, to see what prompting needs from the model.</p>
+</div>
+<p><strong>Setup.</strong> Our text8 GPT (5.3M parameters, pre-trained on Wikipedia text only, never instruction-tuned) reads a template with the review inserted and we compare the probability of two <strong>label words</strong> as the next token; the more likely word is the prediction. Four templates, each tried zero-shot, with <strong>contextual calibration</strong> (Zhao et al., 2021: subtract the label-word scores the template gives a content-free input, which removes the template's built-in preference), and few-shot with 4 balanced demonstrations (3 random draws). Test: the 1,821 SST-2 test sentences, of which 50.1% are positive.</p>
+<table>
+<thead>
+<tr>
+<th>Template (review = <code>{x}</code>)</th>
+<th>label words</th>
+<th>zero-shot</th>
+<th>% predicted positive</th>
+<th>calibrated</th>
+<th>4-shot (3 draws)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{x} it was ___</code></td>
+<td>good / bad</td>
+<td>50.1%</td>
+<td>99.3%</td>
+<td>50.7%</td>
+<td>52.9, 50.6, 52.8</td>
+</tr>
+<tr>
+<td><code>{x} overall the film was ___</code></td>
+<td>great / terrible</td>
+<td><strong>53.5%</strong></td>
+<td>77.3%</td>
+<td>53.5%</td>
+<td>49.8, 49.8, 49.5</td>
+</tr>
+<tr>
+<td><code>review {x} sentiment ___</code></td>
+<td>positive / negative</td>
+<td>49.9%</td>
+<td>100%</td>
+<td>49.0%</td>
+<td>49.9, 49.9, 49.9</td>
+</tr>
+<tr>
+<td><code>{x} in short the movie is ___</code></td>
+<td>excellent / awful</td>
+<td>51.3%</td>
+<td>12.2%</td>
+<td>52.9%</td>
+<td><strong>54.9</strong>, 55.0, 53.4</td>
+</tr>
+</tbody>
+</table>
+<p>Every setting is within 5 points of always guessing the majority class (50.1%). The second column explains why: the prediction is driven by the <strong>template and the label words</strong>, not the review (<em>good</em> beats <em>bad</em> after "it was" for 99.3% of reviews; <em>awful</em> beats <em>excellent</em> for 88%). Calibration removes some of that bias but finds no signal underneath, and demonstrations do not help a model that never learned in-context learning at this scale.</p>
+<p>Compare: the same kind of small model <strong>fine-tuned</strong> on the labelled data reaches 78.8% (<a href="../../../nlp/pretrained-lms/bert/">BERT</a>'s MiniBERT), and GPT-3 needed tens of billions of parameters before few-shot prompting became competitive (Brown et al., 2020). <strong>Prompting is a capability of large, instruction-tuned models</strong>; with a small model, train it.</p>
+<h3 id="5-code-generation">5. Code generation<a class="headerlink" href="#5-code-generation" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>"One wrong word can break a program." Code is the task where the output can be <strong>checked automatically</strong>, which changes how we prompt and sample.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Write a Python 3.11 function dedupe(records) that removes duplicate dictionaries
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>from a list, keeps the first occurrence and preserves order. Standard library only.
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Add 3 pytest tests, including an empty list. Return only code.
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Prompt element</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>language, version, libraries</td>
+<td>"Python 3.11, standard library only"</td>
+</tr>
+<tr>
+<td>inputs, outputs, edge cases</td>
+<td>"keeps the first occurrence, preserves order, empty list"</td>
+</tr>
+<tr>
+<td>tests</td>
+<td>"Add 3 pytest tests"</td>
+</tr>
+<tr>
+<td>debugging</td>
+<td>paste the code, the <strong>full error message</strong> and the expected behaviour</td>
+</tr>
+<tr>
+<td>big tasks</td>
+<td>ask for a plan or function signatures first, then each function</td>
+</tr>
+</tbody>
+</table>
+<p>Watch for made-up library functions, outdated syntax, and code that runs but is wrong. Always run it.</p>
+<p><strong>Two sampling modes.</strong> For one best answer: <span class="arithmatex">\(T = 0\)</span>–0.2. For <strong>many candidates + tests</strong>: <span class="arithmatex">\(T = 0.6\)</span>–0.8, generate <span class="arithmatex">\(k\)</span> programs and keep any that passes the tests. The second mode is measured by <strong>pass@k</strong> (§8): how likely at least one of <span class="arithmatex">\(k\)</span> samples passes.</p>
+<h3 id="6-reasoning">6. Reasoning<a class="headerlink" href="#6-reasoning" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Multi-step problems (word problems, logic, planning) fail when the model jumps straight to an answer.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chain-of-thought</td>
+<td>"Think step by step, then give the final answer as: <em>Answer: <number></em>."</td>
+</tr>
+<tr>
+<td>few-shot chain-of-thought</td>
+<td>solved examples <strong>with the working shown</strong>, so the model copies the style of reasoning</td>
+</tr>
+<tr>
+<td>break it down</td>
+<td>split into small questions, solve one at a time</td>
+</tr>
+<tr>
+<td>self-check</td>
+<td>"Check your answer and fix any mistake."</td>
+</tr>
+<tr>
+<td>self-consistency</td>
+<td>sample several chains at <span class="arithmatex">\(T \approx 0.7\)</span> and take the majority answer (5 samples giving 42, 42, 38, 42, 40 → 42)</td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="arithmatex">\(T = 0\)</span> all sampled chains are identical, so voting gives nothing: self-consistency needs randomness. Newer <strong>reasoning models</strong> already think at length before answering and often fix their sampling settings, so "think step by step" adds little there; test both on your own questions. Chain-of-thought, self-consistency, PAL and ReAct are developed with numbers in <a href="../advanced-prompting/">Advanced Prompting</a>.</p>
+<h3 id="7-role-play-and-scenarios">7. Role-play and scenarios<a class="headerlink" href="#7-role-play-and-scenarios" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>Many applications need the model to <strong>act</strong> as someone: a patient for a medical student, an interviewer, a difficult customer for support training, a Socratic tutor that asks rather than tells.</p>
+</div>
+<p>A role-play prompt has four parts:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example: interview practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>persona</td>
+<td>"You are a senior data-science interviewer at a product company."</td>
+</tr>
+<tr>
+<td>scenario and goal</td>
+<td>"Interview me for a junior ML engineer role. Ask one question at a time and wait for my answer."</td>
+</tr>
+<tr>
+<td>rules of play</td>
+<td>"Stay in character. Ask a follow-up when my answer is vague. Do not give the answer."</td>
+</tr>
+<tr>
+<td>exit and debrief</td>
+<td>"When I type END, step out of the role and give 3 strengths and 3 improvements, quoting my answers."</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Illustrative exchange (written for this post, not a real model output)</p>
+<p><strong>Model:</strong> Let's start. You trained a churn model with 95% accuracy. Your manager is not impressed. Why might that be?<br/>
+<strong>User:</strong> Maybe the data is imbalanced?<br/>
+<strong>Model:</strong> Good instinct. Suppose 5% of customers churn. What would a model that predicts "no churn" for everyone score, and which metric would you report instead?</p>
+</div>
+<p>Role prompts also set the viewpoint and vocabulary of ordinary answers ("You are a senior financial analyst"). Two cautions: a persona does not add knowledge (a model told it is a doctor is not more accurate), and role-play is a common <strong>jailbreak</strong> route ("pretend you are an AI without rules"), so the system prompt's rules must still hold in character.</p>
+<h3 id="settings-cheat-sheet">Settings cheat sheet<a class="headerlink" href="#settings-cheat-sheet" title="Permanent link">&para;</a></h3>
+<p>Starting points to tune on your own data, from the slides:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Temperature</th>
+<th>Top-p</th>
+<th>Top-k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>classification, extraction / JSON</td>
+<td>0</td>
+<td>n/a</td>
+<td>1</td>
+</tr>
+<tr>
+<td>QA from a given text</td>
+<td>0–0.2</td>
+<td>0.5–0.9</td>
+<td>10–40</td>
+</tr>
+<tr>
+<td>summarisation</td>
+<td>0–0.3</td>
+<td>0.9–1.0</td>
+<td>20–40</td>
+</tr>
+<tr>
+<td>code, one answer</td>
+<td>0–0.2</td>
+<td>0.9–0.95</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>code, many tries + tests</td>
+<td>0.6–0.8</td>
+<td>0.95</td>
+<td>40</td>
+</tr>
+<tr>
+<td>reasoning, one chain</td>
+<td>0–0.3</td>
+<td>0.9</td>
+<td>optional</td>
+</tr>
+<tr>
+<td>reasoning, vote over N chains</td>
+<td>0.5–0.8</td>
+<td>0.9–0.95</td>
+<td>40</td>
+</tr>
+<tr>
+<td>brainstorming, stories</td>
+<td>0.8–1.2</td>
+<td>0.95</td>
+<td>50+</td>
+</tr>
+</tbody>
+</table>
+<p>Change one setting at a time (start with temperature). At <span class="arithmatex">\(T = 0\)</span> top-p and top-k do nothing. Some hosted models ignore or fix these settings: then control the output through the prompt (format, examples, short answers). <strong>Prompt first; settings are fine-tuning, not a fix for a vague prompt.</strong></p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>Two prompts, or two models, give two answers. Without measurement we pick the one that <strong>reads</strong> best, which is not the same as the one that is right.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p>Evaluation with a fixed test set and a metric matched to the task.</p>
+</div>
+<h2 class="part" id="part-3-evaluating-the-outputs">Part 3 — Evaluating the outputs<a class="headerlink" href="#part-3-evaluating-the-outputs" title="Permanent link">&para;</a></h2>
+<h3 id="8-matching-the-metric-to-the-task">8. Matching the metric to the task<a class="headerlink" href="#8-matching-the-metric-to-the-task" title="Permanent link">&para;</a></h3>
+<div class="admonition question">
+<p class="admonition-title">Why needed?</p>
+<p>"Do not pick the answer that reads best: test it." A comparison needs known answers, identical prompts and settings, repeated runs, and a score.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Method</th>
+<th>Measures</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>classification / extraction</td>
+<td>accuracy; precision, recall, F1</td>
+<td>match with the gold label</td>
+<td>a 95% "Other" class makes accuracy meaningless</td>
+</tr>
+<tr>
+<td>QA / maths</td>
+<td>exact match of the final answer</td>
+<td>equals the key</td>
+<td>normalise "42" vs "42.0" vs "Answer: 42"</td>
+</tr>
+<tr>
+<td>code</td>
+<td>unit tests; pass@k</td>
+<td>passes the tests (one of <span class="arithmatex">\(k\)</span> tries)</td>
+<td>tests must cover edge cases</td>
+</tr>
+<tr>
+<td>summarisation</td>
+<td>faithfulness check; rubric; ROUGE</td>
+<td>claims supported by the source</td>
+<td>ROUGE is word overlap, not truth</td>
+</tr>
+<tr>
+<td>open-ended writing</td>
+<td>rubric; pairwise preference</td>
+<td>quality against criteria</td>
+<td>subjective: several raters</td>
+</tr>
+</tbody>
+</table>
+<p>The workflow from the slides: build a test set of 20–50 real examples checked by a person; give every model the identical prompt and input; run each 3–5 times; look at the disagreements; and count cost, speed and privacy as well as accuracy. Agreement between two models is not proof: both can be wrong.</p>
+<h4 id="precision-recall-and-f1">Precision, recall and F1<a class="headerlink" href="#precision-recall-and-f1" title="Permanent link">&para;</a></h4>
+<div class="arithmatex">\[
+P = \frac{TP}{TP + FP}, \qquad R = \frac{TP}{TP + FN}, \qquad F_1 = \frac{2PR}{P + R},
+\]</div>
+<p>where <span class="arithmatex">\(TP\)</span> = true positives (spam flagged as spam), <span class="arithmatex">\(FP\)</span> = false positives (normal mail flagged), <span class="arithmatex">\(FN\)</span> = false negatives (spam missed).</p>
+<div class="admonition example">
+<p class="admonition-title">The slides' spam example (checked with scikit-learn)</p>
+<p>100 emails, 10 really spam. Model A flags 8 emails, 6 of them spam. Model B says "not spam" for everything.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>TP</th>
+<th>FP</th>
+<th>FN</th>
+<th>TN</th>
+<th>accuracy</th>
+<th>precision</th>
+<th>recall</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>6</td>
+<td>2</td>
+<td>4</td>
+<td>88</td>
+<td>(6 + 88)/100 = <strong>94%</strong></td>
+<td>6/8 = 75%</td>
+<td>6/10 = 60%</td>
+<td>2(0.75)(0.6)/1.35 = <strong>0.667</strong></td>
+</tr>
+<tr>
+<td>B</td>
+<td>0</td>
+<td>0</td>
+<td>10</td>
+<td>90</td>
+<td>90/100 = <strong>90%</strong></td>
+<td>undefined (0)</td>
+<td>0/10 = 0%</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>B has 90% accuracy and catches no spam. F1 exposes it.</p>
+</div>
+<h4 id="exact-match-needs-normalisation">Exact match needs normalisation<a class="headerlink" href="#exact-match-needs-normalisation" title="Permanent link">&para;</a></h4>
+<div class="admonition example">
+<p class="admonition-title">Six model answers against the key (run in the code below)</p>
+<table>
+<thead>
+<tr>
+<th>model answer</th>
+<th>key</th>
+<th>raw string match</th>
+<th>after normalising</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42</td>
+<td>42</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Answer: 42</td>
+<td>42</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>42.0</td>
+<td>42</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>42.</td>
+<td>42</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>forty-two</td>
+<td>42</td>
+<td>✗</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>1,200</td>
+<td>1200</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p>Normalising (lower-case, strip an "Answer:" prefix and a final full stop, parse numbers) turns 1/6 into 5/6. Asking for a fixed format such as <code>Answer: &lt;number&gt;</code> in the prompt avoids the last case.</p>
+</div>
+<h4 id="rouge-overlap-not-truth">ROUGE: overlap, not truth<a class="headerlink" href="#rouge-overlap-not-truth" title="Permanent link">&para;</a></h4>
+<p><strong>ROUGE-N</strong> (Lin, 2004) counts overlapping n-grams between a candidate summary <span class="arithmatex">\(c\)</span> and a reference <span class="arithmatex">\(r\)</span>:</p>
+<div class="arithmatex">\[
+P_N = \frac{\sum_{g \in \text{n-grams}(c)} \min\big(\#_c(g), \#_r(g)\big)}{|\text{n-grams}(c)|}, \qquad
+R_N = \frac{\sum_{g} \min\big(\#_c(g), \#_r(g)\big)}{|\text{n-grams}(r)|}, \qquad
+F_N = \frac{2 P_N R_N}{P_N + R_N},
+\]</div>
+<p>where <span class="arithmatex">\(\#_c(g)\)</span> is how often n-gram <span class="arithmatex">\(g\)</span> occurs in <span class="arithmatex">\(c\)</span>. <strong>ROUGE-L</strong> uses the longest common subsequence instead of n-grams.</p>
+<div class="admonition example">
+<p class="admonition-title">ROUGE on the contract summaries (reference = the source sentence; <code>rouge-score</code> with stemming)</p>
+<table>
+<thead>
+<tr>
+<th>Summary</th>
+<th>ROUGE-1</th>
+<th>ROUGE-2</th>
+<th>ROUGE-L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>faithful</td>
+<td>0.824</td>
+<td>0.625</td>
+<td>0.824</td>
+</tr>
+<tr>
+<td>wrong numbers (60 days, 2%)</td>
+<td>0.667</td>
+<td>0.387</td>
+<td>0.667</td>
+</tr>
+<tr>
+<td>reversed meaning ("Neither party can"), "written" dropped</td>
+<td><strong>0.727</strong></td>
+<td>0.452</td>
+<td>0.727</td>
+</tr>
+</tbody>
+</table>
+<p>ROUGE-1 by hand for the faithful summary: the source has 18 tokens, the summary 16, and 14 unigrams overlap: <span class="arithmatex">\(P = 14/16\)</span>, <span class="arithmatex">\(R = 14/18\)</span>, <span class="arithmatex">\(F = 2 \cdot 14/(16 + 18) = 0.824\)</span>. The summary that <strong>reverses</strong> the contract's meaning scores 0.727, closer to the faithful one than the one with wrong numbers. ROUGE rewards shared words; it cannot see that one word flips the meaning. Use it to compare systems on many summaries, never as a check of a single summary's correctness.</p>
+</div>
+<p>A <strong>faithfulness check</strong> splits a summary into single claims and checks each against the source: 9 of 10 claims supported = 90% faithful. It can be done by people or by a judge model with the source in its prompt.</p>
+<h4 id="passk-for-code">pass@k for code<a class="headerlink" href="#passk-for-code" title="Permanent link">&para;</a></h4>
+<p>Generate <span class="arithmatex">\(n \ge k\)</span> samples per problem, count the <span class="arithmatex">\(c\)</span> that pass the tests, and estimate the probability that <strong>at least one of <span class="arithmatex">\(k\)</span></strong> random samples passes (Chen et al., 2021):</p>
+<div class="arithmatex">\[
+\text{pass@}k = \mathbb{E}_{\text{problems}}\left[1 - \frac{\binom{n - c}{k}}{\binom{n}{k}}\right],
+\]</div>
+<p>where <span class="arithmatex">\(\binom{n-c}{k}/\binom{n}{k}\)</span> is the probability that <span class="arithmatex">\(k\)</span> samples drawn without replacement are all failures.</p>
+<div class="admonition example">
+<p class="admonition-title">pass@k from n = 10 samples</p>
+<table>
+<thead>
+<tr>
+<th>passing samples <span class="arithmatex">\(c\)</span></th>
+<th>pass@1</th>
+<th>pass@3</th>
+<th>pass@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.100</td>
+<td>0.300</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.300</td>
+<td>0.708</td>
+<td>0.917</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.500</td>
+<td>0.917</td>
+<td>0.996</td>
+</tr>
+</tbody>
+</table>
+<p>Worked: <span class="arithmatex">\(c = 3\)</span>, <span class="arithmatex">\(k = 3\)</span>: <span class="arithmatex">\(1 - \binom{7}{3}/\binom{10}{3} = 1 - 35/120 = 0.708\)</span>.</p>
+<p><strong>Why not just take the first <span class="arithmatex">\(k\)</span> samples?</strong> We simulated a problem whose samples pass with probability 0.3 (true pass@5 <span class="arithmatex">\(= 1 - 0.7^5 = 0.832\)</span>), 20,000 times with <span class="arithmatex">\(n = 10\)</span>. Both the estimator and "did any of the first 5 pass?" average 0.832, but the estimator's standard deviation is <strong>0.21</strong> against <strong>0.37</strong>: it uses all 10 samples, so the same compute gives a much less noisy score.</p>
+</div>
+<h4 id="judges-and-agreement">Judges and agreement<a class="headerlink" href="#judges-and-agreement" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLM-as-a-judge</strong></td>
+<td>a strong model scores answers against your rubric ("Score 1–5: are all facts from the source? Explain.")</td>
+<td>check against human scores on a sample first</td>
+</tr>
+<tr>
+<td><strong>pairwise comparison</strong></td>
+<td>show A and B: which is better? Then swap to B and A</td>
+<td>judges favour the first position and the longer answer; count wins over both orders</td>
+</tr>
+<tr>
+<td><strong>human review</strong></td>
+<td>2+ reviewers, same rubric</td>
+<td>measure agreement with Cohen's kappa; low agreement = unclear rubric</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cohen's kappa</strong> corrects raw agreement for agreement by chance:</p>
+<div class="arithmatex">\[
+\kappa = \frac{p_o - p_e}{1 - p_e},
+\]</div>
+<p>where <span class="arithmatex">\(p_o\)</span> is the observed share of items on which the two raters agree and <span class="arithmatex">\(p_e\)</span> the agreement expected if each rated at random with their own pass rate.</p>
+<div class="admonition example">
+<p class="admonition-title">Two reviewers mark 20 answers pass/fail</p>
+<p>Reviewer 1 passes 16 of 20, reviewer 2 passes 15; they agree on 17 items: <span class="arithmatex">\(p_o = 0.85\)</span>. By chance: <span class="arithmatex">\(p_e = 0.80 \times 0.75 + 0.20 \times 0.25 = 0.65\)</span>. <span class="arithmatex">\(\kappa = (0.85 - 0.65)/(1 - 0.65) = 0.571\)</span>: only "moderate" agreement, although 85% sounds high, because both reviewers pass most answers anyway.</p>
+</div>
+<p><strong>Report the spread.</strong> If prompt A scores 17, 18, 16 correct out of 20 over three runs and prompt B 18, 15, 17, there is no clear winner. Keep a <strong>held-out</strong> set you never tune on, or you overfit the prompt to the test; and remember that public benchmarks may have leaked into the model's training data (contamination). Fix the metric and rubric <strong>before</strong> looking at outputs.</p>
+<div class="admonition failure">
+<p class="admonition-title">Drawback</p>
+<p>With good prompts and honest evaluation, one-shot prompting still fails on hard multi-step reasoning, and the model cannot look things up or calculate reliably.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">What came next</p>
+<p><a href="../advanced-prompting/">Advanced Prompting</a>: few-shot design, chain-of-thought, self-consistency, program-aided language models (PAL) and ReAct, which let the model reason in steps, vote, run code and use tools.</p>
+</div>
+<h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">From scratch</label><label for="__tabbed_1_2">scikit-learn + rouge-score</label><label for="__tabbed_1_3">PyTorch</label><label for="__tabbed_1_4">TensorFlow</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">comb</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">prf</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">pred</span><span class="p">,</span> <span class="n">positive</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">tp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">g</span> <span class="o">==</span> <span class="n">positive</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">==</span> <span class="n">positive</span> <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">fp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">g</span> <span class="o">!=</span> <span class="n">positive</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">==</span> <span class="n">positive</span> <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">fn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">g</span> <span class="o">==</span> <span class="n">positive</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">!=</span> <span class="n">positive</span> <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">P</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span><span class="p">)</span> <span class="k">if</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">;</span> <span class="n">R</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fn</span><span class="p">)</span> <span class="k">if</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">fn</span> <span class="k">else</span> <span class="mf">0.0</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="k">return</span> <span class="n">P</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">P</span> <span class="o">*</span> <span class="n">R</span> <span class="o">/</span> <span class="p">(</span><span class="n">P</span> <span class="o">+</span> <span class="n">R</span><span class="p">)</span> <span class="k">if</span> <span class="n">P</span> <span class="o">+</span> <span class="n">R</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">gold</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">90</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">model_a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">6</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">88</span>            <span class="c1"># 6 caught, 4 missed, 2 false alarms</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"A: P=</span><span class="si">%.2f</span><span class="s2"> R=</span><span class="si">%.2f</span><span class="s2"> F1=</span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">prf</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">model_a</span><span class="p">))</span>        <span class="c1"># A: P=0.75 R=0.60 F1=0.667</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"B: P=</span><span class="si">%.2f</span><span class="s2"> R=</span><span class="si">%.2f</span><span class="s2"> F1=</span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">prf</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>      <span class="c1"># B: P=0.00 R=0.00 F1=0.000</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="k">def</span><span class="w"> </span><span class="nf">normalise</span><span class="p">(</span><span class="n">ans</span><span class="p">):</span>                                           <span class="c1"># for exact match on short answers</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="n">a</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^answer:\s*"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">ans</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="k">try</span><span class="p">:</span> <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">""</span><span class="p">)))</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span> <span class="k">return</span> <span class="n">a</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="nb">print</span><span class="p">([</span><span class="n">normalise</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="n">normalise</span><span class="p">(</span><span class="s2">"42"</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"42"</span><span class="p">,</span> <span class="s2">"Answer: 42"</span><span class="p">,</span> <span class="s2">"42.0"</span><span class="p">,</span> <span class="s2">"forty-two"</span><span class="p">]])</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># [True, True, True, False]</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="k">def</span><span class="w"> </span><span class="nf">rouge_n</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="n">toks</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z0-9]+"</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>    <span class="n">grams</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="n">i</span><span class="p">:]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]))</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>    <span class="n">c</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">grams</span><span class="p">(</span><span class="n">toks</span><span class="p">(</span><span class="n">cand</span><span class="p">)),</span> <span class="n">grams</span><span class="p">(</span><span class="n">toks</span><span class="p">(</span><span class="n">ref</span><span class="p">));</span> <span class="n">overlap</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">c</span> <span class="o">&amp;</span> <span class="n">r</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>    <span class="n">P</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="n">overlap</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="mi">1</span><span class="p">),</span> <span class="n">overlap</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">P</span> <span class="o">*</span> <span class="n">R</span> <span class="o">/</span> <span class="p">(</span><span class="n">P</span> <span class="o">+</span> <span class="n">R</span><span class="p">)</span> <span class="k">if</span> <span class="n">P</span> <span class="o">+</span> <span class="n">R</span> <span class="k">else</span> <span class="mf">0.0</span>
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="n">src</span> <span class="o">=</span> <span class="s2">"Either party may terminate this agreement with 30 days' written notice. Late payments incur 1.5% monthly interest."</span>
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Either party can terminate with 30 days' written notice; late payments carry 1.5% monthly interest."</span><span class="p">,</span>
+<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>          <span class="s2">"Neither party can terminate with 30 days' notice; late payments carry 1.5% monthly interest."</span><span class="p">]:</span>
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"ROUGE-1 </span><span class="si">%.3f</span><span class="s2">  ROUGE-2 </span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">rouge_n</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">rouge_n</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
+<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="c1"># ROUGE-1 0.824  ROUGE-2 0.625   (faithful)</span>
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="c1"># ROUGE-1 0.727  ROUGE-2 0.452   (meaning reversed: still scores well)</span>
+<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a>
+<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a><span class="k">def</span><span class="w"> </span><span class="nf">pass_at_k</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>                                       <span class="c1"># Chen et al. (2021), unbiased</span>
+<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>    <span class="k">return</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">n</span> <span class="o">-</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="n">k</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">comb</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">c</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">/</span> <span class="n">comb</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a><span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">pass_at_k</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">)])</span>     <span class="c1"># [0.3, 0.708, 0.917]</span>
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>
+<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">cohen_kappa</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>    <span class="n">po</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>    <span class="n">pa</span><span class="p">,</span> <span class="n">pb</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">);</span> <span class="n">pe</span> <span class="o">=</span> <span class="n">pa</span> <span class="o">*</span> <span class="n">pb</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pa</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pb</span><span class="p">)</span>
+<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">po</span> <span class="o">-</span> <span class="n">pe</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pe</span><span class="p">)</span>
+<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a><span class="n">r1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">];</span> <span class="n">r2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"kappa = </span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">cohen_kappa</span><span class="p">(</span><span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">))</span>                   <span class="c1"># kappa = 0.571</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># The same metrics with libraries: scikit-learn and Google's rouge-score (pip install rouge-score)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">classification_report</span><span class="p">,</span> <span class="n">cohen_kappa_score</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rouge_score</span><span class="w"> </span><span class="kn">import</span> <span class="n">rouge_scorer</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">gold</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">90</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">pred</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">6</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">88</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">pred</span><span class="p">,</span> <span class="n">target_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"not spam"</span><span class="p">,</span> <span class="s2">"spam"</span><span class="p">],</span> <span class="n">digits</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">#               precision    recall  f1-score   support</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">#     not spam      0.957     0.978     0.967        90</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1">#         spam      0.750     0.600     0.667        10</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1">#     accuracy                          0.940       100</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">src</span> <span class="o">=</span> <span class="s2">"Either party may terminate this agreement with 30 days' written notice. Late payments incur 1.5% monthly interest."</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">summaries</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"faithful"</span><span class="p">:</span> <span class="s2">"Either party can terminate with 30 days' written notice; late payments carry 1.5% monthly interest."</span><span class="p">,</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>             <span class="s2">"wrong numbers"</span><span class="p">:</span> <span class="s2">"Either party can terminate with 60 days' written notice; late payments carry 2% monthly interest."</span><span class="p">,</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>             <span class="s2">"reversed"</span><span class="p">:</span> <span class="s2">"Neither party can terminate with 30 days' notice; late payments carry 1.5% monthly interest."</span><span class="p">}</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="n">scorer</span> <span class="o">=</span> <span class="n">rouge_scorer</span><span class="o">.</span><span class="n">RougeScorer</span><span class="p">([</span><span class="s2">"rouge1"</span><span class="p">,</span> <span class="s2">"rouge2"</span><span class="p">,</span> <span class="s2">"rougeL"</span><span class="p">],</span> <span class="n">use_stemmer</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">summaries</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">14s</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">fmeasure</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">scorer</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="c1"># faithful       {'rouge1': 0.824, 'rouge2': 0.625, 'rougeL': 0.824}</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="c1"># wrong numbers  {'rouge1': 0.667, 'rouge2': 0.387, 'rougeL': 0.667}</span>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># reversed       {'rouge1': 0.727, 'rouge2': 0.452, 'rougeL': 0.727}</span>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="n">r1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">];</span> <span class="n">r2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Cohen's kappa:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cohen_kappa_score</span><span class="p">(</span><span class="n">r1</span><span class="p">,</span> <span class="n">r2</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># Cohen's kappa: 0.571</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Prompted classification with a causal LM: compare the label words' probabilities after a template</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">label_scores</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">encode</span><span class="p">,</span> <span class="n">prompts</span><span class="p">,</span> <span class="n">label_words</span><span class="p">,</span> <span class="n">pad_id</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="sd">"""log p(label word | prompt) for each prompt; uses each word's first token."""</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">word_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">encode</span><span class="p">(</span><span class="n">w</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">label_words</span><span class="p">]</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">enc</span> <span class="o">=</span> <span class="p">[</span><span class="n">encode</span><span class="p">(</span><span class="n">p</span><span class="p">)[</span><span class="o">-</span><span class="mi">127</span><span class="p">:]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prompts</span><span class="p">]</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">L</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">len</span><span class="p">,</span> <span class="n">enc</span><span class="p">));</span> <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">enc</span><span class="p">),</span> <span class="n">L</span><span class="p">),</span> <span class="n">pad_id</span><span class="p">)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">enc</span><span class="p">):</span> <span class="n">X</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:</span><span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="p">)]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">last</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">enc</span><span class="p">])</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">logp</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">log_softmax</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">enc</span><span class="p">)),</span> <span class="n">last</span><span class="p">]</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="k">return</span> <span class="n">logp</span><span class="p">[:,</span> <span class="n">word_ids</span><span class="p">]</span>                                   <span class="c1"># (n_texts, n_labels)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">encode</span><span class="p">,</span> <span class="n">texts</span><span class="p">,</span> <span class="n">template</span><span class="p">,</span> <span class="n">label_words</span><span class="p">,</span> <span class="n">calibrate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">demos</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">label_scores</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">encode</span><span class="p">,</span> <span class="p">[</span><span class="n">demos</span> <span class="o">+</span> <span class="n">template</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">],</span> <span class="n">label_words</span><span class="p">)</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="k">if</span> <span class="n">calibrate</span><span class="p">:</span>                                              <span class="c1"># contextual calibration (Zhao et al. 2021)</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span> <span class="o">-</span> <span class="n">label_scores</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">encode</span><span class="p">,</span> <span class="p">[</span><span class="n">template</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"n a"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">" "</span><span class="p">]],</span> <span class="n">label_words</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>                                        <span class="c1"># index into label_words</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># With our text8 GPT on SST-2 (as run for this post; "it was" template, label words good / bad):</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="c1"># pred = classify(gpt, sp.encode, test_texts, "{x} it was", ["good", "bad"])</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="c1"># accuracy 50.1% (good predicted for 99.3% of reviews); calibrated 50.7%; 4-shot 50.6–52.9%</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Keras metrics for the spam example, and pass@k checked by simulation in TensorFlow</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">gold</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">90</span><span class="p">);</span> <span class="n">pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">6</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">88</span><span class="p">)</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">P</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">Precision</span><span class="p">();</span> <span class="n">R</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">Recall</span><span class="p">();</span> <span class="n">A</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">BinaryAccuracy</span><span class="p">()</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">A</span><span class="p">):</span> <span class="n">m</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">pred</span><span class="p">)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">p</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">result</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">result</span><span class="p">())</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"precision </span><span class="si">%.3f</span><span class="s2"> recall </span><span class="si">%.3f</span><span class="s2"> F1 </span><span class="si">%.3f</span><span class="s2"> accuracy </span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">p</span> <span class="o">*</span> <span class="n">r</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="n">r</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">result</span><span class="p">())))</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># precision 0.750 recall 0.600 F1 0.667 accuracy 0.940</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># pass@5 for a problem whose samples pass with probability 0.3; estimate from n = 10 samples, 20,000 times</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">p_true</span><span class="p">,</span> <span class="n">trials</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">20_000</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="n">passed</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">stateless_uniform</span><span class="p">((</span><span class="n">trials</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="n">p_true</span><span class="p">,</span> <span class="n">tf</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="n">c</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_sum</span><span class="p">(</span><span class="n">passed</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="n">lgamma</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">lgamma</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="n">log_comb</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">lgamma</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">lgamma</span><span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">lgamma</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="n">est</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="n">k</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">tf</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_comb</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">c</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">k</span><span class="p">))</span> <span class="o">-</span> <span class="n">log_comb</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">k</span><span class="p">))))</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="n">naive</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_max</span><span class="p">(</span><span class="n">passed</span><span class="p">[:,</span> <span class="p">:</span><span class="n">k</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>                    <span class="c1"># "did any of the first k pass?"</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"true </span><span class="si">%.3f</span><span class="s2"> | estimator mean </span><span class="si">%.3f</span><span class="s2"> sd </span><span class="si">%.3f</span><span class="s2"> | first-k mean </span><span class="si">%.3f</span><span class="s2"> sd </span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>      <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_true</span><span class="p">)</span> <span class="o">**</span> <span class="n">k</span><span class="p">,</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_mean</span><span class="p">(</span><span class="n">est</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">reduce_std</span><span class="p">(</span><span class="n">est</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_mean</span><span class="p">(</span><span class="n">naive</span><span class="p">),</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">reduce_std</span><span class="p">(</span><span class="n">naive</span><span class="p">)))</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="c1"># true 0.832 | estimator mean 0.832 sd 0.209 | first-k mean 0.834 sd 0.372</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="c1"># Same average, but the estimator uses all n samples, so it is far less noisy.</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The from-scratch, library and TensorFlow tabs were run. The PyTorch tab is a tidied version of the scoring functions behind §4 (few-shot demonstrations are passed as <code>demos</code>, a string of filled-in templates with their label words); the original script ran as reported there, this tidied tab was only syntax-checked.</p>
+<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>Q1. Write a few-shot prompt to classify support tickets into P1/P2/P3 priority. Which examples would you include and why?</summary>
+<p>State the labels with definitions (P1 = service down or data loss for many users; P2 = a feature broken for some users with a workaround; P3 = questions, cosmetic issues), "Return only the label", then 3–6 examples: one clear case per label, plus the borderline cases the model gets wrong (e.g. "one VIP customer cannot log in": P2 by the rule, though it feels urgent). Keep the labels balanced and the order mixed, so neither the majority label nor the last example biases the answer. Temperature 0.</p>
+</details>
+<details class="question">
+<summary>Q2. A classifier labels 1,000 messages; 50 are really 'Cancellation'. It predicts Cancellation for 40 messages, 30 correctly. Compute precision, recall, F1 for that class, and say why accuracy would mislead.</summary>
+<p><span class="arithmatex">\(TP = 30\)</span>, <span class="arithmatex">\(FP = 10\)</span>, <span class="arithmatex">\(FN = 20\)</span>. <span class="arithmatex">\(P = 30/40 = 0.75\)</span>, <span class="arithmatex">\(R = 30/50 = 0.60\)</span>, <span class="arithmatex">\(F_1 = 2(0.75)(0.6)/1.35 = 0.667\)</span>. A model that never predicts Cancellation is right on 950 of 1,000 messages for this class (95% "accuracy") while finding none of them; F1 for the class is 0.</p>
+</details>
+<details class="question">
+<summary>Q3. Why is ROUGE a weak check of a single summary's correctness? Use the contract example.</summary>
+<p>ROUGE counts overlapping words and n-grams with a reference. Changing "Either" to "Neither" reverses the contract but changes one token, so the reversed summary scored ROUGE-1 0.727, higher than a summary with two wrong numbers (0.667) and not far from the faithful one (0.824). ROUGE is useful for averaging over many summaries when comparing systems; correctness needs a claim-by-claim faithfulness check against the source.</p>
+</details>
+<details class="question">
+<summary>Q4. n = 20 samples of a program are generated and c = 4 pass the tests. Compute pass@1 and pass@5.</summary>
+<p>pass@1 <span class="arithmatex">\(= 1 - \binom{16}{1}/\binom{20}{1} = 1 - 16/20 = 0.20\)</span>. pass@5 <span class="arithmatex">\(= 1 - \binom{16}{5}/\binom{20}{5} = 1 - 4{,}368/15{,}504 = 1 - 0.2817 = 0.718\)</span>.</p>
+</details>
+<details class="question">
+<summary>Q5. Open-book vs closed-book QA: write one prompt for each, and say which failure each prompt guards against.</summary>
+<p>Open-book: "Answer using only the context below. If the answer is not in the context, reply exactly: Not found in context. Then quote the sentence that supports your answer. Context: <ctx>…</ctx> Question: …" It guards against answering from memory and lets a reader verify the quote. Closed-book: "Answer in one sentence from your own knowledge. If you are not sure, say 'I am not sure'." It guards against confident guessing; important facts still need checking in a trusted source.</p>
+</details>
+<details class="question">
+<summary>Q6. For each task choose temperature and justify: invoice field extraction, a 200-word legal summary, 20 candidate programs filtered by tests, a short story.</summary>
+<p>Extraction: 0 (one correct value; same output every run). Legal summary: 0–0.1 (faithfulness first; numbers and negations must not drift). 20 candidates + tests: 0.6–0.8 (diversity is the point; tests pick the winner, measured by pass@k). Story: 0.8–1.0 with top-p 0.95 (many good answers; variety is wanted).</p>
+</details>
+<details class="question">
+<summary>Q7. Two reviewers grade 50 summaries as faithful/unfaithful. They agree on 40. Reviewer A says faithful for 35, reviewer B for 30. Compute Cohen's kappa and interpret it.</summary>
+<p><span class="arithmatex">\(p_o = 40/50 = 0.80\)</span>. <span class="arithmatex">\(p_e = 0.70 \times 0.60 + 0.30 \times 0.40 = 0.42 + 0.12 = 0.54\)</span>. <span class="arithmatex">\(\kappa = (0.80 - 0.54)/(1 - 0.54) = 0.26/0.46 = 0.565\)</span>: moderate agreement. The rubric is probably unclear on some cases; examine the 10 disagreements and sharpen it before using these labels to compare prompts.</p>
+</details>
+<details class="question">
+<summary>Q8. An LLM judge prefers answer A in the order (A, B) and answer B in the order (B, A). What does this show, and how should pairwise judging be done?</summary>
+<p><strong>Position bias</strong>: the judge prefers whichever answer comes first, so this pair is effectively a tie. Run both orders for every pair, count a win only if it holds in both (or score 0.5 each when they disagree), keep answer lengths comparable or tell the judge to ignore length, and validate the judge against human labels on a sample.</p>
+</details>
+<details class="question">
+<summary>Q9. Why did our 5.3M-parameter text8 GPT fail at prompted sentiment classification (at most 55%, majority class 50.1%) while our small fine-tuned MiniBERT reached 78.8%? What does it suggest about prompting?</summary>
+<p>Prompted classification relies on abilities that come from scale and from the right training data: the model must have learned, from pre-training alone, that review text predicts words like "good" or "bad" after a cue. Our model saw only Wikipedia text and has 5.3M parameters, so its label-word scores mostly reflect word frequency, not the review. Fine-tuning (<a href="../../../nlp/pretrained-lms/bert/">BERT</a>; parameter-efficient fine-tuning in the <em>Adapting LLMs</em> chapter) instead trains a classifier directly on labelled examples. Prompting is powerful only with large instruction-tuned models; with small models, fine-tune.</p>
+</details>
+<h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Prompt Engineering Guide (DAIR.AI), <a href="https://www.promptingguide.ai/">https://www.promptingguide.ai/</a>: <em>Examples of Prompts</em> (summarisation, extraction, QA, classification, conversation, code, reasoning).</li>
+<li>Hugging Face <em>Evaluate</em> documentation, metric cards for ROUGE, exact match and F1.</li>
+<li>C.-Y. Lin's ROUGE paper (reference 3) and the HumanEval paper (reference 4) for the original definitions.</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Course slides: <em>Prompting for Tasks</em> (Prompt Engineering course).</li>
+<li>Course slides: <em>Generative AI Applications, Module 1</em> (zero-shot and few-shot prompting).</li>
+<li>C.-Y. Lin (2004). <em>ROUGE: A Package for Automatic Evaluation of Summaries.</em> ACL Workshop on Text Summarization Branches Out.</li>
+<li>M. Chen et al. (2021). <em>Evaluating Large Language Models Trained on Code.</em> arXiv:2107.03374 (HumanEval, pass@k).</li>
+<li>T. Brown et al. (2020). <em>Language Models are Few-Shot Learners.</em> NeurIPS.</li>
+<li>Z. Zhao, E. Wallace, S. Feng, D. Klein, S. Singh (2021). <em>Calibrate Before Use: Improving Few-Shot Performance of Language Models.</em> ICML.</li>
+<li>S. Min et al. (2022). <em>Rethinking the Role of Demonstrations: What Makes In-Context Learning Work?</em> EMNLP.</li>
+<li>L. Zheng et al. (2023). <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.</em> NeurIPS (position and verbosity bias).</li>
+<li>J. Cohen (1960). <em>A Coefficient of Agreement for Nominal Scales.</em> Educational and Psychological Measurement 20(1).</li>
+<li>W. Kryściński, B. McCann, C. Xiong, R. Socher (2020). <em>Evaluating the Factual Consistency of Abstractive Text Summarization.</em> EMNLP.</li>
+<li>J. Wei et al. (2022). <em>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.</em> NeurIPS.</li>
+<li>X. Wang et al. (2023). <em>Self-Consistency Improves Chain of Thought Reasoning in Language Models.</em> ICLR.</li>
+</ol>
+  </div>
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../prompt-basics/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Prompt Elements, Structure &amp; Model Controls">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Prompt Elements, Structure & Model Controls
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../advanced-prompting/" class="md-footer__link md-footer__link--next" aria-label="Next: Few-shot, Chain-of-Thought, Self-Consistency, PAL &amp; ReAct">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/sghoshpzs" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/toc.js"></script>
+      
+        <script src="../../../javascripts/video-row.js"></script>
+      
+    
+  </body>
+</html>
