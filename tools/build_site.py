@@ -254,7 +254,7 @@ PATHS = [
                  T("prompt-basics", "Prompt Elements, Structure & Model Controls", "deep", "One generic prompt fails on specific tasks"),
                  T("prompting-for-tasks", "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play", "deep", "Hard reasoning still fails in one shot"),
                  T("advanced-prompting", "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct", "deep", "Prompts can be attacked"),
-                 T("prompt-security", "Prompt Injection, Leaking & Jailbreaking"),
+                 T("prompt-security", "Prompt Injection, Leaking & Jailbreaking", "deep"),
              ]},
             {"key": "rag", "title": "Retrieval-Augmented Generation",
              "why": "Models don't know recent or private facts, and they hallucinate. Give them documents.",

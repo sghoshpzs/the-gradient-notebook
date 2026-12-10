@@ -5,8 +5,8 @@ kind: path
 
 <p class="lead">Using generative models in real products: prompting, RAG, agents, evaluation and deployment.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:17%"></div></div>
-<p class="path-progress__label">3 of 18 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:22%"></div></div>
+<p class="path-progress__label">4 of 18 posts written</p>
 
 
 ## 1. The Generative AI Landscape {#genai-overview}
@@ -26,7 +26,7 @@ The cheapest way to steer a model is to change what you ask it.
 <a class="post-item" href="prompt-engineering/prompt-basics/"><span class="post-item__title">Prompt Elements, Structure &amp; Model Controls</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="prompt-engineering/prompting-for-tasks/"><span class="post-item__title">Prompting for Tasks: Summarization, QA, Classification, Code &amp; Role-play</span><span class="pill pill--deep">In-depth</span></a>
 <a class="post-item" href="prompt-engineering/advanced-prompting/"><span class="post-item__title">Few-shot, Chain-of-Thought, Self-Consistency, PAL &amp; ReAct</span><span class="pill pill--deep">In-depth</span></a>
-<div class="post-item post-item--planned"><span class="post-item__title">Prompt Injection, Leaking &amp; Jailbreaking</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="prompt-engineering/prompt-security/"><span class="post-item__title">Prompt Injection, Leaking &amp; Jailbreaking</span><span class="pill pill--deep">In-depth</span></a>
 </div>
 
 ## 3. Retrieval-Augmented Generation {#rag}

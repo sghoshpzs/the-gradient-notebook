@@ -227,7 +227,7 @@ kind: page
 
 | Syllabus item | Covered in |
 |---|---|
-| Prompt injection, leaking, jailbreaking, mitigation | Prompt Injection, Leaking & Jailbreaking <span class="pill pill--planned">Planned</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
+| Prompt injection, leaking, jailbreaking, mitigation | [Prompt Injection, Leaking & Jailbreaking](genai-apps/prompt-engineering/prompt-security.md) <span class="pill pill--deep">In-depth</span><br><small>GenAI Apps: Build & Deploy › Prompt Engineering</small> |
 
 ## Generative AI Applications
 

@@ -305,7 +305,7 @@ The loop is attempt → evaluate → reflect → retry. With unit tests as the e
     Every technique here feeds text into the model's context: demonstrations, retrieved documents, tool outputs, web pages. The model cannot reliably tell **instructions** from **data**, so text hidden in a retrieved page or a tool result can redirect it.
 
 !!! success "What came next"
-    Prompt security: prompt injection, prompt leaking and jailbreaking, and how to reduce the risk (the next post in this chapter).
+    [Prompt Injection, Leaking & Jailbreaking](prompt-security.md): the attacks that exploit this, and how to reduce the risk.
 
 ## Code
 

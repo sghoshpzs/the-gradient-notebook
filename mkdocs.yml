@@ -81,6 +81,7 @@ nav:
           - "Prompt Elements, Structure & Model Controls": genai-apps/prompt-engineering/prompt-basics.md
           - "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play": genai-apps/prompt-engineering/prompting-for-tasks.md
           - "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct": genai-apps/prompt-engineering/advanced-prompting.md
+          - "Prompt Injection, Leaking & Jailbreaking": genai-apps/prompt-engineering/prompt-security.md
   - Syllabus Map: syllabus.md
 # <<< nav
 
