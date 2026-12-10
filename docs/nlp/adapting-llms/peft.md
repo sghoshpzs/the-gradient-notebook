@@ -201,7 +201,7 @@ The LoRA counts check out: each layer adds \(r(256 + 768) = 1{,}024\,r\) numbers
     PEFT shrinks what we **train**, not what we **run**: the frozen base model still needs its full 16-bit weights in memory for fine-tuning and serving. A 65B model needs over 130 GB just to be loaded.
 
 !!! success "What came next"
-    Shrink the model itself: quantization (including QLoRA's 4-bit base), pruning and distillation, in the next post.
+    Shrink the model itself: quantization (including QLoRA's 4-bit base), pruning and distillation, in [Model Compression](model-compression.md).
 
 ## Code
 

@@ -317,7 +317,7 @@ For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less th
 !!! example "FlashAttention in NumPy"
     We implemented the tiled forward pass (code below) and compared it with ordinary softmax attention on random \(Q, K, V\) with \(d = 64\):
 
-    | \(N\) | max \(|O_{\text{flash}} - O_{\text{exact}}|\) | floats moved, standard | floats moved, tiled (\(B = 64\)) |
+    | \(N\) | max \(\lvert O_{\text{flash}} - O_{\text{exact}} \rvert\) | floats moved, standard | floats moved, tiled (\(B = 64\)) |
     |---|---|---|---|
     | 256 | \(6.1\times10^{-16}\) | 0.46M | 0.16M |
     | 1,024 | \(2.9\times10^{-16}\) | 6.55M | 2.23M |

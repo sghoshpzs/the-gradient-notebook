@@ -219,7 +219,7 @@ PATHS = [
                  T("instruction-tuning", "Instruction Tuning: FLAN, Self-Instruct & LIMA", "deep", "Imitating demonstrations doesn't teach what humans prefer"),
                  T("rlhf-dpo", "Aligning LLMs: Reward Models, RLHF (PPO) & DPO", None, "Updating every weight is too expensive"),
                  T("peft", "PEFT: Prompt Tuning, Adapters, LoRA & QLoRA", "deep", "Fine-tuned models are still too big to serve cheaply"),
-                 T("model-compression", "Model Compression: Quantization, Pruning & Distillation"),
+                 T("model-compression", "Model Compression: Quantization, Pruning & Distillation", "deep"),
              ]},
             {"key": "llm-frontiers", "title": "LLM Challenges & Frontiers",
              "why": "Powerful models can be biased, wrong or unsafe, and are hard to understand.",

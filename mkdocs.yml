@@ -78,6 +78,7 @@ nav:
       - "10. Adapting LLMs":
           - "Instruction Tuning: FLAN, Self-Instruct & LIMA": nlp/adapting-llms/instruction-tuning.md
           - "PEFT: Prompt Tuning, Adapters, LoRA & QLoRA": nlp/adapting-llms/peft.md
+          - "Model Compression: Quantization, Pruning & Distillation": nlp/adapting-llms/model-compression.md
       - "11. LLM Challenges & Frontiers":
           - "Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching": nlp/llm-frontiers/efficient-inference.md
       - "12. Practice":
