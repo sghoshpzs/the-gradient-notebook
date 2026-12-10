@@ -199,7 +199,7 @@ kind: page
 | Interpreting LLMs | Interpretability of LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
 | Multimodal, vision-language, long-context | Multimodal & Long-Context LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small><br>Vision-Language Models: CLIP & Image Captioning <span class="pill pill--planned">Planned</span><br><small>Computer Vision › Self-Supervised & Vision-Language Models</small> |
 | Model editing, self-evolving LLMs | Model Editing & Self-Evolving LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
-| Efficient decoding: PagedAttention, speculative decoding, Medusa, continuous batching | Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
+| Efficient decoding: PagedAttention, speculative decoding, Medusa, continuous batching | [Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching](nlp/llm-frontiers/efficient-inference.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
 | Ethics & future | Ethics & the Future of LLMs <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › LLM Challenges & Frontiers</small> |
 
 ## Prompt Engineering

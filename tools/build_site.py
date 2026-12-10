@@ -227,7 +227,7 @@ PATHS = [
                  T("alignment-safety", "Bias, Toxicity & Hallucination", None, "Aligned behaviour, but why does the model do it?"),
                  T("interpretability", "Interpretability of LLMs", None, "Text-only and short context limit what models can do"),
                  T("multimodal-long-context", "Multimodal & Long-Context LLMs", None, "Knowledge goes stale; inference is costly"),
-                 T("efficient-inference", "Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching", None, "Fast models still hold stale knowledge"),
+                 T("efficient-inference", "Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching", "deep", "Fast models still hold stale knowledge"),
                  T("editing-self-evolving", "Model Editing & Self-Evolving LLMs", None, "Technology is ahead of the rules"),
                  T("ethics-future", "Ethics & the Future of LLMs"),
              ]},

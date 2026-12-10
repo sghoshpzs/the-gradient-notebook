@@ -5,8 +5,8 @@ kind: path
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
 
-<div class="path-progress"><div class="path-progress__bar" style="width:47%"></div></div>
-<p class="path-progress__label">24 of 51 posts written</p>
+<div class="path-progress"><div class="path-progress__bar" style="width:49%"></div></div>
+<p class="path-progress__label">25 of 51 posts written</p>
 
 
 ## 1. Foundations: From Raw Text to Tokens {#foundations}
@@ -131,7 +131,7 @@ Powerful models can be biased, wrong or unsafe, and are hard to understand.
 <div class="post-item post-item--planned"><span class="post-item__title">Bias, Toxicity &amp; Hallucination</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Interpretability of LLMs</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Multimodal &amp; Long-Context LLMs</span><span class="pill pill--planned">Planned</span></div>
-<div class="post-item post-item--planned"><span class="post-item__title">Efficient LLM Inference: PagedAttention, Speculative Decoding &amp; Batching</span><span class="pill pill--planned">Planned</span></div>
+<a class="post-item" href="llm-frontiers/efficient-inference/"><span class="post-item__title">Efficient LLM Inference: PagedAttention, Speculative Decoding &amp; Batching</span><span class="pill pill--deep">In-depth</span></a>
 <div class="post-item post-item--planned"><span class="post-item__title">Model Editing &amp; Self-Evolving LLMs</span><span class="pill pill--planned">Planned</span></div>
 <div class="post-item post-item--planned"><span class="post-item__title">Ethics &amp; the Future of LLMs</span><span class="pill pill--planned">Planned</span></div>
 </div>
