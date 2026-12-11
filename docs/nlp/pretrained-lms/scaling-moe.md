@@ -172,7 +172,7 @@ Under smooth metrics, most emergent curves become predictable power laws. Some r
 !!! question "Why needed?"
     To grow capacity (knowledge) without growing the computation for each token: have many sub-networks, but run only a few of them per input.
 
-A **mixture of experts** (MoE) has \(n\) **experts** \(E_1, \dots, E_n\) (each a small network) and a **gating network** (router) \(G\) that decides how much each expert contributes:
+<span class="def">A **mixture of experts** (MoE) has \(n\) **experts** \(E_1, \dots, E_n\) (each a small network) and a **gating network** (router) \(G\) that decides how much each expert contributes</span>:
 
 \[
 y = \sum_{i=1}^{n} G(x)_i\, E_i(x), \qquad G(x) = \operatorname{softmax}(x W_g),

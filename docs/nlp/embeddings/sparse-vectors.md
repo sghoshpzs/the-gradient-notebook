@@ -3,7 +3,7 @@ title: "Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA"
 status: deep
 ---
 
-Machine-learning models only understand **numbers**, so text must be turned into vectors before any model can use it. This step is called **text representation**, **feature extraction from text**, or **text vectorization**. This post follows the first generation of techniques, all built by **counting**. Part 1 turns **documents** into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns **words** into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.
+Machine-learning models only understand **numbers**, so text must be turned into vectors before any model can use it. <span class="def">This step is called **text representation**, **feature extraction from text**, or **text vectorization**.</span> This post follows the first generation of techniques, all built by **counting**. Part 1 turns **documents** into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns **words** into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.
 
 !!! abstract "Syllabus"
     **Information Retrieval, Module 1:** vector space model, TF-IDF and term weighting, cosine similarity.
@@ -117,7 +117,7 @@ Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1.
 
 **The core idea:** documents of the same class use **similar words with similar frequencies**. Word order is ignored, as if all the words were tipped into a **bag** and counted.
 
-**Geometric view:** each document is a point (an arrow) in a \(\lvert V\rvert\)-dimensional space. Documents with a small **angle** between them are similar, measured by **cosine similarity**:
+**Geometric view:** each document is a point (an arrow) in a \(\lvert V\rvert\)-dimensional space. <span class="def">Documents with a small **angle** between them are similar, measured by **cosine similarity**</span>:
 
 \[
 \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
@@ -204,8 +204,8 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 
 where \(N\) is the **total number of documents** in the corpus (here \(N = 4\): D1 to D4), and "number of documents containing \(t\)" is the **document frequency** \(\text{df}(t)\).
 
-- **TF** measures how important \(t\) is **in this document**. It is between 0 and 1: the probability of drawing \(t\) from \(d\).
-- **IDF** measures how **rare** \(t\) is across the corpus. It is **0** for a word in every document and **largest** for a word in just one.
+- <span class="def">**TF** measures how important \(t\) is **in this document**.</span> It is between 0 and 1: the probability of drawing \(t\) from \(d\).
+- <span class="def">**IDF** measures how **rare** \(t\) is across the corpus.</span> It is **0** for a word in every document and **largest** for a word in just one.
 
 !!! example "Worked TF-IDF (log base 10, N = 4)"
     | Term | Documents containing it | IDF |
@@ -321,7 +321,7 @@ Synonyms rarely appear in the **same** short document, but they appear next to t
 !!! question "Why needed?"
     We want to know whether two words co-occur **more than chance**, not just how often.
 
-**PMI** stands for **Pointwise Mutual Information**. "Mutual information" measures how much knowing one variable tells you about another; "pointwise" means we compute it for **one pair of values** (one word \(w\) and one context word \(c\)) instead of averaging over all pairs. **PPMI** is **Positive Pointwise Mutual Information**: PMI with negative values set to 0.
+**PMI** stands for **Pointwise Mutual Information**. <span class="def">"Mutual information" measures how much knowing one variable tells you about another; "pointwise" means we compute it for **one pair of values** (one word \(w\) and one context word \(c\)) instead of averaging over all pairs.</span> **PPMI** is **Positive Pointwise Mutual Information**: PMI with negative values set to 0.
 
 \[
 \text{PMI}(w, c) = \log_2 \frac{P(w, c)}{P(w)\,P(c)}, \qquad

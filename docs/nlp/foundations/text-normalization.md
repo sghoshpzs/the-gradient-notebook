@@ -29,7 +29,7 @@ Every task downstream (search, n-gram language models, TF-IDF, parsing, TTS) cou
 ## The vocabulary problem in numbers
 
 !!! question "Why do I need these laws?"
-    They measure the problem that normalization solves. **Zipf's law** says most word types are *rare*, so a model sees them too few times to learn them. **Heaps' law** says the vocabulary *never stops growing*, so new, unseen words keep arriving. Together they tell you how large and how sparse your vocabulary will be, and how much a normalization step helps.
+    They measure the problem that normalization solves. <span class="def">**Zipf's law** says most word types are *rare*, so a model sees them too few times to learn them.</span> <span class="def">**Heaps' law** says the vocabulary *never stops growing*, so new, unseen words keep arriving.</span> Together they tell you how large and how sparse your vocabulary will be, and how much a normalization step helps.
 
 ### Zipf's law: few words are common, most are rare
 

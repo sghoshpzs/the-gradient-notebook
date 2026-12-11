@@ -28,7 +28,7 @@ A pre-trained GPT is trained to **continue text**. Ask it a question and it ofte
 | **observed** (pre-training) | next-word prediction on web text |
 | **desired** | follow an instruction: answer, summarise, translate, refuse, "answer all questions as Shakespeare would" |
 
-**Instruction tuning** (also called **supervised fine-tuning, SFT**) closes that gap: continue training the pre-trained model on many \((\text{instruction}, \text{output})\) pairs written in natural language, covering many different tasks. The model learns the **format** "an instruction is followed by its answer", and because the tasks are diverse, this carries over to **new** instructions it never saw.
+<span class="def">**Instruction tuning** (also called **supervised fine-tuning, SFT**) closes that gap: continue training the pre-trained model on many \((\text{instruction}, \text{output})\) pairs written in natural language, covering many different tasks.</span> The model learns the **format** "an instruction is followed by its answer", and because the tasks are diverse, this carries over to **new** instructions it never saw.
 
 The catch, also from the slides: *the instruction-tuning data should be diverse and have high coverage.* Most of this post is about where that data comes from.
 

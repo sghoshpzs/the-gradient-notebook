@@ -3,7 +3,7 @@ title: "Self-Attention: Queries, Keys, Values & Scaled Dot-Product"
 status: deep
 ---
 
-Word2Vec gives the word *bank* one vector, whether the sentence is about money or about a river. **Self-attention** fixes this. Every word looks at every other word in the same sentence, decides how much each one matters, and rebuilds its own vector as a weighted mix of theirs. The result is a **contextual embedding**: *bank* next to *money* and *bank* next to *river* come out different.
+Word2Vec gives the word *bank* one vector, whether the sentence is about money or about a river. **Self-attention** fixes this. <span class="def">Every word looks at every other word in the same sentence, decides how much each one matters, and rebuilds its own vector as a weighted mix of theirs.</span> The result is a **contextual embedding**: *bank* next to *money* and *bank* next to *river* come out different.
 
 This post builds self-attention the way the CampusX lectures do, **from first principles**, as if we were inventing it. We start with a version that has no parameters, see why it is not enough, add the query, key and value projections, and then explain the \(\sqrt{d_k}\) in the famous formula. Self-attention is the core of the [Transformer](transformer.md), so this is the post to read slowly.
 
@@ -284,7 +284,7 @@ This is a common interview question. The CampusX lecture answers it by putting t
 | the query is | decoder state \(\mathbf{s}_i\) | \(\mathbf{q}_i\), from the same sentence |
 | keys and values are | encoder states \(\mathbf{h}_j\) (the same vectors for both) | \(\mathbf{k}_j, \mathbf{v}_j\), from the same sentence |
 
-The three equations match, so it **is** attention. The difference is where the vectors come from. Bahdanau and Luong attention is **inter-sequence**: an English sentence and a Hindi sentence attend to each other. Self-attention is **intra-sequence**: a sentence attends to **itself**. And where the old attention used the same \(\mathbf{h}_j\) as key and value, self-attention separates them with \(W_K\) and \(W_V\).
+The three equations match, so it **is** attention. The difference is where the vectors come from. <span class="def">Bahdanau and Luong attention is **inter-sequence**: an English sentence and a Hindi sentence attend to each other.</span> <span class="def">Self-attention is **intra-sequence**: a sentence attends to **itself**.</span> And where the old attention used the same \(\mathbf{h}_j\) as key and value, self-attention separates them with \(W_K\) and \(W_V\).
 
 ??? note "Self-attention is linear in the values (LCS2)"
     For fixed weights, \(\mathbf{y}_i = \sum_j w_{ij} W_V^\top \mathbf{x}_j = W_V^\top \sum_j w_{ij}\mathbf{x}_j\) is a **linear** function of the inputs. The weights are a non-linear (softmax) function of the inputs, but the mixing step is linear. So the Transformer follows every attention layer with a **position-wise feed-forward network** that adds non-linearity. LCS2's picture: attention is *message passing* (fetching from memory), and the feed-forward network is the *processing unit*.

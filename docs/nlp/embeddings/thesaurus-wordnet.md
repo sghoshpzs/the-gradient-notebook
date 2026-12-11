@@ -110,7 +110,7 @@ Read as vectors (+ = 1, − = 0), this is already a tiny word embedding. *boy* =
 !!! question "Why needed?"
     Synonym lists say which words are the *same*. To say how *close* two different words are (*car* vs *bicycle* vs *tree*), we need **relations between senses**.
 
-**WordNet** (George Miller and colleagues, Princeton, begun in 1985) is a lexical database in which synsets are nodes and **semantic relations** are edges. It is like an entity–relationship diagram for word meanings. Its size, counted with NLTK:
+<span class="def">**WordNet** (George Miller and colleagues, Princeton, begun in 1985) is a lexical database in which synsets are nodes and **semantic relations** are edges.</span> It is like an entity–relationship diagram for word meanings. Its size, counted with NLTK:
 
 | WordNet 3.0 | Count |
 |---|---|
@@ -157,7 +157,7 @@ flowchart TD
 
 (*entity → physical_entity → object → whole* and *plant → vascular_plant → woody_plant* are shortened.) Two details matter later:
 
-- The **lowest common subsumer** (LCS) of *car* and *bicycle* is *wheeled_vehicle* (dark blue). For *car* and *boat* it is *vehicle* (light blue). For *car* and *tree* it is only *whole*.
+- <span class="def">The **lowest common subsumer** (LCS) of *car* and *bicycle* is *wheeled_vehicle* (dark blue).</span> For *car* and *boat* it is *vehicle* (light blue). For *car* and *tree* it is only *whole*.
 - *wheeled_vehicle* has **two parents** (*vehicle* and *container*). WordNet is a directed acyclic graph, not a strict tree, so "the" depth of a node can be ambiguous.
 
 !!! failure "Drawback"

@@ -50,7 +50,7 @@ flowchart TD
 ### 1. Zero-shot, one-shot and few-shot
 
 !!! question "Why needed?"
-    Describing a label set or an output format in words is hard; showing it is easy. A **shot** is a worked example placed inside the prompt (the idea behind [in-context learning](../../nlp/pretrained-lms/gpt.md)).
+    Describing a label set or an output format in words is hard; showing it is easy. <span class="def">A **shot** is a worked example placed inside the prompt (the idea behind [in-context learning](../../nlp/pretrained-lms/gpt.md)).</span>
 
 | | Prompt contains | Best for |
 |---|---|---|

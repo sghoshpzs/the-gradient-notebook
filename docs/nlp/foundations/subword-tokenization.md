@@ -38,7 +38,7 @@ The word row is the [Zipf's law](text-normalization.md#zipfs-law-few-words-are-c
 
 All three algorithms in this post are **data-driven** and have two parts:
 
-1. a **token learner** that reads a training corpus and builds a vocabulary (and, for BPE, an ordered list of merge rules);
+1. <span class="def">a **token learner** that reads a training corpus and builds a vocabulary (and, for BPE, an ordered list of merge rules);</span>
 2. a **token segmenter** that splits new text using that vocabulary.
 
 ## How the ideas evolved
@@ -175,7 +175,7 @@ where \(\operatorname{freq}(ab)\) is how often the pair occurs adjacently and \(
     \Delta \log L \approx \operatorname{freq}(ab)\,\log\frac{p(ab)}{p(a)\,p(b)} .
     \]
 
-    The fraction inside the log is the **pointwise mutual information** (PMI) of the pair: how much more often \(a\) and \(b\) occur together than if they were independent (the same PMI as in the [sparse vectors post](../embeddings/sparse-vectors.md)). The score \(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\) equals \(p(ab)/(p(a)p(b))\) divided by the constant \(N\), so ranking pairs by it ranks them by PMI. The Hugging Face implementation (and the lecture) uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.
+    <span class="def">The fraction inside the log is the **pointwise mutual information** (PMI) of the pair: how much more often \(a\) and \(b\) occur together than if they were independent (the same PMI as in the [sparse vectors post](../embeddings/sparse-vectors.md)).</span> The score \(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\) equals \(p(ab)/(p(a)p(b))\) divided by the constant \(N\), so ranking pairs by it ranks them by PMI. The Hugging Face implementation (and the lecture) uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.
 
 !!! example "Worked example: the lecture's toy corpus (verified in code)"
     Corpus: *sunflower* ×1, *sun* ×2, *flower* ×1, *flow* ×1, *flowers* ×1, *flowing* ×2, *flows* ×2, *flowed* ×1.

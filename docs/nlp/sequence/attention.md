@@ -3,7 +3,7 @@ title: "Attention: Bahdanau & Luong"
 status: deep
 ---
 
-The [encoder–decoder](seq2seq.md) squeezes a whole sentence into one vector, and its quality collapses once sentences get long. **Attention** (Bahdanau, Cho & Bengio, 2014) removes the squeeze. The decoder keeps access to **every** encoder state, and before writing each word it decides which source words to look at, building a fresh context vector for that word alone.
+The [encoder–decoder](seq2seq.md) squeezes a whole sentence into one vector, and its quality collapses once sentences get long. **Attention** (Bahdanau, Cho & Bengio, 2014) removes the squeeze. <span class="def">The decoder keeps access to **every** encoder state, and before writing each word it decides which source words to look at, building a fresh context vector for that word alone.</span>
 
 This post follows the CampusX lectures: the idea and its notation, **Bahdanau (additive)** attention with every matrix shape worked out, **Luong (multiplicative)** attention and how it differs, then the general query–key–value view from the LCS2 lecture that leads straight to the Transformer. Every claim about what attention does is checked on models trained for this post.
 
@@ -80,7 +80,7 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 \mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j .
 \]
 
-\(W_a\mathbf{s}_{i-1} + U_a\mathbf{h}_j\) is the same as one weight matrix applied to the concatenation \([\mathbf{s}_{i-1};\mathbf{h}_j]\), which is how CampusX draws it. The two vectors are combined by **addition** inside the tanh, hence the name **additive attention**. Then the decoder updates its state and predicts:
+\(W_a\mathbf{s}_{i-1} + U_a\mathbf{h}_j\) is the same as one weight matrix applied to the concatenation \([\mathbf{s}_{i-1};\mathbf{h}_j]\), which is how CampusX draws it. <span class="def">The two vectors are combined by **addition** inside the tanh, hence the name **additive attention**.</span> Then the decoder updates its state and predicts:
 
 \[
 \mathbf{s}_i = \operatorname{RNN}\big(\mathbf{s}_{i-1},\ [\,\mathbf{y}_{i-1};\ \mathbf{c}_i\,]\big), \qquad P(y_i\mid\cdot) = \operatorname{softmax}\big(g(\mathbf{s}_i, \mathbf{c}_i, \mathbf{y}_{i-1})\big).

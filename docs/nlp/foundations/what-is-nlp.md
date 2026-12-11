@@ -3,7 +3,7 @@ title: "What is NLP? Ambiguity, Layers & Tasks"
 status: deep
 ---
 
-**Natural Language Processing (NLP)** is the part of AI that lets computers read, understand and produce human language. This first post of the NLP path explains **why** that is hard and **how** the field breaks the problem down, before later posts build the models. It covers:
+<span class="def">**Natural Language Processing (NLP)** is the part of AI that lets computers read, understand and produce human language.</span> This first post of the NLP path explains **why** that is hard and **how** the field breaks the problem down, before later posts build the models. It covers:
 
 - why ambiguity makes language hard, at every level, with real counts
 - the **layers** of NLP, from word structure to dialogue
@@ -29,7 +29,7 @@ Humans resolve this in a second, using world knowledge (he survived). A computer
 
 ## What is NLP?
 
-A **natural language** is one that evolved among people, with grammar described **after** the fact: English, Hindi, Bengali. A **formal language** (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning. Natural languages are full of ambiguity, exceptions and change. Formal ones are not.
+<span class="def">A **natural language** is one that evolved among people, with grammar described **after** the fact: English, Hindi, Bengali.</span> <span class="def">A **formal language** (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning.</span> Natural languages are full of ambiguity, exceptions and change. Formal ones are not.
 
 NLP sits where three fields meet:
 
@@ -171,7 +171,7 @@ All three have the same syntax, but *with* means three different things:
 | … with curd | **accompaniment** (food eaten together with the rice) |
 | … with Rahul | **companion** (who I ate with) |
 
-Labelling such roles is the task of **semantic role labelling** (Part 3).
+<span class="def">Labelling such roles is the task of **semantic role labelling** (Part 3).</span>
 
 ### 5. Punctuation and segmentation ambiguity
 
@@ -204,7 +204,7 @@ And across sentences:
 
 > *John showed Bob his Toyota yesterday. It is similar to the one he bought five years ago. That was really nice, but he likes this one even better.*
 
-Whose Toyota is it, *his* = John or Bob? Does *that* refer to the new Toyota or the old one? Who likes it better? Resolving such references is **coreference resolution**, and it gets harder as the context grows.
+Whose Toyota is it, *his* = John or Bob? Does *that* refer to the new Toyota or the old one? Who likes it better? <span class="def">Resolving such references is **coreference resolution**, and it gets harder as the context grows.</span>
 
 ## Part 2 — The layers of NLP { .part }
 
@@ -244,7 +244,7 @@ Classical NLP built one model per (language, task) cell. Multilingual LLMs try t
 
 ### 7. Morphology: the structure of words
 
-**Morphology** studies how words are built from **morphemes**, the smallest units that carry meaning: roots, prefixes, suffixes (and, in some languages, infixes and circumfixes). A morphological analyser maps
+<span class="def">**Morphology** studies how words are built from **morphemes**, the smallest units that carry meaning: roots, prefixes, suffixes (and, in some languages, infixes and circumfixes).</span> A morphological analyser maps
 
 \[
 \textit{independently} \;\rightarrow\; \textit{in} + \textit{depend} + \textit{ent} + \textit{ly}
@@ -264,7 +264,7 @@ Two practical ways to undo morphology are **stemming** (chop suffixes by rule; f
 
 ### 8. Syntax: POS tagging, chunking, parsing
 
-**Syntax** is about how words combine into sentences. It is done in three steps:
+<span class="def">**Syntax** is about how words combine into sentences.</span> It is done in three steps:
 
 1. **POS tagging**: one tag per word (Part 1 §2).
 2. **Chunking** (shallow parsing): group words into non-overlapping phrases.
@@ -294,7 +294,7 @@ Two practical ways to undo morphology are **stemming** (chop suffixes by rule; f
 
 ### 9. Semantics: three views of meaning
 
-**Semantics** is about the meaning of words and how they combine into the meaning of phrases and sentences. There are three classic views, each with its own post:
+<span class="def">**Semantics** is about the meaning of words and how they combine into the meaning of phrases and sentences.</span> There are three classic views, each with its own post:
 
 | View | Meaning is… | Example | Post |
 |---|---|---|---|
@@ -306,7 +306,7 @@ The distributional view, learned from raw text, is the premise of every modern e
 
 ### 10. Pragmatics and discourse
 
-**Pragmatics** is "the negotiation of meaning between speaker and listener": what the speaker **intends**, given context, tone and shared knowledge (the *water bottle* request above). **Discourse** looks at meaning across sentences and dialogue turns: references (*he, it, that*), and relations such as explanation, contrast and elaboration.
+<span class="def">**Pragmatics** is "the negotiation of meaning between speaker and listener": what the speaker **intends**, given context, tone and shared knowledge (the *water bottle* request above).</span> **Discourse** looks at meaning across sentences and dialogue turns: references (*he, it, that*), and relations such as explanation, contrast and elaboration.
 
 These are the hardest layers. Even chat LLMs show it: switch topic abruptly inside one conversation and a model may interpret an acronym in the old context (*NLP* read as "neuro-linguistic programming" instead of "natural language processing"). Search for *NLP* and you will find more than a dozen expansions.
 

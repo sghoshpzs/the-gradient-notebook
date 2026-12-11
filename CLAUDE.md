@@ -57,6 +57,8 @@ Each post answers four questions: **why is it needed → how does it work → wh
 
 - **Diagrams, tables and figures over prose.** If a paragraph can be a flowchart or table, make it one.
 - Short sentences, plain English, bold the key term on first use. Explain *why* a reader needs each section before the details (e.g. why vocabulary laws matter before stating them).
+- **Highlight every definition.** Wrap the defining sentence (the one that says what a term *is*) in `<span class="def">…</span>`, e.g. `<span class="def">**Perplexity** is the inverse probability of the test set, normalized by its length \(N\)</span>:`. Markdown and inline maths work inside the span. Keep the span inside one sentence/line, with balanced `**` and `\( \)`; leave a trailing colon before display maths outside it. Don't highlight inside tables, headings, code or exam answers. The style (marker-pen background, light and dark mode) is `.md-typeset .def` in `docs/stylesheets/extra.css`.
+- **Tables are centred** on every page by global CSS in `extra.css` (main text and call-out boxes). Write ordinary Markdown tables; no extra markup needed.
 - **One running example** through the whole post where possible (e.g. one small corpus used for every vector type).
 - **Every number must come from actually running code** (train real small models, e.g. on text8 / Wikipedia samples). Report honest results, including surprising ones (e.g. *queen* came second, not first).
 - When sources disagree, show both views and say so.

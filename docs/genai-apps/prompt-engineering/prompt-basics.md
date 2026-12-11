@@ -3,7 +3,7 @@ title: "Prompt Elements, Structure & Model Controls"
 status: deep
 ---
 
-A **prompt** is everything we send to a generative model to steer what it produces. This post is the foundation of the prompt-engineering chapter: what a prompt is to the model, the building blocks of a good prompt, how chat models see roles and tokens, and the **model controls** (temperature, top-k, top-p, maximum tokens, stop sequences, seeds) that decide how the next token is picked.
+<span class="def">A **prompt** is everything we send to a generative model to steer what it produces.</span> This post is the foundation of the prompt-engineering chapter: what a prompt is to the model, the building blocks of a good prompt, how chat models see roles and tokens, and the **model controls** (temperature, top-k, top-p, maximum tokens, stop sequences, seeds) that decide how the next token is picked.
 
 - the prompt as conditioning text for a next-token predictor, and why wording matters;
 - the four building blocks (instruction, context, input data, output indicator), plus role and examples;
@@ -30,7 +30,7 @@ A modern LLM can summarise, translate, classify, write code and answer questions
 | understand model limitations | comparing prompts shows what the model can and cannot do |
 | support safer use | instructions and grounding reduce (not remove) harmful or invented output |
 
-The same request can be answered well or badly depending on how it is asked. *"Weather forecast of the Atlantic Ocean"* gives a ship captain nothing usable; a request that names the region (latitude and longitude), the time window and the variables needed for safe navigation (wind, wave height, precipitation, storms) does. **Prompt engineering** is the process of designing, testing and refining prompts to obtain a useful response. It is not a guarantee: a precise prompt improves the answer but cannot make it correct.
+The same request can be answered well or badly depending on how it is asked. *"Weather forecast of the Atlantic Ocean"* gives a ship captain nothing usable; a request that names the region (latitude and longitude), the time window and the variables needed for safe navigation (wind, wave height, precipitation, storms) does. <span class="def">**Prompt engineering** is the process of designing, testing and refining prompts to obtain a useful response.</span> It is not a guarantee: a precise prompt improves the answer but cannot make it correct.
 
 ## How the ideas evolved
 
@@ -125,7 +125,7 @@ Instruction-tuned chat models are trained on conversations in which each turn ha
 | **user** | the person using the application | the request and any data |
 | **assistant** | the model (earlier turns are sent back as history) | its previous answers; the model generates the next assistant turn |
 
-The API takes a list of messages, but the model sees **one token sequence**. A **chat template** turns the messages into text with special marker tokens and ends with the start of an assistant turn, so the model's most likely continuation is the answer. For example, a ChatML-style template produces:
+The API takes a list of messages, but the model sees **one token sequence**. <span class="def">A **chat template** turns the messages into text with special marker tokens and ends with the start of an assistant turn, so the model's most likely continuation is the answer.</span> For example, a ChatML-style template produces:
 
 ```text
 <|im_start|>system

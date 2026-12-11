@@ -379,11 +379,11 @@ The lecture's example, with the true text *the students opened their*. The model
 - **Teacher forcing:** feed the **ground-truth** previous word, whatever the model predicted. One early mistake can't derail the rest of the sequence, and all steps can be computed in one pass. This is how LMs are trained.
 - **Free running:** feed the model's **own** output back in. This is the only option at generation time, when there is no ground truth.
 
-The mismatch between the two (trained on perfect history, tested on its own history) is called **exposure bias**. It comes back in seq2seq models and in decoding strategies.
+<span class="def">The mismatch between the two (trained on perfect history, tested on its own history) is called **exposure bias**.</span> It comes back in seq2seq models and in decoding strategies.
 
 ### Truncated BPTT in practice
 
-The training text is one long stream of 930k words. We cut it into chunks of 35 steps and carry the hidden state from one chunk to the next, so memory can flow forward across chunks. Gradients, however, only flow back **35 steps**. This is **truncated backpropagation through time** (section 6).
+The training text is one long stream of 930k words. We cut it into chunks of 35 steps and carry the hidden state from one chunk to the next, so memory can flow forward across chunks. Gradients, however, only flow back **35 steps**. <span class="def">This is **truncated backpropagation through time** (section 6).</span>
 
 ### Results on Penn Treebank
 
@@ -512,7 +512,7 @@ Each factor \(\frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}} = \operato
 \left\lVert \frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k} \right\rVert \le \big(\gamma\,\sigma_{\max}(W_h)\big)^{T-k}
 \]
 
-If \(\gamma\,\sigma_{\max} < 1\), the term from a word \(T-k\) steps back shrinks **exponentially**. The gradient is then dominated by the **last few words**, and \(W_h\) is never pushed to remember anything older. This is the **vanishing gradient problem** (Bengio et al., 1994; Pascanu et al., 2013).
+If \(\gamma\,\sigma_{\max} < 1\), the term from a word \(T-k\) steps back shrinks **exponentially**. The gradient is then dominated by the **last few words**, and \(W_h\) is never pushed to remember anything older. <span class="def">This is the **vanishing gradient problem** (Bengio et al., 1994; Pascanu et al., 2013).</span>
 
 We measured it in our trained PTB model: the size of the gradient of the next-word loss with respect to the hidden state \(d\) steps earlier.
 
@@ -534,7 +534,7 @@ A synthetic task shows the effect on what the model can **learn**. The first tok
 
 If \(\gamma\,\sigma_{\max} > 1\) the same product can **grow** exponentially. This is more likely with ReLU (slope 1, unbounded) or a large learning rate. Then one huge gradient step throws the weights far away, the loss jumps or becomes NaN, and training **stagnates or diverges**.
 
-**Gradient clipping** fixes it: if the gradient norm exceeds a threshold \(\tau\), rescale it.
+<span class="def">**Gradient clipping** fixes it: if the gradient norm exceeds a threshold \(\tau\), rescale it.</span>
 
 \[
 \text{if } \lVert \mathbf{g} \rVert > \tau: \quad \mathbf{g} \leftarrow \tau\,\frac{\mathbf{g}}{\lVert \mathbf{g} \rVert}
@@ -565,8 +565,8 @@ The direction is kept, only the step size is capped. In our PTB run the total gr
 
 ## 8. Deep and bidirectional RNNs
 
-- **Deep (stacked) RNN:** the sequence of hidden states of one RNN layer is the input sequence of the next (in Keras, `return_sequences=True` on every layer but the last). Lower layers capture local patterns, higher layers more abstract ones.
-- **Bidirectional RNN:** one RNN reads left → right, another right → left, and their hidden states are concatenated: \(\mathbf{h}_t = [\overrightarrow{\mathbf{h}}_t;\overleftarrow{\mathbf{h}}_t]\). This helps when a word depends on what comes **later**, as in POS tagging and NER. It can't be used for a language model, because the future words are what we are predicting.
+- <span class="def">**Deep (stacked) RNN:** the sequence of hidden states of one RNN layer is the input sequence of the next (in Keras, `return_sequences=True` on every layer but the last).</span> Lower layers capture local patterns, higher layers more abstract ones.
+- <span class="def">**Bidirectional RNN:** one RNN reads left → right, another right → left, and their hidden states are concatenated: \(\mathbf{h}_t = [\overrightarrow{\mathbf{h}}_t;\overleftarrow{\mathbf{h}}_t]\).</span> This helps when a word depends on what comes **later**, as in POS tagging and NER. It can't be used for a language model, because the future words are what we are predicting.
 
 Both are covered in depth, with parameter counts and a POS-tagging experiment, in [LSTM, GRU, Deep & Bidirectional RNNs](lstm-gru.md).
 
