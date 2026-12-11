@@ -3306,7 +3306,7 @@
 <p class="admonition-title">Why needed?</p>
 <p>Synonym lists say which words are the <em>same</em>. To say how <em>close</em> two different words are (<em>car</em> vs <em>bicycle</em> vs <em>tree</em>), we need <strong>relations between senses</strong>.</p>
 </div>
-<p><strong>WordNet</strong> (George Miller and colleagues, Princeton, begun in 1985) is a lexical database in which synsets are nodes and <strong>semantic relations</strong> are edges. It is like an entity–relationship diagram for word meanings. Its size, counted with NLTK:</p>
+<p><span class="def"><strong>WordNet</strong> (George Miller and colleagues, Princeton, begun in 1985) is a lexical database in which synsets are nodes and <strong>semantic relations</strong> are edges.</span> It is like an entity–relationship diagram for word meanings. Its size, counted with NLTK:</p>
 <table>
 <thead>
 <tr>
@@ -3415,7 +3415,7 @@
     style V fill:#dfe6fb,color:#1f1f1f</code></pre>
 <p>(<em>entity → physical_entity → object → whole</em> and <em>plant → vascular_plant → woody_plant</em> are shortened.) Two details matter later:</p>
 <ul>
-<li>The <strong>lowest common subsumer</strong> (LCS) of <em>car</em> and <em>bicycle</em> is <em>wheeled_vehicle</em> (dark blue). For <em>car</em> and <em>boat</em> it is <em>vehicle</em> (light blue). For <em>car</em> and <em>tree</em> it is only <em>whole</em>.</li>
+<li><span class="def">The <strong>lowest common subsumer</strong> (LCS) of <em>car</em> and <em>bicycle</em> is <em>wheeled_vehicle</em> (dark blue).</span> For <em>car</em> and <em>boat</em> it is <em>vehicle</em> (light blue). For <em>car</em> and <em>tree</em> it is only <em>whole</em>.</li>
 <li><em>wheeled_vehicle</em> has <strong>two parents</strong> (<em>vehicle</em> and <em>container</em>). WordNet is a directed acyclic graph, not a strict tree, so "the" depth of a node can be ambiguous.</li>
 </ul>
 <div class="admonition failure">

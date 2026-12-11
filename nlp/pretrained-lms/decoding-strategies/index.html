@@ -2954,7 +2954,7 @@
   
 
   <div class="post-content">
-    <p>A language model does not output text. At every step it outputs a <strong>probability distribution over the vocabulary</strong>, and a <strong>decoding strategy</strong> turns that distribution into one chosen token. The same trained model can sound dull and repetitive, creative, or incoherent depending only on this choice. This post builds the strategies in the order they were invented:</p>
+    <p>A language model does not output text. <span class="def">At every step it outputs a <strong>probability distribution over the vocabulary</strong>, and a <strong>decoding strategy</strong> turns that distribution into one chosen token.</span> The same trained model can sound dull and repetitive, creative, or incoherent depending only on this choice. This post builds the strategies in the order they were invented:</p>
 <ul>
 <li><strong>search</strong> for the most likely text: greedy decoding and beam search;</li>
 <li><strong>sample</strong> from the distribution, reshaped by <strong>temperature</strong>;</li>
@@ -3043,7 +3043,7 @@ y_t = \arg\max_{w \in V} P(w \mid y_{&lt;t}, \mathbf{x}).
 <p class="admonition-title">Why needed?</p>
 <p>Exhaustive search over all <span class="arithmatex">\(|V|^T\)</span> texts is impossible, but we can keep a few good prefixes and extend all of them.</p>
 </div>
-<p>Keep the <span class="arithmatex">\(k\)</span> best partial sequences (the <strong>beam</strong>, <span class="arithmatex">\(k\)</span> = beam width). At each step extend every beam by every token, score each candidate by its total log-probability <span class="arithmatex">\(\sum_t \log P(y_t\mid y_{&lt;t}, \mathbf{x})\)</span>, and keep the best <span class="arithmatex">\(k\)</span>. Finished hypotheses are compared after <strong>length normalisation</strong> (dividing by <span class="arithmatex">\(|\mathbf{y}|^{\alpha}\)</span>), because every extra token lowers the total. Greedy decoding is beam search with <span class="arithmatex">\(k = 1\)</span>. The full algorithm, a worked tree and length normalisation are in the <a href="../../sequence/seq2seq/#4-beam-search">Seq2Seq post</a>.</p>
+<p><span class="def">Keep the <span class="arithmatex">\(k\)</span> best partial sequences (the <strong>beam</strong>, <span class="arithmatex">\(k\)</span> = beam width).</span> At each step extend every beam by every token, score each candidate by its total log-probability <span class="arithmatex">\(\sum_t \log P(y_t\mid y_{&lt;t}, \mathbf{x})\)</span>, and keep the best <span class="arithmatex">\(k\)</span>. Finished hypotheses are compared after <strong>length normalisation</strong> (dividing by <span class="arithmatex">\(|\mathbf{y}|^{\alpha}\)</span>), because every extra token lowers the total. Greedy decoding is beam search with <span class="arithmatex">\(k = 1\)</span>. The full algorithm, a worked tree and length normalisation are in the <a href="../../sequence/seq2seq/#4-beam-search">Seq2Seq post</a>.</p>
 <p>Beam search works well when the output is tightly constrained by the input (translation, summarisation, speech recognition). For <strong>open-ended</strong> generation it fails in a surprising way.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback: neural text degeneration</p>
@@ -3078,7 +3078,7 @@ y_t = \arg\max_{w \in V} P(w \mid y_{&lt;t}, \mathbf{x}).
 <p class="admonition-title">Why needed?</p>
 <p>Sampling produces varied text with the statistics of real writing. Temperature gives one knob to move between "safe" and "creative".</p>
 </div>
-<p><strong>Pure (ancestral) sampling</strong> draws <span class="arithmatex">\(y_t \sim P(\cdot\mid y_{&lt;t}, \mathbf{x})\)</span> at every step. Every token keeps its chance, so the output is diverse. <strong>Temperature</strong> <span class="arithmatex">\(T &gt; 0\)</span> divides the logits before the softmax:</p>
+<p><span class="def"><strong>Pure (ancestral) sampling</strong> draws <span class="arithmatex">\(y_t \sim P(\cdot\mid y_{&lt;t}, \mathbf{x})\)</span> at every step.</span> Every token keeps its chance, so the output is diverse. <span class="def"><strong>Temperature</strong> <span class="arithmatex">\(T &gt; 0\)</span> divides the logits before the softmax</span>:</p>
 <div class="arithmatex">\[
 p_i(T) = \frac{\exp(z_i / T)}{\sum_{j} \exp(z_j / T)} .
 \]</div>

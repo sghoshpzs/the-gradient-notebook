@@ -3199,7 +3199,7 @@
 </ul>
 <p>All three algorithms in this post are <strong>data-driven</strong> and have two parts:</p>
 <ol>
-<li>a <strong>token learner</strong> that reads a training corpus and builds a vocabulary (and, for BPE, an ordered list of merge rules);</li>
+<li><span class="def">a <strong>token learner</strong> that reads a training corpus and builds a vocabulary (and, for BPE, an ordered list of merge rules);</span></li>
 <li>a <strong>token segmenter</strong> that splits new text using that vocabulary.</li>
 </ol>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
@@ -3368,7 +3368,7 @@
 <div class="arithmatex">\[
 \Delta \log L \approx \operatorname{freq}(ab)\,\log\frac{p(ab)}{p(a)\,p(b)} .
 \]</div>
-<p>The fraction inside the log is the <strong>pointwise mutual information</strong> (PMI) of the pair: how much more often <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> occur together than if they were independent (the same PMI as in the <a href="../../embeddings/sparse-vectors/">sparse vectors post</a>). The score <span class="arithmatex">\(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\)</span> equals <span class="arithmatex">\(p(ab)/(p(a)p(b))\)</span> divided by the constant <span class="arithmatex">\(N\)</span>, so ranking pairs by it ranks them by PMI. The Hugging Face implementation (and the lecture) uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.</p>
+<p><span class="def">The fraction inside the log is the <strong>pointwise mutual information</strong> (PMI) of the pair: how much more often <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> occur together than if they were independent (the same PMI as in the <a href="../../embeddings/sparse-vectors/">sparse vectors post</a>).</span> The score <span class="arithmatex">\(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\)</span> equals <span class="arithmatex">\(p(ab)/(p(a)p(b))\)</span> divided by the constant <span class="arithmatex">\(N\)</span>, so ranking pairs by it ranks them by PMI. The Hugging Face implementation (and the lecture) uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.</p>
 </details>
 <div class="admonition example">
 <p class="admonition-title">Worked example: the lecture's toy corpus (verified in code)</p>

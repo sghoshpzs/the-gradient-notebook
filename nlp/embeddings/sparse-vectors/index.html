@@ -3037,7 +3037,7 @@
     <h1 class="post-title">Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 17 min</span>
+        <span>Estimated reading time: 18 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3131,7 +3131,7 @@
   
 
   <div class="post-content">
-    <p>Machine-learning models only understand <strong>numbers</strong>, so text must be turned into vectors before any model can use it. This step is called <strong>text representation</strong>, <strong>feature extraction from text</strong>, or <strong>text vectorization</strong>. This post follows the first generation of techniques, all built by <strong>counting</strong>. Part 1 turns <strong>documents</strong> into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns <strong>words</strong> into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.</p>
+    <p>Machine-learning models only understand <strong>numbers</strong>, so text must be turned into vectors before any model can use it. <span class="def">This step is called <strong>text representation</strong>, <strong>feature extraction from text</strong>, or <strong>text vectorization</strong>.</span> This post follows the first generation of techniques, all built by <strong>counting</strong>. Part 1 turns <strong>documents</strong> into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns <strong>words</strong> into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
 <p><strong>Information Retrieval, Module 1:</strong> vector space model, TF-IDF and term weighting, cosine similarity.
@@ -3371,7 +3371,7 @@
 </table>
 </div>
 <p><strong>The core idea:</strong> documents of the same class use <strong>similar words with similar frequencies</strong>. Word order is ignored, as if all the words were tipped into a <strong>bag</strong> and counted.</p>
-<p><strong>Geometric view:</strong> each document is a point (an arrow) in a <span class="arithmatex">\(\lvert V\rvert\)</span>-dimensional space. Documents with a small <strong>angle</strong> between them are similar, measured by <strong>cosine similarity</strong>:</p>
+<p><strong>Geometric view:</strong> each document is a point (an arrow) in a <span class="arithmatex">\(\lvert V\rvert\)</span>-dimensional space. <span class="def">Documents with a small <strong>angle</strong> between them are similar, measured by <strong>cosine similarity</strong></span>:</p>
 <div class="arithmatex">\[
 \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}\cdot\mathbf{b}}{\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert}
 \]</div>
@@ -3552,8 +3552,8 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 \]</div>
 <p>where <span class="arithmatex">\(N\)</span> is the <strong>total number of documents</strong> in the corpus (here <span class="arithmatex">\(N = 4\)</span>: D1 to D4), and "number of documents containing <span class="arithmatex">\(t\)</span>" is the <strong>document frequency</strong> <span class="arithmatex">\(\text{df}(t)\)</span>.</p>
 <ul>
-<li><strong>TF</strong> measures how important <span class="arithmatex">\(t\)</span> is <strong>in this document</strong>. It is between 0 and 1: the probability of drawing <span class="arithmatex">\(t\)</span> from <span class="arithmatex">\(d\)</span>.</li>
-<li><strong>IDF</strong> measures how <strong>rare</strong> <span class="arithmatex">\(t\)</span> is across the corpus. It is <strong>0</strong> for a word in every document and <strong>largest</strong> for a word in just one.</li>
+<li><span class="def"><strong>TF</strong> measures how important <span class="arithmatex">\(t\)</span> is <strong>in this document</strong>.</span> It is between 0 and 1: the probability of drawing <span class="arithmatex">\(t\)</span> from <span class="arithmatex">\(d\)</span>.</li>
+<li><span class="def"><strong>IDF</strong> measures how <strong>rare</strong> <span class="arithmatex">\(t\)</span> is across the corpus.</span> It is <strong>0</strong> for a word in every document and <strong>largest</strong> for a word in just one.</li>
 </ul>
 <div class="admonition example">
 <p class="admonition-title">Worked TF-IDF (log base 10, N = 4)</p>
@@ -3852,7 +3852,7 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 <p class="admonition-title">Why needed?</p>
 <p>We want to know whether two words co-occur <strong>more than chance</strong>, not just how often.</p>
 </div>
-<p><strong>PMI</strong> stands for <strong>Pointwise Mutual Information</strong>. "Mutual information" measures how much knowing one variable tells you about another; "pointwise" means we compute it for <strong>one pair of values</strong> (one word <span class="arithmatex">\(w\)</span> and one context word <span class="arithmatex">\(c\)</span>) instead of averaging over all pairs. <strong>PPMI</strong> is <strong>Positive Pointwise Mutual Information</strong>: PMI with negative values set to 0.</p>
+<p><strong>PMI</strong> stands for <strong>Pointwise Mutual Information</strong>. <span class="def">"Mutual information" measures how much knowing one variable tells you about another; "pointwise" means we compute it for <strong>one pair of values</strong> (one word <span class="arithmatex">\(w\)</span> and one context word <span class="arithmatex">\(c\)</span>) instead of averaging over all pairs.</span> <strong>PPMI</strong> is <strong>Positive Pointwise Mutual Information</strong>: PMI with negative values set to 0.</p>
 <div class="arithmatex">\[
 \text{PMI}(w, c) = \log_2 \frac{P(w, c)}{P(w)\,P(c)}, \qquad
 \text{PPMI}(w, c) = \max\big(0,\ \text{PMI}(w, c)\big)

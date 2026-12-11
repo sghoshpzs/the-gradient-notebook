@@ -4072,9 +4072,9 @@ J_t = -\log \frac{e^{z_{w^\ast}}}{\sum_j e^{z_j}} = -z_{w^\ast} + \log \sum_j e^
 <li><strong>Teacher forcing:</strong> feed the <strong>ground-truth</strong> previous word, whatever the model predicted. One early mistake can't derail the rest of the sequence, and all steps can be computed in one pass. This is how LMs are trained.</li>
 <li><strong>Free running:</strong> feed the model's <strong>own</strong> output back in. This is the only option at generation time, when there is no ground truth.</li>
 </ul>
-<p>The mismatch between the two (trained on perfect history, tested on its own history) is called <strong>exposure bias</strong>. It comes back in seq2seq models and in decoding strategies.</p>
+<p><span class="def">The mismatch between the two (trained on perfect history, tested on its own history) is called <strong>exposure bias</strong>.</span> It comes back in seq2seq models and in decoding strategies.</p>
 <h3 id="truncated-bptt-in-practice">Truncated BPTT in practice<a class="headerlink" href="#truncated-bptt-in-practice" title="Permanent link">&para;</a></h3>
-<p>The training text is one long stream of 930k words. We cut it into chunks of 35 steps and carry the hidden state from one chunk to the next, so memory can flow forward across chunks. Gradients, however, only flow back <strong>35 steps</strong>. This is <strong>truncated backpropagation through time</strong> (section 6).</p>
+<p>The training text is one long stream of 930k words. We cut it into chunks of 35 steps and carry the hidden state from one chunk to the next, so memory can flow forward across chunks. Gradients, however, only flow back <strong>35 steps</strong>. <span class="def">This is <strong>truncated backpropagation through time</strong> (section 6).</span></p>
 <h3 id="results-on-penn-treebank">Results on Penn Treebank<a class="headerlink" href="#results-on-penn-treebank" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -4235,7 +4235,7 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 <div class="arithmatex">\[
 \left\lVert \frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k} \right\rVert \le \big(\gamma\,\sigma_{\max}(W_h)\big)^{T-k}
 \]</div>
-<p>If <span class="arithmatex">\(\gamma\,\sigma_{\max} &lt; 1\)</span>, the term from a word <span class="arithmatex">\(T-k\)</span> steps back shrinks <strong>exponentially</strong>. The gradient is then dominated by the <strong>last few words</strong>, and <span class="arithmatex">\(W_h\)</span> is never pushed to remember anything older. This is the <strong>vanishing gradient problem</strong> (Bengio et al., 1994; Pascanu et al., 2013).</p>
+<p>If <span class="arithmatex">\(\gamma\,\sigma_{\max} &lt; 1\)</span>, the term from a word <span class="arithmatex">\(T-k\)</span> steps back shrinks <strong>exponentially</strong>. The gradient is then dominated by the <strong>last few words</strong>, and <span class="arithmatex">\(W_h\)</span> is never pushed to remember anything older. <span class="def">This is the <strong>vanishing gradient problem</strong> (Bengio et al., 1994; Pascanu et al., 2013).</span></p>
 <p>We measured it in our trained PTB model: the size of the gradient of the next-word loss with respect to the hidden state <span class="arithmatex">\(d\)</span> steps earlier.</p>
 <figure>
   <img alt="Gradient vs distance" src="../img/gradient-decay.svg" width="720" />
@@ -4251,7 +4251,7 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 </figure>
 <h3 id="exploding-gradients">Exploding gradients<a class="headerlink" href="#exploding-gradients" title="Permanent link">&para;</a></h3>
 <p>If <span class="arithmatex">\(\gamma\,\sigma_{\max} &gt; 1\)</span> the same product can <strong>grow</strong> exponentially. This is more likely with ReLU (slope 1, unbounded) or a large learning rate. Then one huge gradient step throws the weights far away, the loss jumps or becomes NaN, and training <strong>stagnates or diverges</strong>.</p>
-<p><strong>Gradient clipping</strong> fixes it: if the gradient norm exceeds a threshold <span class="arithmatex">\(\tau\)</span>, rescale it.</p>
+<p><span class="def"><strong>Gradient clipping</strong> fixes it: if the gradient norm exceeds a threshold <span class="arithmatex">\(\tau\)</span>, rescale it.</span></p>
 <div class="arithmatex">\[
 \text{if } \lVert \mathbf{g} \rVert &gt; \tau: \quad \mathbf{g} \leftarrow \tau\,\frac{\mathbf{g}}{\lVert \mathbf{g} \rVert}
 \]</div>
@@ -4317,8 +4317,8 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 </div>
 <h2 id="8-deep-and-bidirectional-rnns">8. Deep and bidirectional RNNs<a class="headerlink" href="#8-deep-and-bidirectional-rnns" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Deep (stacked) RNN:</strong> the sequence of hidden states of one RNN layer is the input sequence of the next (in Keras, <code>return_sequences=True</code> on every layer but the last). Lower layers capture local patterns, higher layers more abstract ones.</li>
-<li><strong>Bidirectional RNN:</strong> one RNN reads left → right, another right → left, and their hidden states are concatenated: <span class="arithmatex">\(\mathbf{h}_t = [\overrightarrow{\mathbf{h}}_t;\overleftarrow{\mathbf{h}}_t]\)</span>. This helps when a word depends on what comes <strong>later</strong>, as in POS tagging and NER. It can't be used for a language model, because the future words are what we are predicting.</li>
+<li><span class="def"><strong>Deep (stacked) RNN:</strong> the sequence of hidden states of one RNN layer is the input sequence of the next (in Keras, <code>return_sequences=True</code> on every layer but the last).</span> Lower layers capture local patterns, higher layers more abstract ones.</li>
+<li><span class="def"><strong>Bidirectional RNN:</strong> one RNN reads left → right, another right → left, and their hidden states are concatenated: <span class="arithmatex">\(\mathbf{h}_t = [\overrightarrow{\mathbf{h}}_t;\overleftarrow{\mathbf{h}}_t]\)</span>.</span> This helps when a word depends on what comes <strong>later</strong>, as in POS tagging and NER. It can't be used for a language model, because the future words are what we are predicting.</li>
 </ul>
 <p>Both are covered in depth, with parameter counts and a POS-tagging experiment, in <a href="../lstm-gru/">LSTM, GRU, Deep &amp; Bidirectional RNNs</a>.</p>
 <h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>

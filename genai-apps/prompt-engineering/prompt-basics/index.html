@@ -3068,7 +3068,7 @@
   
 
   <div class="post-content">
-    <p>A <strong>prompt</strong> is everything we send to a generative model to steer what it produces. This post is the foundation of the prompt-engineering chapter: what a prompt is to the model, the building blocks of a good prompt, how chat models see roles and tokens, and the <strong>model controls</strong> (temperature, top-k, top-p, maximum tokens, stop sequences, seeds) that decide how the next token is picked.</p>
+    <p><span class="def">A <strong>prompt</strong> is everything we send to a generative model to steer what it produces.</span> This post is the foundation of the prompt-engineering chapter: what a prompt is to the model, the building blocks of a good prompt, how chat models see roles and tokens, and the <strong>model controls</strong> (temperature, top-k, top-p, maximum tokens, stop sequences, seeds) that decide how the next token is picked.</p>
 <ul>
 <li>the prompt as conditioning text for a next-token predictor, and why wording matters;</li>
 <li>the four building blocks (instruction, context, input data, output indicator), plus role and examples;</li>
@@ -3113,7 +3113,7 @@
 </tr>
 </tbody>
 </table>
-<p>The same request can be answered well or badly depending on how it is asked. <em>"Weather forecast of the Atlantic Ocean"</em> gives a ship captain nothing usable; a request that names the region (latitude and longitude), the time window and the variables needed for safe navigation (wind, wave height, precipitation, storms) does. <strong>Prompt engineering</strong> is the process of designing, testing and refining prompts to obtain a useful response. It is not a guarantee: a precise prompt improves the answer but cannot make it correct.</p>
+<p>The same request can be answered well or badly depending on how it is asked. <em>"Weather forecast of the Atlantic Ocean"</em> gives a ship captain nothing usable; a request that names the region (latitude and longitude), the time window and the variables needed for safe navigation (wind, wave height, precipitation, storms) does. <span class="def"><strong>Prompt engineering</strong> is the process of designing, testing and refining prompts to obtain a useful response.</span> It is not a guarantee: a precise prompt improves the answer but cannot make it correct.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A["Pre-trained LM (GPT-2, 2019)&lt;br/&gt;prompt = text to continue"] -- "must disguise every task&lt;br/&gt;as a document to continue" --&gt; B["Few-shot prompting (GPT-3, 2020)&lt;br/&gt;examples inside the prompt"]
@@ -3298,7 +3298,7 @@ p_\theta(y \mid x) = \prod_{t=1}^{|y|} p_\theta\big(y_t \mid x,\, y_{&lt;t}\big)
 </tr>
 </tbody>
 </table>
-<p>The API takes a list of messages, but the model sees <strong>one token sequence</strong>. A <strong>chat template</strong> turns the messages into text with special marker tokens and ends with the start of an assistant turn, so the model's most likely continuation is the answer. For example, a ChatML-style template produces:</p>
+<p>The API takes a list of messages, but the model sees <strong>one token sequence</strong>. <span class="def">A <strong>chat template</strong> turns the messages into text with special marker tokens and ends with the start of an assistant turn, so the model's most likely continuation is the answer.</span> For example, a ChatML-style template produces:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&lt;|im_start|&gt;system
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>You classify support messages. Reply with one label only.&lt;|im_end|&gt;
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>&lt;|im_start|&gt;user

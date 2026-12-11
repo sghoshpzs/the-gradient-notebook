@@ -3009,7 +3009,7 @@
   
 
   <div class="post-content">
-    <p><a href="../../embeddings/word2vec/">Word2Vec</a> gives every word one vector, whatever the sentence. <strong>Contextual embeddings</strong> compute a word's vector from the sentence around it, using a language model trained on raw text. This post follows that idea from <strong>ELMo</strong> (a biLSTM language model used as a feature extractor) to <strong>BERT</strong> (a Transformer encoder pre-trained with a masked language model and then fine-tuned), the model that started the "pre-train, then fine-tune" era of NLP. It builds:</p>
+    <p><a href="../../embeddings/word2vec/">Word2Vec</a> gives every word one vector, whatever the sentence. <span class="def"><strong>Contextual embeddings</strong> compute a word's vector from the sentence around it, using a language model trained on raw text.</span> This post follows that idea from <strong>ELMo</strong> (a biLSTM language model used as a feature extractor) to <strong>BERT</strong> (a Transformer encoder pre-trained with a masked language model and then fine-tuned), the model that started the "pre-train, then fine-tune" era of NLP. It builds:</p>
 <ul>
 <li>why static vectors are not enough, and how ELMo mixes the layers of a biLSTM LM into one vector per token;</li>
 <li>the three families of pre-trained Transformers (encoders, decoders, encoder–decoders);</li>

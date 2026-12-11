@@ -3037,7 +3037,7 @@
     <h1 class="post-title">GPT: Causal LM Pre-training & In-Context Learning</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 21 min</span>
+        <span>Estimated reading time: 22 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3143,7 +3143,7 @@
   
 
   <div class="post-content">
-    <p><a href="../bert/">BERT</a> learns excellent representations, but it cannot write a sentence. <strong>GPT</strong> (Generative Pre-trained Transformer) keeps only the Transformer <strong>decoder</strong>, trains it to predict the next token on a very large amount of raw text, and gets a model you can <strong>sample</strong> text from. Scaled up, the same model learns new tasks from a few examples in its prompt, with no weight updates: <strong>in-context learning</strong>. This post builds:</p>
+    <p><a href="../bert/">BERT</a> learns excellent representations, but it cannot write a sentence. <span class="def"><strong>GPT</strong> (Generative Pre-trained Transformer) keeps only the Transformer <strong>decoder</strong>, trains it to predict the next token on a very large amount of raw text, and gets a model you can <strong>sample</strong> text from.</span> Scaled up, the same model learns new tasks from a few examples in its prompt, with no weight updates: <strong>in-context learning</strong>. This post builds:</p>
 <ul>
 <li>why we pre-train at all, and how to turn a Transformer into a generative model of sentences (the <strong>causal mask</strong>);</li>
 <li>GPT-1, GPT-2 and GPT-3, and what changed between them;</li>
@@ -3209,7 +3209,7 @@
 <div class="arithmatex">\[
 p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 \]</div>
-<p>where each <span class="arithmatex">\(p_{j+1}(\cdot\mid t_1, \dots, t_j)\)</span> is a distribution over the vocabulary. A model that provides all these conditional distributions is <strong>autoregressive</strong>, and sampling from it is easy, because each <span class="arithmatex">\(p_j\)</span> is just a softmax over the vocabulary:</p>
+<p>where each <span class="arithmatex">\(p_{j+1}(\cdot\mid t_1, \dots, t_j)\)</span> is a distribution over the vocabulary. <span class="def">A model that provides all these conditional distributions is <strong>autoregressive</strong>, and sampling from it is easy, because each <span class="arithmatex">\(p_j\)</span> is just a softmax over the vocabulary</span>:</p>
 <ol>
 <li>sample <span class="arithmatex">\(t_1 \sim p_1\)</span>;</li>
 <li>for each later step, sample <span class="arithmatex">\(t_{j+1} \sim p_{j+1}(\cdot\mid t_1, \dots, t_j)\)</span>, append it, repeat.</li>
@@ -3274,7 +3274,7 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 </tr>
 </tbody>
 </table>
-<p>The <strong>causal mask</strong> sets the attention score from position <span class="arithmatex">\(i\)</span> to every later position <span class="arithmatex">\(k &gt; i\)</span> to <span class="arithmatex">\(-\infty\)</span> before the softmax, so those weights are exactly 0 (the masked self-attention of the <a href="../../transformers/transformer/#6-masked-self-attention">Transformer decoder</a>):</p>
+<p><span class="def">The <strong>causal mask</strong> sets the attention score from position <span class="arithmatex">\(i\)</span> to every later position <span class="arithmatex">\(k &gt; i\)</span> to <span class="arithmatex">\(-\infty\)</span> before the softmax, so those weights are exactly 0 (the masked self-attention of the <a href="../../transformers/transformer/#6-masked-self-attention">Transformer decoder</a>)</span>:</p>
 <div class="arithmatex">\[
 \operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)V, \qquad M_{ik} = \begin{cases} 0 &amp; k \le i \\ -\infty &amp; k &gt; i .\end{cases}
 \]</div>
@@ -3534,7 +3534,7 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 <p class="admonition-title">Why needed?</p>
 <p>Fine-tuning needs labelled data, compute and one model copy per task. If the model can learn the task from the prompt, one frozen model serves every task.</p>
 </div>
-<p><strong>In-context learning (ICL)</strong> means learning a task from <span class="arithmatex">\(k\)</span> demonstrations written inside the prompt, with the parameters <strong>frozen</strong>. A prompt has a template, <span class="arithmatex">\(k\)</span> filled-in demonstrations, and the new query:</p>
+<p><span class="def"><strong>In-context learning (ICL)</strong> means learning a task from <span class="arithmatex">\(k\)</span> demonstrations written inside the prompt, with the parameters <strong>frozen</strong>.</span> A prompt has a template, <span class="arithmatex">\(k\)</span> filled-in demonstrations, and the new query:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Review: Delicious food!       Sentiment: Positive     ┐
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Review: The food is awful.    Sentiment: Negative     │ k demonstrations
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Review: Terrible dishes!      Sentiment: Negative     ┘

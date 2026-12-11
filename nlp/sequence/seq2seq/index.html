@@ -3256,7 +3256,7 @@
 </div>
 <p>The answer is two RNNs (in practice LSTMs or GRUs; a vanilla RNN forgets too fast, as the <a href="../lstm-gru/">LSTM post</a> showed):</p>
 <ul>
-<li>The <strong>encoder</strong> reads the source word by word. Its outputs are thrown away; only its <strong>final state</strong> is kept. For an LSTM that is <span class="arithmatex">\((\mathbf{h}_T, \mathbf{c}_T)\)</span>. This is the <strong>context vector</strong>: a fixed-size summary of the whole input.</li>
+<li>The <strong>encoder</strong> reads the source word by word. Its outputs are thrown away; only its <strong>final state</strong> is kept. For an LSTM that is <span class="arithmatex">\((\mathbf{h}_T, \mathbf{c}_T)\)</span>. <span class="def">This is the <strong>context vector</strong>: a fixed-size summary of the whole input.</span></li>
 <li>The <strong>decoder</strong> starts from the context vector as its initial state. At each step it takes the previous output word, updates its state, and a softmax layer over the target vocabulary picks the next word. It stops when it emits <code>&lt;end&gt;</code>.</li>
 </ul>
 <figure>
@@ -3288,7 +3288,7 @@ P(y_t\mid\cdot) = \operatorname{softmax}(U\mathbf{s}_t + \mathbf{b}),
 <p class="admonition-title">Why needed?</p>
 <p>During training, if the decoder's wrong word at step 1 is fed in at step 2, every later step is conditioned on nonsense, and the error signal for step 2 says little about what step 2 should have done.</p>
 </div>
-<p><strong>Teacher forcing</strong> feeds the <strong>true</strong> previous word, from the training data, as the decoder input at every step, whatever the decoder actually predicted. On the CampusX example: the decoder predicts <em>"lo"</em> at step 1, the loss records the mistake, but step 2 still receives <em>"soch"</em>. (The <a href="../rnn/#teacher-forcing">RNN post</a> introduced the same idea for language models.)</p>
+<p><span class="def"><strong>Teacher forcing</strong> feeds the <strong>true</strong> previous word, from the training data, as the decoder input at every step, whatever the decoder actually predicted.</span> On the CampusX example: the decoder predicts <em>"lo"</em> at step 1, the loss records the mistake, but step 2 still receives <em>"soch"</em>. (The <a href="../rnn/#teacher-forcing">RNN post</a> introduced the same idea for language models.)</p>
 <p>The loss is the cross-entropy of the true word at every step, summed (or averaged) over the output:</p>
 <div class="arithmatex">\[
 J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \mathbf{x}).
@@ -3332,7 +3332,7 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p>Teacher forcing learned several times faster. (Both fail at length 15 after this short training; the next sections show why long inputs are hard.)</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback: exposure bias</p>
-<p>At test time there is no teacher: the decoder sees its <strong>own</strong> previous words, which it never saw during training. One early mistake puts it in a state it has never been trained on, and errors can snowball. This train–test mismatch is called <strong>exposure bias</strong>. CampusX notes it in passing; LCS2 calls teacher forcing "a kind of cheating that works." Remedies include <strong>scheduled sampling</strong> (Bengio et al., 2015), which feeds the model's own predictions with a probability that rises during training.</p>
+<p>At test time there is no teacher: the decoder sees its <strong>own</strong> previous words, which it never saw during training. One early mistake puts it in a state it has never been trained on, and errors can snowball. <span class="def">This train–test mismatch is called <strong>exposure bias</strong>.</span> CampusX notes it in passing; LCS2 calls teacher forcing "a kind of cheating that works." Remedies include <strong>scheduled sampling</strong> (Bengio et al., 2015), which feeds the model's own predictions with a probability that rises during training.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">What came next</p>
@@ -3359,7 +3359,7 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p class="admonition-title">Why needed?</p>
 <p>A middle path between greedy (keep 1 hypothesis) and exhaustive search (keep all).</p>
 </div>
-<p><strong>Beam search</strong> keeps the <span class="arithmatex">\(k\)</span> best partial sentences (the <strong>beam</strong>; <span class="arithmatex">\(k\)</span> = 5–10 in practice). Each hypothesis is scored by its log-probability:</p>
+<p><span class="def"><strong>Beam search</strong> keeps the <span class="arithmatex">\(k\)</span> best partial sentences (the <strong>beam</strong>; <span class="arithmatex">\(k\)</span> = 5–10 in practice).</span> Each hypothesis is scored by its log-probability:</p>
 <div class="arithmatex">\[
 \operatorname{score}(y_1,\dots,y_t) = \log P(y_1,\dots,y_t\mid\mathbf{x}) = \sum_{i=1}^{t}\log P(y_i\mid y_{&lt;i},\mathbf{x}).
 \]</div>

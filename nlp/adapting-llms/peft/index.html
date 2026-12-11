@@ -3055,7 +3055,7 @@
 </table>
 <p>16 bytes per parameter is 8× the fp16 weights; activations push it higher. It does not fit on one 80 GB GPU.</p>
 </div>
-<p><strong>Parameter-efficient fine-tuning (PEFT)</strong> freezes (almost) all pre-trained weights and trains a small number of new or selected parameters. Advantages: lower compute and GPU memory (no gradients or optimizer states for the frozen weights), often <strong>better</strong> generalisation on small data (less overfitting and less catastrophic forgetting), and tiny per-task storage, because the big model is shared across tasks.</p>
+<p><span class="def"><strong>Parameter-efficient fine-tuning (PEFT)</strong> freezes (almost) all pre-trained weights and trains a small number of new or selected parameters.</span> Advantages: lower compute and GPU memory (no gradients or optimizer states for the frozen weights), often <strong>better</strong> generalisation on small data (less overfitting and less catastrophic forgetting), and tiny per-task storage, because the big model is shared across tasks.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     F["Full fine-tuning&lt;br/&gt;all weights, one copy per task"] -- "too much memory and storage" --&gt; A["Adapters (2019)&lt;br/&gt;small bottleneck layers inside each block"]
@@ -3116,7 +3116,7 @@ h_i = \operatorname{MLP}_\phi\big(P'_i\big), \qquad P' \in \mathbb{R}^{|P| \time
 \text{standard: } \theta^{(D)} = \theta_0^{(D)} + \theta_\tau^{(D)}, \qquad
 \text{low-rank: } \theta^{(D)} = \theta_0^{(D)} + P\, \theta^{(d)},
 \]</div>
-<p>where <span class="arithmatex">\(\theta_0^{(D)}\)</span> are the <span class="arithmatex">\(D\)</span> pre-trained parameters, <span class="arithmatex">\(\theta^{(d)}\)</span> the only <span class="arithmatex">\(d \ll D\)</span> trainable numbers, and <span class="arithmatex">\(P\)</span> a fixed random <span class="arithmatex">\(D \times d\)</span> projection. The <strong>intrinsic dimension</strong> <span class="arithmatex">\(d_{90}\)</span> is the smallest <span class="arithmatex">\(d\)</span> that reaches 90% of full fine-tuning performance. Aghajanyan et al. (2021) measured it for NLP tasks and found it is tiny, and <strong>shrinks</strong> as pre-trained models get larger:</p>
+<p>where <span class="arithmatex">\(\theta_0^{(D)}\)</span> are the <span class="arithmatex">\(D\)</span> pre-trained parameters, <span class="arithmatex">\(\theta^{(d)}\)</span> the only <span class="arithmatex">\(d \ll D\)</span> trainable numbers, and <span class="arithmatex">\(P\)</span> a fixed random <span class="arithmatex">\(D \times d\)</span> projection. <span class="def">The <strong>intrinsic dimension</strong> <span class="arithmatex">\(d_{90}\)</span> is the smallest <span class="arithmatex">\(d\)</span> that reaches 90% of full fine-tuning performance.</span> Aghajanyan et al. (2021) measured it for NLP tasks and found it is tiny, and <strong>shrinks</strong> as pre-trained models get larger:</p>
 <table>
 <thead>
 <tr>

@@ -3222,7 +3222,7 @@
 
   <div class="post-content">
     <p><a href="../self-attention/">Self-attention</a> turns static word vectors into contextual ones, but it has two blind spots. It computes <strong>one</strong> attention pattern per sentence, so it can hold only one reading of an ambiguous sentence. And it treats a sentence as a <strong>bag of words</strong>: <em>"Nitish killed the lion"</em> and <em>"the lion killed Nitish"</em> look identical to it.</p>
-<p>This post fixes both. <strong>Multi-head attention</strong> runs several smaller attentions side by side, each free to look for something different. <strong>Positional encoding</strong> adds a position signal to every word vector, and we build the famous sine–cosine formula from first principles, the way the CampusX lecture does, then go beyond it to the relative and rotary encodings used by modern LLMs (LCS2).</p>
+<p>This post fixes both. <span class="def"><strong>Multi-head attention</strong> runs several smaller attentions side by side, each free to look for something different.</span> <span class="def"><strong>Positional encoding</strong> adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, the way the CampusX lecture does, then go beyond it to the relative and rotary encodings used by modern LLMs (LCS2).</p>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
 <p><strong>LLMs, Unit 1:</strong> Position encoding; multi-head attention. <strong>Deep Learning:</strong> Transformers.</p>

@@ -3450,12 +3450,12 @@
 <figcaption>One LSTM step. The cell state (top line) runs straight through with only an element-wise × (forget) and + (write). All four boxes read the same input [h<sub>t−1</sub>, x<sub>t</sub>]. Three σ boxes are gates; the tanh box proposes new content.</figcaption>
 </figure>
 <h3 id="two-lines-and-pointwise-operations">Two lines, and pointwise operations<a class="headerlink" href="#two-lines-and-pointwise-operations" title="Permanent link">&para;</a></h3>
-<p>The cell has two horizontal lines. The top one is the <strong>cell state</strong> <span class="arithmatex">\(\mathbf{c}\)</span>, the "conveyor belt" of long-term memory. The bottom one is the <strong>hidden state</strong> <span class="arithmatex">\(\mathbf{h}\)</span>. Both are vectors of size <span class="arithmatex">\(H\)</span>, the number of <strong>hidden units</strong> (a hyper-parameter, like the number of neurons in a dense layer).</p>
+<p>The cell has two horizontal lines. <span class="def">The top one is the <strong>cell state</strong> <span class="arithmatex">\(\mathbf{c}\)</span>, the "conveyor belt" of long-term memory.</span> <span class="def">The bottom one is the <strong>hidden state</strong> <span class="arithmatex">\(\mathbf{h}\)</span>.</span> Both are vectors of size <span class="arithmatex">\(H\)</span>, the number of <strong>hidden units</strong> (a hyper-parameter, like the number of neurons in a dense layer).</p>
 <p>Everything that touches the cell state is a <strong>pointwise</strong> (element-wise) operation:</p>
 <div class="arithmatex">\[
 [4, 5, 6] \odot [1, 2, 3] = [4, 10, 18], \qquad [4, 5, 6] + [1, 2, 3] = [5, 7, 9]
 \]</div>
-<p>A <strong>gate</strong> is a vector of numbers between 0 and 1, produced by a sigmoid. Multiplying by it is a <strong>filter</strong>: a 0 blocks that component, a 1 lets it through unchanged, 0.5 lets half through.</p>
+<p><span class="def">A <strong>gate</strong> is a vector of numbers between 0 and 1, produced by a sigmoid.</span> Multiplying by it is a <strong>filter</strong>: a 0 blocks that component, a 1 lets it through unchanged, 0.5 lets half through.</p>
 <div class="arithmatex">\[
 [4, 5, 6] \odot [1, 0, 0.5] = [4, 0, 3]
 \]</div>

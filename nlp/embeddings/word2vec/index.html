@@ -3097,7 +3097,7 @@
 <p>Every neighbour, similarity, analogy and plot on this page comes from a skip-gram model <strong>trained for this post</strong> on <em>text8</em>, the first 17 million words of English Wikipedia (100 dimensions, window 5, 5 epochs). Section 8 shows how to train it yourself.</p>
 </div>
 <h2 id="1-what-is-a-word-embedding">1. What is a word embedding?<a class="headerlink" href="#1-what-is-a-word-embedding" title="Permanent link">&para;</a></h2>
-<p>A <strong>word embedding</strong> is any technique that turns a word into a vector of real numbers, so that words with similar meanings end up close together. You have already met some of them:</p>
+<p><span class="def">A <strong>word embedding</strong> is any technique that turns a word into a vector of real numbers, so that words with similar meanings end up close together.</span> You have already met some of them:</p>
 <pre class="mermaid"><code>flowchart TD
     E["Word embeddings&lt;br/&gt;word → vector"] --&gt; F["Frequency-based&lt;br/&gt;numbers come from counting"]
     E --&gt; P["Prediction-based&lt;br/&gt;numbers come from a model's predictions"]
@@ -3311,7 +3311,7 @@
 </ol>
 </div>
 <h2 id="3-the-big-idea-learn-by-playing-a-guessing-game">3. The big idea: learn by playing a guessing game<a class="headerlink" href="#3-the-big-idea-learn-by-playing-a-guessing-game" title="Permanent link">&para;</a></h2>
-<p>The <strong>distributional hypothesis</strong>: <em>"You shall know a word by the company it keeps"</em> (Firth, 1957). Two words that appear in <strong>similar contexts</strong> get <strong>similar vectors</strong>:</p>
+<p><span class="def">The <strong>distributional hypothesis</strong>: <em>"You shall know a word by the company it keeps"</em> (Firth, 1957).</span> Two words that appear in <strong>similar contexts</strong> get <strong>similar vectors</strong>:</p>
 <blockquote>
 <p>The <strong>football</strong> player ran fast.
 The <strong>hockey</strong> player ran fast.</p>
@@ -3379,7 +3379,7 @@ The <strong>hockey</strong> player ran fast.</p>
 </figure>
 <div class="admonition tip">
 <p class="admonition-title">Where is the embedding?</p>
-<p>The embedding of a word is <strong>the set of weights connecting its input node to the hidden layer</strong>, i.e. its row of <span class="arithmatex">\(W\)</span>. In the figure, <em>cat</em>'s embedding is (0.5, 0.1, 0.3). With 3 hidden nodes every word gets 3 numbers; with 300 hidden nodes, 300 numbers. The hidden-layer size <strong>is</strong> the embedding size you choose.</p>
+<p><span class="def">The embedding of a word is <strong>the set of weights connecting its input node to the hidden layer</strong>, i.e. its row of <span class="arithmatex">\(W\)</span>.</span> In the figure, <em>cat</em>'s embedding is (0.5, 0.1, 0.3). With 3 hidden nodes every word gets 3 numbers; with 300 hidden nodes, 300 numbers. The hidden-layer size <strong>is</strong> the embedding size you choose.</p>
 </div>
 <details class="note">
 <summary>CBOW formulas</summary>

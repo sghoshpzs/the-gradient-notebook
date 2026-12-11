@@ -3177,7 +3177,7 @@
 <p class="admonition-title">Why needed?</p>
 <p>A model produces one token per forward pass, with a fixed amount of computation per token. A problem that needs several dependent steps cannot be solved in one token, but it can be solved one step per token if the model is allowed to <strong>write the steps</strong>.</p>
 </div>
-<p><strong>Few-shot chain-of-thought</strong> (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer. The slides' odd-numbers example becomes:</p>
+<p><span class="def"><strong>Few-shot chain-of-thought</strong> (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer.</span> The slides' odd-numbers example becomes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>The odd numbers in this group add up to an even number: 4, 8, 9, 15, 12, 2, 1.
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>A: Adding all the odd numbers (9, 15, 1) gives 25. The answer is False.
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>The odd numbers in this group add up to an even number: 17, 10, 19, 4, 8, 12, 24.
@@ -3203,7 +3203,7 @@
 </tbody>
 </table>
 <p>The gain appeared only in large models (around 100B parameters in the paper); small models wrote fluent but wrong chains, and CoT sometimes hurt them.</p>
-<p><strong>Zero-shot chain-of-thought</strong> (Kojima et al., 2022) needs no demonstrations at all: append <em>"Let's think step by step."</em> and, in a second call, extract the answer (<em>"Therefore, the answer (arabic numerals) is"</em>). With text-davinci-002 it raised MultiArith accuracy from 17.7% to 78.7% and GSM8K from 10.4% to 40.7%.</p>
+<p><span class="def"><strong>Zero-shot chain-of-thought</strong> (Kojima et al., 2022) needs no demonstrations at all</span>: append <em>"Let's think step by step."</em> and, in a second call, extract the answer (<em>"Therefore, the answer (arabic numerals) is"</em>). With text-davinci-002 it raised MultiArith accuracy from 17.7% to 78.7% and GSM8K from 10.4% to 40.7%.</p>
 <div class="admonition example">
 <p class="admonition-title">Why writing the steps helps: a tiny Transformer (run for this post)</p>
 <p>We trained the same 2-layer Transformer (<span class="arithmatex">\(d = 128\)</span>, about 0.4M parameters) for 4,000 steps on random instances of the odd-numbers question (7 numbers from 1 to 99), in two ways:</p>
@@ -3233,7 +3233,7 @@
 <figcaption>(a) A tiny Transformer never learns to answer the odd-numbers question directly, but learns it at once when it writes the running parity first. (b) Self-consistency, simulated: when wrong answers scatter, voting over more samples raises accuracy even from 30% per sample; when most wrong answers are the same "trap", voting amplifies the trap.</figcaption>
 </figure>
 <h3 id="3-prompt-chaining-and-meta-prompting">3. Prompt chaining and meta prompting<a class="headerlink" href="#3-prompt-chaining-and-meta-prompting" title="Permanent link">&para;</a></h3>
-<p><strong>Prompt chaining</strong> splits a task into subtasks, each a separate prompt whose output becomes the next one's input. For example, to answer a question about a long document: prompt 1 extracts the relevant quotes, prompt 2 answers using only those quotes. Compared with one big prompt, each step is simpler, intermediate outputs can be checked, logged and fixed, and the pipeline is easier to debug and control.</p>
+<p><span class="def"><strong>Prompt chaining</strong> splits a task into subtasks, each a separate prompt whose output becomes the next one's input.</span> For example, to answer a question about a long document: prompt 1 extracts the relevant quotes, prompt 2 answers using only those quotes. Compared with one big prompt, each step is simpler, intermediate outputs can be checked, logged and fixed, and the pipeline is easier to debug and control.</p>
 <p><strong>Meta prompting</strong> (the <em>GenAI Applications</em> slides) gives the model the <strong>structure</strong> of a solution instead of concrete examples: a template of steps, a required output syntax, categories to fill. It uses fewer tokens than few-shot, works zero-shot, and avoids biasing the model towards the content of particular examples.</p>
 <div class="admonition example">
 <p class="admonition-title">Meta prompt (illustrative, written for this post)</p>

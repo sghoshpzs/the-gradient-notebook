@@ -3237,7 +3237,7 @@
   
 
   <div class="post-content">
-    <p>A <strong>language model</strong> (LM) assigns a probability to a sequence of words, or equivalently predicts the <strong>next word</strong>. Every modern LLM, from GPT to Llama, is a language model, but the idea started with simple <strong>counting</strong>. This post builds the classic <strong>n-gram</strong> language model step by step:</p>
+    <p><span class="def">A <strong>language model</strong> (LM) assigns a probability to a sequence of words, or equivalently predicts the <strong>next word</strong>.</span> Every modern LLM, from GPT to Llama, is a language model, but the idea started with simple <strong>counting</strong>. This post builds the classic <strong>n-gram</strong> language model step by step:</p>
 <ul>
 <li>why counting full histories fails</li>
 <li>how the <strong>Markov assumption</strong> fixes that</li>
@@ -3314,7 +3314,7 @@ H_{\text{uniform}} = \log_2 27 = 4.75 \text{ bits per character}
     AD -- "unigram favours words that&lt;br/&gt;follow only one word (Angeles)" --&gt; KN["Kneser–Ney smoothing&lt;br/&gt;(best n-gram method)"]
     KN -- "no long-range context,&lt;br/&gt;no word similarity" --&gt; NN["Neural language models →"]</code></pre>
 <h2 id="1-a-language-model-is-a-probability-distribution">1. A language model is a probability distribution<a class="headerlink" href="#1-a-language-model-is-a-probability-distribution" title="Permanent link">&para;</a></h2>
-<p>A language model is a <strong>probability distribution over sequences of tokens</strong> <span class="arithmatex">\(w_1, w_2, \dots, w_n\)</span>. The tokens can be characters, words or subwords. By the <strong>chain rule</strong> of probability, any joint probability splits into next-token predictions:</p>
+<p><span class="def">A language model is a <strong>probability distribution over sequences of tokens</strong> <span class="arithmatex">\(w_1, w_2, \dots, w_n\)</span>.</span> The tokens can be characters, words or subwords. By the <strong>chain rule</strong> of probability, any joint probability splits into next-token predictions:</p>
 <div class="arithmatex">\[
 P(w_1, \dots, w_n) = P(w_1)\,P(w_2 \mid w_1)\,P(w_3 \mid w_1, w_2)\cdots P(w_n \mid w_1, \dots, w_{n-1})
 = \prod_{i=1}^{n} P(w_i \mid w_{1:i-1})
@@ -3338,7 +3338,7 @@ P(\text{begun} \mid \text{the monsoon season has}) = \frac{\operatorname{count}(
 <p class="admonition-title">Why needed?</p>
 <p>Keep only a <strong>short window</strong> of history. Short histories occur often enough to count.</p>
 </div>
-<p>A <strong>(k-th order) Markov assumption</strong> says the next word depends only on the last <span class="arithmatex">\(k\)</span> words. An <strong>n-gram</strong> model uses the previous <span class="arithmatex">\(n-1\)</span> words:</p>
+<p><span class="def">A <strong>(k-th order) Markov assumption</strong> says the next word depends only on the last <span class="arithmatex">\(k\)</span> words.</span> An <strong>n-gram</strong> model uses the previous <span class="arithmatex">\(n-1\)</span> words:</p>
 <table>
 <thead>
 <tr>
@@ -3368,7 +3368,7 @@ P(\text{begun} \mid \text{the monsoon season has}) = \frac{\operatorname{count}(
 <div class="arithmatex">\[
 P(w_1, \dots, w_n) \approx \prod_{i=1}^{n} P(w_i \mid w_{i-n+1:i-1})
 \]</div>
-<p>A bigram model is a <strong>Markov chain</strong> whose states are words:</p>
+<p><span class="def">A bigram model is a <strong>Markov chain</strong> whose states are words</span>:</p>
 <pre class="mermaid"><code>flowchart TD
     S(("&amp;lt;s&amp;gt;")) -- "0.25" --&gt; I(("i"))
     I -- "0.33" --&gt; W(("want"))
@@ -3409,7 +3409,7 @@ P(w_1, \dots, w_n) \approx \prod_{i=1}^{n} P(w_i \mid w_{i-n+1:i-1})
 </figure>
 <p>In practice, <strong>trigram or 4-gram</strong> models (with smoothing, below) were the sweet spot for decades.</p>
 <h2 id="3-estimating-probabilities-by-counting-mle">3. Estimating probabilities by counting (MLE)<a class="headerlink" href="#3-estimating-probabilities-by-counting-mle" title="Permanent link">&para;</a></h2>
-<p>The <strong>maximum-likelihood estimate</strong> (MLE) of a bigram probability is a ratio of counts:</p>
+<p><span class="def">The <strong>maximum-likelihood estimate</strong> (MLE) of a bigram probability is a ratio of counts</span>:</p>
 <div class="arithmatex">\[
 P_{\text{MLE}}(w_i \mid w_{i-1}) = \frac{\operatorname{count}(w_{i-1}\, w_i)}{\operatorname{count}(w_{i-1})}
 \]</div>
@@ -3602,7 +3602,7 @@ P(\langle s\rangle \text{ i want english food } \langle/s\rangle)
     M --&gt; T["At test time: any unseen word → &amp;lt;unk&amp;gt;"]</code></pre>
 <p>In our setup this keeps 36,281 of 125,354 word types. 4.8% of test tokens become <code>&lt;unk&gt;</code>. The cost: all rare words share one probability, so their individual information is lost.</p>
 <h2 id="5-smoothing-giving-probability-to-the-unseen">5. Smoothing: giving probability to the unseen<a class="headerlink" href="#5-smoothing-giving-probability-to-the-unseen" title="Permanent link">&para;</a></h2>
-<p><strong>Smoothing</strong> moves a little probability mass from seen n-grams to unseen ones, so nothing valid is impossible.</p>
+<p><span class="def"><strong>Smoothing</strong> moves a little probability mass from seen n-grams to unseen ones, so nothing valid is impossible.</span></p>
 <h3 id="51-add-one-laplace-and-add-k-smoothing">5.1 Add-one (Laplace) and add-k smoothing<a class="headerlink" href="#51-add-one-laplace-and-add-k-smoothing" title="Permanent link">&para;</a></h3>
 <p>Add 1 to every bigram count. Each row gains <span class="arithmatex">\(V\)</span> extra counts, so add <span class="arithmatex">\(V\)</span> to the denominator to keep each row summing to 1:</p>
 <div class="arithmatex">\[
@@ -3815,7 +3815,7 @@ P_{\text{AD}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_
 <p class="admonition-title">Why needed?</p>
 <p>When we back off to the unigram, we are by definition in a <strong>new context</strong>. The right question is not "how frequent is <span class="arithmatex">\(w\)</span>?" but "<strong>how many different words has <span class="arithmatex">\(w\)</span> followed?</strong>" A word that completes many different bigrams is a good guess for a new one.</p>
 </div>
-<p>This is the <strong>continuation probability</strong>: the share of all distinct bigram types that <span class="arithmatex">\(w\)</span> completes.</p>
+<p><span class="def">This is the <strong>continuation probability</strong>: the share of all distinct bigram types that <span class="arithmatex">\(w\)</span> completes.</span></p>
 <div class="arithmatex">\[
 P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rvert}{\lvert\{(u, x) : \operatorname{count}(u\, x) &gt; 0\}\rvert}
 = \frac{\text{number of distinct words before } w}{\text{number of distinct bigram types}}
@@ -3865,7 +3865,7 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) &gt; 0\}\rver
 </table>
 <p>The unigram ranks <em>angeles</em> above <em>coffee</em>. The continuation probability ranks <em>coffee</em> <strong>105× higher</strong>. In the same way, <em>glasses</em> beats <em>york</em> even though <em>york</em> is 27× more frequent.</p>
 </div>
-<p><strong>Interpolated Kneser–Ney</strong> (bigram) is absolute discounting with <span class="arithmatex">\(P_{\text{cont}}\)</span> in place of the unigram:</p>
+<p><span class="def"><strong>Interpolated Kneser–Ney</strong> (bigram) is absolute discounting with <span class="arithmatex">\(P_{\text{cont}}\)</span> in place of the unigram</span>:</p>
 <div class="arithmatex">\[
 P_{\text{KN}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_i) - d,\ 0\big)}{\operatorname{count}(w_{i-1})} + \lambda(w_{i-1})\, P_{\text{cont}}(w_i)
 \]</div>
@@ -3936,12 +3936,12 @@ P_{\text{KN}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_
 </tbody>
 </table>
 <p>The intrinsic score is <strong>perplexity</strong>. The intuition is Shannon's game again. After <em>"I always order pizza with cheese and ___"</em> only a handful of words are plausible (mushrooms, corn, olives…). After <em>"I wrote a ___"</em> there are thousands. A good model should feel like it is choosing among <strong>few</strong> options, because it gives the right word <strong>high</strong> probability.</p>
-<p><strong>Perplexity</strong> is the inverse probability of the test set, normalized by its length <span class="arithmatex">\(N\)</span>:</p>
+<p><span class="def"><strong>Perplexity</strong> is the inverse probability of the test set, normalized by its length <span class="arithmatex">\(N\)</span></span>:</p>
 <div class="arithmatex">\[
 \operatorname{PP}(W) = P(w_1 w_2 \dots w_N)^{-1/N} = \sqrt[N]{\prod_{i=1}^{N} \frac{1}{P(w_i \mid w_{i-n+1:i-1})}}
 \]</div>
 <p>For a bigram model the product is <span class="arithmatex">\(P(w_1 \mid \langle s\rangle)\,P(w_2 \mid w_1) \cdots P(w_N \mid w_{N-1})\)</span>. The <span class="arithmatex">\(N\)</span>-th root makes it a <strong>geometric mean</strong> of the inverse probabilities, so longer test sets don't automatically get lower scores.</p>
-<p><strong>Lower is better.</strong> Perplexity is the <strong>effective number of equally likely choices</strong> at each step, a weighted <strong>branching factor</strong>: Shannon's guessing game turned into a number.</p>
+<p><strong>Lower is better.</strong> <span class="def">Perplexity is the <strong>effective number of equally likely choices</strong> at each step, a weighted <strong>branching factor</strong>: Shannon's guessing game turned into a number.</span></p>
 <div class="admonition example">
 <p class="admonition-title">Intuition: digits</p>
 <p>If every token is one of 10 digits, each with probability 1/10, then <span class="arithmatex">\(\operatorname{PP} = \big((1/10)^N\big)^{-1/N} = 10\)</span>. The model is "choosing among 10 options" at every step.</p>

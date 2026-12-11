@@ -3207,7 +3207,7 @@
 </table>
 <p>A 7B model is 28 GB in FP32, 14 GB in FP16, 7 GB in INT8 and 3.5 GB in 4-bit.</p>
 <h3 id="2-absmax-and-zero-point-quantization">2. Absmax and zero-point quantization<a class="headerlink" href="#2-absmax-and-zero-point-quantization" title="Permanent link">&para;</a></h3>
-<p><strong>Absmax (symmetric) quantization</strong> maps <span class="arithmatex">\([-\max|x|, \max|x|]\)</span> onto <span class="arithmatex">\([-127, 127]\)</span>:</p>
+<p><span class="def"><strong>Absmax (symmetric) quantization</strong> maps <span class="arithmatex">\([-\max|x|, \max|x|]\)</span> onto <span class="arithmatex">\([-127, 127]\)</span></span>:</p>
 <div class="arithmatex">\[
 s = \frac{2^{b-1} - 1}{\max |X|}, \qquad X_q = \operatorname{round}(s \cdot X), \qquad \hat{X} = \frac{X_q}{s},
 \]</div>
@@ -3273,7 +3273,7 @@ s = \frac{2^{b-1} - 1}{\max |X|}, \qquad X_q = \operatorname{round}(s \cdot X), 
 </table>
 <p>The largest error is <span class="arithmatex">\(\le 1/(2s) = 0.043\)</span>, half a quantization step.</p>
 </div>
-<p><strong>Zero-point (asymmetric) quantization</strong> maps <span class="arithmatex">\([\min X, \max X]\)</span> onto <span class="arithmatex">\([0, 2^b - 1]\)</span> with a shift <span class="arithmatex">\(z\)</span>, so skewed ranges (e.g. after ReLU, all positive) do not waste half the levels:</p>
+<p><span class="def"><strong>Zero-point (asymmetric) quantization</strong> maps <span class="arithmatex">\([\min X, \max X]\)</span> onto <span class="arithmatex">\([0, 2^b - 1]\)</span> with a shift <span class="arithmatex">\(z\)</span>, so skewed ranges (e.g. after ReLU, all positive) do not waste half the levels</span>:</p>
 <div class="arithmatex">\[
 s = \frac{2^b - 1}{\max X - \min X}, \qquad z = \operatorname{round}(-s \cdot \min X), \qquad X_q = \operatorname{clamp}\big(\operatorname{round}(s X) + z,\; 0,\; 2^b - 1\big).
 \]</div>
@@ -3341,7 +3341,7 @@ X W \approx \frac{(X_{i8} W_{i8}) \odot (c_x \otimes c_w)}{127 \cdot 127},
 <p>Dettmers et al. (2022) found that 8-bit quantization works up to about 2.7B parameters, then collapses at around 6.7B. Why?</p>
 </div>
 <p>At that scale, <strong>systematic outlier features</strong> emerge: a few hidden dimensions take values up to 20× larger than the rest, in most layers and most tokens. Absmax then spends the whole <span class="arithmatex">\([-127, 127]\)</span> range on the outlier, and all normal values round to 0 or ±1 (the slides' picture: everything quantizes to 0 except the outlier at 127).</p>
-<p><strong>LLM.int8()</strong> splits the matmul by feature dimension: columns of <span class="arithmatex">\(X\)</span> containing any value above a threshold (6.0) are multiplied in <strong>16-bit</strong>, everything else in vector-wise <strong>INT8</strong>; the two results are added. Outlier dimensions are about 0.1% of all, so almost all compute stays 8-bit, and the 16-bit accuracy is kept at every scale.</p>
+<p><span class="def"><strong>LLM.int8()</strong> splits the matmul by feature dimension: columns of <span class="arithmatex">\(X\)</span> containing any value above a threshold (6.0) are multiplied in <strong>16-bit</strong>, everything else in vector-wise <strong>INT8</strong>; the two results are added.</span> Outlier dimensions are about 0.1% of all, so almost all compute stays 8-bit, and the 16-bit accuracy is kept at every scale.</p>
 <div class="admonition example">
 <p class="admonition-title">Experiment: one outlier feature ruins vector-wise INT8</p>
 <p>We took the first feed-forward layer of our GPT (<span class="arithmatex">\(256 \to 1{,}024\)</span>), fed it 512 random input vectors, and multiplied <strong>feature 7 by 40</strong> to imitate an emergent outlier dimension. Relative error <span class="arithmatex">\(\|\hat{Y} - Y\| / \|Y\|\)</span> of the output:</p>

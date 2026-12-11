@@ -3209,7 +3209,7 @@
   
 
   <div class="post-content">
-    <p><strong>Natural Language Processing (NLP)</strong> is the part of AI that lets computers read, understand and produce human language. This first post of the NLP path explains <strong>why</strong> that is hard and <strong>how</strong> the field breaks the problem down, before later posts build the models. It covers:</p>
+    <p><span class="def"><strong>Natural Language Processing (NLP)</strong> is the part of AI that lets computers read, understand and produce human language.</span> This first post of the NLP path explains <strong>why</strong> that is hard and <strong>how</strong> the field breaks the problem down, before later posts build the models. It covers:</p>
 <ul>
 <li>why ambiguity makes language hard, at every level, with real counts</li>
 <li>the <strong>layers</strong> of NLP, from word structure to dialogue</li>
@@ -3232,7 +3232,7 @@
 <p>Most readers first parse it as <em>"Donald Trump's death"</em> and think a word is missing. It is a correct sentence: <em>trumps</em> is a <strong>verb</strong> (to beat, as in a trump card). Donald <strong>trumps</strong> death. One word, two parts of speech, two opposite meanings.</p>
 <p>Humans resolve this in a second, using world knowledge (he survived). A computer sees only a string of characters. That gap is what NLP is about.</p>
 <h2 id="what-is-nlp">What is NLP?<a class="headerlink" href="#what-is-nlp" title="Permanent link">&para;</a></h2>
-<p>A <strong>natural language</strong> is one that evolved among people, with grammar described <strong>after</strong> the fact: English, Hindi, Bengali. A <strong>formal language</strong> (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning. Natural languages are full of ambiguity, exceptions and change. Formal ones are not.</p>
+<p><span class="def">A <strong>natural language</strong> is one that evolved among people, with grammar described <strong>after</strong> the fact: English, Hindi, Bengali.</span> <span class="def">A <strong>formal language</strong> (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning.</span> Natural languages are full of ambiguity, exceptions and change. Formal ones are not.</p>
 <p>NLP sits where three fields meet:</p>
 <table>
 <thead>
@@ -3524,7 +3524,7 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </tr>
 </tbody>
 </table>
-<p>Labelling such roles is the task of <strong>semantic role labelling</strong> (Part 3).</p>
+<p><span class="def">Labelling such roles is the task of <strong>semantic role labelling</strong> (Part 3).</span></p>
 <h3 id="5-punctuation-and-segmentation-ambiguity">5. Punctuation and segmentation ambiguity<a class="headerlink" href="#5-punctuation-and-segmentation-ambiguity" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3611,7 +3611,7 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 <blockquote>
 <p><em>John showed Bob his Toyota yesterday. It is similar to the one he bought five years ago. That was really nice, but he likes this one even better.</em></p>
 </blockquote>
-<p>Whose Toyota is it, <em>his</em> = John or Bob? Does <em>that</em> refer to the new Toyota or the old one? Who likes it better? Resolving such references is <strong>coreference resolution</strong>, and it gets harder as the context grows.</p>
+<p>Whose Toyota is it, <em>his</em> = John or Bob? Does <em>that</em> refer to the new Toyota or the old one? Who likes it better? <span class="def">Resolving such references is <strong>coreference resolution</strong>, and it gets harder as the context grows.</span></p>
 <h2 class="part" id="part-2-the-layers-of-nlp">Part 2 — The layers of NLP<a class="headerlink" href="#part-2-the-layers-of-nlp" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3698,7 +3698,7 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </table>
 <p>Classical NLP built one model per (language, task) cell. Multilingual LLMs try to cover the whole cube with one model.</p>
 <h3 id="7-morphology-the-structure-of-words">7. Morphology: the structure of words<a class="headerlink" href="#7-morphology-the-structure-of-words" title="Permanent link">&para;</a></h3>
-<p><strong>Morphology</strong> studies how words are built from <strong>morphemes</strong>, the smallest units that carry meaning: roots, prefixes, suffixes (and, in some languages, infixes and circumfixes). A morphological analyser maps</p>
+<p><span class="def"><strong>Morphology</strong> studies how words are built from <strong>morphemes</strong>, the smallest units that carry meaning: roots, prefixes, suffixes (and, in some languages, infixes and circumfixes).</span> A morphological analyser maps</p>
 <div class="arithmatex">\[
 \textit{independently} \;\rightarrow\; \textit{in} + \textit{depend} + \textit{ent} + \textit{ly}
 \]</div>
@@ -3732,7 +3732,7 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </table>
 <p>Two practical ways to undo morphology are <strong>stemming</strong> (chop suffixes by rule; fast, no dictionary, may give non-words like <em>gener</em>) and <strong>lemmatization</strong> (look up the dictionary form; slower, needs a lexicon). Why still use stemming? It is fast and needs no dictionary, and it maps forms of the same word to the <strong>same</strong> stem consistently, which is all a search engine needs. Details, algorithms and errors: <a href="../text-normalization/">Text Normalization</a>.</p>
 <h3 id="8-syntax-pos-tagging-chunking-parsing">8. Syntax: POS tagging, chunking, parsing<a class="headerlink" href="#8-syntax-pos-tagging-chunking-parsing" title="Permanent link">&para;</a></h3>
-<p><strong>Syntax</strong> is about how words combine into sentences. It is done in three steps:</p>
+<p><span class="def"><strong>Syntax</strong> is about how words combine into sentences.</span> It is done in three steps:</p>
 <ol>
 <li><strong>POS tagging</strong>: one tag per word (Part 1 §2).</li>
 <li><strong>Chunking</strong> (shallow parsing): group words into non-overlapping phrases.</li>
@@ -3774,7 +3774,7 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 <p>For <em>I saw a girl with a telescope</em> the parser must choose between the two trees of Part 1 §3; the Code section prints both.</p>
 </div>
 <h3 id="9-semantics-three-views-of-meaning">9. Semantics: three views of meaning<a class="headerlink" href="#9-semantics-three-views-of-meaning" title="Permanent link">&para;</a></h3>
-<p><strong>Semantics</strong> is about the meaning of words and how they combine into the meaning of phrases and sentences. There are three classic views, each with its own post:</p>
+<p><span class="def"><strong>Semantics</strong> is about the meaning of words and how they combine into the meaning of phrases and sentences.</span> There are three classic views, each with its own post:</p>
 <table>
 <thead>
 <tr>
@@ -3807,7 +3807,7 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </table>
 <p>The distributional view, learned from raw text, is the premise of every modern embedding and of LLMs.</p>
 <h3 id="10-pragmatics-and-discourse">10. Pragmatics and discourse<a class="headerlink" href="#10-pragmatics-and-discourse" title="Permanent link">&para;</a></h3>
-<p><strong>Pragmatics</strong> is "the negotiation of meaning between speaker and listener": what the speaker <strong>intends</strong>, given context, tone and shared knowledge (the <em>water bottle</em> request above). <strong>Discourse</strong> looks at meaning across sentences and dialogue turns: references (<em>he, it, that</em>), and relations such as explanation, contrast and elaboration.</p>
+<p><span class="def"><strong>Pragmatics</strong> is "the negotiation of meaning between speaker and listener": what the speaker <strong>intends</strong>, given context, tone and shared knowledge (the <em>water bottle</em> request above).</span> <strong>Discourse</strong> looks at meaning across sentences and dialogue turns: references (<em>he, it, that</em>), and relations such as explanation, contrast and elaboration.</p>
 <p>These are the hardest layers. Even chat LLMs show it: switch topic abruptly inside one conversation and a model may interpret an acronym in the old context (<em>NLP</em> read as "neuro-linguistic programming" instead of "natural language processing"). Search for <em>NLP</em> and you will find more than a dozen expansions.</p>
 <h2 class="part" id="part-3-nlp-tasks">Part 3 — NLP tasks<a class="headerlink" href="#part-3-nlp-tasks" title="Permanent link">&para;</a></h2>
 <div class="admonition question">

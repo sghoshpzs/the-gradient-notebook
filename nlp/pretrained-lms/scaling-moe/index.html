@@ -3342,7 +3342,7 @@ Chinchilla: <span class="arithmatex">\(N = 70\)</span>B, <span class="arithmatex
 <p class="admonition-title">Why needed?</p>
 <p>To grow capacity (knowledge) without growing the computation for each token: have many sub-networks, but run only a few of them per input.</p>
 </div>
-<p>A <strong>mixture of experts</strong> (MoE) has <span class="arithmatex">\(n\)</span> <strong>experts</strong> <span class="arithmatex">\(E_1, \dots, E_n\)</span> (each a small network) and a <strong>gating network</strong> (router) <span class="arithmatex">\(G\)</span> that decides how much each expert contributes:</p>
+<p><span class="def">A <strong>mixture of experts</strong> (MoE) has <span class="arithmatex">\(n\)</span> <strong>experts</strong> <span class="arithmatex">\(E_1, \dots, E_n\)</span> (each a small network) and a <strong>gating network</strong> (router) <span class="arithmatex">\(G\)</span> that decides how much each expert contributes</span>:</p>
 <div class="arithmatex">\[
 y = \sum_{i=1}^{n} G(x)_i\, E_i(x), \qquad G(x) = \operatorname{softmax}(x W_g),
 \]</div>
