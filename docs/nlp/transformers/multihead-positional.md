@@ -5,7 +5,7 @@ status: deep
 
 [Self-attention](self-attention.md) turns static word vectors into contextual ones, but it has two blind spots. It computes **one** attention pattern per sentence, so it can hold only one reading of an ambiguous sentence. And it treats a sentence as a **bag of words**: *"Nitish killed the lion"* and *"the lion killed Nitish"* look identical to it.
 
-This post fixes both. **Multi-head attention** runs several smaller attentions side by side, each free to look for something different. **Positional encoding** adds a position signal to every word vector, and we build the famous sine–cosine formula from first principles, the way the CampusX lecture does, then go beyond it to the relative and rotary encodings used by modern LLMs (LCS2).
+This post fixes both. <span class="def">**Multi-head attention** runs several smaller attentions side by side, each free to look for something different.</span> <span class="def">**Positional encoding** adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, the way the CampusX lecture does, then go beyond it to the relative and rotary encodings used by modern LLMs (LCS2).
 
 !!! abstract "Syllabus"
     **LLMs, Unit 1:** Position encoding; multi-head attention. **Deep Learning:** Transformers.

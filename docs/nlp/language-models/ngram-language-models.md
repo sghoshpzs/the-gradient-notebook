@@ -3,7 +3,7 @@ title: "N-gram Language Models, Smoothing & Perplexity"
 status: deep
 ---
 
-A **language model** (LM) assigns a probability to a sequence of words, or equivalently predicts the **next word**. Every modern LLM, from GPT to Llama, is a language model, but the idea started with simple **counting**. This post builds the classic **n-gram** language model step by step:
+<span class="def">A **language model** (LM) assigns a probability to a sequence of words, or equivalently predicts the **next word**.</span> Every modern LLM, from GPT to Llama, is a language model, but the idea started with simple **counting**. This post builds the classic **n-gram** language model step by step:
 
 - why counting full histories fails
 - how the **Markov assumption** fixes that
@@ -62,7 +62,7 @@ flowchart TD
 
 ## 1. A language model is a probability distribution
 
-A language model is a **probability distribution over sequences of tokens** \(w_1, w_2, \dots, w_n\). The tokens can be characters, words or subwords. By the **chain rule** of probability, any joint probability splits into next-token predictions:
+<span class="def">A language model is a **probability distribution over sequences of tokens** \(w_1, w_2, \dots, w_n\).</span> The tokens can be characters, words or subwords. By the **chain rule** of probability, any joint probability splits into next-token predictions:
 
 \[
 P(w_1, \dots, w_n) = P(w_1)\,P(w_2 \mid w_1)\,P(w_3 \mid w_1, w_2)\cdots P(w_n \mid w_1, \dots, w_{n-1})
@@ -88,7 +88,7 @@ P(w_1, \dots, w_n) = P(w_1)\,P(w_2 \mid w_1)\,P(w_3 \mid w_1, w_2)\cdots P(w_n \
 !!! question "Why needed?"
     Keep only a **short window** of history. Short histories occur often enough to count.
 
-A **(k-th order) Markov assumption** says the next word depends only on the last \(k\) words. An **n-gram** model uses the previous \(n-1\) words:
+<span class="def">A **(k-th order) Markov assumption** says the next word depends only on the last \(k\) words.</span> An **n-gram** model uses the previous \(n-1\) words:
 
 | Model | Assumption | \(P(\text{begun} \mid \text{the monsoon season has})\) ≈ |
 |---|---|---|
@@ -100,7 +100,7 @@ A **(k-th order) Markov assumption** says the next word depends only on the last
 P(w_1, \dots, w_n) \approx \prod_{i=1}^{n} P(w_i \mid w_{i-n+1:i-1})
 \]
 
-A bigram model is a **Markov chain** whose states are words:
+<span class="def">A bigram model is a **Markov chain** whose states are words</span>:
 
 ```mermaid
 flowchart TD
@@ -134,7 +134,7 @@ In practice, **trigram or 4-gram** models (with smoothing, below) were the sweet
 
 ## 3. Estimating probabilities by counting (MLE)
 
-The **maximum-likelihood estimate** (MLE) of a bigram probability is a ratio of counts:
+<span class="def">The **maximum-likelihood estimate** (MLE) of a bigram probability is a ratio of counts</span>:
 
 \[
 P_{\text{MLE}}(w_i \mid w_{i-1}) = \frac{\operatorname{count}(w_{i-1}\, w_i)}{\operatorname{count}(w_{i-1})}
@@ -220,7 +220,7 @@ In our setup this keeps 36,281 of 125,354 word types. 4.8% of test tokens become
 
 ## 5. Smoothing: giving probability to the unseen
 
-**Smoothing** moves a little probability mass from seen n-grams to unseen ones, so nothing valid is impossible.
+<span class="def">**Smoothing** moves a little probability mass from seen n-grams to unseen ones, so nothing valid is impossible.</span>
 
 ### 5.1 Add-one (Laplace) and add-k smoothing
 
@@ -363,7 +363,7 @@ where \(P(w_i) = \operatorname{count}(w_i)/N\) is the ordinary **unigram** proba
 !!! question "Why needed?"
     When we back off to the unigram, we are by definition in a **new context**. The right question is not "how frequent is \(w\)?" but "**how many different words has \(w\) followed?**" A word that completes many different bigrams is a good guess for a new one.
 
-This is the **continuation probability**: the share of all distinct bigram types that \(w\) completes.
+<span class="def">This is the **continuation probability**: the share of all distinct bigram types that \(w\) completes.</span>
 
 \[
 P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) > 0\}\rvert}{\lvert\{(u, x) : \operatorname{count}(u\, x) > 0\}\rvert}
@@ -380,7 +380,7 @@ P_{\text{cont}}(w) = \frac{\lvert\{v : \operatorname{count}(v\, w) > 0\}\rvert}{
 
     The unigram ranks *angeles* above *coffee*. The continuation probability ranks *coffee* **105× higher**. In the same way, *glasses* beats *york* even though *york* is 27× more frequent.
 
-**Interpolated Kneser–Ney** (bigram) is absolute discounting with \(P_{\text{cont}}\) in place of the unigram:
+<span class="def">**Interpolated Kneser–Ney** (bigram) is absolute discounting with \(P_{\text{cont}}\) in place of the unigram</span>:
 
 \[
 P_{\text{KN}}(w_i \mid w_{i-1}) = \frac{\max\big(\operatorname{count}(w_{i-1} w_i) - d,\ 0\big)}{\operatorname{count}(w_{i-1})} + \lambda(w_{i-1})\, P_{\text{cont}}(w_i)
@@ -424,7 +424,7 @@ There are two ways to evaluate a language model:
 
 The intrinsic score is **perplexity**. The intuition is Shannon's game again. After *"I always order pizza with cheese and ___"* only a handful of words are plausible (mushrooms, corn, olives…). After *"I wrote a ___"* there are thousands. A good model should feel like it is choosing among **few** options, because it gives the right word **high** probability.
 
-**Perplexity** is the inverse probability of the test set, normalized by its length \(N\):
+<span class="def">**Perplexity** is the inverse probability of the test set, normalized by its length \(N\)</span>:
 
 \[
 \operatorname{PP}(W) = P(w_1 w_2 \dots w_N)^{-1/N} = \sqrt[N]{\prod_{i=1}^{N} \frac{1}{P(w_i \mid w_{i-n+1:i-1})}}
@@ -432,7 +432,7 @@ The intrinsic score is **perplexity**. The intuition is Shannon's game again. Af
 
 For a bigram model the product is \(P(w_1 \mid \langle s\rangle)\,P(w_2 \mid w_1) \cdots P(w_N \mid w_{N-1})\). The \(N\)-th root makes it a **geometric mean** of the inverse probabilities, so longer test sets don't automatically get lower scores.
 
-**Lower is better.** Perplexity is the **effective number of equally likely choices** at each step, a weighted **branching factor**: Shannon's guessing game turned into a number.
+**Lower is better.** <span class="def">Perplexity is the **effective number of equally likely choices** at each step, a weighted **branching factor**: Shannon's guessing game turned into a number.</span>
 
 !!! example "Intuition: digits"
     If every token is one of 10 digits, each with probability 1/10, then \(\operatorname{PP} = \big((1/10)^N\big)^{-1/N} = 10\). The model is "choosing among 10 options" at every step.

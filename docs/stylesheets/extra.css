@@ -237,13 +237,20 @@ code, kbd, pre { font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
   .md-typeset a.video-card img { width: 100%; }
 }
 
-/* ---------- Tables inside call-out boxes: centred ---------- */
-.md-typeset .admonition .md-typeset__scrollwrap,
-.md-typeset details .md-typeset__scrollwrap { text-align: center; }
-.md-typeset .admonition .md-typeset__table,
-.md-typeset details .md-typeset__table { text-align: left; }
-.md-typeset .admonition .md-typeset__table table:not([class]),
-.md-typeset details .md-typeset__table table:not([class]) { margin-left: auto; margin-right: auto; }
+/* ---------- Tables: centred everywhere (main text and call-out boxes) ---------- */
+.md-typeset .md-typeset__scrollwrap { text-align: center; }
+.md-typeset .md-typeset__table { text-align: left; }
+.md-typeset table:not([class]) { margin-left: auto; margin-right: auto; }
+
+/* ---------- Definitions: <span class="def">…</span>, a marker-pen highlight ---------- */
+.md-typeset .def {
+  background: rgba(255, 196, 0, .22);
+  border-radius: 3px;
+  padding: .08em .25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-md-color-scheme="slate"] .md-typeset .def { background: rgba(255, 196, 0, .16); }
 
 /* ---------- Video cards in one scrollable row (built by javascripts/video-row.js) ---------- */
 .md-typeset .video-row { position: relative; margin: 1em 0 1.4em; }

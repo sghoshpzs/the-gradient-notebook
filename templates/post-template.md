@@ -24,7 +24,9 @@ flowchart LR
 !!! question "Why do I need this part?"
     One or two lines linking this section to the problem.
 
-Core idea, formal definitions, then the maths:
+Core idea, formal definitions, then the maths. Highlight each definition:
+
+<span class="def">A **term** is what it means, in one sentence.</span>
 
 \[
 y = f(x)

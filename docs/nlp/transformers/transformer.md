@@ -131,7 +131,7 @@ LCS2 adds two more problems: batch statistics are noisy for **small batches**, a
 
 ### Layer norm
 
-**Layer normalisation** (Ba et al., 2016) computes the mean and standard deviation **over the features of each token**, independently of every other token and sentence:
+<span class="def">**Layer normalisation** (Ba et al., 2016) computes the mean and standard deviation **over the features of each token**, independently of every other token and sentence</span>:
 
 \[
 \mu = \frac{1}{d}\sum_{k=1}^{d} x_k, \qquad \sigma^2 = \frac{1}{d}\sum_{k=1}^{d}(x_k - \mu)^2, \qquad \operatorname{LN}(\mathbf{x})_k = \gamma_k\,\frac{x_k - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta_k .
@@ -218,7 +218,7 @@ Best of both worlds: training is parallel **and** there is no leakage.
 !!! question "Why needed?"
     So far the encoder and decoder are two separate stacks. The decoder needs to read the source sentence.
 
-Cross-attention is multi-head attention whose **queries come from the decoder** and whose **keys and values come from the encoder's output**:
+<span class="def">Cross-attention is multi-head attention whose **queries come from the decoder** and whose **keys and values come from the encoder's output**</span>:
 
 \[
 \operatorname{CrossAttention} = \operatorname{softmax}\!\left(\frac{(Y W_Q)(H_{\text{enc}} W_K)^\top}{\sqrt{d_k}}\right) H_{\text{enc}} W_V .

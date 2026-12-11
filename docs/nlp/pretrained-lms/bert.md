@@ -3,7 +3,7 @@ title: "Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning"
 status: deep
 ---
 
-[Word2Vec](../embeddings/word2vec.md) gives every word one vector, whatever the sentence. **Contextual embeddings** compute a word's vector from the sentence around it, using a language model trained on raw text. This post follows that idea from **ELMo** (a biLSTM language model used as a feature extractor) to **BERT** (a Transformer encoder pre-trained with a masked language model and then fine-tuned), the model that started the "pre-train, then fine-tune" era of NLP. It builds:
+[Word2Vec](../embeddings/word2vec.md) gives every word one vector, whatever the sentence. <span class="def">**Contextual embeddings** compute a word's vector from the sentence around it, using a language model trained on raw text.</span> This post follows that idea from **ELMo** (a biLSTM language model used as a feature extractor) to **BERT** (a Transformer encoder pre-trained with a masked language model and then fine-tuned), the model that started the "pre-train, then fine-tune" era of NLP. It builds:
 
 - why static vectors are not enough, and how ELMo mixes the layers of a biLSTM LM into one vector per token;
 - the three families of pre-trained Transformers (encoders, decoders, encoder–decoders);

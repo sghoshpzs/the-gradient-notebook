@@ -5,7 +5,7 @@ status: basic
 
 ## Introduction
 
-**Semantics** is the meaning of words and how words combine into meaningful phrases and sentences. **Pragmatics** is meaning **in context**: what the speaker actually wants.
+<span class="def">**Semantics** is the meaning of words and how words combine into meaningful phrases and sentences.</span> <span class="def">**Pragmatics** is meaning **in context**: what the speaker actually wants.</span>
 
 ## Intuition
 
@@ -43,7 +43,7 @@ A word's meaning is its **relationship to other words**. Example resource: **Wor
 | **Antonymy** | opposite meaning | ⟨small, large⟩ |
 | **Hypernymy** | "is a kind of" | dog → animal |
 
-WordNet groups near-synonyms into a **synset** (synonym set). Each synset is one sense, with a short definition called a **gloss**.
+WordNet groups near-synonyms into a **synset** (synonym set). <span class="def">Each synset is one sense, with a short definition called a **gloss**.</span>
 
 > **chump** (noun): *"a person who is gullible and easy to take advantage of"*
 

@@ -198,16 +198,16 @@ Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (the slides: about 1.9–2× m
 
 ## 6. Lookahead and prompt-lookup decoding
 
-**Lookahead decoding** (Fu et al., 2023) needs no extra heads or model: inspired by Jacobi iteration for solving equations, it starts from a random guess of the next tokens, refines all positions in parallel, keeps a pool of n-grams that the model itself produced, and verifies candidate n-grams with tree attention, all in the same forward pass.
+<span class="def">**Lookahead decoding** (Fu et al., 2023) needs no extra heads or model: inspired by Jacobi iteration for solving equations, it starts from a random guess of the next tokens, refines all positions in parallel, keeps a pool of n-grams that the model itself produced, and verifies candidate n-grams with tree attention, all in the same forward pass.</span>
 
-**Prompt-lookup decoding** (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the **prompt**. The slides report about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.
+<span class="def">**Prompt-lookup decoding** (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the **prompt**.</span> The slides report about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.
 
 ## 7. Continuous batching
 
 !!! question "Why needed?"
     With **static** batching, a batch of requests starts together and the GPU waits until the **longest** one finishes; finished slots sit idle and new requests queue.
 
-**Continuous (in-flight) batching** (Orca, Yu et al., 2022) schedules at the level of **iterations**: after every decoding step, finished sequences leave the batch and waiting requests join it. Combined with PagedAttention (memory is allocated per block, so a new request needs no large contiguous region), the GPU stays busy. vLLM, TGI and TensorRT-LLM all use it.
+<span class="def">**Continuous (in-flight) batching** (Orca, Yu et al., 2022) schedules at the level of **iterations**: after every decoding step, finished sequences leave the batch and waiting requests join it.</span> Combined with PagedAttention (memory is allocated per block, so a new request needs no large contiguous region), the GPU stays busy. vLLM, TGI and TensorRT-LLM all use it.
 
 !!! example "Simulated: static vs continuous batching"
     512 requests with output lengths drawn from a log-normal distribution (mean 122 tokens, longest 1,024), 16 slots on the GPU:

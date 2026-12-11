@@ -17,7 +17,7 @@ We start with **what** an embedding is and **what it can do**, then build up **h
 
 ## 1. What is a word embedding?
 
-A **word embedding** is any technique that turns a word into a vector of real numbers, so that words with similar meanings end up close together. You have already met some of them:
+<span class="def">A **word embedding** is any technique that turns a word into a vector of real numbers, so that words with similar meanings end up close together.</span> You have already met some of them:
 
 ```mermaid
 flowchart TD
@@ -102,7 +102,7 @@ Nobody told the model that Tokyo is Japan's capital or that *smaller* is a compa
 
 ## 3. The big idea: learn by playing a guessing game
 
-The **distributional hypothesis**: *"You shall know a word by the company it keeps"* (Firth, 1957). Two words that appear in **similar contexts** get **similar vectors**:
+<span class="def">The **distributional hypothesis**: *"You shall know a word by the company it keeps"* (Firth, 1957).</span> Two words that appear in **similar contexts** get **similar vectors**:
 
 > The **football** player ran fast.
 > The **hockey** player ran fast.
@@ -165,7 +165,7 @@ Here is one complete training step, with real numbers, for the context *(cat, wa
 </figure>
 
 !!! tip "Where is the embedding?"
-    The embedding of a word is **the set of weights connecting its input node to the hidden layer**, i.e. its row of \(W\). In the figure, *cat*'s embedding is (0.5, 0.1, 0.3). With 3 hidden nodes every word gets 3 numbers; with 300 hidden nodes, 300 numbers. The hidden-layer size **is** the embedding size you choose.
+    <span class="def">The embedding of a word is **the set of weights connecting its input node to the hidden layer**, i.e. its row of \(W\).</span> In the figure, *cat*'s embedding is (0.5, 0.1, 0.3). With 3 hidden nodes every word gets 3 numbers; with 300 hidden nodes, 300 numbers. The hidden-layer size **is** the embedding size you choose.
 
 ??? note "CBOW formulas"
     \[

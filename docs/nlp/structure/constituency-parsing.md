@@ -24,7 +24,7 @@ Common labels: **S** = sentence, **NP** = noun phrase, **VP** = verb phrase, **N
 
 ### Context-Free Grammar (CFG)
 
-A **CFG** is a set of rules that says how tokens can be **grouped, ordered and classified**.
+<span class="def">A **CFG** is a set of rules that says how tokens can be **grouped, ordered and classified**.</span>
 
 \[
 G = (T,\; N,\; S,\; R)
@@ -37,7 +37,7 @@ G = (T,\; N,\; S,\; R)
 | \(S\) | **Start symbol**, \(S \in N\) |
 | \(R\) | **Rules** of the form \(X \rightarrow Y\) |
 
-- The rules that introduce words (terminals) are called the **lexicon**, e.g. \(N \rightarrow \text{dog}\).
+- <span class="def">The rules that introduce words (terminals) are called the **lexicon**, e.g. \(N \rightarrow \text{dog}\).</span>
 - A grammar \(G\) **generates** a language \(L\): all sentences its rules can build.
 
 ### Example grammar

@@ -64,7 +64,7 @@ A 7B model is 28 GB in FP32, 14 GB in FP16, 7 GB in INT8 and 3.5 GB in 4-bit.
 
 ### 2. Absmax and zero-point quantization
 
-**Absmax (symmetric) quantization** maps \([-\max|x|, \max|x|]\) onto \([-127, 127]\):
+<span class="def">**Absmax (symmetric) quantization** maps \([-\max|x|, \max|x|]\) onto \([-127, 127]\)</span>:
 
 \[
 s = \frac{2^{b-1} - 1}{\max |X|}, \qquad X_q = \operatorname{round}(s \cdot X), \qquad \hat{X} = \frac{X_q}{s},
@@ -84,7 +84,7 @@ where \(b\) is the number of bits, \(s\) the scale factor, \(X_q\) the stored in
 
     The largest error is \(\le 1/(2s) = 0.043\), half a quantization step.
 
-**Zero-point (asymmetric) quantization** maps \([\min X, \max X]\) onto \([0, 2^b - 1]\) with a shift \(z\), so skewed ranges (e.g. after ReLU, all positive) do not waste half the levels:
+<span class="def">**Zero-point (asymmetric) quantization** maps \([\min X, \max X]\) onto \([0, 2^b - 1]\) with a shift \(z\), so skewed ranges (e.g. after ReLU, all positive) do not waste half the levels</span>:
 
 \[
 s = \frac{2^b - 1}{\max X - \min X}, \qquad z = \operatorname{round}(-s \cdot \min X), \qquad X_q = \operatorname{clamp}\big(\operatorname{round}(s X) + z,\; 0,\; 2^b - 1\big).
@@ -130,7 +130,7 @@ where \(c_x \otimes c_w\) is the outer product of the scale vectors and \(\odot\
 
 At that scale, **systematic outlier features** emerge: a few hidden dimensions take values up to 20× larger than the rest, in most layers and most tokens. Absmax then spends the whole \([-127, 127]\) range on the outlier, and all normal values round to 0 or ±1 (the slides' picture: everything quantizes to 0 except the outlier at 127).
 
-**LLM.int8()** splits the matmul by feature dimension: columns of \(X\) containing any value above a threshold (6.0) are multiplied in **16-bit**, everything else in vector-wise **INT8**; the two results are added. Outlier dimensions are about 0.1% of all, so almost all compute stays 8-bit, and the 16-bit accuracy is kept at every scale.
+<span class="def">**LLM.int8()** splits the matmul by feature dimension: columns of \(X\) containing any value above a threshold (6.0) are multiplied in **16-bit**, everything else in vector-wise **INT8**; the two results are added.</span> Outlier dimensions are about 0.1% of all, so almost all compute stays 8-bit, and the 16-bit accuracy is kept at every scale.
 
 !!! example "Experiment: one outlier feature ruins vector-wise INT8"
     We took the first feed-forward layer of our GPT (\(256 \to 1{,}024\)), fed it 512 random input vectors, and multiplied **feature 7 by 40** to imitate an emergent outlier dimension. Relative error \(\|\hat{Y} - Y\| / \|Y\|\) of the output:

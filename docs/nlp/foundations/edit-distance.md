@@ -5,7 +5,7 @@ status: basic
 
 ## Introduction
 
-**How similar are two strings?** The **minimum edit distance** is the smallest number of edits needed to turn one word into another. It powers spell-checkers ("did you mean…?") and DNA matching.
+**How similar are two strings?** <span class="def">The **minimum edit distance** is the smallest number of edits needed to turn one word into another.</span> It powers spell-checkers ("did you mean…?") and DNA matching.
 
 ## Intuition
 

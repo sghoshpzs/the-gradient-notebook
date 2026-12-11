@@ -71,7 +71,7 @@ Inside the box, three **gates** do the work: the **forget gate** erases from lon
 
 ### Two lines, and pointwise operations
 
-The cell has two horizontal lines. The top one is the **cell state** \(\mathbf{c}\), the "conveyor belt" of long-term memory. The bottom one is the **hidden state** \(\mathbf{h}\). Both are vectors of size \(H\), the number of **hidden units** (a hyper-parameter, like the number of neurons in a dense layer).
+The cell has two horizontal lines. <span class="def">The top one is the **cell state** \(\mathbf{c}\), the "conveyor belt" of long-term memory.</span> <span class="def">The bottom one is the **hidden state** \(\mathbf{h}\).</span> Both are vectors of size \(H\), the number of **hidden units** (a hyper-parameter, like the number of neurons in a dense layer).
 
 Everything that touches the cell state is a **pointwise** (element-wise) operation:
 
@@ -79,7 +79,7 @@ Everything that touches the cell state is a **pointwise** (element-wise) operati
 [4, 5, 6] \odot [1, 2, 3] = [4, 10, 18], \qquad [4, 5, 6] + [1, 2, 3] = [5, 7, 9]
 \]
 
-A **gate** is a vector of numbers between 0 and 1, produced by a sigmoid. Multiplying by it is a **filter**: a 0 blocks that component, a 1 lets it through unchanged, 0.5 lets half through.
+<span class="def">A **gate** is a vector of numbers between 0 and 1, produced by a sigmoid.</span> Multiplying by it is a **filter**: a 0 blocks that component, a 1 lets it through unchanged, 0.5 lets half through.
 
 \[
 [4, 5, 6] \odot [1, 0, 0.5] = [4, 0, 3]

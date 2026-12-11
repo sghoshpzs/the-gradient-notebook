@@ -3,7 +3,7 @@ title: "Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p"
 status: deep
 ---
 
-A language model does not output text. At every step it outputs a **probability distribution over the vocabulary**, and a **decoding strategy** turns that distribution into one chosen token. The same trained model can sound dull and repetitive, creative, or incoherent depending only on this choice. This post builds the strategies in the order they were invented:
+A language model does not output text. <span class="def">At every step it outputs a **probability distribution over the vocabulary**, and a **decoding strategy** turns that distribution into one chosen token.</span> The same trained model can sound dull and repetitive, creative, or incoherent depending only on this choice. This post builds the strategies in the order they were invented:
 
 - **search** for the most likely text: greedy decoding and beam search;
 - **sample** from the distribution, reshaped by **temperature**;
@@ -87,7 +87,7 @@ It is deterministic and cheap (one forward pass per token). The [Seq2Seq post](.
 !!! question "Why needed?"
     Exhaustive search over all \(|V|^T\) texts is impossible, but we can keep a few good prefixes and extend all of them.
 
-Keep the \(k\) best partial sequences (the **beam**, \(k\) = beam width). At each step extend every beam by every token, score each candidate by its total log-probability \(\sum_t \log P(y_t\mid y_{<t}, \mathbf{x})\), and keep the best \(k\). Finished hypotheses are compared after **length normalisation** (dividing by \(|\mathbf{y}|^{\alpha}\)), because every extra token lowers the total. Greedy decoding is beam search with \(k = 1\). The full algorithm, a worked tree and length normalisation are in the [Seq2Seq post](../sequence/seq2seq.md#4-beam-search).
+<span class="def">Keep the \(k\) best partial sequences (the **beam**, \(k\) = beam width).</span> At each step extend every beam by every token, score each candidate by its total log-probability \(\sum_t \log P(y_t\mid y_{<t}, \mathbf{x})\), and keep the best \(k\). Finished hypotheses are compared after **length normalisation** (dividing by \(|\mathbf{y}|^{\alpha}\)), because every extra token lowers the total. Greedy decoding is beam search with \(k = 1\). The full algorithm, a worked tree and length normalisation are in the [Seq2Seq post](../sequence/seq2seq.md#4-beam-search).
 
 Beam search works well when the output is tightly constrained by the input (translation, summarisation, speech recognition). For **open-ended** generation it fails in a surprising way.
 
@@ -111,7 +111,7 @@ Over 40 held-out prompts (60 new tokens each), **75.6%** of the 4-grams written 
 !!! question "Why needed?"
     Sampling produces varied text with the statistics of real writing. Temperature gives one knob to move between "safe" and "creative".
 
-**Pure (ancestral) sampling** draws \(y_t \sim P(\cdot\mid y_{<t}, \mathbf{x})\) at every step. Every token keeps its chance, so the output is diverse. **Temperature** \(T > 0\) divides the logits before the softmax:
+<span class="def">**Pure (ancestral) sampling** draws \(y_t \sim P(\cdot\mid y_{<t}, \mathbf{x})\) at every step.</span> Every token keeps its chance, so the output is diverse. <span class="def">**Temperature** \(T > 0\) divides the logits before the softmax</span>:
 
 \[
 p_i(T) = \frac{\exp(z_i / T)}{\sum_{j} \exp(z_j / T)} .

@@ -49,7 +49,7 @@ And **full fine-tuning** of an LLM is hard:
 
     16 bytes per parameter is 8× the fp16 weights; activations push it higher. It does not fit on one 80 GB GPU.
 
-**Parameter-efficient fine-tuning (PEFT)** freezes (almost) all pre-trained weights and trains a small number of new or selected parameters. Advantages: lower compute and GPU memory (no gradients or optimizer states for the frozen weights), often **better** generalisation on small data (less overfitting and less catastrophic forgetting), and tiny per-task storage, because the big model is shared across tasks.
+<span class="def">**Parameter-efficient fine-tuning (PEFT)** freezes (almost) all pre-trained weights and trains a small number of new or selected parameters.</span> Advantages: lower compute and GPU memory (no gradients or optimizer states for the frozen weights), often **better** generalisation on small data (less overfitting and less catastrophic forgetting), and tiny per-task storage, because the big model is shared across tasks.
 
 ## How the ideas evolved
 
@@ -127,7 +127,7 @@ Li et al. (2018) trained models in a random **low-dimensional subspace**:
 \text{low-rank: } \theta^{(D)} = \theta_0^{(D)} + P\, \theta^{(d)},
 \]
 
-where \(\theta_0^{(D)}\) are the \(D\) pre-trained parameters, \(\theta^{(d)}\) the only \(d \ll D\) trainable numbers, and \(P\) a fixed random \(D \times d\) projection. The **intrinsic dimension** \(d_{90}\) is the smallest \(d\) that reaches 90% of full fine-tuning performance. Aghajanyan et al. (2021) measured it for NLP tasks and found it is tiny, and **shrinks** as pre-trained models get larger:
+where \(\theta_0^{(D)}\) are the \(D\) pre-trained parameters, \(\theta^{(d)}\) the only \(d \ll D\) trainable numbers, and \(P\) a fixed random \(D \times d\) projection. <span class="def">The **intrinsic dimension** \(d_{90}\) is the smallest \(d\) that reaches 90% of full fine-tuning performance.</span> Aghajanyan et al. (2021) measured it for NLP tasks and found it is tiny, and **shrinks** as pre-trained models get larger:
 
 | Model | \(d_{90}\), MRPC (SAID) | \(d_{90}\), QQP (SAID) |
 |---|---|---|

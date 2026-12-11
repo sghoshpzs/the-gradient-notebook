@@ -3,7 +3,7 @@ title: "GPT: Causal LM Pre-training & In-Context Learning"
 status: deep
 ---
 
-[BERT](bert.md) learns excellent representations, but it cannot write a sentence. **GPT** (Generative Pre-trained Transformer) keeps only the Transformer **decoder**, trains it to predict the next token on a very large amount of raw text, and gets a model you can **sample** text from. Scaled up, the same model learns new tasks from a few examples in its prompt, with no weight updates: **in-context learning**. This post builds:
+[BERT](bert.md) learns excellent representations, but it cannot write a sentence. <span class="def">**GPT** (Generative Pre-trained Transformer) keeps only the Transformer **decoder**, trains it to predict the next token on a very large amount of raw text, and gets a model you can **sample** text from.</span> Scaled up, the same model learns new tasks from a few examples in its prompt, with no weight updates: **in-context learning**. This post builds:
 
 - why we pre-train at all, and how to turn a Transformer into a generative model of sentences (the **causal mask**);
 - GPT-1, GPT-2 and GPT-3, and what changed between them;
@@ -55,7 +55,7 @@ By the chain rule of probability, any sentence \(s = (t_1, \dots, t_m)\) has pro
 p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 \]
 
-where each \(p_{j+1}(\cdot\mid t_1, \dots, t_j)\) is a distribution over the vocabulary. A model that provides all these conditional distributions is **autoregressive**, and sampling from it is easy, because each \(p_j\) is just a softmax over the vocabulary:
+where each \(p_{j+1}(\cdot\mid t_1, \dots, t_j)\) is a distribution over the vocabulary. <span class="def">A model that provides all these conditional distributions is **autoregressive**, and sampling from it is easy, because each \(p_j\) is just a softmax over the vocabulary</span>:
 
 1. sample \(t_1 \sim p_1\);
 2. for each later step, sample \(t_{j+1} \sim p_{j+1}(\cdot\mid t_1, \dots, t_j)\), append it, repeat.
@@ -83,7 +83,7 @@ Put a `BOS` (beginning-of-sequence) token in front, run a network over *BOS The 
 | **RNN** | \(h_j\), which summarises \(t_1, \dots, t_j\) | ✓ correct, but \(h_{j+1}\) needs \(h_j\): training time grows with length and cannot be parallelised ([RNN post](../sequence/rnn.md)) |
 | Transformer with a **causal mask** | only \(t_1, \dots, t_j\) | ✓ correct **and** every position is computed in parallel |
 
-The **causal mask** sets the attention score from position \(i\) to every later position \(k > i\) to \(-\infty\) before the softmax, so those weights are exactly 0 (the masked self-attention of the [Transformer decoder](../transformers/transformer.md#6-masked-self-attention)):
+<span class="def">The **causal mask** sets the attention score from position \(i\) to every later position \(k > i\) to \(-\infty\) before the softmax, so those weights are exactly 0 (the masked self-attention of the [Transformer decoder](../transformers/transformer.md#6-masked-self-attention))</span>:
 
 \[
 \operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)V, \qquad M_{ik} = \begin{cases} 0 & k \le i \\ -\infty & k > i .\end{cases}
@@ -207,7 +207,7 @@ Two ways to make them useful:
 !!! question "Why needed?"
     Fine-tuning needs labelled data, compute and one model copy per task. If the model can learn the task from the prompt, one frozen model serves every task.
 
-**In-context learning (ICL)** means learning a task from \(k\) demonstrations written inside the prompt, with the parameters **frozen**. A prompt has a template, \(k\) filled-in demonstrations, and the new query:
+<span class="def">**In-context learning (ICL)** means learning a task from \(k\) demonstrations written inside the prompt, with the parameters **frozen**.</span> A prompt has a template, \(k\) filled-in demonstrations, and the new query:
 
 ```text
 Review: Delicious food!       Sentiment: Positive     ┐

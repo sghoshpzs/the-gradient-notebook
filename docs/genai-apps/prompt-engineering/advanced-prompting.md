@@ -95,7 +95,7 @@ uses the word farduddle is:
 !!! question "Why needed?"
     A model produces one token per forward pass, with a fixed amount of computation per token. A problem that needs several dependent steps cannot be solved in one token, but it can be solved one step per token if the model is allowed to **write the steps**.
 
-**Few-shot chain-of-thought** (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer. The slides' odd-numbers example becomes:
+<span class="def">**Few-shot chain-of-thought** (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer.</span> The slides' odd-numbers example becomes:
 
 ```text
 The odd numbers in this group add up to an even number: 4, 8, 9, 15, 12, 2, 1.
@@ -114,7 +114,7 @@ Model answer from the slides: *Adding all the odd numbers (15, 5, 13, 7, 1) give
 
 The gain appeared only in large models (around 100B parameters in the paper); small models wrote fluent but wrong chains, and CoT sometimes hurt them.
 
-**Zero-shot chain-of-thought** (Kojima et al., 2022) needs no demonstrations at all: append *"Let's think step by step."* and, in a second call, extract the answer (*"Therefore, the answer (arabic numerals) is"*). With text-davinci-002 it raised MultiArith accuracy from 17.7% to 78.7% and GSM8K from 10.4% to 40.7%.
+<span class="def">**Zero-shot chain-of-thought** (Kojima et al., 2022) needs no demonstrations at all</span>: append *"Let's think step by step."* and, in a second call, extract the answer (*"Therefore, the answer (arabic numerals) is"*). With text-davinci-002 it raised MultiArith accuracy from 17.7% to 78.7% and GSM8K from 10.4% to 40.7%.
 
 !!! example "Why writing the steps helps: a tiny Transformer (run for this post)"
     We trained the same 2-layer Transformer (\(d = 128\), about 0.4M parameters) for 4,000 steps on random instances of the odd-numbers question (7 numbers from 1 to 99), in two ways:
@@ -133,7 +133,7 @@ The gain appeared only in large models (around 100B parameters in the paper); sm
 
 ### 3. Prompt chaining and meta prompting
 
-**Prompt chaining** splits a task into subtasks, each a separate prompt whose output becomes the next one's input. For example, to answer a question about a long document: prompt 1 extracts the relevant quotes, prompt 2 answers using only those quotes. Compared with one big prompt, each step is simpler, intermediate outputs can be checked, logged and fixed, and the pipeline is easier to debug and control.
+<span class="def">**Prompt chaining** splits a task into subtasks, each a separate prompt whose output becomes the next one's input.</span> For example, to answer a question about a long document: prompt 1 extracts the relevant quotes, prompt 2 answers using only those quotes. Compared with one big prompt, each step is simpler, intermediate outputs can be checked, logged and fixed, and the pipeline is easier to debug and control.
 
 **Meta prompting** (the *GenAI Applications* slides) gives the model the **structure** of a solution instead of concrete examples: a template of steps, a required output syntax, categories to fill. It uses fewer tokens than few-shot, works zero-shot, and avoids biasing the model towards the content of particular examples.
 

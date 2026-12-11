@@ -52,7 +52,7 @@ flowchart TD
 
 The answer is two RNNs (in practice LSTMs or GRUs; a vanilla RNN forgets too fast, as the [LSTM post](lstm-gru.md) showed):
 
-- The **encoder** reads the source word by word. Its outputs are thrown away; only its **final state** is kept. For an LSTM that is \((\mathbf{h}_T, \mathbf{c}_T)\). This is the **context vector**: a fixed-size summary of the whole input.
+- The **encoder** reads the source word by word. Its outputs are thrown away; only its **final state** is kept. For an LSTM that is \((\mathbf{h}_T, \mathbf{c}_T)\). <span class="def">This is the **context vector**: a fixed-size summary of the whole input.</span>
 - The **decoder** starts from the context vector as its initial state. At each step it takes the previous output word, updates its state, and a softmax layer over the target vocabulary picks the next word. It stops when it emits `<end>`.
 
 <figure markdown="span">
@@ -85,7 +85,7 @@ where \(\mathbf{s}_t\) is the decoder state and \(\mathbf{x}\) enters only throu
 !!! question "Why needed?"
     During training, if the decoder's wrong word at step 1 is fed in at step 2, every later step is conditioned on nonsense, and the error signal for step 2 says little about what step 2 should have done.
 
-**Teacher forcing** feeds the **true** previous word, from the training data, as the decoder input at every step, whatever the decoder actually predicted. On the CampusX example: the decoder predicts *"lo"* at step 1, the loss records the mistake, but step 2 still receives *"soch"*. (The [RNN post](rnn.md#teacher-forcing) introduced the same idea for language models.)
+<span class="def">**Teacher forcing** feeds the **true** previous word, from the training data, as the decoder input at every step, whatever the decoder actually predicted.</span> On the CampusX example: the decoder predicts *"lo"* at step 1, the loss records the mistake, but step 2 still receives *"soch"*. (The [RNN post](rnn.md#teacher-forcing) introduced the same idea for language models.)
 
 The loss is the cross-entropy of the true word at every step, summed (or averaged) over the output:
 
@@ -115,7 +115,7 @@ We trained the same model twice on copies of length 5–15 for 1,500 steps: once
 Teacher forcing learned several times faster. (Both fail at length 15 after this short training; the next sections show why long inputs are hard.)
 
 !!! failure "Drawback: exposure bias"
-    At test time there is no teacher: the decoder sees its **own** previous words, which it never saw during training. One early mistake puts it in a state it has never been trained on, and errors can snowball. This train–test mismatch is called **exposure bias**. CampusX notes it in passing; LCS2 calls teacher forcing "a kind of cheating that works." Remedies include **scheduled sampling** (Bengio et al., 2015), which feeds the model's own predictions with a probability that rises during training.
+    At test time there is no teacher: the decoder sees its **own** previous words, which it never saw during training. One early mistake puts it in a state it has never been trained on, and errors can snowball. <span class="def">This train–test mismatch is called **exposure bias**.</span> CampusX notes it in passing; LCS2 calls teacher forcing "a kind of cheating that works." Remedies include **scheduled sampling** (Bengio et al., 2015), which feeds the model's own predictions with a probability that rises during training.
 
 !!! success "What came next"
     Decide how to pick words at test time.
@@ -142,7 +142,7 @@ The best sentence is \(\arg\max_{\mathbf{y}} P(\mathbf{y}\mid\mathbf{x})\), but 
 !!! question "Why needed?"
     A middle path between greedy (keep 1 hypothesis) and exhaustive search (keep all).
 
-**Beam search** keeps the \(k\) best partial sentences (the **beam**; \(k\) = 5–10 in practice). Each hypothesis is scored by its log-probability:
+<span class="def">**Beam search** keeps the \(k\) best partial sentences (the **beam**; \(k\) = 5–10 in practice).</span> Each hypothesis is scored by its log-probability:
 
 \[
 \operatorname{score}(y_1,\dots,y_t) = \log P(y_1,\dots,y_t\mid\mathbf{x}) = \sum_{i=1}^{t}\log P(y_i\mid y_{<i},\mathbf{x}).
