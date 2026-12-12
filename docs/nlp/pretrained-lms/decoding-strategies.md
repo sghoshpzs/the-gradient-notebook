@@ -20,7 +20,7 @@ It follows [GPT: Causal LM Pre-training](gpt.md) (which produces the distributio
 !!! info "The experiments on this page"
     - **Model:** a small GPT trained for this series on text8 (100M characters of Wikipedia, lower-case, numbers spelled out as words): SentencePiece BPE with 8,000 tokens, 4 Transformer decoder layers, \(d = 256\), 4 heads, 128-token context, 5.2M parameters, about 24M training tokens on 4 CPU cores. Its held-out perplexity is 110 per token (406 per word). It is a weak model by modern standards, which makes the failure modes of each decoding method easy to see.
     - **Generation test:** 40 random 40-token prompts from the held-out last 5% of text8; each method writes 60 tokens. We measure repetition, diversity and how probable the model finds the text, and compare with the real 60-token continuation.
-    - The small worked examples (four words, seven words) use the numbers from the Prompt Engineering course slides, re-computed exactly.
+    - The small worked examples (four words, seven words) use commonly quoted textbook numbers, re-computed exactly.
 
 ## Why do we need a decoding strategy?
 
@@ -125,7 +125,7 @@ p_i(T) = \frac{\exp(z_i / T)}{\sum_{j} \exp(z_j / T)} .
 
 Temperature never removes a token and never changes the **order** of tokens; it only changes how far apart their probabilities are. Dividing logits by \(T\) is the same as raising each probability to the power \(1/T\) and renormalising: \(p_i(T) \propto p_i^{1/T}\).
 
-!!! example "Worked example: *The best way to learn is by ___* (from the Prompting for Tasks slides, verified)"
+!!! example "Worked example: *The best way to learn is by ___* (verified in code)"
     The model's probabilities at \(T = 1\): *doing* 50%, *reading* 30%, *teaching* 15%, *guessing* 5%. Raise to the power \(1/T\) and renormalise.
 
     **\(T = 0.5\)** (square each, since \(1/T = 2\)): \(0.25, 0.09, 0.0225, 0.0025\), total \(0.365\):
@@ -197,8 +197,8 @@ then renormalise inside \(V^{(p)}\) as in top-k. Typical values are \(p = 0.9\)�
 !!! example "Worked example (same four words)"
     Cumulative: *doing* 50%, + *reading* 80%, + *teaching* 95% ≥ 90%. So top-\(p = 0.9\) keeps three words: \(0.50/0.95 = 52.6\%\), \(0.30/0.95 = 31.6\%\), \(0.15/0.95 = 15.8\%\). *Guessing* is cut.
 
-!!! note "Correction to the Prompt Engineering introduction slides"
-    The slides list seven next-token probabilities, *the* 37%, *a* 18%, *cat* 8%, *dog* 5%, *pizza* 2%, *moon* 1%, *void* 0.7%, and conclude that with \(p = 0.9\) "we haven't hit 90%, so we keep all of them". These seven numbers add up to only **72.4%**, so they cannot be a complete softmax; the other 27.6% belongs to tokens not shown, and the slide's own code output keeps 5 tokens at \(p = 0.9\), not 7. If the seven tokens were the whole vocabulary, renormalising gives cumulative totals 51.0%, 76.2%, 87.6%, 94.5%, …, so \(p = 0.7\) keeps 2 tokens (*the*, *a*), \(p = 0.9\) keeps 4 (*the, a, cat, dog*) and \(p = 0.95\) keeps 5. Either way, the rule is: add tokens from the top until the running total first reaches \(p\).
+!!! note "A common mistake with this example"
+    A widely shown version of this example lists seven next-token probabilities, *the* 37%, *a* 18%, *cat* 8%, *dog* 5%, *pizza* 2%, *moon* 1%, *void* 0.7%, and conclude that with \(p = 0.9\) "we haven't hit 90%, so we keep all of them". These seven numbers add up to only **72.4%**, so they cannot be a complete softmax; the other 27.6% belongs to tokens not shown, and running the code keeps 5 tokens at \(p = 0.9\), not 7. If the seven tokens were the whole vocabulary, renormalising gives cumulative totals 51.0%, 76.2%, 87.6%, 94.5%, …, so \(p = 0.7\) keeps 2 tokens (*the*, *a*), \(p = 0.9\) keeps 4 (*the, a, cat, dog*) and \(p = 0.95\) keeps 5. Either way, the rule is: add tokens from the top until the running total first reaches \(p\).
 
 How much does the nucleus size really vary? We measured the top-\(p = 0.9\) nucleus at 2,048 held-out positions of text8.
 
@@ -273,7 +273,7 @@ Same prompt, *"the river flows through the old town and"*, 35 tokens:
 !!! question "Why needed?"
     The Prompt Engineering course frames decoding as a **randomness budget**: spend it only where many different answers are acceptable.
 
-The course's guiding question: **how many different answers would I accept?** If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.
+A useful guiding question: **how many different answers would I accept?** If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.
 
 | Task | Acceptable answers | Temperature | Top-p | Top-k |
 |---|---|---|---|---|
@@ -286,15 +286,15 @@ The course's guiding question: **how many different answers would I accept?** If
 | reasoning, vote over N chains (self-consistency) | one answer, many routes | 0.5–0.8 | 0.9–0.95 | 40 |
 | brainstorming, stories | many | 0.8–1.2 | 0.95 | 50+ |
 
-These are the course's starting points, to be tuned on your own data. Four rules go with them:
+These are common starting points, to be tuned on your own data. Four rules go with them:
 
 - **Change one setting at a time**, otherwise you cannot tell what caused a change. Many providers advise tuning temperature *or* top-p, not both.
 - **\(T = 0\) switches the other knobs off**: the top token always wins, so top-k and top-p do nothing.
-- **\(T = 0\) is not a guarantee of identical outputs.** If two tokens have almost equal scores (the course's example: 14.3021 and 14.3020), tiny floating-point differences between runs, batch sizes or hardware can swap them, and every later token changes. Keep outputs short and structured, pin the model version, and set a seed where offered.
+- **\(T = 0\) is not a guarantee of identical outputs.** If two tokens have almost equal scores (for example 14.3021 and 14.3020), tiny floating-point differences between runs, batch sizes or hardware can swap them, and every later token changes. Keep outputs short and structured, pin the model version, and set a seed where offered.
 - **Self-consistency needs randomness.** Voting over 5 reasoning chains at \(T = 0\) gives 5 identical chains; use \(T \approx 0.7\) (covered with the other prompting techniques in the Prompt Engineering chapter).
 
 !!! note "Faithfulness and temperature"
-    For summaries of legal, medical or financial text the course recommends staying near \(T = 0\): the risky words are numbers, negations (*not*, *no*) and near-pairs (*may/must*, *increase/decrease*). A random slip to *60 days' notice* instead of *30* still reads smoothly, so a reader may not notice.
+    For summaries of legal, medical or financial text stay near \(T = 0\): the risky words are numbers, negations (*not*, *no*) and near-pairs (*may/must*, *increase/decrease*). A random slip to *60 days' notice* instead of *30* still reads smoothly, so a reader may not notice.
 
 Some newer hosted reasoning models fix or ignore these parameters; then the prompt (format, examples, length) is the only control.
 
@@ -461,7 +461,7 @@ All four tabs were run (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlow 2.22,
     Usually before (Hugging Face applies temperature first). For top-k it does not matter which tokens are kept (temperature preserves the order) but it changes their final probabilities. For top-p it matters: a lower \(T\) sharpens the distribution, so the nucleus for the same \(p\) gets smaller.
 
 ??? question "Q7. A support-ticket classifier must output one of 4 labels. Which settings and why? What if you also want a confidence score?"
-    \(T = 0\) (or top-k = 1): one correct label, and the same input should always get the same label; top-p is irrelevant at \(T = 0\). For a confidence estimate, sample the answer 5 times at \(T \approx 0.7\) and report how often the labels agree (the course's suggestion), or read the label token's probability if the API exposes log-probabilities.
+    \(T = 0\) (or top-k = 1): one correct label, and the same input should always get the same label; top-p is irrelevant at \(T = 0\). For a confidence estimate, sample the answer 5 times at \(T \approx 0.7\) and report how often the labels agree, or read the label token's probability if the API exposes log-probabilities.
 
 ??? question "Q8. Why can T = 0 still give different outputs on two runs?"
     Greedy decoding picks the argmax, but when two tokens have nearly equal logits (e.g. 14.3021 vs 14.3020), floating-point differences from batching, parallel reductions or different hardware can swap them. After one different token, the whole continuation differs. Mitigate with short, structured outputs, pinned model versions and seeds where available.

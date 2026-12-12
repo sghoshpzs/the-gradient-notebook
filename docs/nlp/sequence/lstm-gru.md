@@ -7,7 +7,7 @@ A vanilla RNN can in principle remember a whole sentence, but in practice traini
 
 - the **LSTM** cell: cell state, hidden state and its three gates, with a worked step and the reason its gradient doesn't vanish
 - the **GRU**: the same idea with two gates and one state
-- **LSTM vs GRU**, measured on Penn Treebank, and the conflicting advice from the two lecture series
+- **LSTM vs GRU**, measured on Penn Treebank, and the two conflicting rules of thumb for choosing between them
 - two ways to arrange any of these cells: **deep (stacked)** and **bidirectional** RNNs
 - a **next-word predictor** and a **BiLSTM POS tagger** as applications
 
@@ -38,7 +38,7 @@ flowchart TD
 !!! question "Why needed?"
     Many predictions depend on something said long ago. An RNN's single hidden state is rewritten at every word, so old information is diluted step by step, and the gradient that should teach the network to keep it shrinks exponentially with distance.
 
-Three examples from the lectures show the two kinds of memory a reader needs:
+Three examples show the two kinds of memory a reader needs:
 
 | Example | What must be remembered | How long |
 |---|---|---|
@@ -100,7 +100,7 @@ Every gate is a small dense layer over the concatenation \([\mathbf{h}_{t-1}; \m
 \end{aligned}
 \]
 
-The LCS2 lecture writes each \(W\,[\mathbf{h}; \mathbf{x}]\) as two matrices, \(W\mathbf{x}_t + U\mathbf{h}_{t-1}\). It is the same thing: \(W_f = [U_f \; W_f']\) side by side.
+Many texts write each \(W\,[\mathbf{h}; \mathbf{x}]\) as two matrices, \(W\mathbf{x}_t + U\mathbf{h}_{t-1}\). It is the same thing: \(W_f = [U_f \; W_f']\) side by side.
 
 | Step | Gate / operation | Question it answers | Activation and why |
 |---|---|---|---|
@@ -232,7 +232,7 @@ The network **chooses** the decay rate per unit. With \(\mathbf{f} = 1\) and \(\
     \operatorname{diag}\big(\mathbf{o}_{t-1} \odot (1-\tanh^2 \mathbf{c}_{t-1})\big)
     \]
 
-    where \(W_{\cdot,h}\) is the \(\mathbf{h}\)-part of each weight matrix. The bracketed terms look like the vanilla RNN's and can still vanish or explode. The first term does not, which is why the LSTM **reduces** the problem without **guaranteeing** to remove it (the LCS2 lecture makes this point). In the from-scratch code below this is the line `dc = dc * f`.
+    where \(W_{\cdot,h}\) is the \(\mathbf{h}\)-part of each weight matrix. The bracketed terms look like the vanilla RNN's and can still vanish or explode. The first term does not, which is why the LSTM **reduces** the problem without **guaranteeing** to remove it. In the from-scratch code below this is the line `dc = dc * f`.
 
 !!! tip "Initialize the forget-gate bias to 1"
     With zero bias, \(\mathbf{f} \approx 0.5\) at the start, so memory halves every step and early training sees a vanilla-RNN-like gradient. Setting \(\mathbf{b}_f = 1\) (Gers et al., 2000; Jozefowicz et al., 2015) starts \(\mathbf{f} \approx 0.73\). Keras does this by default (`unit_forget_bias=True`); PyTorch does not.
@@ -294,7 +294,7 @@ The LSTM's average forget value is only 0.58, and just 9 of its 256 units averag
 The additive path is still there: \(\partial \mathbf{h}_t / \partial \mathbf{h}_{t-1}\) contains \(\operatorname{diag}(1 - \mathbf{z}_t)\), so with \(\mathbf{z} \approx 0\) the state (and its gradient) is copied forward.
 
 !!! example "Worked example: the GRU reading a story"
-    The CampusX lecture imagines a 4-unit hidden state where each unit tracks one aspect of a story: **power, conflict, tragedy, revenge**. (Real units are not this interpretable; it's a teaching device.) After the story of King Vikram's death, \(\mathbf{h}_{t-1} = [0.5,\ 0.6,\ 0.9,\ 0.0]\). The next sentence is *Vikram Junior vows to avenge his father.*
+    Imagine a 4-unit hidden state where each unit tracks one aspect of a story: **power, conflict, tragedy, revenge**. (Real units are not this interpretable; it's a teaching device.) After the story of King Vikram's death, \(\mathbf{h}_{t-1} = [0.5,\ 0.6,\ 0.9,\ 0.0]\). The next sentence is *Vikram Junior vows to avenge his father.*
 
     Suppose the reset gate has kept most of the past (the story so far matters for the new content), and the cell produces the candidate \(\tilde{\mathbf{h}}_t = [0.6,\ 0.9,\ 0.7,\ 0.9]\) and update gate \(\mathbf{z}_t = [0.1,\ 0.3,\ 0.05,\ 0.95]\):
 
@@ -307,7 +307,7 @@ The additive path is still there: \(\partial \mathbf{h}_t / \partial \mathbf{h}_
     *Tragedy* is kept almost unchanged (\(z = 0.05\)), *revenge* is almost fully replaced by the new content (\(z = 0.95\)), and *conflict* moves part of the way. In a murder mystery, the update gate is what lets the state jump when the twist arrives and stay put through the filler.
 
 !!! warning "Which side gets \(z\)? Check the convention"
-    Cho et al. (2014), PyTorch, Keras and d2l.ai write \(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\): there \(z\) is the fraction **kept**. Both lectures (CampusX and LCS2, which calls the gate \(\mathbf{u}_t\)), Olah's blog and this post put \(z\) on the **new** content. Both are the same model with \(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\). State your convention in an exam.
+    Cho et al. (2014), PyTorch, Keras and d2l.ai write \(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\): there \(z\) is the fraction **kept**. Many course notes (some call the gate \(\mathbf{u}_t\)), Olah's blog and this post put \(z\) on the **new** content. Both are the same model with \(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\). State your convention in an exam.
 
 ### The GRU as pseudocode
 
@@ -412,15 +412,15 @@ The vanilla RNN gets essentially nothing from words more than 20 back, which mat
 | Long-range gradient | vanishes | additive cell path | additive state path |
 | Year | 1990 | 1997 (forget gate 2000) | 2014 |
 
-!!! note "Which one should you start with? The two lectures disagree"
-    - **CampusX:** start with a **GRU** (fewer parameters, faster, often as good); switch to LSTM if results are not good enough.
-    - **LCS2 (IIT Delhi):** start with an **LSTM** as the robust default; switch to GRU when speed or parameter count matters.
+!!! note "Which one should you start with? Two rules of thumb"
+    - **Speed first:** start with a **GRU** (fewer parameters, faster, often as good); switch to LSTM if results are not good enough.
+    - **Robustness first:** start with an **LSTM** as the robust default; switch to GRU when speed or parameter count matters.
 
-    Both agree there is **no clear winner**. Large comparisons support that: Chung et al. (2014) found GRU and LSTM comparable and both far better than tanh RNNs; Jozefowicz et al. (2015) searched 10,000 architectures and found none consistently better than an LSTM with forget-bias 1, with the GRU ahead on some tasks; Greff et al. (2017) found that the **forget gate** and the **output activation** are the LSTM's most critical parts. Our own runs agree: on Penn Treebank the GRU was slightly ahead (119.5 vs 121.2), on POS tagging the LSTM was slightly ahead (91.3% vs 91.0% bidirectional), and both gaps are within seed noise.
+    Both accept there is **no clear winner**. Large comparisons support that: Chung et al. (2014) found GRU and LSTM comparable and both far better than tanh RNNs; Jozefowicz et al. (2015) searched 10,000 architectures and found none consistently better than an LSTM with forget-bias 1, with the GRU ahead on some tasks; Greff et al. (2017) found that the **forget gate** and the **output activation** are the LSTM's most critical parts. Our own runs agree: on Penn Treebank the GRU was slightly ahead (119.5 vs 121.2), on POS tagging the LSTM was slightly ahead (91.3% vs 91.0% bidirectional), and both gaps are within seed noise.
 
 ## 6. Application: a next-word predictor
 
-The CampusX project builds a **next-word predictor** (the feature behind phone keyboards: SwiftKey was one of the first to use an LSTM for it, and Gmail's Smart Compose does the same for phrases). It is a many-to-one model trained as a classifier over the vocabulary.
+The project builds a **next-word predictor** (the feature behind phone keyboards: SwiftKey was one of the first to use an LSTM for it, and Gmail's Smart Compose does the same for phrases). It is a many-to-one model trained as a classifier over the vocabulary.
 
 Every prefix of every sentence becomes one training example:
 
@@ -529,7 +529,7 @@ What the table shows:
 
 ## 9. Other fixes for vanishing gradients
 
-Gating is one way to give the gradient a short, multiplicative-free path. The LCS2 lecture lists the others; they reappear in deep CNNs and Transformers:
+Gating is one way to give the gradient a short, multiplicative-free path. There are others; they reappear in deep CNNs and Transformers:
 
 | Idea | Equation | Where it is used |
 |---|---|---|
@@ -786,7 +786,7 @@ From about 2013 to 2016, LSTMs were the state of the art for speech recognition,
 === "TensorFlow (next-word predictor)"
 
     ```python
-    """Next-word predictor with an LSTM (Keras), following the CampusX recipe:
+    """Next-word predictor with an LSTM (Keras), step by step:
     every prefix of every sentence becomes one training example."""
     import sys, numpy as np, tensorflow as tf
     from tensorflow.keras import layers, Sequential, Input
@@ -830,7 +830,7 @@ From about 2013 to 2016, LSTMs were the state of the art for speech recognition,
         return seed
     for s in ('the company said', 'stock prices', 'the federal'): print('>>', complete(s))
 
-    # Deep (stacked) and bidirectional variants from the lectures
+    # Deep (stacked) and bidirectional variants
     deep = Sequential([Input((maxlen - 1,)), layers.Embedding(V, 100),
                        layers.LSTM(150, return_sequences=True),   # pass the WHOLE sequence up
                        layers.LSTM(150), layers.Dense(V, activation='softmax')])
@@ -918,7 +918,7 @@ From about 2013 to 2016, LSTMs were the state of the art for speech recognition,
 ??? question "Q10. For sentence-level sentiment with a BiLSTM, which hidden states should go into the classifier?"
     The forward LSTM has read the whole sentence at its **last** step, \(\overrightarrow{\mathbf{h}}_n\); the backward LSTM has read it at its **first** step, \(\overleftarrow{\mathbf{h}}_1\). Concatenate those two: \([\overrightarrow{\mathbf{h}}_n; \overleftarrow{\mathbf{h}}_1]\). (This is what Keras `Bidirectional(LSTM(...))` returns with `return_sequences=False`.)
 
-    Taking \([\overrightarrow{\mathbf{h}}_n; \overleftarrow{\mathbf{h}}_n]\) would be a mistake: the backward state at \(n\) has seen only the last word. Alternatives from the LCS2 lecture: mean- or max-pool all the per-position states.
+    Taking \([\overrightarrow{\mathbf{h}}_n; \overleftarrow{\mathbf{h}}_n]\) would be a mistake: the backward state at \(n\) has seen only the last word. Alternatives: mean- or max-pool all the per-position states.
 
 ## Further learning
 

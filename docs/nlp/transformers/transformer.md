@@ -5,7 +5,7 @@ status: deep
 
 We now have all the parts: [self-attention](self-attention.md) to build contextual vectors, [multi-head attention and positional encoding](multihead-positional.md) to see several relations and word order, and the [encoder–decoder](../sequence/seq2seq.md) with [attention](../sequence/attention.md) as the overall plan. The **Transformer** (Vaswani et al., 2017) puts them together with four more ingredients: **residual connections**, **layer normalisation**, a **position-wise feed-forward network**, and, in the decoder, **masked self-attention** and **cross-attention**.
 
-This post follows the CampusX lectures: the ingredients first, then the encoder, the decoder in training, and the decoder at inference, each walked through on a small sentence with every shape. The LCS2 lectures add the "why" behind several design choices and what came after (BERT, GPT). Every claim we could test, we tested on a Transformer written from scratch and trained for this post.
+This post goes through the ingredients first, then the encoder, the decoder in training, and the decoder at inference, each walked through on a small sentence with every shape. Along the way it explains the "why" behind several design choices and what came after (BERT, GPT). Every claim we could test, we tested on a Transformer written from scratch and trained for this post.
 
 !!! abstract "Syllabus"
     **LLMs, Unit 1:** Encoder–decoder; encoder stack; batch & layer normalisation; teacher forcing; masked attention. **Deep Learning:** Transformers.
@@ -39,7 +39,7 @@ flowchart TD
 
 ## 1. The big picture
 
-CampusX starts from the simplest possible view and adds detail in three steps:
+Start from the simplest possible view and add detail in three steps:
 
 1. The Transformer is a box with an **encoder** box and a **decoder** box inside.
 2. The encoder is a stack of **6 identical blocks**, and so is the decoder.
@@ -59,22 +59,22 @@ CampusX starts from the simplest possible view and adds detail in three steps:
 | dropout | 0.1 | 0.3 |
 | parameters | 65M | 213M |
 
-!!! note "Correction to the LCS2 lecture"
-    The lecture says the large Transformer has 12 layers. In the paper both the base and the big model have \(N = 6\) encoder and 6 decoder layers; the big model is **wider**, not deeper. The 12- and 24-layer numbers belong to BERT-base and BERT-large.
+!!! note "A common mistake"
+    The large Transformer is sometimes said to have 12 layers. In the paper both the base and the big model have \(N = 6\) encoder and 6 decoder layers; the big model is **wider**, not deeper. The 12- and 24-layer numbers belong to BERT-base and BERT-large.
 
-Why 6? CampusX: language is complex, and depth gives representational power; 6 was found best empirically for translation, and other applications use other depths.
+Why 6? Language is complex, and depth gives representational power; 6 was found best empirically for translation, and other applications use other depths.
 
 ## 2. Residual connections
 
 !!! question "Why needed?"
     A deep stack of attention and feed-forward layers must still pass useful signal forward and gradient backward.
 
-Each sub-layer \(F\) (attention or feed-forward) is wrapped as \(\mathbf{x} + F(\mathbf{x})\): its input is **added back** to its output. The idea comes from ResNets (He et al., 2016). The paper does not explain it; CampusX gives two reasons, which our experiment supports:
+Each sub-layer \(F\) (attention or feed-forward) is wrapped as \(\mathbf{x} + F(\mathbf{x})\): its input is **added back** to its output. The idea comes from ResNets (He et al., 2016). The paper does not explain it; there are two reasons, which our experiment supports:
 
 - **Gradient flow:** \(\partial(\mathbf{x} + F(\mathbf{x}))/\partial\mathbf{x} = I + \partial F/\partial\mathbf{x}\), so the gradient always has a direct path (the \(I\)) to earlier layers.
 - **Preserving the input:** if a sub-layer learns something unhelpful, the original features still pass through.
 
-CampusX also tells of a Kaggle user who implemented the Transformer without residual connections and got poor results until they were added. We ran that experiment:
+There is a well-known story of a Kaggle user who implemented the Transformer without residual connections and got poor results until they were added. We ran that experiment:
 
 <figure markdown="span">
   ![Training with and without residual connections](img/residual-ablation.svg){ width="600" }
@@ -104,13 +104,13 @@ The model without residuals learned almost nothing: it outputs one repeated digi
 
 ### Why normalise at all
 
-Normalisation (standardisation) rescales values to mean 0 and standard deviation 1: \(\hat{x} = (x - \mu)/\sigma\). LCS2's example: a loan model with *age* (18–25) and *tuition fee* (20k–50k) as features; without rescaling, the fee dominates every weighted sum. In deep networks we normalise not only inputs but **hidden activations**, with benefits that both lecture series list:
+Normalisation (standardisation) rescales values to mean 0 and standard deviation 1: \(\hat{x} = (x - \mu)/\sigma\). An example: a loan model with *age* (18–25) and *tuition fee* (20k–50k) as features; without rescaling, the fee dominates every weighted sum. In deep networks we normalise not only inputs but **hidden activations**, with these benefits:
 
 - **stable training:** no extreme values, fewer exploding gradients;
 - **faster convergence:** gradients have consistent sizes across layers;
 - a small regularising effect (for batch norm).
 
-Both lectures also cite reducing **internal covariate shift** (the distribution of a layer's inputs drifting as earlier layers update). That was the original motivation of batch norm (Ioffe & Szegedy, 2015), but Santurkar et al. (2018) showed that batch norm helps mainly by smoothing the loss landscape rather than by reducing covariate shift, so treat that explanation with care.
+Many texts also cite reducing **internal covariate shift** (the distribution of a layer's inputs drifting as earlier layers update). That was the original motivation of batch norm (Ioffe & Szegedy, 2015), but Santurkar et al. (2018) showed that batch norm helps mainly by smoothing the loss landscape rather than by reducing covariate shift, so treat that explanation with care.
 
 ### Batch norm, and why it fails on padded sequences
 
@@ -120,14 +120,14 @@ Both lectures also cite reducing **internal covariate shift** (the distribution 
 \hat{z}_{b,k} = \frac{z_{b,k} - \mu_k}{\sigma_k}, \qquad \mu_k = \frac{1}{B}\sum_{b} z_{b,k}, \qquad y_{b,k} = \gamma_k\hat{z}_{b,k} + \beta_k .
 \]
 
-That works for images and tables. For text, sentences in a batch have different lengths and are **padded with zeros** to the longest one. CampusX's example: in a batch of 32 sentences where one has 100 words and the rest about 30, roughly 70% of the slots are padding. Batch statistics are then computed mostly from zeros. We built exactly such a batch (31 sentences of 5–30 tokens, one of 100, 8 features with true mean 2 and standard deviation 1):
+That works for images and tables. For text, sentences in a batch have different lengths and are **padded with zeros** to the longest one. For example, in a batch of 32 sentences where one has 100 words and the rest about 30, roughly 70% of the slots are padding. Batch statistics are then computed mostly from zeros. We built exactly such a batch (31 sentences of 5–30 tokens, one of 100, 8 features with true mean 2 and standard deviation 1):
 
 <figure markdown="span">
   ![Batch norm vs layer norm on a padded batch](img/batchnorm-vs-layernorm.svg){ width="760" }
   <figcaption>Left: 79% of the batch is padding (white). Middle: batch norm, with statistics polluted by the padding (mean estimated as 0.42 instead of 2.0), leaves the real tokens with mean 1.68 instead of 0. Right: layer norm normalises each token over its own features, so the real tokens get mean 0.00 and standard deviation 1.00 exactly.</figcaption>
 </figure>
 
-LCS2 adds two more problems: batch statistics are noisy for **small batches**, and batch norm behaves **differently at training and inference** (it switches to running averages). We also checked that batch norm makes one sentence's output depend on the **rest of the batch**: scaling the other 31 sentences changed sentence 1's normalised values by up to 4.2, while layer norm changed them by exactly 0.
+Two more problems: batch statistics are noisy for **small batches**, and batch norm behaves **differently at training and inference** (it switches to running averages). We also checked that batch norm makes one sentence's output depend on the **rest of the batch**: scaling the other 31 sentences changed sentence 1's normalised values by up to 4.2, while layer norm changed them by exactly 0.
 
 ### Layer norm
 
@@ -139,16 +139,16 @@ LCS2 adds two more problems: batch statistics are noisy for **small batches**, a
 
 \(\gamma\) and \(\beta\) are learned, one per feature (512 each in the base model). A padding token only affects itself, and the same computation runs at training and inference.
 
-!!! example "Layer norm by hand (LCS2)"
+!!! example "Layer norm by hand"
     A token with features (1, 3, 5, 7): \(\mu = 4\), \(\sigma = \sqrt{(9+1+1+9)/4} = \sqrt5 = 2.236\). Normalised: (−1.34, −0.45, 0.45, 1.34). With \(\gamma = 1, \beta = 0\) that is the output.
 
 ??? note "Post-LN (the paper) vs pre-LN (most modern models)"
-    The paper applies layer norm **after** the residual addition: \(\operatorname{LN}(\mathbf{x} + F(\mathbf{x}))\) ("post-LN"), which is what both lectures and this post show. Most later models (GPT-2 onward) use **pre-LN**, \(\mathbf{x} + F(\operatorname{LN}(\mathbf{x}))\), which keeps an un-normalised residual path from input to output and trains deep stacks more stably, often without learning-rate warm-up (Xiong et al., 2020).
+    The paper applies layer norm **after** the residual addition: \(\operatorname{LN}(\mathbf{x} + F(\mathbf{x}))\) ("post-LN"), which is what this post shows. Most later models (GPT-2 onward) use **pre-LN**, \(\mathbf{x} + F(\operatorname{LN}(\mathbf{x}))\), which keeps an un-normalised residual path from input to output and trains deep stacks more stably, often without learning-rate warm-up (Xiong et al., 2020).
 
 ## 4. The position-wise feed-forward network
 
 !!! question "Why needed?"
-    Self-attention mixes value vectors with weights that sum to 1; for fixed weights it is **linear** in its inputs (LCS2's derivation is in the [self-attention post](self-attention.md)). A model also needs non-linear processing.
+    Self-attention mixes value vectors with weights that sum to 1; for fixed weights it is **linear** in its inputs (the derivation is in the [self-attention post](self-attention.md)). A model also needs non-linear processing.
 
 After attention, every token's vector goes through the same two-layer network, **separately** (hence "position-wise"):
 
@@ -158,11 +158,11 @@ After attention, every token's vector goes through the same two-layer network, *
 
 For a 3-token sentence, the batch of vectors (3 × 512) becomes 3 × 2048 after \(W_1\) and ReLU, and 3 × 512 after \(W_2\): the shape is unchanged, but the vectors have been transformed non-linearly. It has \(512\cdot2048 + 2048 + 2048\cdot512 + 512 = 2{,}099{,}712\) parameters per layer, twice as many as the attention sub-layer (1,050,624). So about **two thirds** of each encoder layer's parameters are in the FFN.
 
-What does it do? LCS2's picture: attention is **message passing** (fetching information from other tokens, like reading from memory); the FFN is the **processing unit**. It first projects **up** (512 → 2048) and then back down; LCS2 notes that going down first and then up would lose information. Geva et al. (2021), cited by CampusX, found that FFN layers act like **key–value memories**: rows of \(W_1\) respond to textual patterns, and the matching rows of \(W_2\) push the output towards particular next words. This remains active research.
+What does it do? A useful picture: attention is **message passing** (fetching information from other tokens, like reading from memory); the FFN is the **processing unit**. It first projects **up** (512 → 2048) and then back down; going down first and then up would lose information. Geva et al. (2021) found that FFN layers act like **key–value memories**: rows of \(W_1\) respond to textual patterns, and the matching rows of \(W_2\) push the output towards particular next words. This remains active research.
 
 ## 5. The encoder, step by step
 
-CampusX walks *"How are you"* through one encoder block (a batch of one sentence):
+Walk *"How are you"* through one encoder block (a batch of one sentence):
 
 <figure markdown="span">
   ![Shapes through one encoder block](img/encoder-shapes.svg){ width="720" }
@@ -177,7 +177,7 @@ Attention, add & norm, FFN and add & norm repeat six times with different weight
 ## 6. Masked self-attention
 
 !!! question "Why needed?"
-    CampusX's key sentence: **the Transformer decoder is autoregressive at inference time and non-autoregressive at training time.** Masking is what makes the second half possible.
+    The key sentence: **the Transformer decoder is autoregressive at inference time and non-autoregressive at training time.** Masking is what makes the second half possible.
 
 ### Autoregressive at inference
 
@@ -185,7 +185,7 @@ Attention, add & norm, FFN and add & norm repeat six times with different weight
 
 ### Parallel at training, thanks to teacher forcing
 
-With [teacher forcing](../sequence/seq2seq.md), the decoder's inputs during training are the **true** target words, all known in advance. CampusX's example: target *"aap kaise hain"*. An LSTM decoder still has to run one step per word; CampusX points out that for a 300-word target that is 301 sequential steps per example, times 100k examples. A Transformer decoder could process all positions at once, as the encoder does.
+With [teacher forcing](../sequence/seq2seq.md), the decoder's inputs during training are the **true** target words, all known in advance. Example: target *"aap kaise hain"*. An LSTM decoder still has to run one step per word; for a 300-word target that is 301 sequential steps per example, times 100k examples. A Transformer decoder could process all positions at once, as the encoder does.
 
 ### The catch: data leakage
 
@@ -208,8 +208,8 @@ Since \(e^{-\infty} = 0\), every weight on a future position becomes exactly 0, 
 
 We checked the property that matters: changing the **last** target token by +10 changed the first three decoder outputs by exactly **0.0** (NumPy tab), and in the trained model's decoder the total attention weight above the diagonal is exactly 0.
 
-!!! note "Two small corrections to the LCS2 slides"
-    The lecture describes \(QK^\top\) as an "element-wise" product and says the mask is "multiplied" by \(-\infty\). \(QK^\top\) is a **matrix** product of the query matrix with the transposed key matrix, and the mask is **added** (or, equivalently, the forbidden scores are overwritten with \(-\infty\), as `masked_fill` does). Multiplying by \(-\infty\) would also turn negative scores into \(+\infty\).
+!!! note "Two common mistakes"
+    \(QK^\top\) is sometimes described as an "element-wise" product, and the mask as "multiplied" by \(-\infty\). \(QK^\top\) is a **matrix** product of the query matrix with the transposed key matrix, and the mask is **added** (or, equivalently, the forbidden scores are overwritten with \(-\infty\), as `masked_fill` does). Multiplying by \(-\infty\) would also turn negative scores into \(+\infty\).
 
 Best of both worlds: training is parallel **and** there is no leakage.
 
@@ -232,7 +232,7 @@ Best of both worlds: training is parallel **and** there is no leakage.
 | Score matrix | \(n\times n\) | \(T_{\text{target}}\times n_{\text{source}}\) |
 | Output | one vector per input token | one vector per **target** token |
 
-This is the [Bahdanau/Luong attention](../sequence/attention.md) of the RNN era, with learned projections; the paper calls it **encoder–decoder attention**. No mask is needed: decoder tokens attend only to encoder tokens, which are all legitimately available (LCS2). And, as LCS2 stresses, **every** decoder layer attends to the **final** encoder output, not to the encoder layer at the same height; some diagrams draw this misleadingly. Beyond translation, cross-attention is how one modality reads another: image captioning, text-to-image, speech (CampusX).
+This is the [Bahdanau/Luong attention](../sequence/attention.md) of the RNN era, with learned projections; the paper calls it **encoder–decoder attention**. No mask is needed: decoder tokens attend only to encoder tokens, which are all legitimately available. And **every** decoder layer attends to the **final** encoder output, not to the encoder layer at the same height; some diagrams draw this misleadingly. Beyond translation, cross-attention is how one modality reads another: image captioning, text-to-image, speech.
 
 <figure markdown="span">
   ![Cross-attention and masked self-attention in the trained model](img/trained-attention.svg){ width="760" }
@@ -241,7 +241,7 @@ This is the [Bahdanau/Luong attention](../sequence/attention.md) of the RNN era,
 
 ## 8. The decoder during training, step by step
 
-CampusX's example: *"We are friends"* → *"hum dost hain"*. The encoder has already produced its memory (3 vectors).
+Example: *"We are friends"* → *"hum dost hain"*. The encoder has already produced its memory (3 vectors).
 
 | Step | Operation | Result |
 |---|---|---|
@@ -254,9 +254,9 @@ CampusX's example: *"We are friends"* → *"hum dost hain"*. The encoder has alr
 | 7 | repeat steps 4–6 in decoder blocks 2–6 | 4 × 512 |
 | 8 | **linear** 512 → \(V\), then **softmax**, at every position | 4 × \(V\) probabilities |
 
-The output layer has one unit per target-vocabulary word. CampusX: with 5,000 English–Hindi sentence pairs containing 10,000 distinct Hindi words, \(V = 10{,}000\) and the linear layer has a 512 × 10,000 weight matrix. Row 1 (input `<start>`) should give the highest probability to *hum*, row 2 (*hum*) to *dost*, row 3 to *hain*, row 4 to `<end>`.
+The output layer has one unit per target-vocabulary word. For example, with 5,000 English–Hindi sentence pairs containing 10,000 distinct Hindi words, \(V = 10{,}000\) and the linear layer has a 512 × 10,000 weight matrix. Row 1 (input `<start>`) should give the highest probability to *hum*, row 2 (*hum*) to *dost*, row 3 to *hain*, row 4 to `<end>`.
 
-The training loss is the cross-entropy at **every** position, computed in parallel and summed (LCS2), and the gradient flows end to end through decoder, cross-attention and encoder, down to the embeddings.
+The training loss is the cross-entropy at **every** position, computed in parallel and summed, and the gradient flows end to end through decoder, cross-attention and encoder, down to the embeddings.
 
 ## 9. How the paper trained it
 
@@ -278,7 +278,7 @@ The learning rate rises linearly for 4,000 steps, then decays as \(1/\sqrt{\text
 !!! question "Why needed?"
     At test time the decoder must produce the output one token at a time, so we need to see exactly what is recomputed at each step.
 
-From the CampusX inference lecture, for *"We are friends"*:
+Inference, step by step, for *"We are friends"*:
 
 1. Run the **encoder once**; it behaves exactly as in training. Keep its 3 output vectors.
 2. **Step 1:** decoder input `<start>` alone. Embedding + PE, masked self-attention (one token attends to itself), cross-attention (1 query against the 3 encoder keys), FFN, ×6, then linear + softmax: pick *hum*.
@@ -303,19 +303,19 @@ Our trained date model, decoding *"12.3.1998"* greedily:
 
 The input grows by one token per step, 11 decoder passes in all.
 
-??? note "Not from the lectures: the KV cache"
-    Recomputing every earlier position at every step is wasteful: because of the mask, the keys and values of earlier positions never change. Real implementations **cache** each layer's keys and values and, at step \(t\), compute only the new token's query, key and value. This turns \(O(T^2)\) recomputation into \(O(T)\) per step and is why LLM inference memory grows with the context length. The lectures recompute everything, which gives the same outputs.
+??? note "An optimisation: the KV cache"
+    Recomputing every earlier position at every step is wasteful: because of the mask, the keys and values of earlier positions never change. Real implementations **cache** each layer's keys and values and, at step \(t\), compute only the new token's query, key and value. This turns \(O(T^2)\) recomputation into \(O(T)\) per step and is why LLM inference memory grows with the context length. The step-by-step description above recomputes everything, which gives the same outputs.
 
 ## 11. Limitations, and what came next
 
 !!! failure "Where the original Transformer falls short"
     - **Quadratic cost:** attention over \(n\) tokens costs \(O(n^2)\) time and memory, so the context length is limited.
     - **Fixed maximum length** with learned absolute positions, and weak length extrapolation with sinusoids (fixed later by relative encodings and RoPE; see the [previous post](multihead-positional.md)).
-    - **Data and compute hungry**, and hard to interpret (CampusX's list of disadvantages).
+    - **Data and compute hungry**, and hard to interpret.
     - **Still one model per task:** the 2017 Transformer is trained from scratch for each translation direction.
 
-!!! success "What came next: pre-training (LCS2)"
-    The parallel Transformer made it practical to pre-train on huge unlabelled corpora and fine-tune on small labelled ones. The LCS2 pre-training lecture traces the path:
+!!! success "What came next: pre-training"
+    The parallel Transformer made it practical to pre-train on huge unlabelled corpora and fine-tune on small labelled ones. The path:
 
     - **ELMo** (Peters et al., 2018), a non-Transformer bridge: a 2-layer bidirectional LSTM language model whose hidden states serve as **contextual** word embeddings (*"I **record** the **record**"* gets two vectors), combined per task with learned weights.
     - **Encoder-only** models (BERT, RoBERTa, ALBERT): pre-trained by **masked language modelling**: hide 15% of tokens (80% replaced by `[MASK]`, 10% by a random token, 10% unchanged) and predict them, plus **next-sentence prediction** with `[CLS]` and `[SEP]` tokens. BERT-base has 12 layers and 12 heads, BERT-large 24 and 16, trained on 2.5B words of Wikipedia and 800M of BooksCorpus.
@@ -527,7 +527,7 @@ All tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, CPU).
     (1) An identity path for the gradient (\(I + \partial F/\partial x\)), so deep stacks train; (2) the input features survive even if a sub-layer is unhelpful. Without them, our 6+6-layer model reached 0% exact match (loss stuck at 1.5) while the same model with them reached 100%. At initialisation the token vectors became identical after two layers (cosine similarity 1.000, rank collapse) and the gradients reaching layers 3–6 were about \(10^{-8}\).
 
 ??? question "Q5. What is the role of the position-wise feed-forward network? Give its shapes and parameter count in the base model."
-    Self-attention mixes vectors linearly; the FFN adds non-linear, per-token processing (LCS2: attention passes messages, the FFN processes them; Geva et al.: it behaves like a key–value memory). \(W_1\): 512 × 2048, ReLU, \(W_2\): 2048 × 512, applied to each token separately with shared weights. Parameters: \(512\cdot2048 + 2048 + 2048\cdot512 + 512 = 2{,}099{,}712\) per layer, about two thirds of an encoder layer.
+    Self-attention mixes vectors linearly; the FFN adds non-linear, per-token processing (attention passes messages, the FFN processes them; Geva et al.: it behaves like a key–value memory). \(W_1\): 512 × 2048, ReLU, \(W_2\): 2048 × 512, applied to each token separately with shared weights. Parameters: \(512\cdot2048 + 2048 + 2048\cdot512 + 512 = 2{,}099{,}712\) per layer, about two thirds of an encoder layer.
 
 ??? question "Q6. Explain: 'the decoder is autoregressive at inference and non-autoregressive at training.' What problem does this create and how is it solved?"
     At inference each token depends on previously generated tokens, so generation is sequential. At training, teacher forcing supplies all true target tokens at once, so all positions can be computed in parallel. Problem: unmasked self-attention would let position \(i\) see future tokens (data leakage), giving great training loss and useless inference. Solution: add a causal mask (\(-\infty\) above the diagonal) to the scores before the softmax, so every future weight is exactly 0.
@@ -538,7 +538,7 @@ All tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, CPU).
 ??? question "Q8. In cross-attention, where do Q, K and V come from? What is the shape of the score matrix for a 7-token source and a 5-token target? Why is no mask needed?"
     Q from the decoder (output of its masked self-attention sub-layer); K and V from the final encoder output. Scores: 5 × 7 (target × source). No causal mask is needed because decoder positions attend only to source tokens, which are all known; a padding mask on the source is still used.
 
-??? question "Q9. Describe inference for 'We are friends' → 'hum dost hain'. What is recomputed at each step, and what is an optimisation the lectures do not cover?"
+??? question "Q9. Describe inference for 'We are friends' → 'hum dost hain'. What is recomputed at each step, and what optimisation avoids the recomputation?"
     The encoder runs once. Step 1: decoder input `<start>` → full decoder stack → linear + softmax → *hum*. Step 2: input `<start> hum`, recompute both positions, take only the last position's output → *dost*. Step 3 → *hain*; step 4 → `<end>`. Each step recomputes all earlier positions. A KV cache stores each layer's keys and values for earlier positions (they never change because of the mask), so each new step computes only the new token.
 
 ??? question "Q10. Estimate the parameters of the base Transformer (d = 512, h = 8, d_ff = 2048, N = 6, shared 37k vocabulary)."

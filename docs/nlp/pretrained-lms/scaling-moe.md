@@ -60,7 +60,7 @@ where \(N\) = number of **non-embedding** parameters, \(D\) = number of training
 !!! example "What α = 0.076 means"
     Multiply \(N\) by 10: the loss is multiplied by \(10^{-0.076} = 0.839\), a 16% drop. To halve the loss you would need \(2^{1/0.076} = 2^{13.2} \approx 9{,}000\) times more parameters. Steady, predictable, and expensive.
 
-The paper's main observations (the slides' "key takeaways"):
+The paper's main observations:
 
 | # | Observation | Meaning |
 |---|---|---|
@@ -157,7 +157,7 @@ Schaeffer et al. (2023) argued that much of the "emergence" comes from the **met
 
     \(p\) rises steadily, but \(p^5\) is almost flat at first and then climbs fast. Plotted against log model size, this looks like a capability "switching on".
 
-Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed; the slides frame it as "is the value of scaling laws only in predicting?" The practical lesson: **measure abilities with continuous metrics** when you want to extrapolate.
+Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed: is the value of scaling laws only in predicting? The practical lesson: **measure abilities with continuous metrics** when you want to extrapolate.
 
 !!! failure "Drawback"
     Scaling laws tell us bigger is better, but a **dense** model's compute per token grows with its size: a 10× bigger model is 10× more expensive for every token, in training and in serving.
@@ -280,7 +280,7 @@ Tokens routed to a full expert **overflow**: they skip the layer and pass throug
 !!! example "Capacity, one batch"
     1,024 tokens, 8 experts, capacity factor 1.25: capacity \(= 1{,}024/8 \times 1.25 = 160\) tokens per expert. If the router sends 230 tokens to expert 3, then 70 of them are dropped for this layer.
 
-**Training tricks** from the paper (the slides' list):
+**Training tricks** from the paper:
 
 | Trick | Why |
 |---|---|
@@ -295,7 +295,7 @@ Results: Switch-Base reached T5-Base quality **7× faster** at the same FLOPs pe
 
 Mixtral (Jiang et al., 2024) replaces every FFN of a Mistral-7B-style model with **8 experts** and top-2 routing. Attention weights are shared, so the total is **46.7B parameters**, not 56B, and each token uses **12.9B** (two experts plus the shared parts). It matched or beat LLaMA-2-70B on most benchmarks while using about 5× fewer active parameters per token.
 
-What the routing analysis found (the slides' "interpreting routing decisions"):
+What the routing analysis found:
 
 - experts do **not** specialise by topic (biology, philosophy, code, maths get similar expert distributions);
 - they specialise by **syntax**: e.g. `self` in Python, indentation, and consecutive tokens often go to the same expert;

@@ -19,7 +19,7 @@ status: deep
 
 ## A headline that breaks a parser
 
-In July 2024, after Donald Trump survived an assassination attempt, a news headline (used to open the LCS2 lecture below) read:
+In July 2024, after Donald Trump survived an assassination attempt, a news headline read:
 
 > **Donald Trumps Death**
 
@@ -275,7 +275,7 @@ Two practical ways to undo morphology are **stemming** (chop suffixes by rule; f
     |---|---|---|---|
     | NP | VP | PP | NP |
 
-    A harder one, a headline from the lecture about Mumbai's pedestrian signals switching to female figures:
+    A harder one, a headline about Mumbai's pedestrian signals switching to female figures:
 
     > *Mumbai green-light women icons on traffic signals earn global praise*
 

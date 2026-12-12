@@ -5,7 +5,7 @@ status: deep
 
 The [encoder–decoder](seq2seq.md) squeezes a whole sentence into one vector, and its quality collapses once sentences get long. **Attention** (Bahdanau, Cho & Bengio, 2014) removes the squeeze. <span class="def">The decoder keeps access to **every** encoder state, and before writing each word it decides which source words to look at, building a fresh context vector for that word alone.</span>
 
-This post follows the CampusX lectures: the idea and its notation, **Bahdanau (additive)** attention with every matrix shape worked out, **Luong (multiplicative)** attention and how it differs, then the general query–key–value view from the LCS2 lecture that leads straight to the Transformer. Every claim about what attention does is checked on models trained for this post.
+This post covers the idea and its notation, **Bahdanau (additive)** attention with every matrix shape worked out, **Luong (multiplicative)** attention and how it differs, then the general query–key–value view that leads straight to the Transformer. Every claim about what attention does is checked on models trained for this post.
 
 !!! abstract "Syllabus"
     **Deep Learning:** Attention mechanism. **LLMs, Unit 1:** Encoder–decoder with attention (the bridge to self-attention).
@@ -20,14 +20,14 @@ This post follows the CampusX lectures: the idea and its notation, **Bahdanau (a
 
 ## Where we left off: the bottleneck
 
-The seq2seq post ended with two weaknesses of the encoder–decoder, and CampusX names one on each side:
+The seq2seq post ended with two weaknesses of the encoder–decoder, one on each side:
 
 | Side | Problem |
 |---|---|
 | **Encoder** | The whole input is squeezed into one fixed vector. Beyond about 25–30 words it overflows (our copy task: 98% exact at length 5, 0% from length 25). |
 | **Decoder** | Every step sees the **same** static summary, though each output word depends on only a few input words. |
 
-CampusX's example: *"Turn off the lights"* → *"laait band karo"*. To write *laait* (lights) the decoder needs only *lights*; to write *band karo* (switch off) it needs *turn off*. A human translator does exactly this: their **attention** moves across the source sentence as they write.
+An example: *"Turn off the lights"* → *"laait band karo"*. To write *laait* (lights) the decoder needs only *lights*; to write *band karo* (switch off) it needs *turn off*. A human translator does exactly this: their **attention** moves across the source sentence as they write.
 
 ## How the ideas evolved
 
@@ -57,7 +57,7 @@ Keep **all** the encoder hidden states \(\mathbf{h}_1,\dots,\mathbf{h}_n\) (Bahd
 
 ### What should \(\alpha_{ij}\) depend on?
 
-CampusX's argument: how useful source word \(j\) is right now depends on
+The argument: how useful source word \(j\) is right now depends on
 
 1. the word itself, \(\mathbf{h}_j\), and
 2. **what has been translated so far**, which the decoder state \(\mathbf{s}_{i-1}\) summarises.
@@ -80,7 +80,7 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 \mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j .
 \]
 
-\(W_a\mathbf{s}_{i-1} + U_a\mathbf{h}_j\) is the same as one weight matrix applied to the concatenation \([\mathbf{s}_{i-1};\mathbf{h}_j]\), which is how CampusX draws it. <span class="def">The two vectors are combined by **addition** inside the tanh, hence the name **additive attention**.</span> Then the decoder updates its state and predicts:
+\(W_a\mathbf{s}_{i-1} + U_a\mathbf{h}_j\) is the same as one weight matrix applied to the concatenation \([\mathbf{s}_{i-1};\mathbf{h}_j]\), which is how it is often drawn. <span class="def">The two vectors are combined by **addition** inside the tanh, hence the name **additive attention**.</span> Then the decoder updates its state and predicts:
 
 \[
 \mathbf{s}_i = \operatorname{RNN}\big(\mathbf{s}_{i-1},\ [\,\mathbf{y}_{i-1};\ \mathbf{c}_i\,]\big), \qquad P(y_i\mid\cdot) = \operatorname{softmax}\big(g(\mathbf{s}_i, \mathbf{c}_i, \mathbf{y}_{i-1})\big).
@@ -103,14 +103,14 @@ flowchart TD
   <figcaption>Each row of the left matrix is one pair [s<sub>i-1</sub>; h<sub>j</sub>]. One small network (W, bias, v: 30 weights) scores all four source words at once; softmax turns the scores into weights that mix the encoder states into c<sub>i</sub>.</figcaption>
 </figure>
 
-!!! example "Worked shapes (CampusX)"
+!!! example "Worked shapes"
     Let \(\mathbf{h}_j\) and \(\mathbf{s}_{i-1}\) be 4-d, with 4 source words, and give the alignment network 3 hidden units, as in the figure above.
 
     The NumPy code below runs exactly these shapes; with its random weights the four \(\alpha\)s come out (0.21, 0.78, 0.01, 0.003).
 
 Three details:
 
-- **One network, reused.** The same \(W_a, U_a, \mathbf{v}_a\) score every pair \((i, j)\), so CampusX calls it a *time-distributed* fully connected network. Its weights are trained by the usual backpropagation through time, from the translation loss alone: no one tells it which words align.
+- **One network, reused.** The same \(W_a, U_a, \mathbf{v}_a\) score every pair \((i, j)\), so it is often called a *time-distributed* fully connected network. Its weights are trained by the usual backpropagation through time, from the translation loss alone: no one tells it which words align.
 - **\(U_a\mathbf{h}_j\) can be pre-computed** once per sentence, since it does not depend on \(i\).
 - **Bidirectional encoder.** Bahdanau et al. encode with a bidirectional RNN, so \(\mathbf{h}_j = [\overrightarrow{\mathbf{h}}_j; \overleftarrow{\mathbf{h}}_j]\) summarises the words both before and after \(j\) (see [bidirectional RNNs](lstm-gru.md)). Their decoder starts from \(\mathbf{s}_0 = \tanh(W_s\overleftarrow{\mathbf{h}}_1)\).
 
@@ -128,7 +128,7 @@ Three details:
 !!! question "Why needed?"
     Simplify and speed up the score, and test which architectural choices matter.
 
-Luong, Pham & Manning (2015) made two changes, which CampusX highlights:
+Luong, Pham & Manning (2015) made two changes:
 
 1. **Use the current decoder state \(\mathbf{s}_i\)**, not \(\mathbf{s}_{i-1}\). The decoder RNN runs first; attention comes after it.
 2. **Score with a dot product**, with no neural network:
@@ -167,8 +167,8 @@ flowchart TD
 
 Luong et al. also proposed **local attention** (attend to a window around a predicted source position, cheaper for long inputs) and **input feeding** (feed \(\tilde{\mathbf{h}}_{i-1}\) into the next RNN step so the model knows what it attended to before). With these, they reported gains of up to 5.0 BLEU over non-attentional systems, and an ensemble set a new state of the art on WMT'15 English → German (25.9 BLEU).
 
-!!! note "What CampusX simplifies"
-    The lecture presents Luong attention as "dot product with the current state". The paper actually compares three scores (dot, general, concat) and two scopes (global, local); for global attention "dot" worked best and for local attention "general" did. The lecture's "Luong is faster and better" is a fair summary of those experiments, not a universal law.
+!!! note "A common simplification"
+    Luong attention is often presented as just "dot product with the current state". The paper actually compares three scores (dot, general, concat) and two scopes (global, local); for global attention "dot" worked best and for local attention "general" did. The usual summary "Luong is faster and better" is fair of those experiments, not a universal law.
 
 !!! failure "Drawback"
     The dot score needs \(\mathbf{s}_i\) and \(\mathbf{h}_j\) of the same size, and both are still produced one step at a time by RNNs.
@@ -209,17 +209,17 @@ Our date model (Bahdanau attention) does the same:
 
 On the copy task the Luong model puts **99.98%** of its attention on the diagonal (output \(i\) reads input \(i\)), exactly the alignment the task needs.
 
-LCS2 calls this "soft alignment for free": statistical MT needed a separate alignment model, attention gets it as a side effect of training for translation.
+This is often called "soft alignment for free": statistical MT needed a separate alignment model, attention gets it as a side effect of training for translation.
 
 !!! warning "Attention is not always explanation"
-    Attention weights show where the model **looked**, not necessarily **why** it decided. Jain & Wallace (2019) found that very different attention patterns can give the same prediction; Wiegreffe & Pinter (2019) answered that attention can still be a useful, if partial, explanation. LCS2 presents both sides; treat heatmaps as evidence, not proof.
+    Attention weights show where the model **looked**, not necessarily **why** it decided. Jain & Wallace (2019) found that very different attention patterns can give the same prediction; Wiegreffe & Pinter (2019) answered that attention can still be a useful, if partial, explanation. Both sides have a point; treat heatmaps as evidence, not proof.
 
 ## 6. The general view: queries, keys and values
 
 !!! question "Why needed?"
     To see that attention is not tied to translation, or even to RNNs.
 
-LCS2 states attention in general form. Given a set of **values** \(\mathbf{h}_1,\dots,\mathbf{h}_n\) and a **query** \(\mathbf{s}\):
+Attention can be stated in a general form. Given a set of **values** \(\mathbf{h}_1,\dots,\mathbf{h}_n\) and a **query** \(\mathbf{s}\):
 
 1. score every value against the query: \(e_j = \operatorname{score}(\mathbf{s},\mathbf{h}_j)\);
 2. turn the scores into a distribution: \(\boldsymbol{\alpha} = \operatorname{softmax}(\mathbf{e})\);
@@ -234,14 +234,14 @@ In seq2seq, the decoder state is the query and the encoder states are both the k
 | Additive ("concat") | \(\mathbf{v}^\top\tanh(W_1\mathbf{h} + W_2\mathbf{s})\) | \(W_1, W_2, \mathbf{v}\) | Bahdanau |
 | Scaled dot | \(\mathbf{q}^\top\mathbf{k}/\sqrt{d_k}\) | (in the projections) | [Transformer](../transformers/self-attention.md) |
 
-Three benefits LCS2 lists:
+Three benefits:
 
 - **Solves the bottleneck:** the decoder reads the source directly.
 - **Helps vanishing gradients:** attention is a short path from every output step to every input word, like a skip connection.
 - **Interpretability:** the alignment heatmaps above.
 
 !!! failure "Drawback: still an RNN"
-    The keys and values are RNN states, so the encoder must still run word by word, and so must the decoder. Training cannot be parallelised over time steps, which limits the amount of data the model can see. LCS2's question for the next lecture: if every decoder step can reach every encoder state through attention, **why keep the recurrence at all?**
+    The keys and values are RNN states, so the encoder must still run word by word, and so must the decoder. Training cannot be parallelised over time steps, which limits the amount of data the model can see. The natural next question: if every decoder step can reach every encoder state through attention, **why keep the recurrence at all?**
 
 !!! success "What came next"
     [Self-attention](../transformers/self-attention.md): let a sequence attend to **itself**, with separate learned projections for queries, keys and values, and drop the RNN. That is the core of the [Transformer](../transformers/transformer.md), whose encoder–decoder link, **cross-attention**, is exactly the attention of this post with \(Q\) from the decoder and \(K, V\) from the encoder.
@@ -260,7 +260,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, 
     def softmax(z):
         e = np.exp(z - z.max()); return e / e.sum()
 
-    # 4 encoder annotations h_1..h_4 and one decoder state, all 4-d (CampusX's shapes)
+    # 4 encoder annotations h_1..h_4 and one decoder state, all 4-d (the worked shapes above)
     H = rng.normal(size=(4, 4))          # rows = h_j
     s_prev = rng.normal(size=4)          # s_{i-1}  (Bahdanau uses the PREVIOUS state)
     s_cur  = rng.normal(size=4)          # s_i      (Luong uses the CURRENT state)

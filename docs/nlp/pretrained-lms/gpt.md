@@ -21,7 +21,7 @@ status: deep
 
 ## Why do we need pre-training?
 
-The lecture starts from a contrast. Humans generalise from very few examples: after *C-A-T → T-A-C*, everyone answers *D-O-G → G-O-D*, because they bring a lifetime of knowledge. Classical machine learning instead learns every task **from scratch**, so it needs a large labelled dataset per task. The web, however, holds trillions of words of **unlabelled** text.
+Start from a contrast. Humans generalise from very few examples: after *C-A-T → T-A-C*, everyone answers *D-O-G → G-O-D*, because they bring a lifetime of knowledge. Classical machine learning instead learns every task **from scratch**, so it needs a large labelled dataset per task. The web, however, holds trillions of words of **unlabelled** text.
 
 **Pre-training** uses that text to learn general knowledge of language once, so that each later task needs little or no labelled data. For a language model the "label" is free: it is simply the next word. ChatGPT-style assistants are built in three stages:
 
@@ -75,7 +75,7 @@ This is exactly the [n-gram language model](../language-models/ngram-language-mo
 
 ### What should compute the \(p_j\)?
 
-Put a `BOS` (beginning-of-sequence) token in front, run a network over *BOS The cat ran*, and read the distribution \(p_{j+1}\) from the output vector \(e_j\) at position \(j\) through an output matrix \(W\). The lecture compares three choices of network:
+Put a `BOS` (beginning-of-sequence) token in front, run a network over *BOS The cat ran*, and read the distribution \(p_{j+1}\) from the output vector \(e_j\) at position \(j\) through an output matrix \(W\). There are three choices of network:
 
 | Network | \(p_{j+1}\) depends on | Verdict |
 |---|---|---|
@@ -99,7 +99,7 @@ Maximise the log-likelihood of every next token in the corpus, i.e. minimise the
 \mathcal{L}(\theta) = -\frac{1}{N}\sum_{j} \log p_\theta\big(t_{j+1}\mid t_1, \dots, t_j\big).
 \]
 
-Thanks to the causal mask, **one sequence of 128 tokens gives 128 training examples in one forward pass**: position 1 predicts token 2, position 2 predicts token 3, and so on. That is why decoder-only training is so efficient. The lecture's example for *I love machine learning*: row 1 (*I*) predicts *love*, row 2 (*I love*) predicts *machine*, row 3 predicts *learning*, row 4 predicts whatever comes next.
+Thanks to the causal mask, **one sequence of 128 tokens gives 128 training examples in one forward pass**: position 1 predicts token 2, position 2 predicts token 3, and so on. That is why decoder-only training is so efficient. For *I love machine learning*: row 1 (*I*) predicts *love*, row 2 (*I love*) predicts *machine*, row 3 predicts *learning*, row 4 predicts whatever comes next.
 
 ## 2. GPT-1, GPT-2, GPT-3
 
@@ -136,7 +136,7 @@ All three are stacks of Transformer **decoder** blocks without cross-attention (
 ## 3. Pre-training in practice
 
 !!! question "Why needed?"
-    "Train on the internet" hides most of the work. The lecture lists four groups of decisions.
+    "Train on the internet" hides most of the work. There are four groups of decisions.
 
 | Decision | Choices |
 |---|---|
@@ -195,12 +195,12 @@ Per word, our small GPT is roughly level with a Kneser–Ney bigram. That is les
 
 **They imitate their training text.** GPT-2's paper found English–French translation pairs that occur naturally on web pages (*"I'm not the cleverest man in the world, but like they say in French: Je ne suis pas un imbecile [I'm not a fool]"*). Given a prompt that looks like the start of such text, the model continues it in the same style. Given the first lines of a poem, LLaMA-3-8B continues the poem.
 
-**They can't follow instructions.** The lecture's example: prompted with *"Write a poem that describes a sun getting dipped in chocolate. It should be a haiku…"*, the base model **repeats the instruction** over and over instead of writing a haiku. Its training data contains very few "instruction → answer" pairs, so "continue this text" means "write more instructions".
+**They can't follow instructions.** For example, prompted with *"Write a poem that describes a sun getting dipped in chocolate. It should be a haiku…"*, the base model **repeats the instruction** over and over instead of writing a haiku. Its training data contains very few "instruction → answer" pairs, so "continue this text" means "write more instructions".
 
 Two ways to make them useful:
 
 1. **In-context learning** (this post): show examples of the task in the prompt.
-2. **Instruction tuning**: fine-tune on (instruction, output) pairs. In the FLAN results shown in the lecture, instruction-tuned models beat untuned ones by a growing margin as training compute grows.
+2. **Instruction tuning**: fine-tune on (instruction, output) pairs. In the FLAN results, instruction-tuned models beat untuned ones by a growing margin as training compute grows.
 
 ## 5. In-context learning
 
@@ -222,11 +222,11 @@ Review: Good meal!            Sentiment:              ← new query; the model w
 | one-shot | 1 |
 | few-shot | typically 2–64, as many as fit in the context |
 
-GPT-3's key finding: few-shot ability **emerges with scale**. On many tasks the 175B model's few-shot accuracy approached fine-tuned models, while small models barely benefited from demonstrations. The lecture's takeaway: **ICL is an emergent property of pre-trained models**.
+GPT-3's key finding: few-shot ability **emerges with scale**. On many tasks the 175B model's few-shot accuracy approached fine-tuned models, while small models barely benefited from demonstrations. The takeaway: **ICL is an emergent property of pre-trained models**.
 
 ### Making ICL better during pre-training
 
-ICL improves when the pre-training data contains **related documents next to each other**, so the model learns to use earlier text in its context. In-context pre-training (Shi et al., 2024) retrieves similar documents and packs them into the same training sequence, instead of concatenating random documents. The lecture's takeaways: **diverse** pre-training corpora help ICL, and **clustered** data (similar examples occurring together) helps ICL.
+ICL improves when the pre-training data contains **related documents next to each other**, so the model learns to use earlier text in its context. In-context pre-training (Shi et al., 2024) retrieves similar documents and packs them into the same training sequence, instead of concatenating random documents. The takeaways: **diverse** pre-training corpora help ICL, and **clustered** data (similar examples occurring together) helps ICL.
 
 ### Making ICL better at inference: choose the demonstrations
 
@@ -238,14 +238,14 @@ Which \(k\) examples go into the prompt matters a lot. **KATE** (Liu et al., 202
 
 where \(e(\cdot)\) is the sentence embedding, \(q\) the query and \(x\) a candidate example. For the query *"What county is Frederick, MD in?"*, the selected demonstration is *"What county is Duluth, Minnesota in? → St. Louis County"*, and GPT-3 answers *Frederick County*.
 
-A better similarity metric can be **learned**: EPR (Rubin et al., 2022) scores candidate demonstrations by how much they raise the LM's probability of the correct answer, then trains a retriever with **contrastive learning** (top-scored candidates as positives, low-scored ones as hard negatives). The lecture's open question, "how can you make this set diverse?", matters because the \(k\) nearest neighbours are often near-duplicates of each other; methods that trade similarity against diversity (such as maximal marginal relevance) usually help.
+A better similarity metric can be **learned**: EPR (Rubin et al., 2022) scores candidate demonstrations by how much they raise the LM's probability of the correct answer, then trains a retriever with **contrastive learning** (top-scored candidates as positives, low-scored ones as hard negatives). The open question, "how can you make this set diverse?", matters because the \(k\) nearest neighbours are often near-duplicates of each other; methods that trade similarity against diversity (such as maximal marginal relevance) usually help.
 
 ## 6. Why does in-context learning work?
 
 !!! question "Why needed?"
     No weights change, yet the model behaves as if it had learned. Two explanations are studied; we test the second one.
 
-The lecture motivates the question with GPT-3: given *(apples are red) (bananas are yellow) (grapes are ??)* it says *purple*; given *(lemons are sour) (cranberries are bitter) (grapes are ??)* it says *sweet*. The demonstrations don't teach new facts. They tell the model **which task** (colour or taste) is being asked.
+GPT-3 motivates the question: given *(apples are red) (bananas are yellow) (grapes are ??)* it says *purple*; given *(lemons are sour) (cranberries are bitter) (grapes are ??)* it says *sweet*. The demonstrations don't teach new facts. They tell the model **which task** (colour or taste) is being asked.
 
 **Claim 1: ICL is implicit Bayesian inference** (Xie et al., 2022). Pre-training text is a mixture of documents, each generated by some hidden "concept" (topic, format, task). To predict the next token well, the model must infer the concept from the context. A few-shot prompt is just a document whose concept is the task, so the model infers it and continues accordingly:
 
@@ -297,7 +297,7 @@ No weight changed between rows: the model **learned a learning algorithm** durin
 | correlation between their predictions | **0.9994** |
 | mean squared difference between their predictions | 0.0048 |
 
-Gradient training of the attention weights found (almost exactly) the gradient-descent solution from the derivation. This supports the lecture's claim for linear attention on regression; whether large softmax LLMs do the same on language tasks is still debated, and the Bayesian view and the gradient-descent view are not mutually exclusive.
+Gradient training of the attention weights found (almost exactly) the gradient-descent solution from the derivation. This supports the claim for linear attention on regression; whether large softmax LLMs do the same on language tasks is still debated, and the Bayesian view and the gradient-descent view are not mutually exclusive.
 
 !!! failure "Drawback"
     A pre-trained GPT continues text; it does not follow instructions, and ICL is sensitive to which examples are chosen, their order, and the format of the prompt. Every demonstration also uses context and compute on every call. And the model only gives distributions: how to turn them into text is a separate choice.

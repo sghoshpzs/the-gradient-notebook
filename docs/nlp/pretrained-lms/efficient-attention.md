@@ -3,7 +3,7 @@ title: "Efficient Attention: KV Cache, MQA, GQA & FlashAttention"
 status: deep
 ---
 
-Self-attention costs time and memory that grow with the **square** of the sequence length, and at generation time a model must keep the keys and values of every past token. This post follows the tricks that made long-context LLMs practical, in the order the slides teach them, and measures each one on [our small GPT](gpt.md):
+Self-attention costs time and memory that grow with the **square** of the sequence length, and at generation time a model must keep the keys and values of every past token. This post follows the tricks that made long-context LLMs practical, in the order they were developed, and measures each one on [our small GPT](gpt.md):
 
 - the **KV cache**: never recompute the past during generation, and how big that cache gets;
 - **sliding-window attention**: cache only the last \(w\) tokens;
@@ -26,7 +26,7 @@ Self-attention compares every token with every other token. For a sequence of \(
 \underbrace{QK^\top}_{N \times d \,\cdot\, d \times N:\; N^2 d \text{ mult-adds}} \;\rightarrow\; \underbrace{\operatorname{softmax}}_{N^2} \;\rightarrow\; \underbrace{PV}_{N \times N \,\cdot\, N \times d:\; N^2 d}
 \]
 
-so time is \(O(N^2 d)\) and the score matrix needs \(O(N^2)\) memory per head. The slides write the space as \(O(3Nd + N^2)\): \(Q\), \(K\), \(V\) plus the \(N\times N\) matrix. Three different costs grow from this:
+so time is \(O(N^2 d)\) and the score matrix needs \(O(N^2)\) memory per head. The space is often written as \(O(3Nd + N^2)\): \(Q\), \(K\), \(V\) plus the \(N\times N\) matrix. Three different costs grow from this:
 
 | Where it hurts | What grows | Fix in this post |
 |---|---|---|
@@ -55,7 +55,7 @@ flowchart TD
 !!! question "Why needed?"
     A decoder generates one token at a time. Without a cache, step \(t\) runs the model on all \(t\) tokens again, although the keys and values of the first \(t-1\) tokens have not changed.
 
-Take the slides' example, *"I love machine learning"*. In **training**, all four rows of the causal score matrix are computed at once, and each row predicts a different next token:
+Take the example *"I love machine learning"*. In **training**, all four rows of the causal score matrix are computed at once, and each row predicts a different next token:
 
 | Row | Query sees | Predicts |
 |---|---|---|
@@ -179,7 +179,7 @@ where only \(W_i^Q\) depends on the head \(i\); \(W^K\) and \(W^V\) (each \(d \t
 | KV cache | \(2 L h d_h N\) | \(2 L d_h N\): **\(h\) times smaller** |
 
 !!! failure "Drawback"
-    The slides list two costs: a **decline in quality** (all heads must share one notion of "what to retrieve") and **training instability**. And a model trained with MHA cannot simply be switched to MQA.
+    There are two costs: a **decline in quality** (all heads must share one notion of "what to retrieve") and **training instability**. And a model trained with MHA cannot simply be switched to MQA.
 
 !!! success "What came next"
     A middle ground between \(h\) KV heads and 1, and a cheap way to convert existing MHA checkpoints: **grouped-query attention** with **uptraining**.
@@ -201,7 +201,7 @@ The \(h\) query heads are split into \(g\) groups; the heads in a group share on
 1. build each group's key projection as the **mean** of the key projections of the heads in that group (same for values): \(W^K_{\text{group}} = \frac{1}{h/g}\sum_{i \in \text{group}} W^K_i\);
 2. continue pre-training for a small fraction \(\alpha\) of the original steps.
 
-Ainslie et al. found mean-pooling better than keeping one head or random initialisation, and \(\alpha = 5\%\) enough for GQA-8 to come close to the MHA-XXL (T5) quality while running almost as fast as MQA. Their T5-XXL numbers (the slides' table):
+Ainslie et al. found mean-pooling better than keeping one head or random initialisation, and \(\alpha = 5\%\) enough for GQA-8 to come close to the MHA-XXL (T5) quality while running almost as fast as MQA. Their T5-XXL numbers:
 
 | Model | inference time per sample (s) | average score |
 |---|---|---|
@@ -227,7 +227,7 @@ Ainslie et al. found mean-pooling better than keeping one head or random initial
     The pattern matches Ainslie et al.: GQA keeps most of the quality (+0.06 nats over MHA) at half the cache, while MQA loses more (+0.18 nats) for a 4× smaller cache. (The MHA loss rises slightly from 4.696 because restarting the learning-rate schedule disturbs a model that had already converged; it is the right baseline for the other two.)
 
 !!! failure "Drawback"
-    MQA and GQA shrink the cache but not the **computation**: every query head still computes an \(N \times N\) score matrix (the slides' "cannot significantly reduce the computational load"). And some quality loss remains.
+    MQA and GQA shrink the cache but not the **computation**: every query head still computes an \(N \times N\) score matrix, so the computational load hardly drops. And some quality loss remains.
 
 !!! success "What came next"
     Make the computation itself fast by changing **how** attention uses GPU memory: FlashAttention.
@@ -245,7 +245,7 @@ Ainslie et al. found mean-pooling better than keeping one head or random initial
 | HBM (the "GPU memory") | 40–80 GB | 1.5–2.0 TB/s |
 | CPU DRAM | > 1 TB | 12.8 GB/s |
 
-SRAM is about 10× faster than HBM but about 2,000× smaller. Every operation in the standard implementation (the slides' "what was happening so far") does *read from HBM → compute → write to HBM*:
+SRAM is about 10× faster than HBM but about 2,000× smaller. Every operation in the standard implementation does *read from HBM → compute → write to HBM*:
 
 1. read \(Q, K\) → compute \(S = QK^\top\) → write \(S\) (\(N \times N\)),
 2. read \(S\) → mask → write \(S'\),
@@ -254,7 +254,7 @@ SRAM is about 10× faster than HBM but about 2,000× smaller. Every operation in
 
 ### Idea 1: a fused kernel
 
-Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: read \(Q, K, V\) once, write \(O\) once. The \(N \times N\) matrices never touch HBM. The slides' bar chart (GPT-2 attention, from the paper) shows the PyTorch matmul, dropout, softmax and mask steps taking about 15 ms in total against about 2 ms for the fused kernel.
+Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: read \(Q, K, V\) once, write \(O\) once. The \(N \times N\) matrices never touch HBM. The paper's bar chart (GPT-2 attention) shows the PyTorch matmul, dropout, softmax and mask steps taking about 15 ms in total against about 2 ms for the fused kernel.
 
 ### Idea 2: tiling
 
@@ -272,7 +272,7 @@ o' = e^{m - m'}\, o + \sum_j e^{s_j - m'}\, v_j,
 
 and at the end \(O = o / \ell\). The factor \(e^{m - m'}\) rescales what was summed before when a larger score appears; subtracting the max keeps every exponential \(\le 1\), so nothing overflows.
 
-!!! example "The slides' example, one key at a time"
+!!! example "A small example, one key at a time"
     \(q = [1]\), \(K = [1, 2, 3]\), \(V = [2, 4, 8]\) (so \(d = 1\) and \(\sqrt{d} = 1\)). The exact answer is
 
     \[
@@ -287,7 +287,7 @@ and at the end \(O = o / \ell\). The factor \(e^{m - m'}\) rescales what was sum
     | key 2 | 2 | 2 | \(e^{-1} = 0.3679\) | \(0.3679 + 1 = 1.3679\) | \(0.3679 \times 2 + 4 = 4.7358\) | 3.4621 |
     | key 3 | 3 | 3 | \(e^{-1} = 0.3679\) | \(0.3679 \times 1.3679 + 1 = 1.5032\) | \(0.3679 \times 4.7358 + 8 = 9.7422\) | **6.4809** |
 
-    The final \(o/\ell = 9.7422/1.5032 = 6.4809\), the exact value, although no step ever saw all three scores together. (Our NumPy run of this example prints the same numbers to 15 digits.) The slides' version keeps \(D\) and \(N\) without the max: \(D = e^1 \to e^1 + e^2 \to e^1+e^2+e^3\), which is the same quantity scaled by \(e^{m}\).
+    The final \(o/\ell = 9.7422/1.5032 = 6.4809\), the exact value, although no step ever saw all three scores together. (Our NumPy run of this example prints the same numbers to 15 digits.) A simpler version keeps \(D\) and \(N\) without the max: \(D = e^1 \to e^1 + e^2 \to e^1+e^2+e^3\), which is the same quantity scaled by \(e^{m}\).
 
 ??? note "Why the rescaling is exact (proof by induction)"
     Claim: after processing keys \(1..t\), \(m_t = \max_{j\le t} s_j\), \(\ell_t = \sum_{j \le t} e^{s_j - m_t}\) and \(o_t = \sum_{j\le t} e^{s_j - m_t} v_j\).
@@ -310,9 +310,9 @@ and at the end \(O = o / \ell\). The factor \(e^{m - m'}\) rescales what was sum
 
 For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less than 1, so FlashAttention moves many times fewer bytes. Reported results (Dao et al., 2022): BERT-large training 15% faster than the MLPerf 1.1 record (17.4 vs 20.0 minutes), GPT-2 3× faster, and longer contexts (up to 64k) that previously ran out of memory.
 
-!!! note "Corrections to the slides"
-    - The slide "How well did they do?" gives FlashAttention **time** as \(O(N \cdot d)\). The arithmetic is still \(O(N^2 d)\): every query is compared with every key. What becomes linear is the **extra memory**, \(O(N)\) (or \(O(Nd)\) counting \(Q, K, V, O\) themselves). FlashAttention is faster because it moves fewer bytes, not because it does less arithmetic.
-    - The "summary statistics" slides keep a running denominator \(D\) without the running **maximum**. That is correct algebra, but in floating point \(e^{s}\) overflows for scores above about 88 (fp32) or 11 (fp16). The real algorithm also tracks \(m\), as above.
+!!! note "Common mistakes"
+    - FlashAttention **time** is sometimes given as \(O(N \cdot d)\). The arithmetic is still \(O(N^2 d)\): every query is compared with every key. What becomes linear is the **extra memory**, \(O(N)\) (or \(O(Nd)\) counting \(Q, K, V, O\) themselves). FlashAttention is faster because it moves fewer bytes, not because it does less arithmetic.
+    - Simplified "summary statistics" versions keep a running denominator \(D\) without the running **maximum**. That is correct algebra, but in floating point \(e^{s}\) overflows for scores above about 88 (fp32) or 11 (fp16). The real algorithm also tracks \(m\), as above.
 
 !!! example "FlashAttention in NumPy"
     We implemented the tiled forward pass (code below) and compared it with ordinary softmax attention on random \(Q, K, V\) with \(d = 64\):
@@ -334,7 +334,7 @@ For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less th
     This is the \(\Theta(N^2 d^2/M)\) behaviour: the larger the SRAM \(M\), the larger the tile and the fewer passes over \(K\) and \(V\). (NumPy on a CPU cannot show the wall-clock gain; that needs the fused GPU kernel.)
 
 !!! failure "Drawback"
-    The slides' "so, finally solved?": FlashAttention is a hand-written **GPU kernel**. It needs fast shared memory and tensor cores, was first written for NVIDIA (Ampere, Volta...) in CUDA and must be rewritten for AMD (ROCm) or Intel (SYCL), and any **new attention variant** needs a new fused kernel. It also leaves the \(O(N^2)\) arithmetic: very long contexts are still expensive.
+    So, is the problem finally solved? Not quite. FlashAttention is a hand-written **GPU kernel**. It needs fast shared memory and tensor cores, was first written for NVIDIA (Ampere, Volta...) in CUDA and must be rewritten for AMD (ROCm) or Intel (SYCL), and any **new attention variant** needs a new fused kernel. It also leaves the \(O(N^2)\) arithmetic: very long contexts are still expensive.
 
 !!! success "What came next"
     FlashAttention-2 (2023) re-partitions work across GPU threads for about 2× more speed; FlashAttention-3 (2024) uses Hopper GPU features. At serving time, **PagedAttention** (vLLM) stores the KV cache in fixed-size pages like virtual memory, and **speculative decoding** generates several tokens per large-model step; both belong to efficient inference. To reduce the quadratic arithmetic itself, sparse attention (Longformer, BigBird) and linear attention (Performer, and state-space models like Mamba) change the attention function.
@@ -498,7 +498,7 @@ For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less th
 
 ## Exam-style questions
 
-??? question "Q1. Give the time and memory of one causal attention head for N tokens of size d. Evaluate for the slides' N = 4,096, d = 4,096 in fp16."
+??? question "Q1. Give the time and memory of one causal attention head for N tokens of size d. Evaluate for N = 4,096, d = 4,096 in fp16."
     \(QK^\top\): \(N^2 d\) multiply-adds; softmax \(O(N^2)\); \(PV\): \(N^2 d\). Time \(O(N^2 d)\). Memory: \(Q, K, V\) are \(3Nd\) numbers and the score matrix \(N^2\): \(O(3Nd + N^2)\).
 
     With \(N = d = 4{,}096\): \(N^2 d = 6.87\times10^{10}\) multiply-adds per matmul, about \(2.7\times10^{11}\) FLOPs for both (2 FLOPs each). Memory: \(3Nd = 50.3\)M numbers and \(N^2 = 16.8\)M numbers, so \(67.1\)M × 2 bytes = 134 MB for one head of one layer, of which the \(N\times N\) matrix is 33.6 MB.
@@ -506,7 +506,7 @@ For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less th
 ??? question "Q2. Why do we cache K and V but not Q? Does a KV cache work for encoder (bidirectional) models?"
     At step \(t\) only the new token's query \(q_t\) is used: old queries produced old outputs that are already done. Keys and values of all earlier tokens are needed again at every step, and in a **causal** model they never change, because token \(j\) only ever attended to tokens \(\le j\).
 
-    In a bidirectional encoder, adding a token changes the attention of **every** earlier token in every layer, so all keys and values above layer 1 change: no cache is possible. (The slides' question "Is it only for causal models?") In an encoder–decoder, the decoder's self-attention is cached as usual, and the cross-attention keys and values are computed **once** from the encoder output and reused at every step.
+    In a bidirectional encoder, adding a token changes the attention of **every** earlier token in every layer, so all keys and values above layer 1 change: no cache is possible. (Is the cache only for causal models? Yes.) In an encoder–decoder, the decoder's self-attention is cached as usual, and the cross-attention keys and values are computed **once** from the encoder output and reused at every step.
 
 ??? question "Q3. Llama-2-7B has L = 32 layers, 32 heads of size 128. How much KV cache does a batch of 8 sequences of 4,096 tokens need in fp16?"
     Per token: \(2 \times 32 \times 32 \times 128 \times 2 \text{ bytes} = 524{,}288\) B = 0.5 MB. Tokens: \(8 \times 4{,}096 = 32{,}768\). Cache: \(32{,}768 \times 0.5\) MB = 16 GB, more than the 13.5 GB of fp16 weights. With GQA-8 (8 KV heads instead of 32) it would be 4 GB.

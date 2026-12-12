@@ -3,7 +3,7 @@ title: "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct"
 status: deep
 ---
 
-One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, logic, questions that need facts the model does not have) need the model to **work in steps**, to **try several times**, to **hand off computation**, or to **use tools**. This post follows the advanced techniques of the course in the order they were invented, each with the paper's headline result and a small experiment that shows *why* it works:
+One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, logic, questions that need facts the model does not have) need the model to **work in steps**, to **try several times**, to **hand off computation**, or to **use tools**. This post follows the advanced techniques in the order they were invented, each with the paper's headline result and a small experiment that shows *why* it works:
 
 - zero-shot and few-shot prompting, and where few-shot stops helping;
 - **chain-of-thought** (few-shot and zero-shot), **prompt chaining** and **meta prompting**;
@@ -17,11 +17,11 @@ One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, 
     **Prerequisites:** [Prompt Elements, Structure & Model Controls](prompt-basics.md), [Prompting for Tasks](prompting-for-tasks.md) (evaluation, settings per task), [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (in-context learning).
 
 !!! info "The experiments on this page"
-    No commercial LLM is reachable from this site's build sandbox, so model **prompts and answers are illustrative** (from the papers and slides, or written for this post) and labelled as such. Three things were run: a tiny Transformer trained to answer the slides' "odd numbers" question **directly** or **step by step** (why chain-of-thought helps); a simulation of **self-consistency** voting; and a **PAL** program and a **ReAct** loop whose tools really execute.
+    No commercial LLM is reachable from this site's build sandbox, so model **prompts and answers are illustrative** (from the papers or written for this post) and labelled as such. Three things were run: a tiny Transformer trained to answer the "odd numbers" question below **directly** or **step by step** (why chain-of-thought helps); a simulation of **self-consistency** voting; and a **PAL** program and a **ReAct** loop whose tools really execute.
 
 ## Why do we need advanced prompting?
 
-The *Generative AI Applications* slides show the limit of plain few-shot prompting with one task:
+One task shows the limit of plain few-shot prompting:
 
 ```text
 The odd numbers in this group add up to an even number: 4, 8, 9, 15, 12, 2, 1.        A: False.
@@ -63,7 +63,7 @@ Sentiment:
 
 Instruction-tuned models (with RLHF) answer this well (*Neutral*), because [instruction tuning](../../nlp/adapting-llms/instruction-tuning.md) trained them on thousands of tasks phrased as instructions. Pre-trained-only models often fail at it.
 
-**Few-shot** prompting adds demonstrations (Brown et al., 2020). The slides' example teaches a made-up word's usage from **one** example:
+**Few-shot** prompting adds demonstrations (Brown et al., 2020). The classic example teaches a made-up word's usage from **one** example:
 
 ```text
 A "whatpu" is a small, furry animal native to Tanzania. An example of a sentence that
@@ -72,7 +72,7 @@ A "farduddle" means to jump up and down really fast. An example of a sentence th
 uses the word farduddle is:
 ```
 
-(Answer from the slides: *We all started to farduddle in celebration.*)
+(A typical answer: *We all started to farduddle in celebration.*)
 
 **What do the demonstrations teach?** Min et al. (2022) replaced the labels in few-shot classification demonstrations with **random** labels and found accuracy dropped only a little for many models and tasks. What mattered more was the **label space** (which answers are possible), the **distribution of the input text**, and the **format**. Demonstrations mostly tell the model *what kind of task this is and how to answer*, not new input–output facts.
 
@@ -95,7 +95,7 @@ uses the word farduddle is:
 !!! question "Why needed?"
     A model produces one token per forward pass, with a fixed amount of computation per token. A problem that needs several dependent steps cannot be solved in one token, but it can be solved one step per token if the model is allowed to **write the steps**.
 
-<span class="def">**Few-shot chain-of-thought** (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer.</span> The slides' odd-numbers example becomes:
+<span class="def">**Few-shot chain-of-thought** (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer.</span> The odd-numbers example becomes:
 
 ```text
 The odd numbers in this group add up to an even number: 4, 8, 9, 15, 12, 2, 1.
@@ -106,7 +106,7 @@ The odd numbers in this group add up to an even number: 15, 32, 5, 13, 82, 7, 1.
 A:
 ```
 
-Model answer from the slides: *Adding all the odd numbers (15, 5, 13, 7, 1) gives 41. The answer is False.* Correct.
+A typical model answer: *Adding all the odd numbers (15, 5, 13, 7, 1) gives 41. The answer is False.* Correct.
 
 | Model (Wei et al., 2022) | GSM8K maths word problems, standard prompting | with chain-of-thought |
 |---|---|---|
@@ -135,7 +135,7 @@ The gain appeared only in large models (around 100B parameters in the paper); sm
 
 <span class="def">**Prompt chaining** splits a task into subtasks, each a separate prompt whose output becomes the next one's input.</span> For example, to answer a question about a long document: prompt 1 extracts the relevant quotes, prompt 2 answers using only those quotes. Compared with one big prompt, each step is simpler, intermediate outputs can be checked, logged and fixed, and the pipeline is easier to debug and control.
 
-**Meta prompting** (the *GenAI Applications* slides) gives the model the **structure** of a solution instead of concrete examples: a template of steps, a required output syntax, categories to fill. It uses fewer tokens than few-shot, works zero-shot, and avoids biasing the model towards the content of particular examples.
+**Meta prompting** gives the model the **structure** of a solution instead of concrete examples: a template of steps, a required output syntax, categories to fill. It uses fewer tokens than few-shot, works zero-shot, and avoids biasing the model towards the content of particular examples.
 
 !!! example "Meta prompt (illustrative, written for this post)"
     ```text
@@ -171,7 +171,7 @@ Self-consistency (Wang et al., 2023):
 
 where \(a_i\) is the final answer of path \(i\). It marginalises over reasoning paths: the answer with the most probability mass across paths wins.
 
-!!! example "The slides' example"
+!!! example "An example"
     *A student buys 3 notebooks at ₹40 and 2 pens at ₹15 and pays ₹200. What is the change?* Five sampled paths answer ₹50, ₹50, ₹65, ₹50, ₹40. Majority: **₹50** (3 of 5), which is correct: \(200 - (3 \times 40 + 2 \times 15) = 200 - 150 = 50\).
 
 | Model (Wang et al., 2023), GSM8K | chain-of-thought, greedy | self-consistency (40 paths) |
@@ -190,7 +190,7 @@ where \(a_i\) is the final answer of path \(i\). It marginalises over reasoning 
     | 0.5 | common trap | 51% | 59% | 69% | 75% |
     | 0.7 | common trap | 70% | 88% | 99% | 100% |
 
-    Voting works when the correct answer is the **most likely single answer**, even at 30% per sample. With a trap, the trap answer has probability \(0.7 \times 0.8 = 0.56 > 0.3\), and more votes make the wrong answer win more surely. This is the slides' warning: "majority agreement does not guarantee correctness", and why recent studies find self-consistency can hurt on hard questions for small models.
+    Voting works when the correct answer is the **most likely single answer**, even at 30% per sample. With a trap, the trap answer has probability \(0.7 \times 0.8 = 0.56 > 0.3\), and more votes make the wrong answer win more surely. Majority agreement does not guarantee correctness, and this is why recent studies find self-consistency can hurt on hard questions for small models.
 
 **Cost and limits.** \(N\) paths cost \(N\) times the tokens. Answers must be comparable (a fixed "Answer: <number>" line); open-ended outputs need other aggregations (e.g. asking a model to pick the most consistent response). Newer **reasoning models** already explore several lines of thought internally and often fix their temperature, so voting gives less extra gain for its cost; test it on your own problems.
 
@@ -209,7 +209,7 @@ where \(a_i\) is the final answer of path \(i\). It marginalises over reasoning 
     *Knowledge prompt output:* "The objective of golf is to play a set of holes in the least number of strokes."<br/>
     *Answer with that knowledge:* "No. In golf the lowest score wins."
 
-RAG's limits (from the slides): wrong or irrelevant retrieved text leads to wrong answers, retrieval adds latency, a retrieved chunk can be out of context, and hallucination and bias still exist.
+RAG's limits: wrong or irrelevant retrieved text leads to wrong answers, retrieval adds latency, a retrieved chunk can be out of context, and hallucination and bias still exist.
 
 !!! failure "Drawback"
     Even with the right facts, language models make arithmetic and symbolic slips inside a chain (a correct plan with \(3 \times 4{,}617{,}293\) computed wrong), and they cannot look things up or act on their own.
@@ -226,7 +226,7 @@ RAG's limits (from the slides): wrong or irrelevant retrieved text leads to wron
 
 PAL (Gao et al., 2023): the few-shot demonstrations show problems solved as **Python programs**, with comments carrying the reasoning; the model writes a program for the new problem, and the program is **executed** to get the answer.
 
-!!! example "PAL on the slides' problem (program illustrative, execution real)"
+!!! example "PAL on a word problem (program illustrative, execution real)"
     ```python
     notebooks = 3 * 40          # 3 notebooks at Rs 40
     pens = 2 * 15               # 2 pens at Rs 15
@@ -321,7 +321,7 @@ The loop is attempt → evaluate → reflect → retry. With unit tests as the e
         values, counts = np.unique(answers, return_counts=True)
         return values[rng.choice(np.flatnonzero(counts == counts.max()))]   # random tie-break
 
-    # The slides' five paths
+    # Five paths
     paths = iter([50, 50, 65, 50, 40]); print(self_consistency(lambda: next(paths), 5))   # 50
 
     # A "model" that is right 30% of the time; compare scattered mistakes with one common trap

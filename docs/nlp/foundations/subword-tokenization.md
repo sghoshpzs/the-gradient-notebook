@@ -19,7 +19,7 @@ It continues [Text Normalization](text-normalization.md), which ended with the c
 !!! info "The experiments on this page"
     - **Corpus:** text8 (100M characters of cleaned English Wikipedia: lower-case letters and spaces only). **Train** on the first 5M words, **test** on the last 500k words: the same split as the [n-gram post](../language-models/ngram-language-models.md).
     - **Tokenizers:** our from-scratch BPE, WordPiece and Unigram code (the [Code](#code) section), Hugging Face `tokenizers` 0.23 and Google `sentencepiece` 0.2, with vocabularies of 1k to 32k.
-    - Every toy example from the lecture slides was re-run in code. Where our numbers differ from the slides, the difference is explained.
+    - Every toy example was re-run in code. Where our numbers differ from the commonly quoted ones, the difference is explained.
 
 ## Why do we need subwords?
 
@@ -31,7 +31,7 @@ A model has a fixed **vocabulary**: a table of units, each with its own embeddin
 | **Character** | 27 symbols | **5.86** tokens (letters + space) | no OOV, but sequences are almost 6× longer, and attention cost grows with the square of length. A character means little on its own. |
 | **Subword** (BPE, 8k) | 8,000 | **1.25** tokens | no OOV; 82.7% of test words stay whole; rare words become pieces like *un · believ · ably*. |
 
-The word row is the [Zipf's law](text-normalization.md#zipfs-law-few-words-are-common-most-are-rare) problem in action: of the 125,354 word types in our 5M training words, **57,182 occur only once**. A word-level model can never learn those, and new words (*COVID*, names, typos) keep arriving at test time. Subwords are the middle ground the lecture describes:
+The word row is the [Zipf's law](text-normalization.md#zipfs-law-few-words-are-common-most-are-rare) problem in action: of the 125,354 word types in our 5M training words, **57,182 occur only once**. A word-level model can never learn those, and new words (*COVID*, names, typos) keep arriving at test time. Subwords are the middle ground:
 
 - **frequent words are not split** (*the*, *running*);
 - **rare words are decomposed into meaningful subwords** (*un + believ + ably*), so their meaning can be composed from pieces the model has seen many times.
@@ -85,7 +85,7 @@ function BYTE-PAIR-ENCODING(strings C, number of merges k) returns vocab V
 
 **Pre-tokenization** comes first: the corpus is split into words (on spaces and punctuation) and each distinct word is stored once with its count. Merges never cross a word boundary. Many implementations add an end-of-word marker (`</w>`, or `▁` at the start of a word) so that *est* at the end of *newest* differs from *est* in *estimate*.
 
-!!! example "Worked example: the lecture's toy corpus (verified in code)"
+!!! example "Worked example: a toy corpus (verified in code)"
     Corpus: *cat* ×10, *bat* ×5, *bag* ×12, *tag* ×4, *cats* ×5. Base vocabulary: {a, b, c, g, s, t}.
 
     **Merge 1.** Count adjacent pairs, weighting by word frequency:
@@ -107,7 +107,7 @@ function BYTE-PAIR-ENCODING(strings C, number of merges k) returns vocab V
 
     After 3 merges: vocabulary {a, b, c, g, s, t, at, ag, cat}; corpus *cat*, b·at, b·ag, t·ag, cat·s.
 
-    (The slide's first pair table leaves out *t a* = 4. It never wins, so the result is the same.)
+    (Pair tables often leave out *t a* = 4. It never wins, so the result is the same.)
 
 ### The segmenter
 
@@ -175,9 +175,9 @@ where \(\operatorname{freq}(ab)\) is how often the pair occurs adjacently and \(
     \Delta \log L \approx \operatorname{freq}(ab)\,\log\frac{p(ab)}{p(a)\,p(b)} .
     \]
 
-    <span class="def">The fraction inside the log is the **pointwise mutual information** (PMI) of the pair: how much more often \(a\) and \(b\) occur together than if they were independent (the same PMI as in the [sparse vectors post](../embeddings/sparse-vectors.md)).</span> The score \(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\) equals \(p(ab)/(p(a)p(b))\) divided by the constant \(N\), so ranking pairs by it ranks them by PMI. The Hugging Face implementation (and the lecture) uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.
+    <span class="def">The fraction inside the log is the **pointwise mutual information** (PMI) of the pair: how much more often \(a\) and \(b\) occur together than if they were independent (the same PMI as in the [sparse vectors post](../embeddings/sparse-vectors.md)).</span> The score \(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\) equals \(p(ab)/(p(a)p(b))\) divided by the constant \(N\), so ranking pairs by it ranks them by PMI. The Hugging Face implementation uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.
 
-!!! example "Worked example: the lecture's toy corpus (verified in code)"
+!!! example "Worked example: a toy corpus (verified in code)"
     Corpus: *sunflower* ×1, *sun* ×2, *flower* ×1, *flow* ×1, *flowers* ×1, *flowing* ×2, *flows* ×2, *flowed* ×1.
 
     Initial split: s ##u ##n ##f ##l ##o ##w ##e ##r (sunflower), s ##u ##n (sun), f ##l ##o ##w ##e ##r, … Base vocabulary: {##d, ##e, ##f, ##g, ##i, ##l, ##n, ##o, ##r, ##s, ##u, ##w, f, s}.
@@ -194,7 +194,7 @@ where \(\operatorname{freq}(ab)\) is how often the pair occurs adjacently and \(
 
     Merge **s + ##u → su**. Compare *f, ##l*: it occurs 8 times (in every *flow…* word), far more than *s, ##u*, but scores only 8/(8 × 9) = 0.111, because *f* and *##l* are each common on their own. Frequency alone (BPE) would have merged *##l, ##o* or *##o, ##w* first (9 each), which score only 9/(9 × 9) = 0.111.
 
-    **Merge 2.** ##e ##r and ##e ##d tie at 0.25; the slides (and our code) take **##e + ##r → ##er**.
+    **Merge 2.** ##e ##r and ##e ##d tie at 0.25; the usual choice (and our code) takes **##e + ##r → ##er**.
 
     **Merge 3.** Now *##e* occurs only once outside *##er* (in *flowed*), so *##e, ##d* scores 1/(1 × 1) = **1.0**: merge **##e + ##d → ##ed**.
 
@@ -251,12 +251,12 @@ The training loss over the corpus is the negative log-likelihood of each word un
 \]
 
 1. **Seed vocabulary:** all characters plus the most frequent substrings (or, in a toy example, *all* substrings).
-2. **E/M steps:** segment every word with the current probabilities, re-estimate \(p(x)\) from how often each token is used (the full algorithm uses expected counts over all segmentations; the lecture uses the simpler "count every occurrence of the substring" version).
+2. **E/M steps:** segment every word with the current probabilities, re-estimate \(p(x)\) from how often each token is used (the full algorithm uses expected counts over all segmentations; here we use the simpler "count every occurrence of the substring" version).
 3. **Score each token:** how much would \(\mathcal{L}\) increase if this token were removed?
 4. **Prune** the 10–20% of tokens whose removal hurts least. **Single characters are never removed**, so every word can still be segmented.
 5. Repeat until the vocabulary reaches the target size.
 
-!!! example "Worked example: the lecture's toy corpus (verified in code)"
+!!! example "Worked example: a toy corpus (verified in code)"
     Corpus: *run* ×3, *bug* ×5, *fun* ×13, *sun* ×10. Vocabulary = all strict substrings: {r, u, n, ru, un, b, g, bu, ug, f, fu, s, su}.
 
     Frequency of each token = how often it appears as a substring, weighted by word count; probability = frequency / 155.
@@ -276,11 +276,11 @@ The training loss over the corpus is the negative log-likelihood of each word un
     | ru · n | 0.0194 × 0.1677 = **0.00325** |
     | r · un | 0.0194 × 0.1677 = **0.00325** |
 
-    The two best splits tie. The slides pick *ru · n*; our Viterbi happens to pick *r · un*; the loss is the same.
+    The two best splits tie. Either may be chosen (*ru · n* is the usual one); our Viterbi happens to pick *r · un*; the loss is the same.
 
-    Loss with base-10 logs (as on the slides): \(3(-\log_{10} 0.00325) + 5(-\log_{10} 0.00104) + 13(-\log_{10} 0.01407) + 10(-\log_{10} 0.01082) = 66.11\).
+    Loss with base-10 logs: \(3(-\log_{10} 0.00325) + 5(-\log_{10} 0.00104) + 13(-\log_{10} 0.01407) + 10(-\log_{10} 0.01082) = 66.11\).
 
-    **Iteration 1.** Removing any one of {ru, un, bu, ug, fu, su} leaves the loss at 66.11 (each word has an equally good alternative split), so the slides remove *un* arbitrarily.
+    **Iteration 1.** Removing any one of {ru, un, bu, ug, fu, su} leaves the loss at 66.11 (each word has an equally good alternative split), so *un* is removed arbitrarily.
 
     **Iteration 2.** Re-estimate without *un*: the total becomes 155 − 26 = 129, so \(p(u) = 31/129 = 0.2403\), \(p(n) = 26/129 = 0.2016\), and the loss falls to 61.17. Now score each removal:
 
@@ -290,10 +290,10 @@ The training loss over the corpus is the negative log-likelihood of each word un
 
     *bu* or *ug* can go at no cost (*bug* can still be split the other way). *fu* is the most valuable token: without it, the 13 occurrences of *fun* become f·u·n.
 
-!!! note "Corrections to the slides"
-    - The slides' loss of 66.102 uses **base-10** logarithms. Natural logs (used by the Hugging Face course and by SentencePiece) give 152.2. Only the ranking matters, so both are fine, but don't mix them.
-    - One slide says "the probability of the subword *hu* is 15/155". There is no *hu* in this corpus; the example meant a token with frequency 5, such as *ug* = 5/155.
-    - Small differences in the last digit (66.102 vs 66.109, 61.155 vs 61.165) come from the slides rounding probabilities to 4 decimals before multiplying.
+!!! note "Common mistakes with this example"
+    - The often-quoted loss of 66.102 uses **base-10** logarithms. Natural logs (used by the Hugging Face course and by SentencePiece) give 152.2. Only the ranking matters, so both are fine, but don't mix them.
+    - The probability of the subword *hu* is sometimes given as 15/155. There is no *hu* in this corpus; the example meant a token with frequency 5, such as *ug* = 5/155.
+    - Small differences in the last digit (66.102 vs 66.109, 61.155 vs 61.165) come from rounding probabilities to 4 decimals before multiplying.
 
 ### Subword regularisation: sampling segmentations
 
@@ -565,7 +565,7 @@ All five tabs were run (PyTorch 2.15, TensorFlow 2.22, CPU). The outputs in the 
     WordPiece's segmenter takes the longest vocabulary prefix repeatedly; when no prefix of the remaining *##…* string is in the vocabulary, it gives up on the **whole word** (BERT's implementation). BPE applies merges to a character sequence and only the unknown characters become [UNK].
 
 ??? question "Q7. Unigram: with p(r) = 0.0194, p(u) = 0.2, p(n) = 0.1677, p(ru) = 0.0194, p(un) = 0.1677, list all segmentations of 'run' and their probabilities. Which is chosen?"
-    r·u·n: 0.0194 × 0.2 × 0.1677 = 0.00065. ru·n: 0.0194 × 0.1677 = 0.00325. r·un: 0.0194 × 0.1677 = 0.00325. The two-token splits tie; either may be chosen (the slides pick ru·n). In general the Viterbi algorithm finds the best split in \(O(n^2)\) without listing all \(2^{n-1}\) segmentations.
+    r·u·n: 0.0194 × 0.2 × 0.1677 = 0.00065. ru·n: 0.0194 × 0.1677 = 0.00325. r·un: 0.0194 × 0.1677 = 0.00325. The two-token splits tie; either may be chosen. In general the Viterbi algorithm finds the best split in \(O(n^2)\) without listing all \(2^{n-1}\) segmentations.
 
 ??? question "Q8. Contrast how BPE and Unigram build their vocabularies, and what each optimises."
     BPE is **bottom-up**: start from characters, add one merged token at a time, chosen by pair frequency (compression). Unigram is **top-down**: start from a large seed vocabulary, repeatedly prune the 10–20% of tokens whose removal increases the corpus negative log-likelihood least (likelihood under a unigram model), keeping all single characters. BPE gives one deterministic split; Unigram gives a probability for every split and can sample them (subword regularisation). On text8 at 8k, BPE gave 1.25 tokens per word, SentencePiece Unigram 1.32.

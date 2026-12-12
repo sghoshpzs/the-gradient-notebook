@@ -99,7 +99,7 @@ With 4-d embeddings, \(\mathbf{e}\) has 16 numbers. If \(W\) is \(8 \times 16\),
     - **Similar words share strength:** *the dog sat* benefits from training on *the cat sat*, because the embeddings are close.
     - **Unknown words** are handled systematically, through an embedding.
 
-The lecture views this as a 1-D convolution: a "kernel" \(W\) slides along the sentence and sees a patch of 4 words at a time.
+One can view this as a 1-D convolution: a "kernel" \(W\) slides along the sentence and sees a patch of 4 words at a time.
 
 ### Three problems with a fixed window
 
@@ -112,7 +112,7 @@ The lecture views this as a 1-D convolution: a "kernel" \(W\) slides along the s
 2. **\(W\) grows with the window.** \(W\) has \(n \cdot d \cdot d_h\) weights, so doubling the window doubles \(W\).
 3. **No sharing across positions.** Split \(W\) into one block per slot: \(W\mathbf{e} = W^{(1)}\mathbf{e}_1 + W^{(2)}\mathbf{e}_2 + W^{(3)}\mathbf{e}_3 + W^{(4)}\mathbf{e}_4\). Each word only meets its own block, so the model learns four separate functions. What it learns about *students* in slot 2 doesn't help when *students* is in slot 3.
 
-??? example "The lecture's 4 × 4 example of problem 3"
+??? example "A 4 × 4 example of problem 3"
     Take 1-d embeddings \(e_1, \dots, e_4\) for the four words, and
 
     \[
@@ -121,7 +121,7 @@ The lecture views this as a 1-D convolution: a "kernel" \(W\) slides along the s
     [e_1\; e_2\; e_3\; e_4]\,W = \begin{bmatrix} 4e_1 + 7e_2 + e_3 + e_4 \\ 3e_1 + 4e_2 + 2e_3 + e_4 \\ e_1 + 3e_2 + 7e_3 + 2e_4 \\ 5e_1 + 2e_2 + 5e_3 + 5e_4 \end{bmatrix}^{\!\top}
     \]
 
-    \(e_1\) is only ever multiplied by row 1 of \(W\), \(e_2\) only by row 2, and so on. The gradient for row 1 depends only on the word in slot 1. The lecture calls this the lack of "message passing" between positions. In CS224N's words, there is "no symmetry in how the inputs are processed".
+    \(e_1\) is only ever multiplied by row 1 of \(W\), \(e_2\) only by row 2, and so on. The gradient for row 1 depends only on the word in slot 1. There is no "message passing" between positions, and no symmetry in how the inputs are processed.
 
 We trained the model on PTB with windows of 2, 4 and 8 words:
 
@@ -197,7 +197,7 @@ Stacking all hidden neurons gives the vector form \(\mathbf{h}_t = \tanh(W_e\mat
 
 ### Counting the weights
 
-The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:
+The example has 5 inputs, 3 hidden units and 1 sigmoid output:
 
 <figure markdown="span">
   ![Every matrix of the RNN with its shape](img/rnn-shapes.svg){ width="720" }
@@ -207,7 +207,7 @@ The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:
 Keras' `model.summary()` prints exactly 31. None of these shapes contains the **sentence length**: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.
 
 ??? example "A forward pass with real numbers"
-    This is the network drawn neuron by neuron in the figure above. Vocabulary *cat, mat, rat* (one-hot, 3-d), 2 hidden units, review *cat mat rat* with label 1 (positive). Row-vector convention as in the CampusX lecture: \(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\), \(\hat y = \sigma(\mathbf{o}_3 W_{out})\).
+    This is the network drawn neuron by neuron in the figure above. Vocabulary *cat, mat, rat* (one-hot, 3-d), 2 hidden units, review *cat mat rat* with label 1 (positive). Row-vector convention: \(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\), \(\hat y = \sigma(\mathbf{o}_3 W_{out})\).
 
     \[
     W_{in} = \begin{bmatrix} 0.5 & -0.3 \\ 0.2 & 0.4 \\ -0.1 & 0.6 \end{bmatrix} \begin{matrix} \leftarrow \textit{cat} \\ \leftarrow \textit{mat} \\ \leftarrow \textit{rat} \end{matrix}
@@ -369,7 +369,7 @@ Minimizing the cross-entropy **is** minimizing perplexity. The PTB perplexities 
 !!! question "Why needed?"
     At step \(t\) the model needs an input word. Should it be the model's own (possibly wrong) prediction from step \(t-1\), or the true word?
 
-The lecture's example, with the true text *the students opened their*. The model's first guess is wrong (*teachers*):
+An example, with the true text *the students opened their*. The model's first guess is wrong (*teachers*):
 
 <figure markdown="span">
   ![Teacher forcing vs free running](img/teacher-forcing-flow.svg){ width="720" }
@@ -455,7 +455,7 @@ Collecting the paths gives the **BPTT** formula. Here \(\frac{\partial^{+}\mathb
 \frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k} = \prod_{j=k+1}^{T} \frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}}\;}
 \]
 
-The same form holds for \(W_{in}\). In the CampusX notation for three steps:
+The same form holds for \(W_{in}\). In this notation, for three steps:
 
 \[
 \frac{\partial L}{\partial W_{in}} = \sum_{j=1}^{3} \frac{\partial L}{\partial \hat y}\,\frac{\partial \hat y}{\partial \mathbf{o}_3}\,\frac{\partial \mathbf{o}_3}{\partial \mathbf{o}_j}\,\frac{\partial^{+} \mathbf{o}_j}{\partial W_{in}}
@@ -715,10 +715,10 @@ Both are covered in depth, with parameter counts and a POS-tagging experiment, i
 
 === "TensorFlow / Keras"
 
-    The CampusX example: tokenize, pad, then Embedding → SimpleRNN → sigmoid on IMDB reviews.
+    The recipe: tokenize, pad, then Embedding → SimpleRNN → sigmoid on IMDB reviews.
 
     ```python
-    # Many-to-one RNN for IMDB sentiment (the CampusX Keras example)
+    # Many-to-one RNN for IMDB sentiment (Keras)
     from tensorflow import keras
     from tensorflow.keras import layers
     from tensorflow.keras.preprocessing.text import Tokenizer
@@ -750,7 +750,7 @@ Both are covered in depth, with parameter counts and a POS-tagging experiment, i
     model.fit(X_train, y_train, epochs=5, validation_data=(X_test, y_test))
     ```
 
-    Output: the model has 20,000 + 1,120 + 33 = 21,153 parameters, as counted in Q3. Validation accuracy reaches 79–81% within 5 epochs, about the 80% shown in the video, while training accuracy climbs to 89%, so it starts to overfit. Only the first 50 words of each review are used.
+    Output: the model has 20,000 + 1,120 + 33 = 21,153 parameters, as counted in Q3. Validation accuracy reaches 79–81% within 5 epochs, about 80%, while training accuracy climbs to 89%, so it starts to overfit. Only the first 50 words of each review are used.
 
 ## Exam-style questions
 

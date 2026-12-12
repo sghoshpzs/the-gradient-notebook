@@ -3,7 +3,7 @@ title: "PEFT: Prompt Tuning, Adapters, LoRA & QLoRA"
 status: deep
 ---
 
-Fine-tuning every weight of an LLM needs many times the model's memory and a full copy per task. **Parameter-efficient fine-tuning (PEFT)** freezes the pre-trained model and trains a tiny number of new parameters instead. This post follows the slides through the main families and compares them on one task with our small GPT:
+Fine-tuning every weight of an LLM needs many times the model's memory and a full copy per task. **Parameter-efficient fine-tuning (PEFT)** freezes the pre-trained model and trains a tiny number of new parameters instead. This post goes through the main families and compares them on one task with our small GPT:
 
 - why full fine-tuning and in-context learning both fall short;
 - **soft prompt tuning** and **prefix tuning**: learn virtual tokens;
@@ -24,7 +24,7 @@ Fine-tuning every weight of an LLM needs many times the model's memory and a ful
 
 Before LLMs, transfer learning meant: pre-train (Word2Vec, GloVe, ELMo, ULMFiT, BERT), then **fine-tune all the weights** for each task (classification, sequence labelling, QA). With LLMs (GPT-4, LLaMA, Mixtral, PaLM), **in-context learning** replaced much of this: write a few examples in the prompt, no training at all. It is the only option when the model sits behind an API.
 
-But in-context learning has four downsides (the slides):
+But in-context learning has four downsides:
 
 | Downside | Evidence |
 |---|---|
@@ -80,7 +80,7 @@ where \(e(x_i)\) are the frozen token embeddings and \(\theta\) the frozen model
 - **Multi-task serving:** one frozen model, one small prompt per task. A batch can mix tasks: each row gets its own soft prompt.
 - Initialising \(P\) from real token embeddings (e.g. class label words) works better than random.
 
-The slides' findings (Lester et al.): prompt tuning is poor for small models and harder tasks, but approaches full fine-tuning as T5 grows to 11B parameters; longer prompts help up to about 20 tokens, with only marginal gains beyond. On out-of-domain QA it even generalised better than fine-tuning (e.g. TextbookQA F1 66.8 vs 54.3).
+The findings of Lester et al.: prompt tuning is poor for small models and harder tasks, but approaches full fine-tuning as T5 grows to 11B parameters; longer prompts help up to about 20 tokens, with only marginal gains beyond. On out-of-domain QA it even generalised better than fine-tuning (e.g. TextbookQA F1 66.8 vs 54.3).
 
 ## 2. Prefix tuning
 
@@ -108,7 +108,7 @@ Houlsby et al. (2019) insert a **bottleneck adapter** after the attention sublay
 
 where \(f\) is a non-linearity. The residual connection and a near-zero initialisation of \(W_{\text{up}}\) make the adapter start as the identity, so training starts from the pre-trained model.
 
-!!! example "Parameter count (the slides' numbers)"
+!!! example "Parameter count"
     \(d = 1{,}024\), bottleneck \(m = 24\): one adapter has \(2 \times 1{,}024 \times 24 = 49{,}152\) weights, against \(1{,}024 \times 1{,}024 = 1{,}048{,}576\) for one full \(d \times d\) layer: 21× fewer. \(m\) sets the trade-off between parameters and performance.
 
 On GLUE with BERT-Large, adapters came within 0.4% of full fine-tuning while training **3.6%** of the parameters; adapters tuning 3% of the parameters matched prefix tuning with 0.1%. **Drawback:** the extra layers run sequentially at inference, adding **latency**.
@@ -153,11 +153,11 @@ where only \(A\) and \(B\) are trained, \(r\) is the rank and \(\alpha\) a scali
 - **Parameters:** \(r(d + k)\) per matrix instead of \(dk\).
 
 !!! example "LoRA parameter count"
-    One \(4{,}096 \times 4{,}096\) attention matrix: full update 16.8M numbers. LoRA \(r = 8\): \(8 \times (4{,}096 + 4{,}096) = 65{,}536\), 256× fewer. On GPT-3 175B (from the slides): LoRA trains **4.7M** parameters (0.003%) and matches or beats full fine-tuning (WikiSQL 73.4 vs 73.8, MNLI 91.7 vs 89.5, SAMSum 53.8 vs 52.0 ROUGE-1).
+    One \(4{,}096 \times 4{,}096\) attention matrix: full update 16.8M numbers. LoRA \(r = 8\): \(8 \times (4{,}096 + 4{,}096) = 65{,}536\), 256× fewer. On GPT-3 175B (from the paper): LoRA trains **4.7M** parameters (0.003%) and matches or beats full fine-tuning (WikiSQL 73.4 vs 73.8, MNLI 91.7 vs 89.5, SAMSum 53.8 vs 52.0 ROUGE-1).
 
 **Which matrices, which rank?** With a fixed budget of 18M trainable parameters on GPT-3, adapting \(W_q\) and \(W_v\) together (rank 4 each) beat putting rank 8 on \(W_q\) alone (WikiSQL 73.7 vs 70.4); spreading over \(W_q, W_k, W_v, W_o\) at rank 2 was equally good. And rank 1–4 was already about as good as rank 64: the update really is low-rank.
 
-**Extensions** (the slides): **QLoRA** (Dettmers et al., 2023) backpropagates through a 4-bit quantised base model (next post); **LongLoRA** (Chen et al., 2024) uses sparse local attention for long-context fine-tuning; **LoRA+** (Hayou et al., 2024) uses a larger learning rate for \(B\) than for \(A\); **DyLoRA** (Valipour et al., 2023) trains many ranks at once so the rank need not be chosen in advance.
+**Extensions**: **QLoRA** (Dettmers et al., 2023) backpropagates through a 4-bit quantised base model (next post); **LongLoRA** (Chen et al., 2024) uses sparse local attention for long-context fine-tuning; **LoRA+** (Hayou et al., 2024) uses a larger learning rate for \(B\) than for \(A\); **DyLoRA** (Valipour et al., 2023) trains many ranks at once so the rank need not be chosen in advance.
 
 ## 5. Comparing the methods on our GPT
 

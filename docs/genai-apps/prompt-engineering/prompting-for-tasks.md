@@ -3,7 +3,7 @@ title: "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play
 status: deep
 ---
 
-[Prompt Basics](prompt-basics.md) gave the general recipe: building blocks, roles and model controls. Real applications need a specific task done well and a way to **prove** it was done well. This post follows the *Prompting for Tasks* slides task by task, giving the prompt pattern, the settings and the failure to watch for, and then shows how to evaluate the outputs with numbers:
+[Prompt Basics](prompt-basics.md) gave the general recipe: building blocks, roles and model controls. Real applications need a specific task done well and a way to **prove** it was done well. This post goes task by task, giving the prompt pattern, the settings and the failure to watch for, and then shows how to evaluate the outputs with numbers:
 
 - prompt formulation: zero-, one- and few-shot, and examples chosen to teach edge cases;
 - **summarisation**, **question answering**, **classification**, **code generation**, **reasoning** and **role-play**;
@@ -31,7 +31,7 @@ One general prompt fails on specific tasks because tasks differ in what a good a
 | reasoning | the right final answer | one arithmetic slip ruins it |
 | role-play | consistent persona, useful practice | drifting out of character; persona overrides facts or safety |
 
-The slides' single question decides the settings for each: **how many different answers would I accept?** (the cheat sheet is in §7).
+A single question decides the settings for each: **how many different answers would I accept?** (the cheat sheet is in §7).
 
 ## How the ideas evolved
 
@@ -60,7 +60,7 @@ flowchart TD
 
 Examples must be **correct and balanced**: four "Positive" out of five pushes the model to answer Positive (majority-label bias, Zhao et al. 2021), and the last example has extra pull (recency bias).
 
-!!! example "Few-shot that teaches edge cases (the slides' sentiment prompt)"
+!!! example "Few-shot that teaches edge cases (a sentiment prompt)"
     ```text
     Classify each review as Positive, Negative or Mixed. Return only the label.
     Review: "Battery lasts two days, love it!" → Positive
@@ -117,7 +117,7 @@ Examples must be **correct and balanced**: four "Positive" out of five pushes th
 
 **Settings.** Temperature 0–0.3 (near 0 for legal, medical and financial text; up to about 0.5 for a friendly newsletter), top-p left at 0.9–1.0. The source already contains the facts; the model's job is to select and compress, not to invent, so variety in wording adds nothing and a variation is more likely to be a mistake than an improvement.
 
-!!! example "The risky words (the slides' contract example)"
+!!! example "The risky words (a contract example)"
     Source: *"Either party may terminate this agreement with 30 days' written notice. Late payments incur 1.5% monthly interest."*
 
     | Summary | Problem |
@@ -259,7 +259,7 @@ Role prompts also set the viewpoint and vocabulary of ordinary answers ("You are
 
 ### Settings cheat sheet
 
-Starting points to tune on your own data, from the slides:
+Starting points to tune on your own data:
 
 | Task | Temperature | Top-p | Top-k |
 |---|---|---|---|
@@ -295,7 +295,7 @@ Change one setting at a time (start with temperature). At \(T = 0\) top-p and to
 | summarisation | faithfulness check; rubric; ROUGE | claims supported by the source | ROUGE is word overlap, not truth |
 | open-ended writing | rubric; pairwise preference | quality against criteria | subjective: several raters |
 
-The workflow from the slides: build a test set of 20–50 real examples checked by a person; give every model the identical prompt and input; run each 3–5 times; look at the disagreements; and count cost, speed and privacy as well as accuracy. Agreement between two models is not proof: both can be wrong.
+The workflow: build a test set of 20–50 real examples checked by a person; give every model the identical prompt and input; run each 3–5 times; look at the disagreements; and count cost, speed and privacy as well as accuracy. Agreement between two models is not proof: both can be wrong.
 
 #### Precision, recall and F1
 
@@ -305,7 +305,7 @@ P = \frac{TP}{TP + FP}, \qquad R = \frac{TP}{TP + FN}, \qquad F_1 = \frac{2PR}{P
 
 where \(TP\) = true positives (spam flagged as spam), \(FP\) = false positives (normal mail flagged), \(FN\) = false negatives (spam missed).
 
-!!! example "The slides' spam example (checked with scikit-learn)"
+!!! example "A spam example (checked with scikit-learn)"
     100 emails, 10 really spam. Model A flags 8 emails, 6 of them spam. Model B says "not spam" for everything.
 
     | | TP | FP | FN | TN | accuracy | precision | recall | F1 |

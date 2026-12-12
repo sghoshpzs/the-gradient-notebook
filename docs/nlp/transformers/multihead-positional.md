@@ -5,7 +5,7 @@ status: deep
 
 [Self-attention](self-attention.md) turns static word vectors into contextual ones, but it has two blind spots. It computes **one** attention pattern per sentence, so it can hold only one reading of an ambiguous sentence. And it treats a sentence as a **bag of words**: *"Nitish killed the lion"* and *"the lion killed Nitish"* look identical to it.
 
-This post fixes both. <span class="def">**Multi-head attention** runs several smaller attentions side by side, each free to look for something different.</span> <span class="def">**Positional encoding** adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, the way the CampusX lecture does, then go beyond it to the relative and rotary encodings used by modern LLMs (LCS2).
+This post fixes both. <span class="def">**Multi-head attention** runs several smaller attentions side by side, each free to look for something different.</span> <span class="def">**Positional encoding** adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, then go beyond it to the relative and rotary encodings used by modern LLMs.
 
 !!! abstract "Syllabus"
     **LLMs, Unit 1:** Position encoding; multi-head attention. **Deep Learning:** Transformers.
@@ -40,11 +40,11 @@ flowchart TD
 !!! question "Why needed?"
     A sentence often supports several relationships at once (syntax, coreference, meaning), and sometimes several *readings*. One attention pattern must squeeze them into one set of weights.
 
-The CampusX example is the classic ambiguous sentence:
+Take the classic ambiguous sentence:
 
 > *The man saw the astronomer with a telescope.*
 
-Either the man used a telescope to see the astronomer, or the astronomer was holding one. A single self-attention layer computes one weight table: *telescope* attends either mostly to *saw* (instrument reading) or mostly to *astronomer* (possession reading). It cannot keep both. The lecture's second example is summarising a long document, where a good summary may need several perspectives: who did what, when, and why.
+Either the man used a telescope to see the astronomer, or the astronomer was holding one. A single self-attention layer computes one weight table: *telescope* attends either mostly to *saw* (instrument reading) or mostly to *astronomer* (possession reading). It cannot keep both. A second example is summarising a long document, where a good summary may need several perspectives: who did what, when, and why.
 
 !!! failure "Drawback"
     One head = one similarity table per sentence.
@@ -69,7 +69,7 @@ Each **head** \(j\) gets its own projections \(W_Q^{(j)}, W_K^{(j)}, W_V^{(j)}\)
   <figcaption>Multi-head attention with h = 4. Each head projects the same input to its own small Q, K, V (d_k = d_model / h), attends independently, and the results are concatenated and mixed by W_O back to d_model.</figcaption>
 </figure>
 
-### The CampusX toy: two heads on *money bank*
+### A toy: two heads on *money bank*
 
 <figure markdown="span">
   ![Shapes in two-head attention on money bank](img/multihead-shapes.svg){ width="720" }
@@ -89,12 +89,12 @@ In the original Transformer, \(d_{\text{model}} = 512\) and \(h = 8\). Each head
 | score matrices | one \(n\times n\), 512-d dot products | eight \(n\times n\), 64-d dot products |
 | total multiply-adds for scores | \(n^2 \cdot 512\) | \(8 \cdot n^2 \cdot 64 = n^2 \cdot 512\) |
 
-So eight heads cost about the same as one big head (plus \(W_O\)), but give eight attention patterns. CampusX calls this "the best of both worlds". In code, the eight \(512\times64\) matrices are stored as one \(512\times512\) matrix, and the heads are just slices of its output columns (see the [Code](#code)).
+So eight heads cost about the same as one big head (plus \(W_O\)), but give eight attention patterns. It is the best of both worlds. In code, the eight \(512\times64\) matrices are stored as one \(512\times512\) matrix, and the heads are just slices of its output columns (see the [Code](#code)).
 
 !!! example "Counting parameters"
     One multi-head attention layer of the base Transformer has \(4 \times 512 \times 512 = 1{,}048{,}576\) weights (\(W_Q, W_K, W_V, W_O\)) plus \(4 \times 512\) biases: about **1.05 M parameters**, independent of \(h\).
 
-LCS2 offers an analogy from CNNs: a convolution layer uses many kernels on the same patch, one may respond to ears, another to eyes, another to tails. Heads are like kernels: one might track the subject, another part of speech, another named entities. The lecture stresses that this is **illustrative**; nobody assigns these roles, and what a head learns is found out only by looking.
+An analogy from CNNs: a convolution layer uses many kernels on the same patch, one may respond to ears, another to eyes, another to tails. Heads are like kernels: one might track the subject, another part of speech, another named entities. This is only **illustrative**; nobody assigns these roles, and what a head learns is found out only by looking.
 
 ## 3. What heads actually learn
 
@@ -125,7 +125,7 @@ This is one example from one small model; it illustrates that heads **can** spec
 ## 4. Why order matters, and the evidence
 
 !!! question "Why needed?"
-    Self-attention's great strength is that it processes all words at once (CampusX: a 10,000-word document is one matrix operation, not 10,000 RNN steps). The price is that it has no idea which word came first. An RNN knows order for free, because it reads words one by one.
+    Self-attention's great strength is that it processes all words at once (a 10,000-word document is one matrix operation, not 10,000 RNN steps). The price is that it has no idea which word came first. An RNN knows order for free, because it reads words one by one.
 
 We showed in the [self-attention post](self-attention.md) that permuting the input permutes the output and changes nothing else (difference \(1.8\times10^{-15}\)). On a real task the effect is large. We trained the same date Transformer twice, with and without positional encoding:
 
@@ -144,7 +144,7 @@ Both models have exactly the same 238,030 parameters and the same training (8,00
 
 ## 5. Designing a position signal from first principles
 
-The CampusX lecture builds the encoding step by step, rejecting simple ideas for concrete reasons. LCS2 follows the same path in its own words.
+We build the encoding step by step, rejecting simple ideas for concrete reasons.
 
 ### Attempt 1: count the positions
 
@@ -160,7 +160,7 @@ Add the position \(1, 2, 3, \dots\) as an extra number (or a vector filled with 
 Divide by the sentence length \(N\), so values stay in \([0, 1]\).
 
 !!! failure "Why it fails"
-    The same position gets **different** values in different sentences. In the 2-word *"thank you"*, position 2 becomes 1.0; in a 4-word sentence, position 2 becomes 0.5. LCS2's version: the last token is always 1, but the first token is 0.33 in one sentence and 0.03 in another. Position 2 must always look like position 2.
+    The same position gets **different** values in different sentences. In the 2-word *"thank you"*, position 2 becomes 1.0; in a 4-word sentence, position 2 becomes 0.5. Put another way: the last token is always 1, but the first token is 0.33 in one sentence and 0.03 in another. Position 2 must always look like position 2.
 
 ### Attempt 3: binary counting
 
@@ -179,7 +179,7 @@ Write the position in binary: 0 = 0000, 1 = 0001, 2 = 0010, 3 = 0011, … Every 
 \(\sin(pos)\) is bounded in \([-1, 1]\), smooth, and periodic, which hints at relative positions.
 
 !!! failure "Why it fails"
-    Periodic means **repeating**. \(\sin(0) = 0\) and \(\sin(22) = -0.009\), almost the same value 22 positions apart. With one sine over 1,000 positions, the two closest positions are only \(1.3\times10^{-7}\) apart: indistinguishable. (LCS2 says positions 0 and 6 coincide; they are close, \(\sin 6 = -0.28\), but not equal.)
+    Periodic means **repeating**. \(\sin(0) = 0\) and \(\sin(22) = -0.009\), almost the same value 22 positions apart. With one sine over 1,000 positions, the two closest positions are only \(1.3\times10^{-7}\) apart: indistinguishable. (Positions 0 and 6 are sometimes said to coincide; they are close, \(\sin 6 = -0.28\), but not equal.)
 
 ### Attempt 5: many sines and cosines, at falling frequencies
 
@@ -201,7 +201,7 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).
 
 The angular frequency of pair \(i\) is \(\omega_i = 10000^{-2i/d_{\text{model}}}\): pair 0 has wavelength \(2\pi \approx 6.3\) positions, the last pair about \(2\pi \times 10000\). The number 10,000 is a design choice; it sets the longest wavelength.
 
-!!! example "Worked example: *river bank* with \(d_{\text{model}} = 6\) (CampusX)"
+!!! example "Worked example: *river bank* with \(d_{\text{model}} = 6\)"
     Three pairs, with frequencies \(\omega_0 = 1\), \(\omega_1 = 10000^{-1/3} = 0.0464\), \(\omega_2 = 10000^{-2/3} = 0.00215\).
 
     | | dim 0: sin(ω₀·pos) | dim 1: cos | dim 2: sin(ω₁·pos) | dim 3: cos | dim 4: sin(ω₂·pos) | dim 5: cos |
@@ -209,18 +209,18 @@ The angular frequency of pair \(i\) is \(\omega_i = 10000^{-2i/d_{\text{model}}}
     | *river* (pos 0) | 0 | 1 | 0 | 1 | 0 | 1 |
     | *bank* (pos 1) | 0.84147 | 0.54030 | 0.04640 | 0.99892 | 0.00215 | 1.00000 |
 
-    Position 0 is always (0, 1, 0, 1, …). The fast pair changes a lot between neighbours; the slow pairs barely move. These values are printed by the code below and match the lecture.
+    Position 0 is always (0, 1, 0, 1, …). The fast pair changes a lot between neighbours; the slow pairs barely move. These values are printed by the code below.
 
 <figure markdown="span">
   ![Sinusoidal positional encoding heatmap](img/pe-heatmap.svg){ width="760" }
   <figcaption>The 50 × 128 encoding. Left columns (high frequency) change at every position; right columns (low frequency) barely change over 50 positions. Longer sequences use more of the slow columns, exactly like the higher bits of a binary counter.</figcaption>
 </figure>
 
-LCS2 adds a useful reading of the figure: two **nearby** positions differ mainly in the high-frequency (left) dimensions, while two **distant** positions also differ in the low-frequency (right) ones.
+A useful reading of the figure: two **nearby** positions differ mainly in the high-frequency (left) dimensions, while two **distant** positions also differ in the low-frequency (right) ones.
 
 ### Add, or concatenate?
 
-The encoding has the same size as the embedding and is **added**: \(\mathbf{x}_{pos} = \mathbf{e}_{pos} + PE_{pos}\). Concatenating would double the width (512 → 1024), so every \(W_Q, W_K, W_V\) and every later layer would grow, making training slower (CampusX); LCS2 notes there is no deep reason beyond this, and concatenation would also work. Two details from the paper and LCS2:
+The encoding has the same size as the embedding and is **added**: \(\mathbf{x}_{pos} = \mathbf{e}_{pos} + PE_{pos}\). Concatenating would double the width (512 → 1024), so every \(W_Q, W_K, W_V\) and every later layer would grow, making training slower; there is no deep reason beyond this, and concatenation would also work. Two details from the paper:
 
 - The encoding is added **once**, at the input of the encoder and of the decoder, not at every layer.
 - The paper multiplies the embeddings by \(\sqrt{d_{\text{model}}}\) before adding, so that the embedding is not drowned by the \(\pm1\) position values.
@@ -241,7 +241,7 @@ Take one pair at frequency \(\omega\). By the angle-addition formulas:
 \begin{pmatrix} \sin(\omega\, pos) \\ \cos(\omega\, pos) \end{pmatrix}.
 \]
 
-\(M_k\) is a **rotation** that depends only on the offset \(k\), not on \(pos\). Stack one such \(2\times2\) block per frequency into a block-diagonal matrix and the whole vector obeys \(PE_{pos+k} = M_k\, PE_{pos}\). We checked this for \(d = 128\), \(k = 7\) and every position from 0 to 289: the largest error was \(3\times10^{-14}\). The CampusX lecture shows the same thing: the matrix that maps position 10 to 20 also maps 30 to 40.
+\(M_k\) is a **rotation** that depends only on the offset \(k\), not on \(pos\). Stack one such \(2\times2\) block per frequency into a block-diagonal matrix and the whole vector obeys \(PE_{pos+k} = M_k\, PE_{pos}\). We checked this for \(d = 128\), \(k = 7\) and every position from 0 to 289: the largest error was \(3\times10^{-14}\). Concretely, the matrix that maps position 10 to 20 also maps 30 to 40.
 
 Two consequences, both visible in the left plot of the figure in section 5:
 
@@ -253,7 +253,7 @@ Two consequences, both visible in the left plot of the figure in section 5:
 
 ## 8. Beyond sinusoids: learned, relative and rotary encodings
 
-The LCS2 lecture surveys what came after, organised by three properties a good position encoding should have (Wang et al., 2021):
+What came after can be organised by three properties a good position encoding should have (Wang et al., 2021):
 
 | Property | Meaning |
 |---|---|
@@ -275,19 +275,19 @@ The LCS2 lecture surveys what came after, organised by three properties a good p
 (R_m \mathbf{q})^\top (R_n \mathbf{k}) = \mathbf{q}^\top R_m^\top R_n \mathbf{k} = \mathbf{q}^\top R_{n-m}\, \mathbf{k},
 \]
 
-so the score depends on the content and on the **relative** position only, while each vector still carries its absolute position. LCS2's picture: in *"the dog chased the pig"* and *"once upon a time the dog chased the pig"*, both words rotate by the same extra angle, so the angle **between** them, and hence their score, is unchanged.
+so the score depends on the content and on the **relative** position only, while each vector still carries its absolute position. A picture: in *"the dog chased the pig"* and *"once upon a time the dog chased the pig"*, both words rotate by the same extra angle, so the angle **between** them, and hence their score, is unchanged.
 
 !!! example "Checking RoPE numerically"
     With random 64-d \(\mathbf{q}, \mathbf{k}\), our code gives the same rotated score, −8.446152, for the position pairs (3, 0), (10, 7), (103, 100) and (1003, 1000): only the offset 3 matters (agreement to \(10^{-13}\)). Rotation also leaves the vector length unchanged (difference 0.0).
 
-??? note "RoPE in complex form (LCS2)"
+??? note "RoPE in complex form"
     Treat each pair \((q_{2i}, q_{2i+1})\) as a complex number \(z_i\). RoPE multiplies it by \(e^{\mathrm{i} m\theta_i}\). For query \(z\) at position \(m\) and key \(w\) at position \(n\):
     \[
     \operatorname{Re}\big[(z\,e^{\mathrm{i}m\theta})\,\overline{(w\,e^{\mathrm{i}n\theta})}\big] = \operatorname{Re}\big[z\,\bar w\, e^{\mathrm{i}(m-n)\theta}\big],
     \]
     a function of \(m - n\) only. Writing \(e^{\mathrm{i}m\theta}\) as the matrix \(\begin{pmatrix}\cos m\theta & -\sin m\theta\\ \sin m\theta & \cos m\theta\end{pmatrix}\) gives the block-diagonal rotation \(R_m\). Because \(R_m\) is mostly zeros, it is implemented with two element-wise products: \(\mathbf{q}\odot\cos + \operatorname{rotate\_half}(\mathbf{q})\odot\sin\). RoPE adds **no parameters** and is **multiplicative**, not additive.
 
-RoFormer (a Transformer with RoPE) gave a small BLEU gain on WMT'14 English–German and faster convergence when pre-training BERT-style models (Su et al., 2021). RoPE is now the default in GPT-NeoX, GPT-J, PaLM and LLaMA. (LCS2 dates RoPE to 2023; the arXiv paper is from April 2021, the journal version from 2024.)
+RoFormer (a Transformer with RoPE) gave a small BLEU gain on WMT'14 English–German and faster convergence when pre-training BERT-style models (Su et al., 2021). RoPE is now the default in GPT-NeoX, GPT-J, PaLM and LLaMA. (RoPE is sometimes dated to 2023; the arXiv paper is from April 2021, the journal version from 2024.)
 
 !!! failure "Drawback"
     All of these still give the model only *where* words are. The Transformer still needs non-linearity, a way to stack layers stably, a decoder that cannot peek at the future, and a link between the encoder and the decoder.

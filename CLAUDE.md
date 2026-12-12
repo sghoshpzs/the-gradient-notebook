@@ -61,7 +61,8 @@ Each post answers four questions: **why is it needed → how does it work → wh
 - **Tables are centred** on every page by global CSS in `extra.css` (main text and call-out boxes). Write ordinary Markdown tables; no extra markup needed.
 - **One running example** through the whole post where possible (e.g. one small corpus used for every vector type).
 - **Every number must come from actually running code** (train real small models, e.g. on text8 / Wikipedia samples). Report honest results, including surprising ones (e.g. *queen* came second, not first).
-- When sources disagree, show both views and say so.
+- **No narrator-style attributions to video, lecture or slide sources in the text.** Don't write "CampusX lists the three challenges…", "The LCS2 lecture asks…", "the slides' example", "as shown in the video". Present the idea or example directly ("Three challenges remain:", "An example:", "A worked example:"). Sources are credited only in `## Further learning` (video cards) and `## References`. Papers may still be named in the text (e.g. "Vaswani et al. (2017) found…"), and the Syllabus box may still name course units and lecture numbers. When correcting a source's mistake, write it as a neutral "Common mistake" note ("X is sometimes quoted as…; the paper says…") and list the correction in the reply to Sourav.
+- When sources disagree, show both views and say so, without naming the video or lecture (e.g. "Two rules of thumb:").
 - Correct mistakes in the source notes and tell Sourav what was corrected.
 - Show the working in tables of calculations (e.g. `608 / 927 = 0.66`), and include the totals the reader needs to check them.
 
@@ -83,7 +84,7 @@ Each post answers four questions: **why is it needed → how does it work → wh
 ## 7. Turning sources into posts
 
 - **Handwritten notes / scans:** transcribe, fill gaps, reorder into evolution order, correct errors (list the corrections).
-- **YouTube lectures:** Sourav usually pastes the transcript (transcripts can't be fetched here). Follow the lecture's teaching order and its examples, then extend with what the lecture leaves out. Fetch the video's real title and channel for the card. "Review of the video" means a **preview card** at the end, not a written review:
+- **YouTube lectures:** Sourav usually pastes the transcript (transcripts can't be fetched here). Follow the lecture's teaching order and its examples, then extend with what the lecture leaves out, but never attribute them to the lecture in the text (see §5). Fetch the video's real title and channel for the card. "Review of the video" means a **preview card** at the end, not a written review:
   ```
   <a class="video-card" href="https://www.youtube.com/watch?v=ID">
     <img src="https://img.youtube.com/vi/ID/hqdefault.jpg" alt="Video thumbnail" loading="lazy">

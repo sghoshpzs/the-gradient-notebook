@@ -224,7 +224,7 @@ None of these is complete: models trained this way are still jailbroken by new m
     Prompt security is an **arms race**: each defence covers known attacks, and each new capability (longer contexts, tools, images, agents that act) opens new channels. Treat every LLM output that came from untrusted input as untrusted too.
 
 !!! success "What came next"
-    Research directions (the course's Module 5 "what's next"): models trained to separate instructions from data, formal guarantees for constrained agents, standard benchmarks for injection and jailbreak robustness (e.g. HarmBench, AgentDojo), and evaluation and monitoring of deployed LLM applications. On this site, the GenAI Apps path continues with retrieval-augmented generation and agents, where these risks become concrete.
+    Research directions: models trained to separate instructions from data, formal guarantees for constrained agents, standard benchmarks for injection and jailbreak robustness (e.g. HarmBench, AgentDojo), and evaluation and monitoring of deployed LLM applications. On this site, the GenAI Apps path continues with retrieval-augmented generation and agents, where these risks become concrete.
 
 ## Code
 

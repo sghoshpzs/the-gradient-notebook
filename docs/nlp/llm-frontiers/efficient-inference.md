@@ -3,7 +3,7 @@ title: "Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching
 status: deep
 ---
 
-A trained LLM is expensive to **use**: every generated token needs a full forward pass, and a serving system must answer thousands of users at once. This post follows the ideas that made LLM serving fast and cheap, in the order of the slides, and measures what can be measured on a CPU with [our small GPT](../pretrained-lms/gpt.md):
+A trained LLM is expensive to **use**: every generated token needs a full forward pass, and a serving system must answer thousands of users at once. This post follows the ideas that made LLM serving fast and cheap, one by one, and measures what can be measured on a CPU with [our small GPT](../pretrained-lms/gpt.md):
 
 - why decoding is **memory-bound** and what the KV cache costs;
 - **PagedAttention** (vLLM): store the KV cache in pages, like an operating system;
@@ -27,7 +27,7 @@ A trained LLM is expensive to **use**: every generated token needs a full forwar
 | one forward pass computes all output probabilities in parallel (teacher forcing) | **one forward pass per generated token**, strictly in order |
 | cost amortised over a fixed dataset | paid again for every user, every token |
 
-Inference is sequential, memory-bound and slow. The slides ask: *are there redundant computations in each iteration?* There are, and the [KV cache](../pretrained-lms/efficient-attention.md#1-kv-cache) removes them. This post covers what comes after that:
+Inference is sequential, memory-bound and slow. Are there redundant computations in each iteration? There are, and the [KV cache](../pretrained-lms/efficient-attention.md#1-kv-cache) removes them. This post covers what comes after that:
 
 - **memory**: the KV cache wastes most of its allocated space; **PagedAttention** (vLLM) fixes that;
 - **long sequences**: **Flash-Decoding** parallelises attention over the keys;
@@ -70,7 +70,7 @@ During decoding, a 13B model in fp16 reads 26 GB of weights to produce **one** t
 
 where the 2 counts K and V and precision is bytes per number.
 
-!!! example "OPT-13B (the slides' example)"
+!!! example "OPT-13B"
     \(2 \times 2 \text{ bytes (fp16)} \times 40 \text{ layers} \times 5{,}120 \times 2{,}048 \text{ tokens} \times 10 = 16.8 \times 10^{9}\) bytes \(\approx\) **15.6 GiB** for a batch of 10 full-length sequences: 0.8 MB per token. On a 40 GB A100, the weights take 26 GB (65%), leaving about 12 GB (30%) for the cache.
 
 ### Why most of it was wasted
@@ -118,13 +118,13 @@ Flash-Decoding (Dao et al., 2023) also splits the **keys and values** into chunk
 !!! question "Why needed?"
     Each large-model step is memory-bound: verifying several tokens in one forward pass costs about the same as generating one. If someone could **guess** the next few tokens, the big model could check them all at once.
 
-Many tokens are easy (*"A group of flamingos is called a* **flamboyance**" is hard, but *"is called"* → *"a"* is easy). In the slides' HumanEval example, only a few tokens (in red) needed the big model; a small model gets the rest right.
+Many tokens are easy (*"A group of flamingos is called a* **flamboyance**" is hard, but *"is called"* → *"a"* is easy). In a HumanEval example, only a few tokens needed the big model; a small model gets the rest right.
 
 **Guess and verify.** Prompt *"The cat sat"*. A small **draft** model guesses *"on the chair \</s\>"*; the **target** model scores all guesses in one pass, accepts *"on"*, rejects *"the chair \</s\>"*, and puts its own choice (*"a"*) in place of the first rejected token. The new prompt is *"The cat sat on a"*; repeat.
 
 ### Speculative sampling (Leviathan et al., 2023; Chen et al., 2023)
 
-With draft model \(M_p\) and target \(M_q\) (the slides' notation), prefix \(pf\) and \(K\) guesses:
+With draft model \(M_p\) and target \(M_q\) prefix \(pf\) and \(K\) guesses:
 
 1. The draft generates \(x_1, \dots, x_K\) one by one: \(x_i \sim p_i(x) = M_p(pf, x_1, \dots, x_{i-1})\).
 2. The target computes \(q_1, \dots, q_{K+1}\) for all \(K+1\) positions **in one forward pass**.
@@ -138,7 +138,7 @@ This **rejection sampling** guarantees that every output token is distributed **
 
     The first term is \(p(x) \min\big(1, q(x)/p(x)\big) = \min(p(x), q(x))\). The total rejection probability is \(1 - \sum_x \min(p(x), q(x)) = \sum_x \max(0, q(x) - p(x))\), and \(r(x) = \max(0, q(x) - p(x)) / \sum_{x'} \max(0, q(x')-p(x'))\). So the second term is \(\max(0, q(x) - p(x))\). The sum is \(\min(p, q) + \max(0, q - p) = q(x)\).
 
-!!! example "The slides' rejection-sampling table"
+!!! example "A rejection-sampling table"
     | Token | dogs | love | chasing | after | cars |
     |---|---|---|---|---|---|
     | draft \(p(x)\) | 0.8 | 0.7 | 0.9 | 0.8 | 0.7 |
@@ -149,7 +149,7 @@ This **rejection sampling** guarantees that every output token is distributed **
 
 **Expected speed-up.** If each guess is accepted independently with probability \(\alpha\), one target pass yields on average \(\frac{1 - \alpha^{K+1}}{1 - \alpha}\) tokens. With \(\alpha = 0.8\), \(K = 4\): \((1 - 0.8^5)/0.2 = 3.36\) tokens per target pass. The wall-clock gain is smaller, because the draft costs time too.
 
-Reported results (from the slides; Chen et al. 2023, Chinchilla 70B target with a 4B draft, \(K = 4\)): XSum 1.92× faster with nucleus sampling and 2.01× with greedy decoding, HumanEval 2.46×, with the same benchmark scores.
+Reported results (Chen et al. 2023, Chinchilla 70B target with a 4B draft, \(K = 4\)): XSum 1.92× faster with nucleus sampling and 2.01× with greedy decoding, HumanEval 2.46×, with the same benchmark scores.
 
 !!! example "Speculative sampling on our GPT (run for this post)"
     **Target:** our text8 GPT (\(d = 256\), 4 layers). **Drafts:** the \(d = 64\) and \(d = 128\) GPTs from the [scaling experiment](../pretrained-lms/scaling-moe.md) (same tokenizer). 20 held-out prompts of 32 tokens, 64 new tokens each (1,280 tokens), temperature 1, exact rejection sampling as above. No KV cache in any run, so every forward pass re-reads the whole context.
@@ -183,7 +183,7 @@ Medusa (Cai et al., 2024) adds \(k\) extra **heads** to the frozen model: head \
 - **Tree attention.** Process all candidates in **one** forward pass, with an attention mask that lets each candidate token see only its own ancestors in the tree; prune the tree to the most likely paths.
 - **Acceptance (typical acceptance).** Instead of exact rejection sampling, accept a candidate token if the original model gives it probability above \(\min\big(\epsilon, \delta \exp(-H(p_{\text{original}}))\big)\), a hard threshold and an entropy-dependent one; always accept the first token greedily, and keep the longest accepted prefix.
 
-Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (the slides: about 1.9–2× more tokens per second).
+Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (other reports: about 1.9–2× more tokens per second).
 
 !!! example "Experiment: Medusa heads on our small GPT"
     We froze the shared text8 GPT (d = 256, 4 layers) and trained **two Medusa heads** (one residual SiLU layer each, initialised to zero so they start as copies of the normal head) for 600 steps of 32 × 128 tokens with AdamW (lr \(10^{-3}\)). Accuracy on 100 held-out windows of validation text (12,700 positions for the normal head):
@@ -200,7 +200,7 @@ Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (the slides: about 1.9–2× m
 
 <span class="def">**Lookahead decoding** (Fu et al., 2023) needs no extra heads or model: inspired by Jacobi iteration for solving equations, it starts from a random guess of the next tokens, refines all positions in parallel, keeps a pool of n-grams that the model itself produced, and verifies candidate n-grams with tree attention, all in the same forward pass.</span>
 
-<span class="def">**Prompt-lookup decoding** (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the **prompt**.</span> The slides report about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.
+<span class="def">**Prompt-lookup decoding** (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the **prompt**.</span> It gives about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.
 
 ## 7. Continuous batching
 
@@ -374,7 +374,7 @@ All four tabs were run on CPU. The Hugging Face tab uses two tiny randomly initi
 ??? question "Q6. With acceptance rate α = 0.7 and K = 4 guesses, how many tokens does one target pass produce on average? If one draft step costs c = 0.1 target passes, what is the speed-up?"
     Tokens per target pass: \((1 - 0.7^5)/(1 - 0.7) = (1 - 0.168)/0.3 = 2.77\). Cost per iteration: \(1 + Kc = 1 + 0.4 = 1.4\) target-pass equivalents. Speed-up \(= 2.77 / 1.4 = 1.98\times\). With \(K = 8\): \((1 - 0.7^9)/0.3 = 3.20\) tokens for \(1.8\) units: \(1.78\times\), worse: larger \(K\) only pays when \(\alpha\) is high or the draft is very cheap.
 
-??? question "Q7. In the slides' table (dogs 0.8/0.9, love 0.7/0.8, chasing 0.9/0.8, after 0.8/0.3, cars 0.7/0.8 as draft/target), what is the probability that all five drafted tokens are accepted? That at least the first three are?"
+??? question "Q7. In the rejection-sampling table (dogs 0.8/0.9, love 0.7/0.8, chasing 0.9/0.8, after 0.8/0.3, cars 0.7/0.8 as draft/target), what is the probability that all five drafted tokens are accepted? That at least the first three are?"
     Acceptance probabilities \(\min(1, q/p)\): 1, 1, 0.889, 0.375, 1 (\(0.8/0.7 > 1\)). All five: \(1 \times 1 \times 0.889 \times 0.375 \times 1 = 0.333\). First three: \(0.889\). So the expected number of accepted tokens before the first rejection is \(1 + 1 + 0.889 + 0.889 \times 0.375 + 0.333 = 3.56\) out of 5.
 
 ??? question "Q8. How do Medusa and speculative decoding differ? Why does Medusa need tree attention?"

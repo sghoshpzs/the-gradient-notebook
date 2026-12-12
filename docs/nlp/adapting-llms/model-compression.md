@@ -3,7 +3,7 @@ title: "Model Compression: Quantization, Pruning & Distillation"
 status: deep
 ---
 
-A model that is cheaper to store and run reaches more users. This post follows the three lossy ways to shrink an LLM, in the order of the slides, and applies each to our text8 GPT, measuring the held-out loss it costs:
+A model that is cheaper to store and run reaches more users. This post follows the three lossy ways to shrink an LLM, from the simplest to the most involved, and applies each to our text8 GPT, measuring the held-out loss it costs:
 
 - **quantization**: number formats, absmax and zero-point INT8, post-training quantization, the **outlier** problem and LLM.int8(), and **QLoRA**'s NF4 with double quantization;
 - **pruning**: magnitude pruning vs **Wanda**, unstructured vs 2:4 structured sparsity;
@@ -20,7 +20,7 @@ A model that is cheaper to store and run reaches more users. This post follows t
 
 ## Why do we need model compression?
 
-Larger models are better (see [Scaling Laws](../pretrained-lms/scaling-moe.md)), but a larger model means more **GPU memory**, more **latency**, higher **inference cost** and more energy. The slides ask: *why is gpt-4o-mini so much cheaper than gpt-4o?* (about 15–30× per token in API prices at the time). The answer is cost-effective deployment:
+Larger models are better (see [Scaling Laws](../pretrained-lms/scaling-moe.md)), but a larger model means more **GPU memory**, more **latency**, higher **inference cost** and more energy. Why is *gpt-4o-mini* so much cheaper than *gpt-4o* (about 15–30× per token in API prices at the time)? The answer is cost-effective deployment:
 
 | Route | Idea | Lossy? |
 |---|---|---|
@@ -72,7 +72,7 @@ s = \frac{2^{b-1} - 1}{\max |X|}, \qquad X_q = \operatorname{round}(s \cdot X), 
 
 where \(b\) is the number of bits, \(s\) the scale factor, \(X_q\) the stored integers and \(\hat{X}\) the dequantized approximation.
 
-!!! example "The slides' example, INT8"
+!!! example "A worked example, INT8"
     Values \([5.47, 3.08, -7.59, 0, -1.95, -4.57, 10.8]\); \(\max|X| = 10.8\), so \(s = 127/10.8 = 11.76\).
 
     | \(x\) | 5.47 | 3.08 | −7.59 | 0 | −1.95 | −4.57 | 10.8 |
@@ -96,7 +96,7 @@ s = \frac{2^b - 1}{\max X - \min X}, \qquad z = \operatorname{round}(-s \cdot \m
 
 PTQ quantizes a trained model **without retraining**. Weights are constants, so their scales are computed once. Activations depend on the input, so their scales come from a **calibration set** of typical inputs (or are computed on the fly). Hardware rewards this: an H100 does 1,979 TFLOPS in FP16/BF16 tensor cores but 3,958 TOPS in INT8, twice as many.
 
-**Vector-wise INT8 matmul** (the slides): quantize each row of \(X\) with its own constant \(c_x\) and each column of \(W\) with \(c_w\), multiply in INT8 (accumulating in INT32), then rescale:
+**Vector-wise INT8 matmul**: quantize each row of \(X\) with its own constant \(c_x\) and each column of \(W\) with \(c_w\), multiply in INT8 (accumulating in INT32), then rescale:
 
 \[
 X W \approx \frac{(X_{i8} W_{i8}) \odot (c_x \otimes c_w)}{127 \cdot 127},
@@ -128,7 +128,7 @@ where \(c_x \otimes c_w\) is the outer product of the scale vectors and \(\odot\
 !!! question "Why needed?"
     Dettmers et al. (2022) found that 8-bit quantization works up to about 2.7B parameters, then collapses at around 6.7B. Why?
 
-At that scale, **systematic outlier features** emerge: a few hidden dimensions take values up to 20× larger than the rest, in most layers and most tokens. Absmax then spends the whole \([-127, 127]\) range on the outlier, and all normal values round to 0 or ±1 (the slides' picture: everything quantizes to 0 except the outlier at 127).
+At that scale, **systematic outlier features** emerge: a few hidden dimensions take values up to 20× larger than the rest, in most layers and most tokens. Absmax then spends the whole \([-127, 127]\) range on the outlier, and all normal values round to 0 or ±1: everything quantizes to 0 except the outlier at 127.
 
 <span class="def">**LLM.int8()** splits the matmul by feature dimension: columns of \(X\) containing any value above a threshold (6.0) are multiplied in **16-bit**, everything else in vector-wise **INT8**; the two results are added.</span> Outlier dimensions are about 0.1% of all, so almost all compute stays 8-bit, and the 16-bit accuracy is kept at every scale.
 
@@ -150,7 +150,7 @@ At that scale, **systematic outlier features** emerge: a few hidden dimensions t
 
 Four ideas:
 
-1. **4-bit NormalFloat (NF4).** Pre-trained weights are roughly normally distributed. Instead of 16 **equally spaced** levels (INT4), use 16 levels at the **quantiles** of a normal distribution, so each level is used equally often (the slides' "equally-sized buckets"). Weights are scaled per block of 64 by their absmax, then rounded to the nearest NF4 level.
+1. **4-bit NormalFloat (NF4).** Pre-trained weights are roughly normally distributed. Instead of 16 **equally spaced** levels (INT4), use 16 levels at the **quantiles** of a normal distribution, so each level is used equally often ("equally-sized buckets"). Weights are scaled per block of 64 by their absmax, then rounded to the nearest NF4 level.
 2. **Double quantization.** Each block of 64 weights has one FP32 scale: \(32/64 = 0.5\) extra bits per weight. Quantize those scales to 8 bits in blocks of 256: \(8/64 + 32/(64 \cdot 256) = 0.127\) bits per weight, saving about 0.37 bits per parameter (3 GB on a 65B model).
 3. **Paged optimizers.** Optimizer states move automatically between GPU and CPU memory (NVIDIA unified memory) to survive memory spikes from long sequences.
 4. **LoRA** adapters in BF16 on every linear layer; gradients flow through the frozen 4-bit weights, which are dequantized to BF16 on the fly:
@@ -161,7 +161,7 @@ Y^{\text{BF16}} = X^{\text{BF16}}\, \operatorname{doubleDequant}\big(c_1^{\text{
 
 where \(c_2\) are the quantized block scales, \(c_1\) the scales of those scales, and \(L_1 L_2\) the LoRA matrices.
 
-Result (from the slides, mean 5-shot MMLU, LLaMA fine-tuned on Alpaca and FLAN v2): BF16 53.0, Float4 52.2, **NF4 + double quantization 53.1**. 4-bit NF4 loses nothing against 16-bit, while plain 4-bit floats lose almost a point.
+Result (from the paper, mean 5-shot MMLU, LLaMA fine-tuned on Alpaca and FLAN v2): BF16 53.0, Float4 52.2, **NF4 + double quantization 53.1**. 4-bit NF4 loses nothing against 16-bit, while plain 4-bit floats lose almost a point.
 
 !!! example "Experiment: NF4 vs INT4 on our GPT"
     Same model and test set as above, all weights at 4 bits with one absmax scale per **block of 64** weights (as in QLoRA):
@@ -199,7 +199,7 @@ S_{ij} = |W_{ij}| \cdot \|X_j\|_2,
 
 where \(X_j\) collects the \(j\)-th input feature over all calibration tokens. No retraining, no weight update: one forward pass for the norms, then a sort.
 
-!!! example "The slides' example: magnitude vs Wanda"
+!!! example "A worked example: magnitude vs Wanda"
     \(W = \begin{bmatrix} 4 & 0 & 1 & -1 \\ 3 & -2 & -1 & -3 \\ -3 & 1 & 0 & 2 \end{bmatrix}\), input norms \(\|X\| = (1, 2, 8, 3)\). Keep the 2 most important weights in each row (50%).
 
     Magnitude scores are \(|W|\); Wanda multiplies column \(j\) by \(\|X_j\|\):
@@ -291,7 +291,7 @@ where \(q\) is the teacher's distribution (often softened with a temperature \(\
         s = (2 ** bits - 1) / (x.max() - x.min()); z = np.round(-s * x.min())
         q = np.clip(np.round(s * x) + z, 0, 2 ** bits - 1); return q, s, z
 
-    x = np.array([5.47, 3.08, -7.59, 0, -1.95, -4.57, 10.8])        # the slides' example
+    x = np.array([5.47, 3.08, -7.59, 0, -1.95, -4.57, 10.8])        # the worked example
     q, s = absmax_quant(x)
     print("scale %.2f  int8" % s, q, " dequantized", (q / s).round(2))
     # scale 11.76  int8 [ 64  36 -89   0 -23 -54 127]  dequantized [ 5.44  3.06 -7.57  0.   -1.96 -4.59 10.8 ]
@@ -305,7 +305,7 @@ where \(q\) is the teacher's distribution (often softened with a temperature \(\
     print("with outlier: %d distinct int8 levels used, mean error %.3f" % (len(np.unique(q)), np.abs(q / s - w).mean()))
     # with outlier: 16 distinct int8 levels used, mean error 0.119   (of 255 available)
 
-    # Magnitude vs Wanda on the slides' matrix (keep 2 per row)
+    # Magnitude vs Wanda on the worked example's matrix (keep 2 per row)
     W = np.array([[4, 0, 1, -1], [3, -2, -1, -3], [-3, 1, 0, 2]], float); Xn = np.array([1, 2, 8, 3], float)
     for name, S in [("magnitude", np.abs(W)), ("wanda", np.abs(W) * Xn)]:
         keep = np.argsort(-S, 1, kind="stable")[:, :2]; P = np.zeros_like(W); np.put_along_axis(P, keep, np.take_along_axis(W, keep, 1), 1)
@@ -409,7 +409,7 @@ The from-scratch, PyTorch and TensorFlow tabs were run on CPU. The **bitsandbyte
 ??? question "Q6. Apply 2:4 structured sparsity to the row (0.4, −0.1, 0.05, −0.9, 0.3, 0.2, −0.6, 0.01) by magnitude. What is the speed-up on hardware that supports it?"
     In each group of 4 keep the 2 largest \(|w|\): group 1 (0.4, −0.1, 0.05, −0.9) → keep 0.4 and −0.9; group 2 (0.3, 0.2, −0.6, 0.01) → keep 0.3 and −0.6. Result (0.4, 0, 0, −0.9, 0.3, 0, −0.6, 0). 50% sparsity; NVIDIA Ampere sparse tensor cores run such matmuls up to 2× faster in theory (about 1.3–1.6× end to end), while unstructured 50% sparsity gives no speed-up on standard dense kernels.
 
-??? question "Q7. With the slides' Wanda example, prune row 2 of W, (3, −2, −1, −3), with input norms (1, 2, 8, 3) to 50% by magnitude and by Wanda. Which keeps more of the output's energy?"
+??? question "Q7. With the worked Wanda example, prune row 2 of W, (3, −2, −1, −3), with input norms (1, 2, 8, 3) to 50% by magnitude and by Wanda. Which keeps more of the output's energy?"
     Magnitude keeps 3 and −3 (drops −2, −1). Wanda scores \((3, 4, 8, 9)\) keep −1 and −3. Contribution sizes \(|W_{ij}|\,\|X_j\|\): kept by magnitude \(3 + 9 = 12\) of total \(3 + 4 + 8 + 9 = 24\) (50%); kept by Wanda \(8 + 9 = 17\) (71%). Wanda keeps the weights that actually move the output.
 
 ??? question "Q8. A teacher gives q = (0.6, 0.3, 0.1) and the gold label is class 1. Compute the student's NLL loss and KD loss if the student predicts p = (0.5, 0.4, 0.1). Why is KD more informative?"

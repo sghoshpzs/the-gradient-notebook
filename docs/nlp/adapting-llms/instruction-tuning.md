@@ -21,7 +21,7 @@ A pre-trained GPT continues text; a chat model **follows instructions**. Instruc
 
 ## Why do we need instruction tuning?
 
-A pre-trained GPT is trained to **continue text**. Ask it a question and it often continues with another question, a list of similar questions, or an essay that never answers. GPT-3 needed carefully written few-shot prompts to do a task. The slides put the gap in one line:
+A pre-trained GPT is trained to **continue text**. Ask it a question and it often continues with another question, a list of similar questions, or an essay that never answers. GPT-3 needed carefully written few-shot prompts to do a task. The gap in one line:
 
 | | Behaviour |
 |---|---|
@@ -30,7 +30,7 @@ A pre-trained GPT is trained to **continue text**. Ask it a question and it ofte
 
 <span class="def">**Instruction tuning** (also called **supervised fine-tuning, SFT**) closes that gap: continue training the pre-trained model on many \((\text{instruction}, \text{output})\) pairs written in natural language, covering many different tasks.</span> The model learns the **format** "an instruction is followed by its answer", and because the tasks are diverse, this carries over to **new** instructions it never saw.
 
-The catch, also from the slides: *the instruction-tuning data should be diverse and have high coverage.* Most of this post is about where that data comes from.
+The catch: *the instruction-tuning data should be diverse and have high coverage.* Most of this post is about where that data comes from.
 
 !!! note "Where this sits"
     Instruction tuning is the first of the three stages that turned GPT-3 into ChatGPT: **pre-training** (next-token prediction on raw text, [GPT](../pretrained-lms/gpt.md)) → **instruction tuning / SFT** (this post) → **preference alignment** (RLHF or DPO, the next post).
@@ -98,7 +98,7 @@ For T5-style models (FLAN-T5, T0, Tk-Instruct), the instruction goes into the **
 
 ### FLAN and T0: templates over existing datasets
 
-**FLAN** (Wei et al., 2021) took 62 NLP datasets in 12 task clusters (NLI, sentiment, QA, translation, …) and wrote about 10 **templates** per dataset that turn each example into an instruction. One premise/hypothesis pair from an NLI dataset becomes several instructions (the slides' figure):
+**FLAN** (Wei et al., 2021) took 62 NLP datasets in 12 task clusters (NLI, sentiment, QA, translation, …) and wrote about 10 **templates** per dataset that turn each example into an instruction. One premise/hypothesis pair from an NLI dataset becomes several instructions:
 
 | Template | Text sent to the model |
 |---|---|
@@ -116,10 +116,10 @@ FLAN's tasks were templated versions of classic benchmarks. **Super-NaturalInstr
 - **positive examples** with explanations, and **negative examples** with explanations of what went wrong,
 - the task instances.
 
-Tasks come from three sources (the slides): tasks contributed by practitioners, creative modifications of existing NLP tasks, and synthetic tasks that can be described in a few sentences. Tk-Instruct (T5-11B) trained on it generalised to unseen tasks better than the much larger InstructGPT on this benchmark.
+Tasks come from three sources: tasks contributed by practitioners, creative modifications of existing NLP tasks, and synthetic tasks that can be described in a few sentences. Tk-Instruct (T5-11B) trained on it generalised to unseen tasks better than the much larger InstructGPT on this benchmark.
 
 !!! example "Instruction-tuned models are quick learners"
-    Gupta et al. (2023) fine-tuned an instruction-tuned model (Tk-Instruct) on a fraction of each downstream task's training data, against a plain T5 fine-tuned on all of it (ROUGE-L on Super-NaturalInstructions tasks; from the slides):
+    Gupta et al. (2023) fine-tuned an instruction-tuned model (Tk-Instruct) on a fraction of each downstream task's training data, against a plain T5 fine-tuned on all of it (ROUGE-L on Super-NaturalInstructions tasks; from the paper):
 
     | Model | training data used | ROUGE-L |
     |---|---|---|
@@ -136,7 +136,7 @@ Tasks come from three sources (the slides): tasks contributed by practitioners, 
 ## 3. Synthetic instruction data: Self-Instruct
 
 !!! question "Why needed?"
-    Use a pre-trained LLM itself to write new tasks and their answers. Cheap, fast, and (the slides note) often better than templated human data.
+    Use a pre-trained LLM itself to write new tasks and their answers. Cheap, fast, and often better than templated human data.
 
 **Self-Instruct** (Wang et al., 2023) starts from **175 seed tasks**, each with one instruction and one instance, and grows a task pool in four steps:
 
@@ -153,7 +153,7 @@ flowchart TD
 
 Why two ways of generating instances? For classification, **input-first** generation is biased towards one label (the model writes a positive review, then labels it positive, again and again). Writing the **label first** and then an input for it gives balanced classes.
 
-The result with GPT-3 (davinci): about 52k instructions and 82k instances. Fine-tuning GPT-3 on its own generated data closed most of the gap to InstructGPT (ROUGE-L on unseen Super-NaturalInstructions tasks, from the slides):
+The result with GPT-3 (davinci): about 52k instructions and 82k instances. Fine-tuning GPT-3 on its own generated data closed most of the gap to InstructGPT (ROUGE-L on unseen Super-NaturalInstructions tasks, from the paper):
 
 | Model (175B) | ROUGE-L |
 |---|---|
@@ -276,7 +276,7 @@ LIMA fine-tunes LLaMA-65B on only **1,000** carefully chosen examples, with no R
 | Natural Instructions | 50 | 236 | 92 |
 | Paper Authors (Group A) | 200 | 40 | 334 |
 
-On 300 test prompts, human raters judged LIMA's answer **equal to or better than** the baseline's in this share of cases (wins + ties, from the slides' figure):
+On 300 test prompts, human raters judged LIMA's answer **equal to or better than** the baseline's in this share of cases (wins + ties, from the paper's figure):
 
 | Baseline | LIMA wins | tie | LIMA loses | wins + ties |
 |---|---|---|---|---|

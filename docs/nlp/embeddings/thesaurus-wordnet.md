@@ -263,7 +263,7 @@ where \(\text{words}(c)\) are all words whose synsets lie under \(c\) and \(N\) 
     Adjectives and adverbs have no is-a hierarchy, and relatedness (*cup – coffee*) has no is-a path. Another source of evidence is **word overlap**: in definitions, or among graph neighbours.
 
 - **Lesk** (1986) and **extended Lesk** (Banerjee & Pedersen, 2003): count the words shared by the two glosses (and the glosses of their neighbours). Lesk was designed for [word sense disambiguation](../meaning/word-sense-disambiguation.md): choose the sense of *bank* whose gloss overlaps most with the context.
-- **Neighbour overlap** (the version described in the LCS2 lecture): collect each word's neighbours in WordNet (its synonyms, hypernyms and hyponyms over all senses) and compare the sets with the **Jaccard** coefficient \(J(A, B) = \lvert A \cap B\rvert / \lvert A \cup B\rvert\).
+- **Neighbour overlap**: collect each word's neighbours in WordNet (its synonyms, hypernyms and hyponyms over all senses) and compare the sets with the **Jaccard** coefficient \(J(A, B) = \lvert A \cap B\rvert / \lvert A \cup B\rvert\).
 
 !!! example "Neighbour overlap in WordNet 3.0"
     | Pair | \(\lvert A\rvert\) | \(\lvert B\rvert\) | shared | union | Jaccard |

@@ -8,7 +8,7 @@ status: deep
 - the prompt as conditioning text for a next-token predictor, and why wording matters;
 - the four building blocks (instruction, context, input data, output indicator), plus role and examples;
 - system, user and assistant messages, and what the model actually receives as tokens;
-- temperature, top-k and top-p with the slides' numbers checked, and why "temperature 0" is not always repeatable;
+- temperature, top-k and top-p with worked numbers checked, and why "temperature 0" is not always repeatable;
 - prompt engineering as an iterative, measured process.
 
 !!! abstract "Syllabus"
@@ -21,7 +21,7 @@ status: deep
 
 ## Why do we need prompt engineering?
 
-A modern LLM can summarise, translate, classify, write code and answer questions **without any retraining**. The only thing we control at use time is the text we send and a few sampling settings. The course slides list the benefits:
+A modern LLM can summarise, translate, classify, write code and answer questions **without any retraining**. The only thing we control at use time is the text we send and a few sampling settings. The benefits:
 
 | Benefit | What it means |
 |---|---|
@@ -59,7 +59,7 @@ p_\theta(y \mid x) = \prod_{t=1}^{|y|} p_\theta\big(y_t \mid x,\, y_{<t}\big),
 where \(x\) is the prompt (as tokens), \(y = (y_1, \dots, y_{|y|})\) the generated answer and \(\theta\) the frozen weights. The prompt is the only input we choose, and it **conditions** every token of the answer. Two consequences:
 
 1. **Specific prompts shrink the space of likely answers.** *"Write a short story about a scientist studying life on Mars"* allows countless stories; adding *"describe two research challenges and end on a hopeful note"* removes most of them, and makes the result easier to **evaluate** (did it name two challenges? is the ending hopeful?).
-2. **The model only knows what the prompt and its training gave it.** A prompt that says *"use this dataset of Pacific Ocean temperatures"* but does not include the data gets an answer written from general knowledge (the slides' "putting it together" example makes exactly this point).
+2. **The model only knows what the prompt and its training gave it.** A prompt that says *"use this dataset of Pacific Ocean temperatures"* but does not include the data gets an answer written from general knowledge.
 
 A prompt can be a single instruction, a series of instructions, a request for code (*"Write HTML code to create a dropdown list of cities for an online form"*: task = code, purpose = form, output = code rather than explanation), or a description for an image model (*"a calm sunset above a river valley, with mountains in the distance and warm reflections on the water"* rather than *"sunset image"*).
 
@@ -74,7 +74,7 @@ A prompt can be a single instruction, a series of instructions, a request for co
 !!! question "Why needed?"
     A checklist of what a prompt can contain makes vague requests concrete and makes prompts comparable and reusable.
 
-| Block | Question it answers | Example (the slides' global-warming essay) |
+| Block | Question it answers | Example (a global-warming essay) |
 |---|---|---|
 | **instruction** | what to do (a strong verb) | "Write a 100-word essay analysing the effects of global warming on marine life." |
 | **context** | background the model cannot guess | "Ocean temperatures and sea levels have risen, storms have intensified…" |
@@ -85,7 +85,7 @@ A prompt can be a single instruction, a series of instructions, a request for co
 
 Not every prompt needs every block; pick what the task needs. A one-word classification needs an instruction, the input and an exact output format; an essay needs context and an output indicator.
 
-!!! example "Vague → specific (from the *Prompting for Tasks* slides)"
+!!! example "Vague → specific"
     | | Prompt |
     |---|---|
     | weak | Summarize this report. |
@@ -186,7 +186,7 @@ where \(T > 0\) is the **temperature**, \(S\) the set of tokens that survive the
 | seed | fixes the random number generator | repeatable sampling (where the provider supports it) |
 | frequency / presence penalty | lowers the logits of tokens already used | less repetition |
 
-!!! example "The slides' example: *The best way to learn is by ___* (checked by running the code below)"
+!!! example "Example: *The best way to learn is by ___* (checked by running the code below)"
     Probabilities at \(T = 1\): doing 50%, reading 30%, teaching 15%, guessing 5%.
 
     | word | \(T = 0.5\) | \(T = 1\) | \(T = 2\) | top-k = 2 | top-p = 0.9 |
@@ -205,12 +205,12 @@ where \(T > 0\) is the **temperature**, \(S\) the set of tokens that survive the
   <figcaption>(a) Temperature changes the shape of the distribution but removes nothing: "guessing" stays possible. (b) In our text8 GPT, the gap between the two best tokens is usually around 0.6 logits, but 1.2% of positions are near-ties (gap below 0.01). Running the same model in bfloat16 instead of float32 changed the greedy choice at 149 of 12,800 positions, all with gaps below 0.085.</figcaption>
 </figure>
 
-!!! note "Correction to the course-introduction slides (top-p example)"
-    The slide lists "the" 37%, "a" 18%, "cat" 8%, "dog" 5%, "pizza" 2%, "moon" 1%, "void" 0.7% and says that top-p = 0.7 "would stop after *moon* and discard *void*". These seven tokens add up to only **71.7%**; the rest of the vocabulary holds the other 28.3%. Adding up: 37 → 55 → 63 → 68 → **70** after *pizza*, so top-p = 0.7 stops at *pizza* and discards both *moon* and *void* (5 tokens). For top-p = 0.9 the nucleus does not stop at the 7 listed tokens at all: it continues into the 28.3% held by the remaining vocabulary. (The slide's code output, "P = 0.70 (3 tokens)", used a different distribution from the one in the text.)
+!!! note "A common mistake with the top-p example"
+    A widely shown version lists "the" 37%, "a" 18%, "cat" 8%, "dog" 5%, "pizza" 2%, "moon" 1%, "void" 0.7% and says that top-p = 0.7 "would stop after *moon* and discard *void*". These seven tokens add up to only **71.7%**; the rest of the vocabulary holds the other 28.3%. Adding up: 37 → 55 → 63 → 68 → **70** after *pizza*, so top-p = 0.7 stops at *pizza* and discards both *moon* and *void* (5 tokens). For top-p = 0.9 the nucleus does not stop at the 7 listed tokens at all: it continues into the 28.3% held by the remaining vocabulary. (A code output of "P = 0.70 (3 tokens)", sometimes shown with it, comes from a different distribution.)
 
 ### Which setting for which task?
 
-The *Prompting for Tasks* slides give one rule: **ask how many different answers you would accept.**
+One rule covers it: **ask how many different answers you would accept.**
 
 | Task | Acceptable answers | Suggested setting |
 |---|---|---|
@@ -247,7 +247,7 @@ In principle greedy decoding always picks the most likely token, so the same pro
 
     Near-ties are common: 1.2% of positions have a top-1/top-2 gap below 0.01 and 11.0% below 0.1. On our CPU, batching did not change any result (the same kernel ran in both cases), but a change of numeric precision did. Served LLMs run in reduced precision on GPUs with varying batch sizes, so "temperature 0" is **almost** but not guaranteed repeatable. A 1% chance per token compounds: over 100 tokens, \(1 - 0.99^{100} = 63\%\) of answers would differ somewhere if every token were that close to a tie (in practice most tokens are not, and short outputs such as a single label almost never change).
 
-What to do about it (the slides): keep outputs short and fixed, pin the model version, set a seed if offered, and store good outputs. Treat randomness as a **budget**: spend none on an invoice category, a lot on "give me 10 campaign slogans".
+What to do about it: keep outputs short and fixed, pin the model version, set a seed if offered, and store good outputs. Treat randomness as a **budget**: spend none on an invoice category, a lot on "give me 10 campaign slogans".
 
 !!! failure "Drawback"
     Settings change *how* we pick from the model's predictions, not the predictions themselves. A bad prompt sampled carefully is still a bad prompt, and judging a prompt from one sampled answer is unreliable.
@@ -260,7 +260,7 @@ What to do about it (the slides): keep outputs short and fixed, pin the model ve
 !!! question "Why needed?"
     A first response is a starting point. Small, meaning-preserving changes to a prompt can change accuracy a lot, so a prompt must be tested on many inputs, not judged from one good-looking answer.
 
-The loop from the course slides:
+The loop:
 
 | Step | Question | Example (AI in the automobile industry) |
 |---|---|---|
@@ -451,7 +451,7 @@ All four tabs were run on CPU. The PyTorch tab uses our text8 GPT, a 5.3M-parame
 ??? question "Q7. A prompt has a 600-token system prompt, 5 few-shot examples of 80 tokens, a 200-token user message, and the answer is 150 tokens. Input costs $3 and output $15 per million tokens. What does one call cost, and what share is the few-shot examples?"
     Input tokens \(= 600 + 400 + 200 = 1{,}200\); output 150. Cost \(= 1{,}200 \times 3 \times 10^{-6} + 150 \times 15 \times 10^{-6} = 0.0036 + 0.00225 = \$0.00585\). The examples cost \(400 \times 3 \times 10^{-6} = \$0.0012\), **20.5%** of every call; at 1 million calls a month that is $1,200 for the examples alone, which is why caching or fine-tuning are considered for high-volume prompts.
 
-??? question "Q8. Using the slides' rule 'how many answers would I accept?', choose settings for: (a) extracting an invoice date, (b) writing 10 product slogans, (c) a hard maths problem solved by majority vote."
+??? question "Q8. Using the rule 'how many answers would I accept?', choose settings for: (a) extracting an invoice date, (b) writing 10 product slogans, (c) a hard maths problem solved by majority vote."
     (a) One correct answer: \(T = 0\), short max tokens, stop at newline, a fixed output format (e.g. ISO date or "Not stated"). (b) Many acceptable answers: \(T \approx 0.9\), top-p 0.95, ask for a numbered list of 10. (c) One final answer with many reasoning routes: \(T \approx 0.7\), top-p 0.9, 5+ samples, a fixed "Answer: <number>" line so the answers can be compared and the majority taken.
 
 ## Further learning

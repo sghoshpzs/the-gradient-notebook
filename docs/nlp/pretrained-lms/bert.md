@@ -21,7 +21,7 @@ status: deep
 
 ## Why do we need contextual representations?
 
-*"You shall know a word by the company it keeps"* (Firth, 1957) is the idea behind [Word2Vec](../embeddings/word2vec.md): a word's vector is learned from its contexts. But Word2Vec and GloVe then give each word **one vector**, the same in every sentence. The lecture quotes Firth's fuller statement (1935): *"the complete meaning of a word is always contextual, and no study of meaning apart from a complete context can be taken seriously."*
+*"You shall know a word by the company it keeps"* (Firth, 1957) is the idea behind [Word2Vec](../embeddings/word2vec.md): a word's vector is learned from its contexts. But Word2Vec and GloVe then give each word **one vector**, the same in every sentence. Firth's fuller statement (1935) goes further: *"the complete meaning of a word is always contextual, and no study of meaning apart from a complete context can be taken seriously."*
 
 | Sentence | Static vector (Word2Vec) | Contextual vector |
 |---|---|---|
@@ -63,7 +63,7 @@ They share the token representation (\(\Theta_x\)) and the softmax layer (\(\The
 \sum_{k=1}^{N}\Big(\log p\big(t_k \mid t_1, \dots, t_{k-1}; \Theta_x, \overrightarrow{\Theta}_{LSTM}, \Theta_s\big) + \log p\big(t_k \mid t_{k+1}, \dots, t_N; \Theta_x, \overleftarrow{\Theta}_{LSTM}, \Theta_s\big)\Big).
 \]
 
-The lecture's example on the corpus *I love NLP*: the forward LM pays \(-\log P(\textit{love}\mid I) - \log P(\textit{NLP}\mid I, \textit{love})\), the backward LM pays \(-\log P(\textit{love}\mid \textit{NLP}) - \log P(I\mid \textit{NLP}, \textit{love})\), and the total loss is their sum. No labels are needed.
+An example on the corpus *I love NLP*: the forward LM pays \(-\log P(\textit{love}\mid I) - \log P(\textit{NLP}\mid I, \textit{love})\), the backward LM pays \(-\log P(\textit{love}\mid \textit{NLP}) - \log P(I\mid \textit{NLP}, \textit{love})\), and the total loss is their sum. No labels are needed.
 
 **From layers to one vector.** With \(L = 2\) LSTM layers, each token \(k\) has \(2L + 1\) representations, collected as \(L + 1\) vectors
 
@@ -77,7 +77,7 @@ Each downstream task learns its own **softmax-normalised layer weights** \(s^{ta
 \mathrm{ELMo}^{task}_k = \gamma^{task}\sum_{j=0}^{L} s^{task}_j\,\mathbf{h}^{LM}_{k,j}.
 \]
 
-!!! example "Worked example: combining the layers (lecture numbers)"
+!!! example "Worked example: combining the layers"
     For the word *love*: character-CNN output \(h_0 = [0.2, 0.5, 0.8]\), biLSTM layer 1 \(h_1 = [0.7, 0.1, 0.4]\), layer 2 \(h_2 = [0.9, 0.8, 0.2]\).
 
     Suppose a task learns raw weights \(w = (0, 1, 0.5)\). The softmax gives \(s = (e^0, e^1, e^{0.5})/(1 + 2.718 + 1.649) = (0.186, 0.506, 0.307)\). With \(\gamma = 1\):
@@ -88,7 +88,7 @@ Each downstream task learns its own **softmax-normalised layer weights** \(s^{ta
     | 2 | 0.093 | 0.051 | 0.246 | **0.390** |
     | 3 | 0.149 | 0.202 | 0.062 | **0.413** |
 
-    A syntax-heavy task (POS tagging) would learn more weight on layer 1; a meaning-heavy task (word sense) more on layer 2. Peters et al. found exactly this split: the first biLSTM layer is better for POS tagging, the second for word sense disambiguation. The "simple version" in the lecture uses only the top layer, \([\overrightarrow{h}_{k,2}; \overleftarrow{h}_{k,2}]\).
+    A syntax-heavy task (POS tagging) would learn more weight on layer 1; a meaning-heavy task (word sense) more on layer 2. Peters et al. found exactly this split: the first biLSTM layer is better for POS tagging, the second for word sense disambiguation. The "simple version" uses only the top layer, \([\overrightarrow{h}_{k,2}; \overleftarrow{h}_{k,2}]\).
 
 !!! note "A detail the toy example hides"
     In the real model, \(h_1\) and \(h_2\) concatenate a forward and a backward state (2 × 512 = 1,024 dimensions) while the character layer \(h_0\) has 512; ELMo duplicates \(h_0\) (\([x_k; x_k]\)) so that all three have the same size before mixing.
@@ -124,7 +124,7 @@ Each downstream task learns its own **softmax-normalised layer weights** \(s^{ta
 | the task dataset must teach every aspect of language | the task dataset only has to teach the task |
 | most parameters randomly initialised | the model is a strong initialisation, and also a probability distribution we can sample from |
 
-Pre-training methods **hide part of the input and train the model to reconstruct it**. Which parts can be hidden depends on the architecture, and the lecture names three families:
+Pre-training methods **hide part of the input and train the model to reconstruct it**. Which parts can be hidden depends on the architecture, which gives three families:
 
 | Family | Attention | Pre-training | Good at | Examples |
 |---|---|---|---|---|
@@ -201,8 +201,8 @@ BERT uses a **30,000-token WordPiece** vocabulary (30,522 in the released Englis
 | optimizer | Adam, learning rate \(10^{-4}\), weight decay 0.01, warm-up 10k steps, linear decay | same |
 | hardware | 4 Cloud TPUs (16 chips), 4 days | 16 Cloud TPUs (64 chips), 4 days |
 
-!!! note "Corrections to the slides"
-    The slide's batch of "131,072 **words**" counts **tokens** (WordPiece pieces), and the paper's actual schedule used length 128 for 90% of the steps and 512 for the last 10%. "AdamW" is close: the paper's optimizer is Adam with L2 weight decay, which most re-implementations now run as AdamW.
+!!! note "Common mistakes"
+    BERT's batch is often quoted as "131,072 **words**"; it counts **tokens** (WordPiece pieces), and the paper's actual schedule used length 128 for 90% of the steps and 512 for the last 10%. "AdamW" is close: the paper's optimizer is Adam with L2 weight decay, which most re-implementations now run as AdamW.
 
 ### Fine-tuning
 

@@ -5,7 +5,7 @@ status: deep
 
 Word2Vec gives the word *bank* one vector, whether the sentence is about money or about a river. **Self-attention** fixes this. <span class="def">Every word looks at every other word in the same sentence, decides how much each one matters, and rebuilds its own vector as a weighted mix of theirs.</span> The result is a **contextual embedding**: *bank* next to *money* and *bank* next to *river* come out different.
 
-This post builds self-attention the way the CampusX lectures do, **from first principles**, as if we were inventing it. We start with a version that has no parameters, see why it is not enough, add the query, key and value projections, and then explain the \(\sqrt{d_k}\) in the famous formula. Self-attention is the core of the [Transformer](transformer.md), so this is the post to read slowly.
+This post builds self-attention **from first principles**, as if we were inventing it. We start with a version that has no parameters, see why it is not enough, add the query, key and value projections, and then explain the \(\sqrt{d_k}\) in the famous formula. Self-attention is the core of the [Transformer](transformer.md), so this is the post to read slowly.
 
 !!! abstract "Syllabus"
     **LLMs, Unit 1:** Self-attention. **Deep Learning:** Attention, Transformers.
@@ -17,7 +17,7 @@ This post builds self-attention the way the CampusX lectures do, **from first pr
 
 ## Where we left off: attention still rides on an RNN
 
-The [attention post](../sequence/attention.md) fixed the **bottleneck** of the encoder–decoder: instead of one context vector for the whole sentence, every decoder step builds its own context \(\mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j\). But the \(\mathbf{h}_j\) still come from an RNN. The LCS2 lecture lists what is still wrong after attention is added:
+The [attention post](../sequence/attention.md) fixed the **bottleneck** of the encoder–decoder: instead of one context vector for the whole sentence, every decoder step builds its own context \(\mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j\). But the \(\mathbf{h}_j\) still come from an RNN. Here is what is still wrong after attention is added:
 
 | Problem of RNN seq2seq | Fixed by attention? |
 |---|---|
@@ -25,7 +25,7 @@ The [attention post](../sequence/attention.md) fixed the **bottleneck** of the e
 | **Vanishing gradients** over long distances | Partly: attention is a shortcut path from decoder to every encoder state |
 | **Sequential:** \(\mathbf{h}_t\) waits for \(\mathbf{h}_{t-1}\), so no parallelism on a GPU | **No** |
 
-The third row is the expensive one. Because training is sequential, an LSTM cannot be trained on internet-scale text in reasonable time. Without huge pre-training there is no transfer learning, and every new task starts from scratch with its own labelled data. The LCS2 lecture asks the key question:
+The third row is the expensive one. Because training is sequential, an LSTM cannot be trained on internet-scale text in reasonable time. Without huge pre-training there is no transfer learning, and every new task starts from scratch with its own labelled data. The key question is:
 
 > If every decoder state can already reach **all** encoder states through attention, why keep the recurrent links \(\mathbf{h}_{t-1} \to \mathbf{h}_t\) at all?
 
@@ -44,7 +44,7 @@ flowchart TD
 
 ## 1. Why the Transformer matters
 
-The CampusX series opens with a full lecture on *why* the Transformer is worth weeks of study. In short:
+Why is the Transformer worth weeks of study? In short:
 
 | Before 2017 | After the Transformer (Vaswani et al., 2017) |
 |---|---|
@@ -52,7 +52,7 @@ The CampusX series opens with a full lecture on *why* the Transformer is worth w
 | Every NLP task trained from scratch | **Transfer learning**: pre-train once (BERT, GPT), fine-tune cheaply |
 | Training is sequential | Training is **parallel**, so models scale to billions of parameters |
 
-Its origin story is three papers, each fixing the last one's weakness: **seq2seq** (Sutskever et al., 2014) → **attention** (Bahdanau et al., 2014) → **"Attention Is All You Need"** (Vaswani et al., 2017), which drops recurrence entirely. The lecture also lists the costs: heavy compute, hunger for data, energy use, and limited interpretability.
+Its origin story is three papers, each fixing the last one's weakness: **seq2seq** (Sutskever et al., 2014) → **attention** (Bahdanau et al., 2014) → **"Attention Is All You Need"** (Vaswani et al., 2017), which drops recurrence entirely. It also has costs: heavy compute, hunger for data, energy use, and limited interpretability.
 
 !!! failure "Drawback"
     This is history, not mechanism. To see *why* the Transformer can be parallel and still understand context, we need self-attention.
@@ -65,7 +65,7 @@ Its origin story is three papers, each fixing the last one's weakness: **seq2seq
 !!! question "Why needed?"
     Every NLP model must turn words into numbers. Word embeddings do this well, but each word gets **one** vector, learned once and reused everywhere.
 
-The CampusX lecture makes the problem concrete with a 2-d toy embedding whose two dimensions are *taste* and *technology*. Suppose the training data mentions "apple" 10,000 times:
+A 2-d toy embedding makes the problem concrete. Its two dimensions are *taste* and *technology*. Suppose the training data mentions "apple" 10,000 times:
 
 - 9,000 times as a fruit: *"an apple a day keeps the doctor away"*, *"apple is healthy"*
 - 1,000 times as a company: *"apple makes great phones"*
@@ -74,7 +74,7 @@ Word2Vec learns from all of them together, so the vector of *apple* points mostl
 
 > *Apple launched a new phone while I was eating an orange.*
 
-Here *apple* is the company, but its static vector says "fruit", and the word *orange* nearby pulls the same way. The LCS2 lecture gives two more examples where one word has two meanings: *"I **record** the **record**"* and *"A **bat** flew out of the cave; he hit the ball with a **bat**."*
+Here *apple* is the company, but its static vector says "fruit", and the word *orange* nearby pulls the same way. Two more examples where one word has two meanings: *"I **record** the **record**"* and *"A **bat** flew out of the cave; he hit the ball with a **bat**."*
 
 What we want is a function:
 
@@ -111,7 +111,7 @@ Write the new *bank* as a mix of the words around it:
 
 ### Step 2: the weights come from similarity
 
-How much should *bank* take from *money*? As much as the two are **related**, and the cheapest similarity between vectors is the **dot product**. With the lecture's 2-d vectors \(\mathbf{a} = (6, 1)\), \(\mathbf{b} = (4, 2)\) and \(\mathbf{c} = (1, 5)\): \(\mathbf{a}\cdot\mathbf{b} = 26\) but \(\mathbf{a}\cdot\mathbf{c} = 11\), because \(\mathbf{a}\) and \(\mathbf{b}\) point in similar directions.
+How much should *bank* take from *money*? As much as the two are **related**, and the cheapest similarity between vectors is the **dot product**. With the 2-d vectors \(\mathbf{a} = (6, 1)\), \(\mathbf{b} = (4, 2)\) and \(\mathbf{c} = (1, 5)\): \(\mathbf{a}\cdot\mathbf{b} = 26\) but \(\mathbf{a}\cdot\mathbf{c} = 11\), because \(\mathbf{a}\) and \(\mathbf{b}\) point in similar directions.
 
 Raw dot products can be any size and even negative, so we pass each word's row of scores through a **softmax**, which makes them positive and sum to 1:
 
@@ -150,7 +150,7 @@ Nothing in this computation waits for anything else. A 10,000-word document is o
     Shuffle the words and the outputs are shuffled the same way, but otherwise **identical**. We checked this numerically: for 5 random 8-d vectors and a random permutation, the largest difference between "attend, then permute" and "permute, then attend" was \(1.8\times10^{-15}\), i.e. zero up to rounding. So *"the man eats a cheese"* and *"a cheese eats the man"* look the same to self-attention. (Fixed later by [positional encoding](multihead-positional.md).)
 
 !!! failure "Drawback 2: nothing to learn"
-    There are **no parameters**. The weights depend only on the fixed embeddings, so the contextual vectors are **general**, the same for every task. The CampusX example: to translate the idiom *"piece of cake"* into Hindi you need *"bahut aasaan kaam"* (a very easy job), not the literal *"cake ka tukda"*. Only training on translation data can teach the model to attend that way, and there is nothing here to train.
+    There are **no parameters**. The weights depend only on the fixed embeddings, so the contextual vectors are **general**, the same for every task. For example, to translate the idiom *"piece of cake"* into Hindi you need *"bahut aasaan kaam"* (a very easy job), not the literal *"cake ka tukda"*. Only training on translation data can teach the model to attend that way, and there is nothing here to train.
 
 !!! success "What came next"
     Add learnable parameters, in the only place they can go: the inputs of the two dot-product steps. (The softmax has no parameters.)
@@ -170,11 +170,11 @@ Look again at \(\mathbf{y}_i = \sum_j \operatorname{softmax}_j(\mathbf{e}_i\cdot
 | **Key** | \(\mathbf{e}_j\) on the right of the dot product | answers that question for word \(j\) |
 | **Value** | \(\mathbf{e}_j\) in the weighted sum | what word \(j\) actually contributes |
 
-The names come from a **Python dictionary** (CampusX) or from **information retrieval** (LCS2). In `d = {"a": 2, "b": 3}`, the lookup `d["a"]` compares the *query* `"a"` with every *key* and returns the matching *value*. Attention is a **soft** lookup: the query matches every key a little, and the result is a weighted blend of all the values. In a search engine, the query is what the user types, the keys are each document's keywords, and the value is the part of the document that is returned.
+The names come from a **Python dictionary** or from **information retrieval**. In `d = {"a": 2, "b": 3}`, the lookup `d["a"]` compares the *query* `"a"` with every *key* and returns the matching *value*. Attention is a **soft** lookup: the query matches every key a little, and the result is a weighted blend of all the values. In a search engine, the query is what the user types, the keys are each document's keywords, and the value is the part of the document that is returned.
 
 ### One vector for three jobs is a bad idea
 
-CampusX's analogy is a matrimonial website. Your **embedding** is your full autobiography. Your **key** is your profile: the parts you show others. Your **query** is your search filter: what you look for in others. Your **value** is what you actually share once you match. Uploading the 300-page autobiography as profile, filter and conversation all at once would work badly. And just as a person tunes their profile after seeing who replies, the three roles should be **learned from data**.
+An analogy: a matrimonial website. Your **embedding** is your full autobiography. Your **key** is your profile: the parts you show others. Your **query** is your search filter: what you look for in others. Your **value** is what you actually share once you match. Uploading the 300-page autobiography as profile, filter and conversation all at once would work badly. And just as a person tunes their profile after seeing who replies, the three roles should be **learned from data**.
 
 ### Getting three vectors from one: linear maps
 
@@ -189,7 +189,7 @@ Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \operatorname{Attention}(Q,K
   <figcaption>One head with the paper's sizes (d<sub>model</sub> = 512, d<sub>k</sub> = d<sub>v</sub> = 64) on a 3-word sentence. Only the three projection matrices are learned; the n × n score and weight matrices grow with sentence length.</figcaption>
 </figure>
 
-The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. LCS2 adds two details: the same \(W_Q, W_K, W_V\) are **shared across positions** (as an RNN's weights are shared across time), but each **layer** of a stack has its **own** matrices.
+The matrices start random and are trained by backpropagation together with the rest of the network, for example on translation. Two details: the same \(W_Q, W_K, W_V\) are **shared across positions** (as an RNN's weights are shared across time), but each **layer** of a stack has its **own** matrices.
 
 <figure markdown="span">
   ![Query, key and value computation](img/qkv-pipeline.svg){ width="600" }
@@ -211,7 +211,7 @@ The matrices start random and are trained by backpropagation together with the r
 ## 5. Why divide by \(\sqrt{d_k}\)?
 
 !!! question "Why needed?"
-    Many answers stop at one line: "to avoid unstable gradients." The CampusX lecture works out *why* the gradients become unstable, and it comes down to the nature of the dot product.
+    Many answers stop at one line: "to avoid unstable gradients." Here we work out *why* the gradients become unstable, and it comes down to the nature of the dot product.
 
 ### Dot products of long vectors have large variance
 
@@ -237,7 +237,7 @@ A softmax of widely spread numbers puts almost all the probability on the larges
   <figcaption>One random query against 10 random keys, averaged over 200 trials. Without scaling (red), the largest weight climbs to 0.96 by d = 512 and the size of the softmax gradient (Frobenius norm of the Jacobian) shrinks from 0.34 to 0.054. With scaling (blue) both stay flat: top weight about 0.31, gradient about 0.35.</figcaption>
 </figure>
 
-The CampusX analogy: in a classroom where heights vary wildly, the teacher only sees the raised hands of the tallest students, and the short ones never get answered. Scaling seats everyone so that all hands are visible.
+An analogy: in a classroom where heights vary wildly, the teacher only sees the raised hands of the tallest students, and the short ones never get answered. Scaling seats everyone so that all hands are visible.
 
 !!! example "Numbers at the paper's size"
     In the original Transformer each head has \(d_k = 64\). In our runs, unscaled scores at \(d = 64\) give a mean top weight of **0.87** and a gradient norm of **0.16**; scaled scores give **0.32** and **0.35**, about **2.2× more gradient**. At \(d = 512\) the gap is about **6.5×**.
@@ -245,7 +245,7 @@ The CampusX analogy: in a classroom where heights vary wildly, the teacher only 
 Why not just use small embeddings so that the variance stays small? Because a short vector holds less information. Scaling keeps the long vector and fixes only the range of the scores.
 
 ??? note "The exact assumptions, and what the paper says"
-    The derivation assumes independent components with zero mean and unit variance. Real query and key components are neither independent nor unit-variance, so \(\sqrt{d_k}\) is a principled **choice**, not an exact correction. Vaswani et al. (2017, footnote 4) give exactly this variance argument, and note that additive and dot-product attention perform similarly for small \(d_k\), while unscaled dot-product attention does worse for large \(d_k\). The LCS2 lecture calls the scaling "an engineering hack"; both views are fair.
+    The derivation assumes independent components with zero mean and unit variance. Real query and key components are neither independent nor unit-variance, so \(\sqrt{d_k}\) is a principled **choice**, not an exact correction. Vaswani et al. (2017, footnote 4) give exactly this variance argument, and note that additive and dot-product attention perform similarly for small \(d_k\), while unscaled dot-product attention does worse for large \(d_k\). Others call the scaling "an engineering hack"; both views are fair.
 
 !!! failure "Drawback"
     The formula is now complete, but it is still hard to *see* what it does.
@@ -267,14 +267,14 @@ Take the 2-word sentences *money bank* and *river bank* with hand-set 2-d vector
   <figcaption>The output is a weighted sum of value vectors, so it lies between them (parallelogram rule). The static bank (grey) is pulled towards money in one sentence and towards river in the other, so the two contextual banks point in different directions.</figcaption>
 </figure>
 
-CampusX describes this as **gravity**: each word pulls the others towards itself, with a strength set by the query–key similarity. Which pulls are strong is learned through \(W_Q\) and \(W_K\); where the pull leads is set by \(W_V\).
+Think of this as **gravity**: each word pulls the others towards itself, with a strength set by the query–key similarity. Which pulls are strong is learned through \(W_Q\) and \(W_K\); where the pull leads is set by \(W_V\).
 
 !!! failure "Drawback"
     In this toy the two sentences give *the same* weights (0.55/0.45), because the setup is symmetric. Real, useful patterns come only from training, which the [Transformer post](transformer.md) does.
 
 ## 7. Why is it called "attention", and why "self"?
 
-This is a common interview question. The CampusX lecture answers it by putting the formulas side by side.
+This is a common interview question. The clearest answer puts the formulas side by side.
 
 | | Luong attention (seq2seq) | Self-attention |
 |---|---|---|
@@ -286,8 +286,8 @@ This is a common interview question. The CampusX lecture answers it by putting t
 
 The three equations match, so it **is** attention. The difference is where the vectors come from. <span class="def">Bahdanau and Luong attention is **inter-sequence**: an English sentence and a Hindi sentence attend to each other.</span> <span class="def">Self-attention is **intra-sequence**: a sentence attends to **itself**.</span> And where the old attention used the same \(\mathbf{h}_j\) as key and value, self-attention separates them with \(W_K\) and \(W_V\).
 
-??? note "Self-attention is linear in the values (LCS2)"
-    For fixed weights, \(\mathbf{y}_i = \sum_j w_{ij} W_V^\top \mathbf{x}_j = W_V^\top \sum_j w_{ij}\mathbf{x}_j\) is a **linear** function of the inputs. The weights are a non-linear (softmax) function of the inputs, but the mixing step is linear. So the Transformer follows every attention layer with a **position-wise feed-forward network** that adds non-linearity. LCS2's picture: attention is *message passing* (fetching from memory), and the feed-forward network is the *processing unit*.
+??? note "Self-attention is linear in the values"
+    For fixed weights, \(\mathbf{y}_i = \sum_j w_{ij} W_V^\top \mathbf{x}_j = W_V^\top \sum_j w_{ij}\mathbf{x}_j\) is a **linear** function of the inputs. The weights are a non-linear (softmax) function of the inputs, but the mixing step is linear. So the Transformer follows every attention layer with a **position-wise feed-forward network** that adds non-linearity. A useful picture: attention is *message passing* (fetching from memory), and the feed-forward network is the *processing unit*.
 
 ## 8. Limitations, and what came next
 
