@@ -95,7 +95,7 @@ kind: page
 |---|---|
 | What is NLP | [What is NLP? Ambiguity, Layers & Tasks](nlp/foundations/what-is-nlp.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Foundations</small> |
 | Tokenization, stemming, lemmatization | [Text Normalization: Tokenization, Stemming & Lemmatization](nlp/foundations/text-normalization.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Foundations</small> |
-| N-grams, Word2Vec, GloVe | [N-gram Language Models, Smoothing & Perplexity](nlp/language-models/ngram-language-models.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Statistical Language Models</small><br>[Word2Vec: Skip-gram, CBOW & Negative Sampling](nlp/embeddings/word2vec.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small><br>GloVe & fastText <span class="pill pill--planned">Planned</span><br><small>NLP & Large Language Models › Word Representations</small> |
+| N-grams, Word2Vec, GloVe | [N-gram Language Models, Smoothing & Perplexity](nlp/language-models/ngram-language-models.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Statistical Language Models</small><br>[Word2Vec: Skip-gram, CBOW & Negative Sampling](nlp/embeddings/word2vec.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small><br>[GloVe: Global Vectors from Co-occurrence Counts](nlp/embeddings/glove.md) <span class="pill pill--deep">In-depth</span><br><small>NLP & Large Language Models › Word Representations</small> |
 
 ### Unit 2 — Syntactic Processing
 

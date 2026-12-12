@@ -56,6 +56,7 @@ nav:
           - "Thesaurus-based Meaning: WordNet & Word Similarity": nlp/embeddings/thesaurus-wordnet.md
           - "Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA": nlp/embeddings/sparse-vectors.md
           - "Word2Vec: Skip-gram, CBOW & Negative Sampling": nlp/embeddings/word2vec.md
+          - "GloVe: Global Vectors from Co-occurrence Counts": nlp/embeddings/glove.md
       - "4. Linguistic Structure":
           - "Context-Free Grammars & Constituency Parsing (CKY)": nlp/structure/constituency-parsing.md
       - "5. Meaning in Context":

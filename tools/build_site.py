@@ -156,7 +156,8 @@ PATHS = [
                  T("thesaurus-wordnet", "Thesaurus-based Meaning: WordNet & Word Similarity", "deep", "Hand-built and incomplete: learn meaning from text counts instead"),
                  T("sparse-vectors", "Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA", "deep", "Huge, sparse and static: learn dense vectors instead"),
                  T("word2vec", "Word2Vec: Skip-gram, CBOW & Negative Sampling", "deep", "Uses only local windows, ignores global counts"),
-                 T("glove-fasttext", "GloVe & fastText"),
+                 T("glove", "GloVe: Global Vectors from Co-occurrence Counts", "deep", "Whole words only: no vector for unseen or misspelt words"),
+                 T("fasttext", "fastText: Subword Word Vectors", None, "Still one static vector per word, whatever the context"),
              ]},
             {"key": "structure", "title": "Linguistic Structure: Tagging & Parsing",
              "why": "Words alone aren't enough. We need each word's role and how words group into phrases.",
@@ -346,7 +347,7 @@ COURSES = {
         ("Unit 1 — Lexical Processing", [
             ("What is NLP", ["nlp/foundations/what-is-nlp"]),
             ("Tokenization, stemming, lemmatization", ["nlp/foundations/text-normalization"]),
-            ("N-grams, Word2Vec, GloVe", ["nlp/language-models/ngram-language-models", "nlp/embeddings/word2vec", "nlp/embeddings/glove-fasttext"]),
+            ("N-grams, Word2Vec, GloVe", ["nlp/language-models/ngram-language-models", "nlp/embeddings/word2vec", "nlp/embeddings/glove"]),
         ]),
         ("Unit 2 — Syntactic Processing", [
             ("POS tagging and NER", ["nlp/structure/pos-tagging", "nlp/structure/named-entity-recognition"]),

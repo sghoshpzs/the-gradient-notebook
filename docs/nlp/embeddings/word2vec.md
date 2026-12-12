@@ -368,7 +368,7 @@ d^{*} = \arg\max_{d\,\notin\,\{a,b,c\}} \cos\!\big(\mathbf{v}_d,\; \mathbf{v}_b 
     | **Antonyms look similar** | similarity(*good*, *bad*) = **0.79**, higher than (*good*, *excellent*) = 0.67, because both appear in the same contexts | task-specific fine-tuning, contextual models |
     | **No vector for unknown words** | a typo, a new word, or anything seen < 5 times has no embedding | **fastText**: *where* → ⟨wh, whe, her, ere, re⟩ + ⟨where⟩ |
     | **Ignores word structure** | *kingfisher* learns nothing from *king* + *fisher* | fastText, subword tokenizers |
-    | **Only local windows** | global corpus statistics are used only implicitly | **GloVe** (fits global co-occurrence counts) |
+    | **Only local windows** | global corpus statistics are used only implicitly | **[GloVe](glove.md)** (fits global co-occurrence counts) |
     | **Learns bias in the text** | gender stereotypes appear in analogies (Bolukbasi et al., 2016) | debiasing, careful data |
 
 ```mermaid
@@ -380,7 +380,7 @@ flowchart LR
     E --> B["BERT / GPT<br/>Transformer embeddings"]
 ```
 
-Next: GloVe & fastText *(planned; see the [NLP path](../index.md#embeddings))*.
+Next: [GloVe](glove.md), which fits word vectors directly to the global co-occurrence counts. fastText is planned (see the [NLP path](../index.md#embeddings)).
 
 ## Code
 
