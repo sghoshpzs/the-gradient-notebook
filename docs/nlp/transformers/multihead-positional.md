@@ -5,7 +5,7 @@ status: deep
 
 [Self-attention](self-attention.md) turns static word vectors into contextual ones, but it has two blind spots. It computes **one** attention pattern per sentence, so it can hold only one reading of an ambiguous sentence. And it treats a sentence as a **bag of words**: *"Nitish killed the lion"* and *"the lion killed Nitish"* look identical to it.
 
-This post fixes both. <span class="def">**Multi-head attention** runs several smaller attentions side by side, each free to look for something different.</span> <span class="def">**Positional encoding** adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, then go beyond it to the relative and rotary encodings used by modern LLMs.
+This post fixes both, in two parts. <span class="def">**Multi-head attention** runs several smaller attentions side by side, each free to look for something different.</span> <span class="def">**Positional encoding** adds a position signal to every word vector</span>, and we see what such a signal must satisfy, why the famous sine–cosine formula satisfies it, then go beyond it to the relative and rotary encodings used by modern LLMs.
 
 !!! abstract "Syllabus"
     **LLMs, Unit 1:** Position encoding; multi-head attention. **Deep Learning:** Transformers.
@@ -35,7 +35,9 @@ flowchart TD
     F -- "extra terms and parameters in every layer" --> G["RoPE<br/>Su 2021: rotate Q and K"]
 ```
 
-## 1. One head sees one perspective
+## Part 1 — Multi-Head Attention { .part }
+
+### 1. One head sees one perspective
 
 !!! question "Why needed?"
     A sentence often supports several relationships at once (syntax, coreference, meaning), and sometimes several *readings*. One attention pattern must squeeze them into one set of weights.
@@ -52,7 +54,7 @@ Either the man used a telescope to see the astronomer, or the astronomer was hol
 !!! success "What came next"
     Run several attentions in parallel and let each learn its own notion of similarity.
 
-## 2. Multi-head attention
+### 2. Multi-head attention
 
 !!! question "Why needed?"
     To let the model attend to different things, in different representation subspaces, at the same time, without paying for \(h\) full-size attentions.
@@ -69,7 +71,7 @@ Each **head** \(j\) gets its own projections \(W_Q^{(j)}, W_K^{(j)}, W_V^{(j)}\)
   <figcaption>Multi-head attention with h = 4. Each head projects the same input to its own small Q, K, V (d_k = d_model / h), attends independently, and the results are concatenated and mixed by W_O back to d_model.</figcaption>
 </figure>
 
-### A toy: two heads on *money bank*
+#### A toy: two heads on *money bank*
 
 <figure markdown="span">
   ![Shapes in two-head attention on money bank](img/multihead-shapes.svg){ width="720" }
@@ -78,7 +80,7 @@ Each **head** \(j\) gets its own projections \(W_Q^{(j)}, W_K^{(j)}, W_V^{(j)}\)
 
 \(W_O\) is not a formality: it is learned, and it decides how much each head's view contributes to each output dimension.
 
-### The paper's sizes, and why each head is small
+#### The paper's sizes, and why each head is small
 
 In the original Transformer, \(d_{\text{model}} = 512\) and \(h = 8\). Each head does **not** work in 512 dimensions; it projects down to \(d_k = d_v = 512/8 = 64\):
 
@@ -96,13 +98,13 @@ So eight heads cost about the same as one big head (plus \(W_O\)), but give eigh
 
 An analogy from CNNs: a convolution layer uses many kernels on the same patch, one may respond to ears, another to eyes, another to tails. Heads are like kernels: one might track the subject, another part of speech, another named entities. This is only **illustrative**; nobody assigns these roles, and what a head learns is found out only by looking.
 
-## 3. What heads actually learn
+### 3. What heads actually learn
 
 We trained the date-normalisation Transformer described above and plotted the **cross-attention** of the last decoder layer: for each output character (rows), which input characters (columns) each head reads.
 
 <figure markdown="span">
-  ![Four attention heads of a trained date model](img/heads-dates.svg){ width="760" }
-  <figcaption>Cross-attention of the last decoder layer for the 4 heads, on the test input "thursday, march 12, 1998" (decoded correctly as 1998-03-12). Rows: decoder steps (input character → character produced); columns: source characters. Darker = more weight.</figcaption>
+  ![Four attention heads of a trained date model](img/heads-dates.svg){ width="712" }
+  <figcaption>Cross-attention of the last decoder layer for the 4 heads, on the test input "thursday, march 12, 1998" (decoded correctly as 1998-03-12). Rows: decoder steps (input character → character produced); columns: source characters. Darker = more weight; the dashed box marks the letters of "march", which the heads must read to write the month 03.</figcaption>
 </figure>
 
 What the plot shows:
@@ -122,7 +124,9 @@ This is one example from one small model; it illustrates that heads **can** spec
 !!! success "What came next"
     Inject position information into the input vectors.
 
-## 4. Why order matters, and the evidence
+## Part 2 — Positional Encoding { .part }
+
+### 4. Why order matters, and the evidence
 
 !!! question "Why needed?"
     Self-attention's great strength is that it processes all words at once (a 10,000-word document is one matrix operation, not 10,000 RNN steps). The price is that it has no idea which word came first. An RNN knows order for free, because it reads words one by one.
@@ -142,55 +146,66 @@ Both models have exactly the same 238,030 parameters and the same training (8,00
 !!! failure "Drawback"
     We need a position signal, but what kind?
 
-## 5. Designing a position signal from first principles
+### 5. What a position signal must satisfy
 
-We build the encoding step by step, rejecting simple ideas for concrete reasons.
+!!! question "Why needed?"
+    Before writing a formula, we need to know what a good position signal looks like, so we can see why the paper chose sines and cosines.
 
-### Attempt 1: count the positions
+A position signal is a vector \(PE_{pos}\) added to the word vector at position \(pos\). The simple candidates each break at least one requirement:
 
-Add the position \(1, 2, 3, \dots\) as an extra number (or a vector filled with it).
+| Requirement | Why it matters | Fails for |
+|---|---|---|
+| **Bounded** values | large inputs drown the embeddings and destabilise training | integer positions 1, 2, 3, … (reach 100,000 in a book) |
+| **Same code for the same position** in every sentence | position 2 must always look like position 2 | position / length (position 2 is 1.0 in a 2-word sentence, 0.5 in a 4-word one) |
+| **Smooth** (continuous) | networks learn more easily from smooth inputs | binary counting 0000, 0001, 0010, … (jumps between 0 and 1) |
+| **Unique** for every position | two positions must never collide | one sine \(\sin(pos)\) (positions 0 and 22 differ by only 0.009) |
+| **Relative distance easy to read** | language cares about "two words to the left" more than "word 37" | integer positions (nothing in 7 and 10 shows the distance 3) |
 
-!!! failure "Why it fails"
-    - **Unbounded.** A 500-page book at 200 words a page reaches position 100,000. Such large inputs dominate the small embedding values and destabilise training.
-    - **Discrete.** Networks prefer smooth, continuous inputs.
-    - **Absolute only.** Nothing in "7" and "10" makes the distance 3 easy to read.
+<span class="def">The **sinusoidal encoding** meets all five by using many \((\sin, \cos)\) pairs at geometrically falling frequencies</span>: each pair is bounded and smooth, the fast pairs separate neighbours, the slow pairs separate distant positions, and a collision would need every wave to repeat at once. With the full 512-d encoding over 1,000 positions the two closest positions are **3.71** apart (versus \(1.3\times10^{-7}\) for a single sine). It behaves like a smooth binary counter.
 
-### Attempt 2: normalise by the length
+??? note "Designing a position signal from first principles (the thought process, optional)"
+    How one might arrive at the sine–cosine formula, rejecting simple ideas one at a time. Good to know, but not needed to use positional encoding.
 
-Divide by the sentence length \(N\), so values stay in \([0, 1]\).
+    **Attempt 1: count the positions.**
 
-!!! failure "Why it fails"
-    The same position gets **different** values in different sentences. In the 2-word *"thank you"*, position 2 becomes 1.0; in a 4-word sentence, position 2 becomes 0.5. Put another way: the last token is always 1, but the first token is 0.33 in one sentence and 0.03 in another. Position 2 must always look like position 2.
+    Add the position \(1, 2, 3, \dots\) as an extra number (or a vector filled with it).
 
-### Attempt 3: binary counting
+    !!! failure "Why it fails"
+        - **Unbounded.** A 500-page book at 200 words a page reaches position 100,000. Such large inputs dominate the small embedding values and destabilise training.
+        - **Discrete.** Networks prefer smooth, continuous inputs.
+        - **Absolute only.** Nothing in "7" and "10" makes the distance 3 easy to read.
 
-Write the position in binary: 0 = 0000, 1 = 0001, 2 = 0010, 3 = 0011, … Every position is unique, the values are bounded, and the code does not depend on the sentence length. And it has a beautiful structure: the lowest bit flips at every step, the next every 2 steps, the next every 4, and so on. Each bit is a **square wave**, each slower than the one before.
+    **Attempt 2: normalise by the length.**
 
-<figure markdown="span">
-  ![Binary counting vs sinusoids](img/binary-vs-sinusoid.svg){ width="720" }
-  <figcaption>Left: the bits of 0–15 are square waves with periods 2, 4, 8 and 16. Right: the smooth version of the same idea, sines whose frequency halves from one row to the next. Sinusoidal positional encoding is a continuous binary counter.</figcaption>
-</figure>
+    Divide by the sentence length \(N\), so values stay in \([0, 1]\).
 
-!!! failure "Why binary alone is not used"
-    It is still discrete (jumps between 0 and 1), and adding 0/1 vectors to real-valued embeddings is crude. We want the smooth version.
+    !!! failure "Why it fails"
+        The same position gets **different** values in different sentences. In the 2-word *"thank you"*, position 2 becomes 1.0; in a 4-word sentence, position 2 becomes 0.5. Put another way: the last token is always 1, but the first token is 0.33 in one sentence and 0.03 in another. Position 2 must always look like position 2.
 
-### Attempt 4: one sine wave
+    **Attempt 3: binary counting.**
 
-\(\sin(pos)\) is bounded in \([-1, 1]\), smooth, and periodic, which hints at relative positions.
+    Write the position in binary: 0 = 0000, 1 = 0001, 2 = 0010, 3 = 0011, … Every position is unique, the values are bounded, and the code does not depend on the sentence length. And it has a beautiful structure: the lowest bit flips at every step, the next every 2 steps, the next every 4, and so on. Each bit is a **square wave**, each slower than the one before.
 
-!!! failure "Why it fails"
-    Periodic means **repeating**. \(\sin(0) = 0\) and \(\sin(22) = -0.009\), almost the same value 22 positions apart. With one sine over 1,000 positions, the two closest positions are only \(1.3\times10^{-7}\) apart: indistinguishable. (Positions 0 and 6 are sometimes said to coincide; they are close, \(\sin 6 = -0.28\), but not equal.)
+    <figure markdown="span">
+      ![Binary counting vs sinusoids](img/binary-vs-sinusoid.svg){ width="720" }
+      <figcaption>Left: the bits of 0–15 are square waves with periods 2, 4, 8 and 16. Right: the smooth version of the same idea, sines whose frequency halves from one row to the next. Sinusoidal positional encoding is a continuous binary counter.</figcaption>
+    </figure>
 
-### Attempt 5: many sines and cosines, at falling frequencies
+    !!! failure "Why binary alone is not used"
+        It is still discrete (jumps between 0 and 1), and adding 0/1 vectors to real-valued embeddings is crude. We want the smooth version.
 
-Use a **pair** \((\sin, \cos)\) at one frequency, then another pair at a lower frequency, and so on, until the vector has \(d_{\text{model}}\) components. A collision now requires *every* wave to repeat at once, which never happens in practice. With the full 512-d encoding over 1,000 positions, the closest two positions are **3.71** apart (versus \(1.3\times10^{-7}\) for one sine).
+    **Attempt 4: one sine wave.**
 
-<figure markdown="span">
-  ![Dot product vs distance, and the single-sine collision](img/pe-distance.svg){ width="720" }
-  <figcaption>Left: dot product between the 128-d encoding of position 100 and position 100 + k. It is largest at k = 0 and falls off with distance, symmetrically. Right: a single sine repeats, so positions 0 and 22 (and 3 and 25) get almost the same value.</figcaption>
-</figure>
+    \(\sin(pos)\) is bounded in \([-1, 1]\), smooth, and periodic, which hints at relative positions.
 
-## 6. The sinusoidal formula
+    !!! failure "Why it fails"
+        Periodic means **repeating**. \(\sin(0) = 0\) and \(\sin(22) = -0.009\), almost the same value 22 positions apart. With one sine over 1,000 positions, the two closest positions are only \(1.3\times10^{-7}\) apart: indistinguishable. (Positions 0 and 6 are sometimes said to coincide; they are close, \(\sin 6 = -0.28\), but not equal.)
+
+    **Attempt 5: many sines and cosines, at falling frequencies.**
+
+    Use a **pair** \((\sin, \cos)\) at one frequency, then another pair at a lower frequency, and so on, until the vector has \(d_{\text{model}}\) components. A collision now requires *every* wave to repeat at once, which never happens in practice. With the full 512-d encoding over 1,000 positions, the closest two positions are **3.71** apart (versus \(1.3\times10^{-7}\) for one sine).
+
+### 6. The sinusoidal formula
 
 For position \(pos\) and pair index \(i = 0, 1, \dots, d_{\text{model}}/2 - 1\):
 
@@ -218,7 +233,7 @@ The angular frequency of pair \(i\) is \(\omega_i = 10000^{-2i/d_{\text{model}}}
 
 A useful reading of the figure: two **nearby** positions differ mainly in the high-frequency (left) dimensions, while two **distant** positions also differ in the low-frequency (right) ones.
 
-### Add, or concatenate?
+#### Add, or concatenate?
 
 The encoding has the same size as the embedding and is **added**: \(\mathbf{x}_{pos} = \mathbf{e}_{pos} + PE_{pos}\). Concatenating would double the width (512 → 1024), so every \(W_Q, W_K, W_V\) and every later layer would grow, making training slower; there is no deep reason beyond this, and concatenation would also work. Two details from the paper:
 
@@ -228,7 +243,7 @@ The encoding has the same size as the embedding and is **added**: \(\mathbf{x}_{
 ??? note "Why adding does not destroy the meaning (intuition)"
     In 512 dimensions, the word embeddings and the position vectors can live mostly in different directions, so after the first linear layer the network can still separate the two signals. This is an intuition, not a theorem; empirically the sum works as well as learned alternatives (Vaswani et al., 2017, Table 3, row E).
 
-## 7. Relative position for free: the rotation property
+### 7. Relative position for free: the rotation property
 
 !!! question "Why needed?"
     Language cares about **relative** position (the word two to the left) more than absolute position (word number 37). The paper chose sinusoids because "for any fixed offset \(k\), \(PE_{pos+k}\) can be represented as a linear function of \(PE_{pos}\)."
@@ -243,15 +258,20 @@ Take one pair at frequency \(\omega\). By the angle-addition formulas:
 
 \(M_k\) is a **rotation** that depends only on the offset \(k\), not on \(pos\). Stack one such \(2\times2\) block per frequency into a block-diagonal matrix and the whole vector obeys \(PE_{pos+k} = M_k\, PE_{pos}\). We checked this for \(d = 128\), \(k = 7\) and every position from 0 to 289: the largest error was \(3\times10^{-14}\). Concretely, the matrix that maps position 10 to 20 also maps 30 to 40.
 
-Two consequences, both visible in the left plot of the figure in section 5:
+Two consequences, both visible in the left plot of the figure below:
 
 - \(PE_{pos}\cdot PE_{pos+k} = \sum_i \cos(\omega_i k)\) depends **only on the distance** \(k\), and is symmetric in \(\pm k\).
 - It is largest at \(k = 0\) (value \(d/2 = 64\) for \(d = 128\)) and decreases, with ripples, as \(k\) grows: 62.1 at \(k = 1\), 42.8 at \(k = 10\), 27.7 at \(k = 99\).
 
+<figure markdown="span">
+  ![Dot product vs distance, and the single-sine collision](img/pe-distance.svg){ width="720" }
+  <figcaption>Left: dot product between the 128-d encoding of position 100 and position 100 + k. It is largest at k = 0 and falls off with distance, symmetrically. Right: a single sine repeats, so positions 0 and 22 (and 3 and 25) get almost the same value.</figcaption>
+</figure>
+
 !!! failure "Drawback"
     The rotation property holds for the raw encodings. Inside the model, the encoding is added to the embedding and then multiplied by \(W_Q\) and \(W_K\), which mixes everything, so the attention scores are no longer a clean function of distance. Whether the model *uses* the relative structure is up to training.
 
-## 8. Beyond sinusoids: learned, relative and rotary encodings
+### 8. Beyond sinusoids: learned, relative and rotary encodings
 
 What came after can be organised by three properties a good position encoding should have (Wang et al., 2021):
 
