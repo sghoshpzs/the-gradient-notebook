@@ -129,6 +129,43 @@ In the *Ankit → Nitish* example: when *Nitish* arrives the forget gate clears 
 
     Unit 1 **remembers** (forget ≈ 1, input ≈ 0: the old 2.0 survives almost untouched). Unit 2 is **overwritten** (forget ≈ 0, input ≈ 1). Unit 3 **blends** old and new half-and-half. The same cell does all three, per unit, decided by the current input.
 
+### The LSTM as pseudocode
+
+The six equations fit in a ten-line loop. Here `@` is a matrix product and `*` is element-wise (\(\odot\)). <span class="def">**Pseudocode** is code-shaped notation that shows the steps of an algorithm without the details of any one library.</span>
+
+```python
+# x: input sequence of T vectors (size d each)
+# H: number of hidden units
+c = zeros(H)          # cell state (long-term memory)
+h = zeros(H)          # hidden state (short-term memory)
+
+for t in range(len(x)):                # t = 0 .. T-1
+    # current input + previous hidden state (size d + H)
+    xh = concat(x[t], h)
+
+    f = sigmoid(Wf @ xh + bf)          # forget gate
+    i = sigmoid(Wi @ xh + bi)          # input gate
+    c_tilde = tanh(Wc @ xh + bc)       # candidate content
+    c = f * c + i * c_tilde            # additive update
+
+    o = sigmoid(Wo @ xh + bo)          # output gate
+    h = o * tanh(c)                    # output at step t
+```
+
+Each \(W\) has shape \(H \times (d + H)\) and each \(b\) has size \(H\). Writing `concat(x, h)` instead of the equations' \([\mathbf{h}; \mathbf{x}]\) only reorders the columns of \(W\), so the model is the same.
+
+??? note "Checking a common version of this pseudocode"
+    A version that circulates in notes starts with `c = 0`, `h = 0`, loops `for i in range(0, t)`, and calls the concatenation `z`. Its gate equations are correct for the standard LSTM. Four small fixes:
+
+    | Line | Issue | Fix |
+    |---|---|---|
+    | `c = 0`, `h = 0` | The states are **vectors** of size \(H\). With a scalar `h`, `concat(x[0], h)` has size \(d + 1\), not \(d + H\), so the first matrix product fails. (In our NumPy check with \(d = 3, H = 4\): size 4 instead of 7.) | `c = zeros(H)`, `h = zeros(H)` |
+    | `range(0, t)` | Fine if `t` is the sequence length, but `t` usually names the time step. | `range(len(x))`, loop variable `t` |
+    | `z = concat(...)` | `z` is the standard name of the GRU **update gate** (and of pre-activations). | call it `xh` |
+    | (no output) | \(\mathbf{h}_t\) is the output at every step; a tagger or seq2seq encoder needs all of them. | append `h` to a list `hs` each step |
+
+    We ran a NumPy translation of the loop above on a random sequence (\(T = 6\), \(d = 3\), \(H = 4\)) and compared it with the stacked-matrix LSTM in the [Code](#code) section: the final \(\mathbf{h}_T\) agreed to the last bit (max difference 0.0).
+
 ### Counting the weights
 
 Each of the four blocks has a weight matrix of shape \(H \times (H + d)\) and a bias of size \(H\), where \(d\) is the input size:
@@ -236,7 +273,7 @@ The LSTM's average forget value is only 0.58, and just 9 of its 256 units averag
 
 <figure markdown="span">
   ![GRU cell](img/gru-cell.svg){ width="680" }
-  <figcaption>One GRU step. A single state h carries both long- and short-term memory. The reset gate r decides how much of the past is used to build the candidate; the update gate z mixes the old state with the candidate.</figcaption>
+  <figcaption>One GRU step. A single state h carries both long- and short-term memory. The reset gate r decides how much of the past is used to build the candidate; the update gate z mixes the old state with the candidate (1 − z of the old, z of the new; PyTorch swaps z and 1 − z). The green line hops over the red one: they do not connect.</figcaption>
 </figure>
 
 \[
@@ -271,6 +308,41 @@ The additive path is still there: \(\partial \mathbf{h}_t / \partial \mathbf{h}_
 
 !!! warning "Which side gets \(z\)? Check the convention"
     Cho et al. (2014), PyTorch, Keras and d2l.ai write \(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\): there \(z\) is the fraction **kept**. Both lectures (CampusX and LCS2, which calls the gate \(\mathbf{u}_t\)), Olah's blog and this post put \(z\) on the **new** content. Both are the same model with \(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\). State your convention in an exam.
+
+### The GRU as pseudocode
+
+The same loop as the [LSTM pseudocode](#the-lstm-as-pseudocode), with one state, two gates and three weight matrices:
+
+```python
+# x: input sequence of T vectors (size d each)
+# H: number of hidden units
+h = zeros(H)          # one state: long + short-term memory
+
+for t in range(len(x)):                # t = 0 .. T-1
+    # current input + previous state (size d + H)
+    xh = concat(x[t], h)
+
+    z = sigmoid(Wz @ xh + bz)          # update gate: share of NEW
+    r = sigmoid(Wr @ xh + br)          # reset gate: past to use
+
+    # candidate from the input and the RESET past (r * h)
+    h_tilde = tanh(Wh @ concat(x[t], r * h) + bh)
+
+    # keep (1 - z) of the old state, take z of the new
+    h = (1 - z) * h + z * h_tilde
+```
+
+| LSTM line | GRU line | What changed |
+|---|---|---|
+| `c = zeros(H)`, `h = zeros(H)` | `h = zeros(H)` | one state instead of two |
+| `f = sigmoid(...)`, `i = sigmoid(...)` | `z = sigmoid(...)` | forget and input gates tied: \(\mathbf{f} = 1 - \mathbf{z}\), \(\mathbf{i} = \mathbf{z}\) |
+| (none) | `r = sigmoid(...)` | new reset gate |
+| `c_tilde = tanh(Wc @ xh + bc)` | `h_tilde = tanh(Wh @ concat(x[t], r * h) + bh)` | candidate sees a filtered past |
+| `c = f * c + i * c_tilde` | `h = (1 - z) * h + z * h_tilde` | same additive update, one gate |
+| `o = ...`, `h = o * tanh(c)` | (none) | no output gate: the whole state is exposed |
+
+!!! warning "The PyTorch / Cho et al. version of the last line"
+    In PyTorch, Keras and Cho et al. (2014) the update gate is the share **kept**, so the last line reads `h = z * h + (1 - z) * h_tilde`. PyTorch also applies the reset gate after the matrix product: `h_tilde = tanh(W_in @ x[t] + b_in + r * (W_hn @ h + b_hn))`. We checked the first point in NumPy: running both versions on the same random sequence, with \(W_z, b_z\) negated in the PyTorch-style one (because \(\sigma(-a) = 1 - \sigma(a)\)), gave identical final states (max difference 0.0).
 
 ### Counting the weights
 
@@ -533,7 +605,7 @@ From about 2013 to 2016, LSTMs were the state of the art for speech recognition,
             return g
 
     def gru_step(x, h, Wz, Wr, Wh, bz, br, bh):
-        """One GRU step (Cho et al. 2014 / d2l convention: z = how much NEW to take)."""
+        """One GRU step (this post's convention: z = how much NEW to take; PyTorch/Cho et al. use 1 - z)."""
         xh = np.concatenate([x, h])
         z = sigmoid(Wz @ xh + bz)                                  # update gate
         r = sigmoid(Wr @ xh + br)                                  # reset gate
