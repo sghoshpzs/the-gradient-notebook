@@ -3,9 +3,9 @@ title: "Self-Attention: Queries, Keys, Values & Scaled Dot-Product"
 status: deep
 ---
 
-Word2Vec gives the word *bank* one vector, whether the sentence is about money or about a river. **Self-attention** fixes this. <span class="def">Every word looks at every other word in the same sentence, decides how much each one matters, and rebuilds its own vector as a weighted mix of theirs.</span> The result is a **contextual embedding**: *bank* next to *money* and *bank* next to *river* come out different.
+Word2Vec gives the word *apple* one vector, whether the sentence is about fruit or about phones. Self-attention fixes this. <span class="def">**Self-attention** is a mechanism that takes the **static embeddings** of a sentence as input and produces **contextual embeddings** as output: one new vector per token, built as a weighted mix of all the tokens in the same sentence.</span> So *apple* next to *phones* and *apple* next to *juice* come out different.
 
-This post builds self-attention **from first principles**, as if we were inventing it. We start with a version that has no parameters, see why it is not enough, add the query, key and value projections, and then explain the \(\sqrt{d_k}\) in the famous formula. Self-attention is the core of the [Transformer](transformer.md), so this is the post to read slowly.
+This post builds it in order: why static embeddings are not enough, the query–key–value computation step by step on a small example, why there are three separate vectors, and a derivation of the \(\sqrt{d_k}\) in the famous formula. Self-attention is the core of the [Transformer](transformer.md), so this is the post to read slowly.
 
 !!! abstract "Syllabus"
     **LLMs, Unit 1:** Self-attention. **Deep Learning:** Attention, Transformers.
@@ -13,7 +13,7 @@ This post builds self-attention **from first principles**, as if we were inventi
     **Prerequisites:** [Attention: Bahdanau & Luong](../sequence/attention.md) (the query–key–value idea starts there), [Word2Vec](../embeddings/word2vec.md) (static embeddings), dot product, softmax, matrix multiplication, variance of a sum.
 
 !!! info "The experiments on this page"
-    Every number and plot here comes from code run for this post: the variance histograms use 1,000 random vector pairs per dimension, the saturation curves average 200 random queries against 10 keys, and the worked examples are printed by the code in the [Code](#code) section. The small vectors in the worked examples are **made up** for illustration (real embeddings have hundreds of dimensions), so only the procedure carries over, not the values.
+    Every number and plot here comes from code run for this post: the variance histograms use 1,000 random vector pairs per dimension, the saturation curves average 200 random queries against 10 keys, and the worked examples are printed by the code in the [Code](#code) section. The small vectors and projection matrices in the worked examples are **set by hand** for illustration (real embeddings have hundreds of dimensions), so only the procedure carries over, not the values.
 
 ## Where we left off: attention still rides on an RNN
 
@@ -36,9 +36,8 @@ Remove them and every position can be computed **at the same time**. What remain
 ```mermaid
 flowchart TD
     A["Word2Vec / GloVe<br/>one static vector per word"] -- "same vector for 'bank' in every sentence" --> B["RNN encoder + attention<br/>Bahdanau 2014"]
-    B -- "still sequential: slow, no large-scale pre-training" --> C["Self-attention<br/>no recurrence, all words in parallel"]
-    C -- "no learnable parameters: general, not task-specific" --> D["Q, K, V projections<br/>W_Q, W_K, W_V"]
-    D -- "dot products grow with d: softmax saturates" --> E["Scaled dot-product attention<br/>divide by √d_k"]
+    B -- "still sequential: slow, no large-scale pre-training" --> C["Self-attention with learned Q, K, V<br/>no recurrence, all words in parallel"]
+    C -- "dot products grow with d: softmax saturates" --> E["Scaled dot-product attention<br/>divide by √d_k"]
     E -- "one perspective; blind to word order" --> F["Multi-head attention<br/>+ positional encoding"]
 ```
 
@@ -79,7 +78,7 @@ Here *apple* is the company, but its static vector says "fruit", and the word *o
 What we want is a function:
 
 \[
-\underbrace{\mathbf{e}_1, \dots, \mathbf{e}_n}_{\text{static embeddings}} \;\xrightarrow{\ \text{self-attention}\ }\; \underbrace{\mathbf{y}_1, \dots, \mathbf{y}_n}_{\text{contextual embeddings}}
+\underbrace{\mathbf{x}_1, \dots, \mathbf{x}_n}_{\text{static embeddings}} \;\xrightarrow{\ \text{self-attention}\ }\; \underbrace{\mathbf{y}_1, \dots, \mathbf{y}_n}_{\text{contextual embeddings}}
 \]
 
 one output vector per input word, where each \(\mathbf{y}_i\) depends on the whole sentence.
@@ -90,85 +89,109 @@ one output vector per input word, where each \(\mathbf{y}_i\) depends on the who
 !!! success "What came next"
     Build each word's new vector **from the other words of the same sentence**.
 
-## 3. Self-attention from first principles
+## 3. Self-attention step by step
 
 !!! question "Why needed?"
-    We need a rule that rewrites *bank* differently in *"money bank grows"* and *"river bank flows"*, using only the sentence itself.
+    We need a rule that rewrites each word's vector using the other words of the same sentence, so that *apple* in *"apple makes phones"* moves towards the company sense.
 
-### Step 1: a word is a weighted sum of its neighbours
+### The recipe
 
-Write the new *bank* as a mix of the words around it:
+Every token gets **three** vectors, made from its static embedding \(\mathbf{x}_i\) by three learned matrices. <span class="def">The **query** \(\mathbf{q}_i = \mathbf{x}_i W_Q\) says what token \(i\) is looking for, the **key** \(\mathbf{k}_j = \mathbf{x}_j W_K\) says what token \(j\) offers to be matched on, and the **value** \(\mathbf{v}_j = \mathbf{x}_j W_V\) is what token \(j\) hands over.</span> Then five steps:
 
-\[
-\mathbf{y}_{\text{bank}} = 0.2\,\mathbf{e}_{\text{money}} + 0.7\,\mathbf{e}_{\text{bank}} + 0.1\,\mathbf{e}_{\text{grows}}
-\]
+| Step | Operation | Shape (n tokens) |
+|---|---|---|
+| 1. Project | \(Q = XW_Q,\; K = XW_K,\; V = XW_V\) | \(n\times d_k\), \(n\times d_k\), \(n\times d_v\) |
+| 2. Score | \(s_{ij} = \mathbf{q}_i\cdot\mathbf{k}_j\), i.e. \(S = QK^\top\) | \(n\times n\) |
+| 3. Scale | divide every score by \(\sqrt{d_k}\) (why: [Section 5](#5-why-divide-by-sqrtd_k)) | \(n\times n\) |
+| 4. Softmax | each **row** becomes weights that are positive and sum to 1 | \(n\times n\) |
+| 5. Mix | \(\mathbf{y}_i = \sum_j a_{ij}\mathbf{v}_j\), i.e. \(Y = AV\) | \(n\times d_v\) |
 
-"*bank* is 70% itself, 20% money and 10% grows." In *river bank flows* the same rule mixes in *river* instead, so the two *bank*s now differ. In general:
-
-\[
-\mathbf{y}_i = \sum_{j=1}^{n} w_{ij}\,\mathbf{e}_j, \qquad \sum_j w_{ij} = 1 .
-\]
-
-### Step 2: the weights come from similarity
-
-How much should *bank* take from *money*? As much as the two are **related**, and the cheapest similarity between vectors is the **dot product**. With the 2-d vectors \(\mathbf{a} = (6, 1)\), \(\mathbf{b} = (4, 2)\) and \(\mathbf{c} = (1, 5)\): \(\mathbf{a}\cdot\mathbf{b} = 26\) but \(\mathbf{a}\cdot\mathbf{c} = 11\), because \(\mathbf{a}\) and \(\mathbf{b}\) point in similar directions.
-
-Raw dot products can be any size and even negative, so we pass each word's row of scores through a **softmax**, which makes them positive and sum to 1:
+In one line:
 
 \[
-s_{ij} = \mathbf{e}_i \cdot \mathbf{e}_j, \qquad w_{ij} = \frac{\exp(s_{ij})}{\sum_{k}\exp(s_{ik})}, \qquad \mathbf{y}_i = \sum_j w_{ij}\,\mathbf{e}_j .
+Y = \operatorname{Attention}(Q,K,V) = \operatorname{softmax}_{\text{row}}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V,
+\qquad a_{ij} = \frac{\exp(s_{ij}/\sqrt{d_k})}{\sum_{m=1}^{n}\exp(s_{im}/\sqrt{d_k})} .
 \]
 
-!!! example "Worked example: *money bank grows* with no parameters"
-    Take made-up 4-d embeddings: *money* = (0.9, 0.1, 0.8, 0.0), *bank* = (0.6, 0.5, 0.5, 0.1), *grows* = (0.1, 0.9, 0.3, 0.7). The NumPy code in the Code section prints:
+Here \(X\) is the \(n\times d_{\text{model}}\) matrix of static embeddings (one row per token), \(d_k\) is the length of a query or key, \(d_v\) the length of a value, and \(a_{ij}\) is how much token \(i\) attends to token \(j\).
 
-    | | money | bank | grows |
+### A worked example: *apple makes phones*
+
+!!! example "Worked example: every step with real numbers"
+    Toy 4-d static embeddings, with dimensions read as (fruit, tech, action, object):
+
+    | token | \(\mathbf{x}_i\) |
+    |---|---|
+    | *apple* | (1.0, 0.5, 0.0, 1.0): mostly fruit, as Word2Vec would learn |
+    | *makes* | (0.0, 0.0, 1.0, 0.0) |
+    | *phones* | (0.0, 1.0, 0.0, 1.0) |
+
+    The projections are \(4\times3\) and **set by hand** so every step can be checked (training would learn them). \(W_Q\) copies (fruit, tech, action) and adds *object* into *tech*; \(W_K\) copies them but doubles *tech*; \(W_V\) just copies (fruit, tech, action). So \(d_k = d_v = 3\).
+
+    **Step 1: project.** Each row of \(X\) times each matrix:
+
+    | token | \(\mathbf{q}_i\) | \(\mathbf{k}_i\) | \(\mathbf{v}_i\) |
     |---|---|---|---|
-    | **scores** for *bank*, \(s_{2j}\) | 0.99 | 0.87 | 0.73 |
-    | **weights** for *bank*, \(w_{2j}\) | 0.38 | 0.33 | 0.29 |
+    | *apple* | (1, 1.5, 0) | (1, 1, 0) | (1, 0.5, 0) |
+    | *makes* | (0, 0, 1) | (0, 0, 1) | (0, 0, 1) |
+    | *phones* | (0, 2, 0) | (0, 2, 0) | (0, 1, 0) |
 
-    So \(\mathbf{y}_{\text{bank}} = 0.38\,\mathbf{e}_{\text{money}} + 0.33\,\mathbf{e}_{\text{bank}} + 0.29\,\mathbf{e}_{\text{grows}} = (0.57, 0.47, 0.55, 0.24)\).
+    **Step 2: score.** Every query against every key. For example \(\mathbf{q}_{\text{apple}}\cdot\mathbf{k}_{\text{phones}} = 1\cdot0 + 1.5\cdot2 + 0\cdot0 = 3.0\).
 
-    Notice two things. First, *bank* takes **more** from *money* (0.38) than from itself (0.33), because *money* has a larger norm and so a larger dot product. Raw dot products reward long vectors, not only similar ones. Second, the result is a **blend** of all three words; nothing here decides which blend is useful for a task. Both issues are handled once the model has learned projections.
+    | \(s_{ij}=\mathbf{q}_i\cdot\mathbf{k}_j\) | *apple* | *makes* | *phones* |
+    |---|---|---|---|
+    | *apple* | 1 + 1.5 = 2.5 | 0 | 3.0 |
+    | *makes* | 0 | 1.0 | 0 |
+    | *phones* | 2.0 | 0 | 4.0 |
 
-### Step 3: do every word at once
+    **Steps 3–4: scale and softmax the row of *apple*.** \(\sqrt{d_k} = \sqrt3 = 1.732\).
 
-Stack the \(n\) embeddings as rows of a matrix \(E\) (\(n \times d\)). Then all the scores, weights and outputs are three matrix operations:
+    | | *apple* | *makes* | *phones* | total |
+    |---|---|---|---|---|
+    | \(s/\sqrt3\) | 2.5 / 1.732 = 1.44 | 0.00 | 3.0 / 1.732 = 1.73 | |
+    | \(\exp(\cdot)\) | 4.23 | 1.00 | 5.65 | 10.88 |
+    | \(a_{\text{apple},j}\) | 4.23 / 10.88 = **0.39** | 1.00 / 10.88 = **0.09** | 5.65 / 10.88 = **0.52** | 1.00 |
 
-\[
-S = E E^{\top} \;(n\times n), \qquad W = \operatorname{softmax}_{\text{row}}(S), \qquad Y = W E \;(n \times d).
-\]
+    The other rows the same way: *makes* → (0.26, 0.47, 0.26), *phones* → (0.22, 0.07, 0.71).
 
-Nothing in this computation waits for anything else. A 10,000-word document is one big matrix product on a GPU, where an RNN would need 10,000 sequential steps. That is the main reason Transformers can be trained on so much data.
+    **Step 5: mix the values.**
+
+    \[
+    \mathbf{y}_{\text{apple}} = 0.39\,(1, 0.5, 0) + 0.09\,(0, 0, 1) + 0.52\,(0, 1, 0) = (0.39,\ 0.71,\ 0.09).
+    \]
+
+    Read it in (fruit, tech, action): *apple*'s own value was (1, 0.5, 0). After attention its **fruit** part fell from 1.0 to 0.39 and its **tech** part rose from 0.5 to 0.71, because it put half its attention on *phones*. Same word, new sentence, new vector: that is a contextual embedding.
 
 <figure markdown="span">
-  ![Self-attention as matrix operations](img/self-attention-matrix.svg){ width="720" }
-  <figcaption>Self-attention without parameters on the worked example: scores \(EE^\top\), a row-wise softmax, and the weighted sum \(WE\). Every row is computed independently, so all words are processed in parallel.</figcaption>
+  ![Self-attention worked example as matrices](img/qkv-worked.svg){ width="720" }
+  <figcaption>The worked example as matrices. Step 1 turns the static embeddings X into Q, K and V. Step 2 scores every query against every key, scales by √3, softmaxes each row and mixes the values. Every row is computed independently, so all tokens are processed in parallel.</figcaption>
 </figure>
+
+Nothing here waits for anything else. A 10,000-token document is a few big matrix products on a GPU, where an RNN needs 10,000 sequential steps. That is the main reason Transformers can be trained on so much data.
 
 !!! failure "Drawback 1: order is invisible"
     Shuffle the words and the outputs are shuffled the same way, but otherwise **identical**. We checked this numerically: for 5 random 8-d vectors and a random permutation, the largest difference between "attend, then permute" and "permute, then attend" was \(1.8\times10^{-15}\), i.e. zero up to rounding. So *"the man eats a cheese"* and *"a cheese eats the man"* look the same to self-attention. (Fixed later by [positional encoding](multihead-positional.md).)
 
-!!! failure "Drawback 2: nothing to learn"
-    There are **no parameters**. The weights depend only on the fixed embeddings, so the contextual vectors are **general**, the same for every task. For example, to translate the idiom *"piece of cake"* into Hindi you need *"bahut aasaan kaam"* (a very easy job), not the literal *"cake ka tukda"*. Only training on translation data can teach the model to attend that way, and there is nothing here to train.
+!!! failure "Drawback 2: the useful pattern must be learned"
+    Our \(W_Q, W_K, W_V\) were chosen by hand to make *apple* look at *phones*. With **random** \(4\times3\) matrices (entries with standard deviation 0.5, seed 0), the same sentence gives fairly flat rows: every weight lies between 0.24 and 0.43. That is an **untrained** layer. Only training on a task (for example, translating the idiom *"piece of cake"* as *"bahut aasaan kaam"*, "a very easy job", rather than the literal *"cake ka tukda"*) sets the matrices so that the right words attend to each other.
 
 !!! success "What came next"
-    Add learnable parameters, in the only place they can go: the inputs of the two dot-product steps. (The softmax has no parameters.)
+    Why three separate vectors per token, and how big the matrices are in a real model.
 
 ## 4. Queries, keys and values
 
 !!! question "Why needed?"
-    Self-attention must become **task-specific**, so it needs weights that backpropagation can tune.
+    Why not compare the embeddings directly, \(\mathbf{y}_i = \sum_j \operatorname{softmax}_j(\mathbf{x}_i\cdot\mathbf{x}_j)\,\mathbf{x}_j\)? That version has **no parameters**, so it can never become task-specific. The projections are where learning happens.
 
 ### Each word plays three roles
 
-Look again at \(\mathbf{y}_i = \sum_j \operatorname{softmax}_j(\mathbf{e}_i\cdot\mathbf{e}_j)\,\mathbf{e}_j\). The same embedding is used in three different ways:
+In the parameter-free formula above, the same embedding is used in three different ways:
 
 | Role | Where it appears | What it does |
 |---|---|---|
-| **Query** | \(\mathbf{e}_i\) on the left of the dot product | asks every word "how similar are you to me?" |
-| **Key** | \(\mathbf{e}_j\) on the right of the dot product | answers that question for word \(j\) |
-| **Value** | \(\mathbf{e}_j\) in the weighted sum | what word \(j\) actually contributes |
+| **Query** | \(\mathbf{x}_i\) on the left of the dot product | asks every word "how similar are you to me?" |
+| **Key** | \(\mathbf{x}_j\) on the right of the dot product | answers that question for word \(j\) |
+| **Value** | \(\mathbf{x}_j\) in the weighted sum | what word \(j\) actually contributes |
 
 The names come from a **Python dictionary** or from **information retrieval**. In `d = {"a": 2, "b": 3}`, the lookup `d["a"]` compares the *query* `"a"` with every *key* and returns the matching *value*. Attention is a **soft** lookup: the query matches every key a little, and the result is a weighted blend of all the values. In a search engine, the query is what the user types, the keys are each document's keywords, and the value is the part of the document that is returned.
 
@@ -196,9 +219,6 @@ The matrices start random and are trained by backpropagation together with the r
   <figcaption>From static embeddings to contextual vectors. The three projections are the only learnable part; the scaled dot product and the softmax have no parameters.</figcaption>
 </figure>
 
-!!! example "Worked example: the same sentence with random \(W_Q, W_K, W_V\)"
-    With three random \(4\times4\) matrices (entries with standard deviation 0.5, seed 0), the attention weights of *money bank grows* become almost uniform: every weight lies between 0.30 and 0.37. That is what an **untrained** attention layer looks like: it has no reason yet to prefer any word. Training on a task is what sharpens these rows. Section 6 shows hand-set projections that do something meaningful.
-
 ??? note "Cost of self-attention"
     The score matrix has \(n^2\) entries, each a \(d_k\)-dimensional dot product, so time and memory grow as \(O(n^2 d_k)\). For sentences this is cheap and fully parallel. For a book it is the main bottleneck, which is why "efficient attention" variants exist. An RNN layer costs \(O(n\,d^2)\) but needs \(n\) **sequential** steps.
 
@@ -211,24 +231,69 @@ The matrices start random and are trained by backpropagation together with the r
 ## 5. Why divide by \(\sqrt{d_k}\)?
 
 !!! question "Why needed?"
-    Many answers stop at one line: "to avoid unstable gradients." Here we work out *why* the gradients become unstable, and it comes down to the nature of the dot product.
+    Many answers stop at one line: "to avoid unstable gradients." The square root is not an arbitrary choice: it falls out of a short variance calculation. Once you follow the derivation you will also see why the divisor is \(\sqrt{d_k}\) and not \(d_k\).
 
-### Dot products of long vectors have large variance
+Throughout, write \(d = d_k\) and assume, as Vaswani et al. (2017) do:
 
-Let the components of \(\mathbf{q}\) and \(\mathbf{k}\) be independent with mean 0 and variance 1. Then each product \(q_m k_m\) has mean 0 and variance 1, and the dot product adds \(d_k\) of them:
+- every component \(q_i\) of the query and \(k_i\) of the key has **mean 0**,
+- every component has **variance 1**,
+- all components are **independent** of each other.
+
+### Step 1: one term of the dot product has variance 1
+
+The score is a dot product of \(d\) terms:
 
 \[
-\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = \operatorname{Var}\Big(\sum_{m=1}^{d_k} q_m k_m\Big) = \sum_{m=1}^{d_k}\operatorname{Var}(q_m k_m) = d_k .
+S = \mathbf{q}\cdot\mathbf{k} = q_1k_1 + q_2k_2 + \cdots + q_dk_d = X_1 + X_2 + \cdots + X_d, \qquad X_i = q_i k_i .
 \]
 
-So the **spread of the scores grows with the dimension**. Since \(\operatorname{Var}(cY) = c^2\operatorname{Var}(Y)\), dividing by \(c = \sqrt{d_k}\) brings the variance back to 1 for every \(d_k\).
+Because \(q_i\) and \(k_i\) are independent, the expectation of their product is the product of expectations:
+
+\[
+E[X_i] = E[q_i]\,E[k_i] = 0 \cdot 0 = 0 .
+\]
+
+For the variance, use \(\operatorname{Var}(X) = E[X^2] - (E[X])^2\) and \(E[q_i^2] = \operatorname{Var}(q_i) + (E[q_i])^2 = 1 + 0 = 1\) (the same for \(k_i\)):
+
+\[
+\operatorname{Var}(X_i) = E[q_i^2 k_i^2] - 0^2 = E[q_i^2]\,E[k_i^2] = 1 \cdot 1 = 1 .
+\]
+
+So **every product term has mean 0 and variance 1**.
+
+### Step 2: adding d terms gives variance d
+
+The \(X_i\) are independent, so the variance of their sum is the sum of their variances:
+
+\[
+\operatorname{Var}(S) = \operatorname{Var}(X_1) + \operatorname{Var}(X_2) + \cdots + \operatorname{Var}(X_d) = \underbrace{1 + 1 + \cdots + 1}_{d\ \text{times}}
+\quad\Longrightarrow\quad \boxed{\operatorname{Var}(S) = d} .
+\]
+
+This is the critical point: **the variance of the score grows linearly with the dimension**, and its standard deviation as \(\sqrt d\). At \(d = 64\) a typical score is about \(\pm 8\); at \(d = 512\) about \(\pm 23\).
+
+### Step 3: the scale that brings the variance back to 1
+
+Divide the score by a constant \(a\). Scaling a random variable by \(a\) scales its variance by \(a^2\), \(\operatorname{Var}(aX) = a^2\operatorname{Var}(X)\), so
+
+\[
+\operatorname{Var}\!\left(\frac{S}{a}\right) = \frac{\operatorname{Var}(S)}{a^2} = \frac{d}{a^2} .
+\]
+
+We want this to be 1, whatever \(d\) is:
+
+\[
+\frac{d}{a^2} = 1 \quad\Longrightarrow\quad a^2 = d \quad\Longrightarrow\quad \boxed{a = \sqrt{d}} .
+\]
+
+That is where the square root comes from: the variance grows as \(d\), but a divisor acts on the variance **squared**.
 
 <figure markdown="span">
   ![Variance of dot products for d = 3, 100, 1000](img/dot-product-variance.svg){ width="720" }
   <figcaption>1,000 random pairs of standard-normal vectors. Left: the raw dot products have variance 2.9, 97 and 1,016 for d = 3, 100 and 1000 (theory: 3, 100, 1000). Right: after dividing by √d all three have variance about 1 (0.95, 0.97, 1.02).</figcaption>
 </figure>
 
-### Large scores make the softmax saturate
+### Why a large variance hurts: the softmax saturates
 
 A softmax of widely spread numbers puts almost all the probability on the largest one. Its gradient is \(\partial p_i / \partial s_j = p_i(\delta_{ij} - p_j)\), which is close to **zero** when one \(p_i \approx 1\) and the rest \(\approx 0\). The other words then get almost no gradient, and the layer stops learning to attend to them.
 
@@ -237,10 +302,29 @@ A softmax of widely spread numbers puts almost all the probability on the larges
   <figcaption>One random query against 10 random keys, averaged over 200 trials. Without scaling (red), the largest weight climbs to 0.96 by d = 512 and the size of the softmax gradient (Frobenius norm of the Jacobian) shrinks from 0.34 to 0.054. With scaling (blue) both stay flat: top weight about 0.31, gradient about 0.35.</figcaption>
 </figure>
 
-An analogy: in a classroom where heights vary wildly, the teacher only sees the raised hands of the tallest students, and the short ones never get answered. Scaling seats everyone so that all hands are visible.
+### Why \(\sqrt{d_k}\) and not \(d_k\)?
 
-!!! example "Numbers at the paper's size"
-    In the original Transformer each head has \(d_k = 64\). In our runs, unscaled scores at \(d = 64\) give a mean top weight of **0.87** and a gradient norm of **0.16**; scaled scores give **0.32** and **0.35**, about **2.2× more gradient**. At \(d = 512\) the gap is about **6.5×**.
+Dividing by \(d\) over-corrects. By the same rule,
+
+\[
+\operatorname{Var}\!\left(\frac{S}{d}\right) = \frac{d}{d^2} = \frac{1}{d} \;\xrightarrow{\ d\to\infty\ }\; 0 .
+\]
+
+At \(d = 64\) the scores now have standard deviation \(1/8 = 0.125\): they are all close to 0, so every \(\exp(\cdot)\) is close to 1 and the softmax is **nearly uniform**. Each token just averages all the others, whatever the query says, and this gets worse as \(d\) grows. Only \(\sqrt d\) keeps the scores at the same spread for every \(d\).
+
+!!! example "The three choices, measured"
+    One standard-normal query against 10 keys, 200 trials (seed 0). A uniform softmax over 10 keys would give a top weight of 0.10.
+
+    | divisor | \(d\) | std of scores | mean top weight | softmax gradient norm |
+    |---|---|---|---|---|
+    | none | 64 | 8.09 | 0.85 | 0.17 |
+    | \(\sqrt d = 8\) | 64 | 1.01 | 0.31 | 0.35 |
+    | \(d = 64\) | 64 | 0.13 | 0.12 | 0.30 |
+    | none | 512 | 22.76 | 0.96 | 0.06 |
+    | \(\sqrt d \approx 22.6\) | 512 | 1.01 | 0.33 | 0.35 |
+    | \(d = 512\) | 512 | 0.04 | 0.11 | 0.30 |
+
+    No scaling: nearly one-hot and a small gradient (at \(d = 64\), \(\sqrt d\) gives about 2× more; at 512, about 6×). Dividing by \(d\): the softmax gradient looks healthy, but only because a uniform softmax is not saturated; the weights are almost all 0.10 to 0.12, so attention cannot pick out anything, and the gradient that reaches \(W_Q\) and \(W_K\) is multiplied by \(1/d\) instead of \(1/\sqrt d\). \(\sqrt d\) gives the same, selective behaviour at every size.
 
 Why not just use small embeddings so that the variance stays small? Because a short vector holds less information. Scaling keeps the long vector and fixes only the range of the scores.
 
@@ -323,21 +407,34 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
         A = softmax(S)                               # each row sums to 1
         return A @ V, A                              # (n, d_v) contextual vectors
 
-    # "money bank grows": toy 4-d static embeddings
-    X = np.array([[0.9, 0.1, 0.8, 0.0],    # money
-                  [0.6, 0.5, 0.5, 0.1],    # bank
-                  [0.1, 0.9, 0.3, 0.7]])   # grows
+    # "apple makes phones": toy 4-d static embeddings (fruit, tech, action, object)
+    X = np.array([[1.0, 0.5, 0.0, 1.0],    # apple
+                  [0.0, 0.0, 1.0, 0.0],    # makes
+                  [0.0, 1.0, 0.0, 1.0]])   # phones
 
-    # step 1: no parameters at all (Q = K = V = X, no scaling)
-    A0 = softmax(X @ X.T)
-    print(A0[1])            # weights of bank: [0.38 0.33 0.29]
-    print(A0[1] @ X)        # y_bank:          [0.57 0.47 0.55 0.24]
-
-    # step 2: learnable projections (random here; training would set them)
-    rng = np.random.default_rng(0)
-    Wq, Wk, Wv = (rng.normal(0, 0.5, (4, 4)) for _ in range(3))
+    # hand-set 4x3 projections (training would learn these)
+    Wq = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 1, 0]], float)
+    Wk = np.array([[1, 0, 0], [0, 2, 0], [0, 0, 1], [0, 0, 0]], float)
+    Wv = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]], float)
+    print(X @ Wq @ (X @ Wk).T)  # scores: [[2.5 0. 3.] [0. 1. 0.] [2. 0. 4.]]
     Y, A = self_attention(X, Wq, Wk, Wv)
-    print(A)                # every weight between 0.30 and 0.37: untrained
+    print(A)                    # [[0.39 0.09 0.52] [0.26 0.47 0.26] [0.22 0.07 0.71]]
+    print(Y[0])                 # y_apple: [0.39 0.71 0.09]
+
+    # random projections: an untrained layer gives fairly flat rows
+    rng = np.random.default_rng(0)
+    Wq, Wk, Wv = (rng.normal(0, 0.5, (4, 3)) for _ in range(3))
+    print(self_attention(X, Wq, Wk, Wv)[1])   # every weight between 0.24 and 0.43
+
+    # why sqrt(d) and not d: one query against 10 keys, 200 trials
+    rng = np.random.default_rng(0)
+    for d in (64, 512):
+        q = rng.standard_normal((200, d)); k = rng.standard_normal((200, 10, d))
+        S = np.einsum("td,tkd->tk", q, k)
+        for name, a in (("none", 1), ("sqrt d", np.sqrt(d)), ("d", d)):
+            print(d, name, round(S.std() / a, 2), round(softmax(S / a).max(1).mean(), 2))
+    # 64:  none 8.09 0.85 | sqrt d 1.01 0.31 | d 0.13 0.12
+    # 512: none 22.76 0.96 | sqrt d 1.01 0.33 | d 0.04 0.11
     ```
 
 === "PyTorch built-in (library)"
@@ -345,9 +442,9 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
     ```python
     import torch, torch.nn.functional as F
     torch.manual_seed(0)
-    X = torch.tensor([[0.9, 0.1, 0.8, 0.0],
-                      [0.6, 0.5, 0.5, 0.1],
-                      [0.1, 0.9, 0.3, 0.7]])
+    X = torch.tensor([[1.0, 0.5, 0.0, 1.0],
+                      [0.0, 0.0, 1.0, 0.0],
+                      [0.0, 1.0, 0.0, 1.0]])
     Wq, Wk, Wv = (torch.nn.Linear(4, 4, bias=False) for _ in range(3))
     Q, K, V = Wq(X), Wk(X), Wv(X)
 
@@ -386,9 +483,9 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
 
     ```python
     import numpy as np, tensorflow as tf
-    X = tf.constant([[0.9, 0.1, 0.8, 0.0],
-                     [0.6, 0.5, 0.5, 0.1],
-                     [0.1, 0.9, 0.3, 0.7]])[None]          # (1, 3, 4)
+    X = tf.constant([[1.0, 0.5, 0.0, 1.0],
+                     [0.0, 0.0, 1.0, 0.0],
+                     [0.0, 1.0, 0.0, 1.0]])[None]          # (1, 3, 4)
     Wq, Wk, Wv = (tf.keras.layers.Dense(4, use_bias=False) for _ in range(3))
     Q, K, V = Wq(X), Wk(X), Wv(X)
     A = tf.nn.softmax(tf.matmul(Q, K, transpose_b=True) / np.sqrt(4.0), axis=-1)
@@ -405,28 +502,34 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
 ??? question "Q1. What is the difference between a static and a contextual embedding? Give an example where a static embedding fails."
     A static embedding (Word2Vec, GloVe) gives a word one vector, learned once and reused in every sentence. A contextual embedding is recomputed for each sentence from the surrounding words. In *"Apple launched a new phone while I was eating an orange"*, the static vector of *apple* mostly reflects the fruit sense (if the training data mentions the fruit more often), so a translator may mistranslate it. Self-attention mixes in *launched* and *phone* and moves it towards the company sense.
 
-??? question "Q2. Write self-attention without parameters in matrix form for an n-word sentence with d-dimensional embeddings. Give every shape. Why is it parallel?"
-    \(S = EE^\top\) (\(n\times n\)), \(W = \operatorname{softmax}_{\text{row}}(S)\) (\(n\times n\)), \(Y = WE\) (\(n\times d\)). No row depends on another row's result, so the whole sentence is three matrix operations done at once on a GPU. An RNN needs \(n\) sequential steps because \(\mathbf{h}_t\) needs \(\mathbf{h}_{t-1}\).
+??? question "Q2. Write self-attention in matrix form for an n-token sentence with d_model-dimensional embeddings. Give every shape. Why is it parallel?"
+    \(Q = XW_Q\), \(K = XW_K\) (\(n\times d_k\)), \(V = XW_V\) (\(n\times d_v\)), with \(W_Q, W_K\): \(d_{\text{model}}\times d_k\) and \(W_V\): \(d_{\text{model}}\times d_v\). Scores \(S = QK^\top/\sqrt{d_k}\) (\(n\times n\)), weights \(A = \operatorname{softmax}_{\text{row}}(S)\) (\(n\times n\)), output \(Y = AV\) (\(n\times d_v\)). No row depends on another row's result, so the whole sentence is a few matrix products done at once on a GPU. An RNN needs \(n\) sequential steps because \(\mathbf{h}_t\) needs \(\mathbf{h}_{t-1}\).
 
-??? question "Q3. Give two problems of parameter-free self-attention and the fix for each."
-    (1) **No learnable parameters:** the contextual vectors are general and cannot adapt to a task (the "piece of cake" idiom). Fix: learn \(W_Q, W_K, W_V\). (2) **Order-blind:** permuting the input only permutes the output, so word order is lost. Fix: add positional encodings to the embeddings.
+??? question "Q3. A token has query q = (1, 1.5, 0). The three keys are (1, 1, 0), (0, 0, 1) and (0, 2, 0), and the values (1, 0.5, 0), (0, 0, 1) and (0, 1, 0). Compute its attention weights and output."
+    Scores: \(1+1.5 = 2.5\), \(0\), \(3.0\). Divide by \(\sqrt3 = 1.732\): 1.44, 0, 1.73. Exponentials: 4.23, 1.00, 5.65, total 10.88. Weights: 0.39, 0.09, 0.52 (sum 1). Output: \(0.39(1,0.5,0) + 0.09(0,0,1) + 0.52(0,1,0) = (0.39, 0.71, 0.09)\). This is *apple* in *"apple makes phones"*: its tech component rises from 0.5 to 0.71.
 
-??? question "Q4. Explain the roles of query, key and value with an analogy. Why not use one vector for all three?"
+??? question "Q4. Why does self-attention need W_Q, W_K and W_V? What problem remains even with them?"
+    Without them, \(\mathbf{y}_i = \sum_j \operatorname{softmax}_j(\mathbf{x}_i\cdot\mathbf{x}_j)\mathbf{x}_j\) has no learnable parameters: the contextual vectors are fixed by the embeddings and cannot adapt to a task (the "piece of cake" idiom). The projections are what training tunes. Still remaining: **order-blindness**. Permuting the input only permutes the output, so word order is lost; positional encodings fix this.
+
+??? question "Q5. Explain the roles of query, key and value with an analogy. Why not use one vector for all three?"
     Dictionary lookup: the query is compared with every key, and the values of matching keys are returned; attention does this softly and returns a weighted blend. Matrimonial-site analogy: query = what you search for, key = your profile, value = what you share after a match. One vector for all three forces the same features to serve as "what I look for", "what I advertise" and "what I give", which are different jobs. Separate learned projections let each one specialise.
 
-??? question "Q5. Prove that the dot product of two d-dimensional vectors with independent N(0,1) components has variance d. What scaling restores unit variance?"
+??? question "Q6. Prove that the dot product of two d-dimensional vectors with independent N(0,1) components has variance d. What scaling restores unit variance?"
     Each term \(q_m k_m\) has \(E[q_m k_m] = E[q_m]E[k_m] = 0\) and \(\operatorname{Var}(q_m k_m) = E[q_m^2]E[k_m^2] - 0 = 1\). The \(d\) terms are independent, so their variances add: \(\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = d\). Since \(\operatorname{Var}(cX) = c^2\operatorname{Var}(X)\), multiplying by \(c = 1/\sqrt{d}\) gives variance 1. Our simulation gave 2.9, 97 and 1,016 for d = 3, 100 and 1000.
 
-??? question "Q6. What goes wrong in training if the scores are not scaled? Refer to the softmax gradient."
+??? question "Q7. Why do we divide the scores by √d_k and not by d_k? Give the variance in each case for d_k = 64."
+    Raw score variance is \(d_k = 64\) (std 8). Dividing by \(a\) gives variance \(d_k/a^2\). With \(a = \sqrt{d_k} = 8\): \(64/64 = 1\) for every \(d_k\). With \(a = d_k = 64\): \(64/64^2 = 1/64\) (std 0.125), which shrinks towards 0 as \(d_k\) grows. Scores near 0 make the softmax nearly uniform, so every token just averages the others. In our runs with 10 keys the top weight was 0.85 unscaled, 0.31 with \(\sqrt{d}\) and 0.12 with \(d\) (uniform is 0.10).
+
+??? question "Q8. What goes wrong in training if the scores are not scaled? Refer to the softmax gradient."
     Large-variance scores make the softmax nearly one-hot. Its Jacobian \(p_i(\delta_{ij} - p_j)\) is then close to zero everywhere, so almost no gradient reaches the scores (and hence \(W_Q, W_K\)), and words with small weights are effectively never learned from. In our runs with 10 keys the top weight reached 0.96 at d = 512 and the gradient norm fell from 0.34 to 0.054; with scaling it stayed near 0.35.
 
-??? question "Q7. A Transformer has d_model = 512 and 8 heads. Give the shapes of W_Q, Q, QKᵀ and the output for one head and a 20-token sentence."
+??? question "Q9. A Transformer has d_model = 512 and 8 heads. Give the shapes of W_Q, Q, QKᵀ and the output for one head and a 20-token sentence."
     \(d_k = 512/8 = 64\). \(W_Q\): \(512\times64\). \(Q = XW_Q\): \(20\times64\). \(QK^\top\) and the weights: \(20\times20\). Output \(\operatorname{softmax}(\cdot)V\): \(20\times64\). The 8 heads are concatenated to \(20\times512\) and projected by \(W_O\) (see the [next post](multihead-positional.md)).
 
-??? question "Q8. Why is self-attention called 'attention', and why 'self'?"
+??? question "Q10. Why is self-attention called 'attention', and why 'self'?"
     Its three equations (dot-product scores, softmax weights, weighted sum) are those of Luong attention, with the query in the role of the decoder state and keys/values in the role of the encoder states. "Self" because query, keys and values all come from the **same** sequence (intra-sequence), whereas Bahdanau/Luong attention relates **two** sequences (inter-sequence).
 
-??? question "Q9. Show that self-attention is linear in its inputs once the weights are fixed. Why does the Transformer need a feed-forward layer?"
+??? question "Q11. Show that self-attention is linear in its inputs once the weights are fixed. Why does the Transformer need a feed-forward layer?"
     \(\mathbf{y}_i = \sum_j w_{ij}W_V^\top\mathbf{x}_j = W_V^\top(\sum_j w_{ij}\mathbf{x}_j)\): a weighted average followed by a linear map. Only the weights depend non-linearly on the inputs. A position-wise feed-forward network with ReLU after each attention layer supplies the non-linear processing.
 
 ## Further learning
@@ -454,7 +557,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
   <span class="video-card__body">
     <span class="video-card__title">Self Attention in Transformers | Deep Learning | Simple Explanation with Code!</span>
     <span class="video-card__meta">CampusX · YouTube · Hindi</span>
-    <span class="video-card__text">The first-principles derivation this post follows: weighted sums, dot-product similarity, softmax, the matrix form, then query/key/value through the dictionary and matrimonial-site analogies.</span>
+    <span class="video-card__text">Builds self-attention from first principles (weighted sums, dot-product similarity, softmax, matrix form), then query/key/value through the dictionary and matrimonial-site analogies. Section 4 uses the analogies.</span>
   </span>
 </a>
 
