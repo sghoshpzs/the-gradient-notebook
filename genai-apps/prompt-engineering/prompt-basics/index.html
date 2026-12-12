@@ -2971,7 +2971,7 @@
     <h1 class="post-title">Prompt Elements, Structure & Model Controls</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 21 min</span>
+        <span>Estimated reading time: 20 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3073,7 +3073,7 @@
 <li>the prompt as conditioning text for a next-token predictor, and why wording matters;</li>
 <li>the four building blocks (instruction, context, input data, output indicator), plus role and examples;</li>
 <li>system, user and assistant messages, and what the model actually receives as tokens;</li>
-<li>temperature, top-k and top-p with the slides' numbers checked, and why "temperature 0" is not always repeatable;</li>
+<li>temperature, top-k and top-p with worked numbers checked, and why "temperature 0" is not always repeatable;</li>
 <li>prompt engineering as an iterative, measured process.</li>
 </ul>
 <div class="admonition abstract">
@@ -3086,7 +3086,7 @@
 <p>No commercial LLM can be called from the sandbox that builds this site, so <strong>every printed model answer below is labelled</strong>: either it is from our own small model (the text8 GPT of the <a href="../../../nlp/pretrained-lms/gpt/">GPT post</a>, 5.3M parameters), or it is an <em>illustrative</em> answer of the kind a chat model gives, written for this post. All numbers (probabilities, token counts, flip rates, accuracies) come from code that was run.</p>
 </div>
 <h2 id="why-do-we-need-prompt-engineering">Why do we need prompt engineering?<a class="headerlink" href="#why-do-we-need-prompt-engineering" title="Permanent link">&para;</a></h2>
-<p>A modern LLM can summarise, translate, classify, write code and answer questions <strong>without any retraining</strong>. The only thing we control at use time is the text we send and a few sampling settings. The course slides list the benefits:</p>
+<p>A modern LLM can summarise, translate, classify, write code and answer questions <strong>without any retraining</strong>. The only thing we control at use time is the text we send and a few sampling settings. The benefits:</p>
 <table>
 <thead>
 <tr>
@@ -3135,7 +3135,7 @@ p_\theta(y \mid x) = \prod_{t=1}^{|y|} p_\theta\big(y_t \mid x,\, y_{&lt;t}\big)
 <p>where <span class="arithmatex">\(x\)</span> is the prompt (as tokens), <span class="arithmatex">\(y = (y_1, \dots, y_{|y|})\)</span> the generated answer and <span class="arithmatex">\(\theta\)</span> the frozen weights. The prompt is the only input we choose, and it <strong>conditions</strong> every token of the answer. Two consequences:</p>
 <ol>
 <li><strong>Specific prompts shrink the space of likely answers.</strong> <em>"Write a short story about a scientist studying life on Mars"</em> allows countless stories; adding <em>"describe two research challenges and end on a hopeful note"</em> removes most of them, and makes the result easier to <strong>evaluate</strong> (did it name two challenges? is the ending hopeful?).</li>
-<li><strong>The model only knows what the prompt and its training gave it.</strong> A prompt that says <em>"use this dataset of Pacific Ocean temperatures"</em> but does not include the data gets an answer written from general knowledge (the slides' "putting it together" example makes exactly this point).</li>
+<li><strong>The model only knows what the prompt and its training gave it.</strong> A prompt that says <em>"use this dataset of Pacific Ocean temperatures"</em> but does not include the data gets an answer written from general knowledge.</li>
 </ol>
 <p>A prompt can be a single instruction, a series of instructions, a request for code (<em>"Write HTML code to create a dropdown list of cities for an online form"</em>: task = code, purpose = form, output = code rather than explanation), or a description for an image model (<em>"a calm sunset above a river valley, with mountains in the distance and warm reflections on the water"</em> rather than <em>"sunset image"</em>).</p>
 <div class="admonition failure">
@@ -3156,7 +3156,7 @@ p_\theta(y \mid x) = \prod_{t=1}^{|y|} p_\theta\big(y_t \mid x,\, y_{&lt;t}\big)
 <tr>
 <th>Block</th>
 <th>Question it answers</th>
-<th>Example (the slides' global-warming essay)</th>
+<th>Example (a global-warming essay)</th>
 </tr>
 </thead>
 <tbody>
@@ -3194,7 +3194,7 @@ p_\theta(y \mid x) = \prod_{t=1}^{|y|} p_\theta\big(y_t \mid x,\, y_{&lt;t}\big)
 </table>
 <p>Not every prompt needs every block; pick what the task needs. A one-word classification needs an instruction, the input and an exact output format; an essay needs context and an output indicator.</p>
 <div class="admonition example">
-<p class="admonition-title">Vague → specific (from the <em>Prompting for Tasks</em> slides)</p>
+<p class="admonition-title">Vague → specific</p>
 <table>
 <thead>
 <tr>
@@ -3414,7 +3414,7 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 </tbody>
 </table>
 <div class="admonition example">
-<p class="admonition-title">The slides' example: <em>The best way to learn is by ___</em> (checked by running the code below)</p>
+<p class="admonition-title">Example: <em>The best way to learn is by ___</em> (checked by running the code below)</p>
 <p>Probabilities at <span class="arithmatex">\(T = 1\)</span>: doing 50%, reading 30%, teaching 15%, guessing 5%.</p>
 <table>
 <thead>
@@ -3471,11 +3471,11 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 <figcaption>(a) Temperature changes the shape of the distribution but removes nothing: "guessing" stays possible. (b) In our text8 GPT, the gap between the two best tokens is usually around 0.6 logits, but 1.2% of positions are near-ties (gap below 0.01). Running the same model in bfloat16 instead of float32 changed the greedy choice at 149 of 12,800 positions, all with gaps below 0.085.</figcaption>
 </figure>
 <div class="admonition note">
-<p class="admonition-title">Correction to the course-introduction slides (top-p example)</p>
-<p>The slide lists "the" 37%, "a" 18%, "cat" 8%, "dog" 5%, "pizza" 2%, "moon" 1%, "void" 0.7% and says that top-p = 0.7 "would stop after <em>moon</em> and discard <em>void</em>". These seven tokens add up to only <strong>71.7%</strong>; the rest of the vocabulary holds the other 28.3%. Adding up: 37 → 55 → 63 → 68 → <strong>70</strong> after <em>pizza</em>, so top-p = 0.7 stops at <em>pizza</em> and discards both <em>moon</em> and <em>void</em> (5 tokens). For top-p = 0.9 the nucleus does not stop at the 7 listed tokens at all: it continues into the 28.3% held by the remaining vocabulary. (The slide's code output, "P = 0.70 (3 tokens)", used a different distribution from the one in the text.)</p>
+<p class="admonition-title">A common mistake with the top-p example</p>
+<p>A widely shown version lists "the" 37%, "a" 18%, "cat" 8%, "dog" 5%, "pizza" 2%, "moon" 1%, "void" 0.7% and says that top-p = 0.7 "would stop after <em>moon</em> and discard <em>void</em>". These seven tokens add up to only <strong>71.7%</strong>; the rest of the vocabulary holds the other 28.3%. Adding up: 37 → 55 → 63 → 68 → <strong>70</strong> after <em>pizza</em>, so top-p = 0.7 stops at <em>pizza</em> and discards both <em>moon</em> and <em>void</em> (5 tokens). For top-p = 0.9 the nucleus does not stop at the 7 listed tokens at all: it continues into the 28.3% held by the remaining vocabulary. (A code output of "P = 0.70 (3 tokens)", sometimes shown with it, comes from a different distribution.)</p>
 </div>
 <h3 id="which-setting-for-which-task">Which setting for which task?<a class="headerlink" href="#which-setting-for-which-task" title="Permanent link">&para;</a></h3>
-<p>The <em>Prompting for Tasks</em> slides give one rule: <strong>ask how many different answers you would accept.</strong></p>
+<p>One rule covers it: <strong>ask how many different answers you would accept.</strong></p>
 <table>
 <thead>
 <tr>
@@ -3576,7 +3576,7 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 </table>
 <p>Near-ties are common: 1.2% of positions have a top-1/top-2 gap below 0.01 and 11.0% below 0.1. On our CPU, batching did not change any result (the same kernel ran in both cases), but a change of numeric precision did. Served LLMs run in reduced precision on GPUs with varying batch sizes, so "temperature 0" is <strong>almost</strong> but not guaranteed repeatable. A 1% chance per token compounds: over 100 tokens, <span class="arithmatex">\(1 - 0.99^{100} = 63\%\)</span> of answers would differ somewhere if every token were that close to a tie (in practice most tokens are not, and short outputs such as a single label almost never change).</p>
 </div>
-<p>What to do about it (the slides): keep outputs short and fixed, pin the model version, set a seed if offered, and store good outputs. Treat randomness as a <strong>budget</strong>: spend none on an invoice category, a lot on "give me 10 campaign slogans".</p>
+<p>What to do about it: keep outputs short and fixed, pin the model version, set a seed if offered, and store good outputs. Treat randomness as a <strong>budget</strong>: spend none on an invoice category, a lot on "give me 10 campaign slogans".</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Settings change <em>how</em> we pick from the model's predictions, not the predictions themselves. A bad prompt sampled carefully is still a bad prompt, and judging a prompt from one sampled answer is unreliable.</p>
@@ -3590,7 +3590,7 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 <p class="admonition-title">Why needed?</p>
 <p>A first response is a starting point. Small, meaning-preserving changes to a prompt can change accuracy a lot, so a prompt must be tested on many inputs, not judged from one good-looking answer.</p>
 </div>
-<p>The loop from the course slides:</p>
+<p>The loop:</p>
 <table>
 <thead>
 <tr>
@@ -3830,7 +3830,7 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 <p>Input tokens <span class="arithmatex">\(= 600 + 400 + 200 = 1{,}200\)</span>; output 150. Cost <span class="arithmatex">\(= 1{,}200 \times 3 \times 10^{-6} + 150 \times 15 \times 10^{-6} = 0.0036 + 0.00225 = \$0.00585\)</span>. The examples cost <span class="arithmatex">\(400 \times 3 \times 10^{-6} = \$0.0012\)</span>, <strong>20.5%</strong> of every call; at 1 million calls a month that is $1,200 for the examples alone, which is why caching or fine-tuning are considered for high-volume prompts.</p>
 </details>
 <details class="question">
-<summary>Q8. Using the slides' rule 'how many answers would I accept?', choose settings for: (a) extracting an invoice date, (b) writing 10 product slogans, (c) a hard maths problem solved by majority vote.</summary>
+<summary>Q8. Using the rule 'how many answers would I accept?', choose settings for: (a) extracting an invoice date, (b) writing 10 product slogans, (c) a hard maths problem solved by majority vote.</summary>
 <p>(a) One correct answer: <span class="arithmatex">\(T = 0\)</span>, short max tokens, stop at newline, a fixed output format (e.g. ISO date or "Not stated"). (b) Many acceptable answers: <span class="arithmatex">\(T \approx 0.9\)</span>, top-p 0.95, ask for a numbered list of 10. (c) One final answer with many reasoning routes: <span class="arithmatex">\(T \approx 0.7\)</span>, top-p 0.9, 5+ samples, a fixed "Answer: <number>" line so the answers can be compared and the majority taken.</p>
 </details>
 <h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>

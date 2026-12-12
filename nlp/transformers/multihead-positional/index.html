@@ -1581,10 +1581,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-campusx-toy-two-heads-on-money-bank" class="md-nav__link">
+  <a href="#a-toy-two-heads-on-money-bank" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The CampusX toy: two heads on money bank
+        A toy: two heads on money bank
       
     </span>
   </a>
@@ -2862,10 +2862,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-campusx-toy-two-heads-on-money-bank" class="md-nav__link">
+  <a href="#a-toy-two-heads-on-money-bank" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The CampusX toy: two heads on money bank
+        A toy: two heads on money bank
       
     </span>
   </a>
@@ -3137,7 +3137,7 @@
               
                 <ul>
                   
-                    <li><a href="#the-campusx-toy-two-heads-on-money-bank">The CampusX toy: two heads on money bank</a></li>
+                    <li><a href="#a-toy-two-heads-on-money-bank">A toy: two heads on money bank</a></li>
                   
                     <li><a href="#the-papers-sizes-and-why-each-head-is-small">The paper's sizes, and why each head is small</a></li>
                   
@@ -3222,7 +3222,7 @@
 
   <div class="post-content">
     <p><a href="../self-attention/">Self-attention</a> turns static word vectors into contextual ones, but it has two blind spots. It computes <strong>one</strong> attention pattern per sentence, so it can hold only one reading of an ambiguous sentence. And it treats a sentence as a <strong>bag of words</strong>: <em>"Nitish killed the lion"</em> and <em>"the lion killed Nitish"</em> look identical to it.</p>
-<p>This post fixes both. <span class="def"><strong>Multi-head attention</strong> runs several smaller attentions side by side, each free to look for something different.</span> <span class="def"><strong>Positional encoding</strong> adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, the way the CampusX lecture does, then go beyond it to the relative and rotary encodings used by modern LLMs (LCS2).</p>
+<p>This post fixes both. <span class="def"><strong>Multi-head attention</strong> runs several smaller attentions side by side, each free to look for something different.</span> <span class="def"><strong>Positional encoding</strong> adds a position signal to every word vector</span>, and we build the famous sine–cosine formula from first principles, then go beyond it to the relative and rotary encodings used by modern LLMs.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
 <p><strong>LLMs, Unit 1:</strong> Position encoding; multi-head attention. <strong>Deep Learning:</strong> Transformers.</p>
@@ -3267,11 +3267,11 @@
 <p class="admonition-title">Why needed?</p>
 <p>A sentence often supports several relationships at once (syntax, coreference, meaning), and sometimes several <em>readings</em>. One attention pattern must squeeze them into one set of weights.</p>
 </div>
-<p>The CampusX example is the classic ambiguous sentence:</p>
+<p>Take the classic ambiguous sentence:</p>
 <blockquote>
 <p><em>The man saw the astronomer with a telescope.</em></p>
 </blockquote>
-<p>Either the man used a telescope to see the astronomer, or the astronomer was holding one. A single self-attention layer computes one weight table: <em>telescope</em> attends either mostly to <em>saw</em> (instrument reading) or mostly to <em>astronomer</em> (possession reading). It cannot keep both. The lecture's second example is summarising a long document, where a good summary may need several perspectives: who did what, when, and why.</p>
+<p>Either the man used a telescope to see the astronomer, or the astronomer was holding one. A single self-attention layer computes one weight table: <em>telescope</em> attends either mostly to <em>saw</em> (instrument reading) or mostly to <em>astronomer</em> (possession reading). It cannot keep both. A second example is summarising a long document, where a good summary may need several perspectives: who did what, when, and why.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>One head = one similarity table per sentence.</p>
@@ -3295,7 +3295,7 @@
 <br />
 <figcaption>Multi-head attention with h = 4. Each head projects the same input to its own small Q, K, V (d_k = d_model / h), attends independently, and the results are concatenated and mixed by W_O back to d_model.</figcaption>
 </figure>
-<h3 id="the-campusx-toy-two-heads-on-money-bank">The CampusX toy: two heads on <em>money bank</em><a class="headerlink" href="#the-campusx-toy-two-heads-on-money-bank" title="Permanent link">&para;</a></h3>
+<h3 id="a-toy-two-heads-on-money-bank">A toy: two heads on <em>money bank</em><a class="headerlink" href="#a-toy-two-heads-on-money-bank" title="Permanent link">&para;</a></h3>
 <figure>
   <img alt="Shapes in two-head attention on money bank" src="../img/multihead-shapes.svg" width="720" />
 <br />
@@ -3335,12 +3335,12 @@
 </tr>
 </tbody>
 </table>
-<p>So eight heads cost about the same as one big head (plus <span class="arithmatex">\(W_O\)</span>), but give eight attention patterns. CampusX calls this "the best of both worlds". In code, the eight <span class="arithmatex">\(512\times64\)</span> matrices are stored as one <span class="arithmatex">\(512\times512\)</span> matrix, and the heads are just slices of its output columns (see the <a href="#code">Code</a>).</p>
+<p>So eight heads cost about the same as one big head (plus <span class="arithmatex">\(W_O\)</span>), but give eight attention patterns. It is the best of both worlds. In code, the eight <span class="arithmatex">\(512\times64\)</span> matrices are stored as one <span class="arithmatex">\(512\times512\)</span> matrix, and the heads are just slices of its output columns (see the <a href="#code">Code</a>).</p>
 <div class="admonition example">
 <p class="admonition-title">Counting parameters</p>
 <p>One multi-head attention layer of the base Transformer has <span class="arithmatex">\(4 \times 512 \times 512 = 1{,}048{,}576\)</span> weights (<span class="arithmatex">\(W_Q, W_K, W_V, W_O\)</span>) plus <span class="arithmatex">\(4 \times 512\)</span> biases: about <strong>1.05 M parameters</strong>, independent of <span class="arithmatex">\(h\)</span>.</p>
 </div>
-<p>LCS2 offers an analogy from CNNs: a convolution layer uses many kernels on the same patch, one may respond to ears, another to eyes, another to tails. Heads are like kernels: one might track the subject, another part of speech, another named entities. The lecture stresses that this is <strong>illustrative</strong>; nobody assigns these roles, and what a head learns is found out only by looking.</p>
+<p>An analogy from CNNs: a convolution layer uses many kernels on the same patch, one may respond to ears, another to eyes, another to tails. Heads are like kernels: one might track the subject, another part of speech, another named entities. This is only <strong>illustrative</strong>; nobody assigns these roles, and what a head learns is found out only by looking.</p>
 <h2 id="3-what-heads-actually-learn">3. What heads actually learn<a class="headerlink" href="#3-what-heads-actually-learn" title="Permanent link">&para;</a></h2>
 <p>We trained the date-normalisation Transformer described above and plotted the <strong>cross-attention</strong> of the last decoder layer: for each output character (rows), which input characters (columns) each head reads.</p>
 <figure>
@@ -3370,7 +3370,7 @@
 <h2 id="4-why-order-matters-and-the-evidence">4. Why order matters, and the evidence<a class="headerlink" href="#4-why-order-matters-and-the-evidence" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
-<p>Self-attention's great strength is that it processes all words at once (CampusX: a 10,000-word document is one matrix operation, not 10,000 RNN steps). The price is that it has no idea which word came first. An RNN knows order for free, because it reads words one by one.</p>
+<p>Self-attention's great strength is that it processes all words at once (a 10,000-word document is one matrix operation, not 10,000 RNN steps). The price is that it has no idea which word came first. An RNN knows order for free, because it reads words one by one.</p>
 </div>
 <p>We showed in the <a href="../self-attention/">self-attention post</a> that permuting the input permutes the output and changes nothing else (difference <span class="arithmatex">\(1.8\times10^{-15}\)</span>). On a real task the effect is large. We trained the same date Transformer twice, with and without positional encoding:</p>
 <table>
@@ -3404,7 +3404,7 @@
 <p>We need a position signal, but what kind?</p>
 </div>
 <h2 id="5-designing-a-position-signal-from-first-principles">5. Designing a position signal from first principles<a class="headerlink" href="#5-designing-a-position-signal-from-first-principles" title="Permanent link">&para;</a></h2>
-<p>The CampusX lecture builds the encoding step by step, rejecting simple ideas for concrete reasons. LCS2 follows the same path in its own words.</p>
+<p>We build the encoding step by step, rejecting simple ideas for concrete reasons.</p>
 <h3 id="attempt-1-count-the-positions">Attempt 1: count the positions<a class="headerlink" href="#attempt-1-count-the-positions" title="Permanent link">&para;</a></h3>
 <p>Add the position <span class="arithmatex">\(1, 2, 3, \dots\)</span> as an extra number (or a vector filled with it).</p>
 <div class="admonition failure">
@@ -3419,7 +3419,7 @@
 <p>Divide by the sentence length <span class="arithmatex">\(N\)</span>, so values stay in <span class="arithmatex">\([0, 1]\)</span>.</p>
 <div class="admonition failure">
 <p class="admonition-title">Why it fails</p>
-<p>The same position gets <strong>different</strong> values in different sentences. In the 2-word <em>"thank you"</em>, position 2 becomes 1.0; in a 4-word sentence, position 2 becomes 0.5. LCS2's version: the last token is always 1, but the first token is 0.33 in one sentence and 0.03 in another. Position 2 must always look like position 2.</p>
+<p>The same position gets <strong>different</strong> values in different sentences. In the 2-word <em>"thank you"</em>, position 2 becomes 1.0; in a 4-word sentence, position 2 becomes 0.5. Put another way: the last token is always 1, but the first token is 0.33 in one sentence and 0.03 in another. Position 2 must always look like position 2.</p>
 </div>
 <h3 id="attempt-3-binary-counting">Attempt 3: binary counting<a class="headerlink" href="#attempt-3-binary-counting" title="Permanent link">&para;</a></h3>
 <p>Write the position in binary: 0 = 0000, 1 = 0001, 2 = 0010, 3 = 0011, … Every position is unique, the values are bounded, and the code does not depend on the sentence length. And it has a beautiful structure: the lowest bit flips at every step, the next every 2 steps, the next every 4, and so on. Each bit is a <strong>square wave</strong>, each slower than the one before.</p>
@@ -3436,7 +3436,7 @@
 <p><span class="arithmatex">\(\sin(pos)\)</span> is bounded in <span class="arithmatex">\([-1, 1]\)</span>, smooth, and periodic, which hints at relative positions.</p>
 <div class="admonition failure">
 <p class="admonition-title">Why it fails</p>
-<p>Periodic means <strong>repeating</strong>. <span class="arithmatex">\(\sin(0) = 0\)</span> and <span class="arithmatex">\(\sin(22) = -0.009\)</span>, almost the same value 22 positions apart. With one sine over 1,000 positions, the two closest positions are only <span class="arithmatex">\(1.3\times10^{-7}\)</span> apart: indistinguishable. (LCS2 says positions 0 and 6 coincide; they are close, <span class="arithmatex">\(\sin 6 = -0.28\)</span>, but not equal.)</p>
+<p>Periodic means <strong>repeating</strong>. <span class="arithmatex">\(\sin(0) = 0\)</span> and <span class="arithmatex">\(\sin(22) = -0.009\)</span>, almost the same value 22 positions apart. With one sine over 1,000 positions, the two closest positions are only <span class="arithmatex">\(1.3\times10^{-7}\)</span> apart: indistinguishable. (Positions 0 and 6 are sometimes said to coincide; they are close, <span class="arithmatex">\(\sin 6 = -0.28\)</span>, but not equal.)</p>
 </div>
 <h3 id="attempt-5-many-sines-and-cosines-at-falling-frequencies">Attempt 5: many sines and cosines, at falling frequencies<a class="headerlink" href="#attempt-5-many-sines-and-cosines-at-falling-frequencies" title="Permanent link">&para;</a></h3>
 <p>Use a <strong>pair</strong> <span class="arithmatex">\((\sin, \cos)\)</span> at one frequency, then another pair at a lower frequency, and so on, until the vector has <span class="arithmatex">\(d_{\text{model}}\)</span> components. A collision now requires <em>every</em> wave to repeat at once, which never happens in practice. With the full 512-d encoding over 1,000 positions, the closest two positions are <strong>3.71</strong> apart (versus <span class="arithmatex">\(1.3\times10^{-7}\)</span> for one sine).</p>
@@ -3453,7 +3453,7 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).
 \]</div>
 <p>The angular frequency of pair <span class="arithmatex">\(i\)</span> is <span class="arithmatex">\(\omega_i = 10000^{-2i/d_{\text{model}}}\)</span>: pair 0 has wavelength <span class="arithmatex">\(2\pi \approx 6.3\)</span> positions, the last pair about <span class="arithmatex">\(2\pi \times 10000\)</span>. The number 10,000 is a design choice; it sets the longest wavelength.</p>
 <div class="admonition example">
-<p class="admonition-title">Worked example: <em>river bank</em> with <span class="arithmatex">\(d_{\text{model}} = 6\)</span> (CampusX)</p>
+<p class="admonition-title">Worked example: <em>river bank</em> with <span class="arithmatex">\(d_{\text{model}} = 6\)</span></p>
 <p>Three pairs, with frequencies <span class="arithmatex">\(\omega_0 = 1\)</span>, <span class="arithmatex">\(\omega_1 = 10000^{-1/3} = 0.0464\)</span>, <span class="arithmatex">\(\omega_2 = 10000^{-2/3} = 0.00215\)</span>.</p>
 <table>
 <thead>
@@ -3488,16 +3488,16 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).
 </tr>
 </tbody>
 </table>
-<p>Position 0 is always (0, 1, 0, 1, …). The fast pair changes a lot between neighbours; the slow pairs barely move. These values are printed by the code below and match the lecture.</p>
+<p>Position 0 is always (0, 1, 0, 1, …). The fast pair changes a lot between neighbours; the slow pairs barely move. These values are printed by the code below.</p>
 </div>
 <figure>
   <img alt="Sinusoidal positional encoding heatmap" src="../img/pe-heatmap.svg" width="760" />
 <br />
 <figcaption>The 50 × 128 encoding. Left columns (high frequency) change at every position; right columns (low frequency) barely change over 50 positions. Longer sequences use more of the slow columns, exactly like the higher bits of a binary counter.</figcaption>
 </figure>
-<p>LCS2 adds a useful reading of the figure: two <strong>nearby</strong> positions differ mainly in the high-frequency (left) dimensions, while two <strong>distant</strong> positions also differ in the low-frequency (right) ones.</p>
+<p>A useful reading of the figure: two <strong>nearby</strong> positions differ mainly in the high-frequency (left) dimensions, while two <strong>distant</strong> positions also differ in the low-frequency (right) ones.</p>
 <h3 id="add-or-concatenate">Add, or concatenate?<a class="headerlink" href="#add-or-concatenate" title="Permanent link">&para;</a></h3>
-<p>The encoding has the same size as the embedding and is <strong>added</strong>: <span class="arithmatex">\(\mathbf{x}_{pos} = \mathbf{e}_{pos} + PE_{pos}\)</span>. Concatenating would double the width (512 → 1024), so every <span class="arithmatex">\(W_Q, W_K, W_V\)</span> and every later layer would grow, making training slower (CampusX); LCS2 notes there is no deep reason beyond this, and concatenation would also work. Two details from the paper and LCS2:</p>
+<p>The encoding has the same size as the embedding and is <strong>added</strong>: <span class="arithmatex">\(\mathbf{x}_{pos} = \mathbf{e}_{pos} + PE_{pos}\)</span>. Concatenating would double the width (512 → 1024), so every <span class="arithmatex">\(W_Q, W_K, W_V\)</span> and every later layer would grow, making training slower; there is no deep reason beyond this, and concatenation would also work. Two details from the paper:</p>
 <ul>
 <li>The encoding is added <strong>once</strong>, at the input of the encoder and of the decoder, not at every layer.</li>
 <li>The paper multiplies the embeddings by <span class="arithmatex">\(\sqrt{d_{\text{model}}}\)</span> before adding, so that the embedding is not drowned by the <span class="arithmatex">\(\pm1\)</span> position values.</li>
@@ -3517,7 +3517,7 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).
 = \underbrace{\begin{pmatrix} \cos\omega k &amp; \sin\omega k \\ -\sin\omega k &amp; \cos\omega k \end{pmatrix}}_{M_k^{(\omega)}}
 \begin{pmatrix} \sin(\omega\, pos) \\ \cos(\omega\, pos) \end{pmatrix}.
 \]</div>
-<p><span class="arithmatex">\(M_k\)</span> is a <strong>rotation</strong> that depends only on the offset <span class="arithmatex">\(k\)</span>, not on <span class="arithmatex">\(pos\)</span>. Stack one such <span class="arithmatex">\(2\times2\)</span> block per frequency into a block-diagonal matrix and the whole vector obeys <span class="arithmatex">\(PE_{pos+k} = M_k\, PE_{pos}\)</span>. We checked this for <span class="arithmatex">\(d = 128\)</span>, <span class="arithmatex">\(k = 7\)</span> and every position from 0 to 289: the largest error was <span class="arithmatex">\(3\times10^{-14}\)</span>. The CampusX lecture shows the same thing: the matrix that maps position 10 to 20 also maps 30 to 40.</p>
+<p><span class="arithmatex">\(M_k\)</span> is a <strong>rotation</strong> that depends only on the offset <span class="arithmatex">\(k\)</span>, not on <span class="arithmatex">\(pos\)</span>. Stack one such <span class="arithmatex">\(2\times2\)</span> block per frequency into a block-diagonal matrix and the whole vector obeys <span class="arithmatex">\(PE_{pos+k} = M_k\, PE_{pos}\)</span>. We checked this for <span class="arithmatex">\(d = 128\)</span>, <span class="arithmatex">\(k = 7\)</span> and every position from 0 to 289: the largest error was <span class="arithmatex">\(3\times10^{-14}\)</span>. Concretely, the matrix that maps position 10 to 20 also maps 30 to 40.</p>
 <p>Two consequences, both visible in the left plot of the figure in section 5:</p>
 <ul>
 <li><span class="arithmatex">\(PE_{pos}\cdot PE_{pos+k} = \sum_i \cos(\omega_i k)\)</span> depends <strong>only on the distance</strong> <span class="arithmatex">\(k\)</span>, and is symmetric in <span class="arithmatex">\(\pm k\)</span>.</li>
@@ -3528,7 +3528,7 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).
 <p>The rotation property holds for the raw encodings. Inside the model, the encoding is added to the embedding and then multiplied by <span class="arithmatex">\(W_Q\)</span> and <span class="arithmatex">\(W_K\)</span>, which mixes everything, so the attention scores are no longer a clean function of distance. Whether the model <em>uses</em> the relative structure is up to training.</p>
 </div>
 <h2 id="8-beyond-sinusoids-learned-relative-and-rotary-encodings">8. Beyond sinusoids: learned, relative and rotary encodings<a class="headerlink" href="#8-beyond-sinusoids-learned-relative-and-rotary-encodings" title="Permanent link">&para;</a></h2>
-<p>The LCS2 lecture surveys what came after, organised by three properties a good position encoding should have (Wang et al., 2021):</p>
+<p>What came after can be organised by three properties a good position encoding should have (Wang et al., 2021):</p>
 <table>
 <thead>
 <tr>
@@ -3562,20 +3562,20 @@ PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right).
 <div class="arithmatex">\[
 (R_m \mathbf{q})^\top (R_n \mathbf{k}) = \mathbf{q}^\top R_m^\top R_n \mathbf{k} = \mathbf{q}^\top R_{n-m}\, \mathbf{k},
 \]</div>
-<p>so the score depends on the content and on the <strong>relative</strong> position only, while each vector still carries its absolute position. LCS2's picture: in <em>"the dog chased the pig"</em> and <em>"once upon a time the dog chased the pig"</em>, both words rotate by the same extra angle, so the angle <strong>between</strong> them, and hence their score, is unchanged.</p>
+<p>so the score depends on the content and on the <strong>relative</strong> position only, while each vector still carries its absolute position. A picture: in <em>"the dog chased the pig"</em> and <em>"once upon a time the dog chased the pig"</em>, both words rotate by the same extra angle, so the angle <strong>between</strong> them, and hence their score, is unchanged.</p>
 <div class="admonition example">
 <p class="admonition-title">Checking RoPE numerically</p>
 <p>With random 64-d <span class="arithmatex">\(\mathbf{q}, \mathbf{k}\)</span>, our code gives the same rotated score, −8.446152, for the position pairs (3, 0), (10, 7), (103, 100) and (1003, 1000): only the offset 3 matters (agreement to <span class="arithmatex">\(10^{-13}\)</span>). Rotation also leaves the vector length unchanged (difference 0.0).</p>
 </div>
 <details class="note">
-<summary>RoPE in complex form (LCS2)</summary>
+<summary>RoPE in complex form</summary>
 <p>Treat each pair <span class="arithmatex">\((q_{2i}, q_{2i+1})\)</span> as a complex number <span class="arithmatex">\(z_i\)</span>. RoPE multiplies it by <span class="arithmatex">\(e^{\mathrm{i} m\theta_i}\)</span>. For query <span class="arithmatex">\(z\)</span> at position <span class="arithmatex">\(m\)</span> and key <span class="arithmatex">\(w\)</span> at position <span class="arithmatex">\(n\)</span>:
 [
 \operatorname{Re}\big[(z\,e^{\mathrm{i}m\theta})\,\overline{(w\,e^{\mathrm{i}n\theta})}\big] = \operatorname{Re}\big[z\,\bar w\, e^{\mathrm{i}(m-n)\theta}\big],
 ]
 a function of <span class="arithmatex">\(m - n\)</span> only. Writing <span class="arithmatex">\(e^{\mathrm{i}m\theta}\)</span> as the matrix <span class="arithmatex">\(\begin{pmatrix}\cos m\theta &amp; -\sin m\theta\\ \sin m\theta &amp; \cos m\theta\end{pmatrix}\)</span> gives the block-diagonal rotation <span class="arithmatex">\(R_m\)</span>. Because <span class="arithmatex">\(R_m\)</span> is mostly zeros, it is implemented with two element-wise products: <span class="arithmatex">\(\mathbf{q}\odot\cos + \operatorname{rotate\_half}(\mathbf{q})\odot\sin\)</span>. RoPE adds <strong>no parameters</strong> and is <strong>multiplicative</strong>, not additive.</p>
 </details>
-<p>RoFormer (a Transformer with RoPE) gave a small BLEU gain on WMT'14 English–German and faster convergence when pre-training BERT-style models (Su et al., 2021). RoPE is now the default in GPT-NeoX, GPT-J, PaLM and LLaMA. (LCS2 dates RoPE to 2023; the arXiv paper is from April 2021, the journal version from 2024.)</p>
+<p>RoFormer (a Transformer with RoPE) gave a small BLEU gain on WMT'14 English–German and faster convergence when pre-training BERT-style models (Su et al., 2021). RoPE is now the default in GPT-NeoX, GPT-J, PaLM and LLaMA. (RoPE is sometimes dated to 2023; the arXiv paper is from April 2021, the journal version from 2024.)</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>All of these still give the model only <em>where</em> words are. The Transformer still needs non-linearity, a way to stack layers stably, a decoder that cannot peek at the future, and a link between the encoder and the decoder.</p>

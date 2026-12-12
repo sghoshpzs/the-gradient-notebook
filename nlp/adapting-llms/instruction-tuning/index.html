@@ -3164,7 +3164,7 @@
 <p>Our text8 GPT (4 layers, <span class="arithmatex">\(d = 256\)</span>, 5.3M parameters, SentencePiece BPE 8k) is fine-tuned on six synthetic word tasks (reverse, first word, last word, count, repeat twice, copy), each asked in 3 <strong>training</strong> phrasings; it is tested on the training phrasings and on 2 <strong>unseen</strong> phrasings per task, with 60, 600 or 6,000 training examples, against the same network trained from random initialisation. Exact-match accuracy with greedy decoding, 300 test prompts each, 1 seed. All on 4 CPU cores.</p>
 </div>
 <h2 id="why-do-we-need-instruction-tuning">Why do we need instruction tuning?<a class="headerlink" href="#why-do-we-need-instruction-tuning" title="Permanent link">&para;</a></h2>
-<p>A pre-trained GPT is trained to <strong>continue text</strong>. Ask it a question and it often continues with another question, a list of similar questions, or an essay that never answers. GPT-3 needed carefully written few-shot prompts to do a task. The slides put the gap in one line:</p>
+<p>A pre-trained GPT is trained to <strong>continue text</strong>. Ask it a question and it often continues with another question, a list of similar questions, or an essay that never answers. GPT-3 needed carefully written few-shot prompts to do a task. The gap in one line:</p>
 <table>
 <thead>
 <tr>
@@ -3184,7 +3184,7 @@
 </tbody>
 </table>
 <p><span class="def"><strong>Instruction tuning</strong> (also called <strong>supervised fine-tuning, SFT</strong>) closes that gap: continue training the pre-trained model on many <span class="arithmatex">\((\text{instruction}, \text{output})\)</span> pairs written in natural language, covering many different tasks.</span> The model learns the <strong>format</strong> "an instruction is followed by its answer", and because the tasks are diverse, this carries over to <strong>new</strong> instructions it never saw.</p>
-<p>The catch, also from the slides: <em>the instruction-tuning data should be diverse and have high coverage.</em> Most of this post is about where that data comes from.</p>
+<p>The catch: <em>the instruction-tuning data should be diverse and have high coverage.</em> Most of this post is about where that data comes from.</p>
 <div class="admonition note">
 <p class="admonition-title">Where this sits</p>
 <p>Instruction tuning is the first of the three stages that turned GPT-3 into ChatGPT: <strong>pre-training</strong> (next-token prediction on raw text, <a href="../../pretrained-lms/gpt/">GPT</a>) → <strong>instruction tuning / SFT</strong> (this post) → <strong>preference alignment</strong> (RLHF or DPO, the next post).</p>
@@ -3309,7 +3309,7 @@
 <p>The first idea: thousands of labelled NLP datasets already exist. Rewrite each as natural-language instructions.</p>
 </div>
 <h3 id="flan-and-t0-templates-over-existing-datasets">FLAN and T0: templates over existing datasets<a class="headerlink" href="#flan-and-t0-templates-over-existing-datasets" title="Permanent link">&para;</a></h3>
-<p><strong>FLAN</strong> (Wei et al., 2021) took 62 NLP datasets in 12 task clusters (NLI, sentiment, QA, translation, …) and wrote about 10 <strong>templates</strong> per dataset that turn each example into an instruction. One premise/hypothesis pair from an NLI dataset becomes several instructions (the slides' figure):</p>
+<p><strong>FLAN</strong> (Wei et al., 2021) took 62 NLP datasets in 12 task clusters (NLI, sentiment, QA, translation, …) and wrote about 10 <strong>templates</strong> per dataset that turn each example into an instruction. One premise/hypothesis pair from an NLI dataset becomes several instructions:</p>
 <table>
 <thead>
 <tr>
@@ -3340,10 +3340,10 @@
 <li><strong>positive examples</strong> with explanations, and <strong>negative examples</strong> with explanations of what went wrong,</li>
 <li>the task instances.</li>
 </ul>
-<p>Tasks come from three sources (the slides): tasks contributed by practitioners, creative modifications of existing NLP tasks, and synthetic tasks that can be described in a few sentences. Tk-Instruct (T5-11B) trained on it generalised to unseen tasks better than the much larger InstructGPT on this benchmark.</p>
+<p>Tasks come from three sources: tasks contributed by practitioners, creative modifications of existing NLP tasks, and synthetic tasks that can be described in a few sentences. Tk-Instruct (T5-11B) trained on it generalised to unseen tasks better than the much larger InstructGPT on this benchmark.</p>
 <div class="admonition example">
 <p class="admonition-title">Instruction-tuned models are quick learners</p>
-<p>Gupta et al. (2023) fine-tuned an instruction-tuned model (Tk-Instruct) on a fraction of each downstream task's training data, against a plain T5 fine-tuned on all of it (ROUGE-L on Super-NaturalInstructions tasks; from the slides):</p>
+<p>Gupta et al. (2023) fine-tuned an instruction-tuned model (Tk-Instruct) on a fraction of each downstream task's training data, against a plain T5 fine-tuned on all of it (ROUGE-L on Super-NaturalInstructions tasks; from the paper):</p>
 <table>
 <thead>
 <tr>
@@ -3384,7 +3384,7 @@
 <h2 id="3-synthetic-instruction-data-self-instruct">3. Synthetic instruction data: Self-Instruct<a class="headerlink" href="#3-synthetic-instruction-data-self-instruct" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
-<p>Use a pre-trained LLM itself to write new tasks and their answers. Cheap, fast, and (the slides note) often better than templated human data.</p>
+<p>Use a pre-trained LLM itself to write new tasks and their answers. Cheap, fast, and often better than templated human data.</p>
 </div>
 <p><strong>Self-Instruct</strong> (Wang et al., 2023) starts from <strong>175 seed tasks</strong>, each with one instruction and one instance, and grows a task pool in four steps:</p>
 <pre class="mermaid"><code>flowchart TD
@@ -3396,7 +3396,7 @@
     I --&gt; F
     F -- "add to pool" --&gt; S</code></pre>
 <p>Why two ways of generating instances? For classification, <strong>input-first</strong> generation is biased towards one label (the model writes a positive review, then labels it positive, again and again). Writing the <strong>label first</strong> and then an input for it gives balanced classes.</p>
-<p>The result with GPT-3 (davinci): about 52k instructions and 82k instances. Fine-tuning GPT-3 on its own generated data closed most of the gap to InstructGPT (ROUGE-L on unseen Super-NaturalInstructions tasks, from the slides):</p>
+<p>The result with GPT-3 (davinci): about 52k instructions and 82k instances. Fine-tuning GPT-3 on its own generated data closed most of the gap to InstructGPT (ROUGE-L on unseen Super-NaturalInstructions tasks, from the paper):</p>
 <table>
 <thead>
 <tr>
@@ -3681,7 +3681,7 @@
 </tr>
 </tbody>
 </table>
-<p>On 300 test prompts, human raters judged LIMA's answer <strong>equal to or better than</strong> the baseline's in this share of cases (wins + ties, from the slides' figure):</p>
+<p>On 300 test prompts, human raters judged LIMA's answer <strong>equal to or better than</strong> the baseline's in this share of cases (wins + ties, from the paper's figure):</p>
 <table>
 <thead>
 <tr>

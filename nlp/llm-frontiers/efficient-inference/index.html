@@ -3082,7 +3082,7 @@
   
 
   <div class="post-content">
-    <p>A trained LLM is expensive to <strong>use</strong>: every generated token needs a full forward pass, and a serving system must answer thousands of users at once. This post follows the ideas that made LLM serving fast and cheap, in the order of the slides, and measures what can be measured on a CPU with <a href="../../pretrained-lms/gpt/">our small GPT</a>:</p>
+    <p>A trained LLM is expensive to <strong>use</strong>: every generated token needs a full forward pass, and a serving system must answer thousands of users at once. This post follows the ideas that made LLM serving fast and cheap, one by one, and measures what can be measured on a CPU with <a href="../../pretrained-lms/gpt/">our small GPT</a>:</p>
 <ul>
 <li>why decoding is <strong>memory-bound</strong> and what the KV cache costs;</li>
 <li><strong>PagedAttention</strong> (vLLM): store the KV cache in pages, like an operating system;</li>
@@ -3118,7 +3118,7 @@
 </tr>
 </tbody>
 </table>
-<p>Inference is sequential, memory-bound and slow. The slides ask: <em>are there redundant computations in each iteration?</em> There are, and the <a href="../../pretrained-lms/efficient-attention/#1-kv-cache">KV cache</a> removes them. This post covers what comes after that:</p>
+<p>Inference is sequential, memory-bound and slow. Are there redundant computations in each iteration? There are, and the <a href="../../pretrained-lms/efficient-attention/#1-kv-cache">KV cache</a> removes them. This post covers what comes after that:</p>
 <ul>
 <li><strong>memory</strong>: the KV cache wastes most of its allocated space; <strong>PagedAttention</strong> (vLLM) fixes that;</li>
 <li><strong>long sequences</strong>: <strong>Flash-Decoding</strong> parallelises attention over the keys;</li>
@@ -3169,7 +3169,7 @@
 \]</div>
 <p>where the 2 counts K and V and precision is bytes per number.</p>
 <div class="admonition example">
-<p class="admonition-title">OPT-13B (the slides' example)</p>
+<p class="admonition-title">OPT-13B</p>
 <p><span class="arithmatex">\(2 \times 2 \text{ bytes (fp16)} \times 40 \text{ layers} \times 5{,}120 \times 2{,}048 \text{ tokens} \times 10 = 16.8 \times 10^{9}\)</span> bytes <span class="arithmatex">\(\approx\)</span> <strong>15.6 GiB</strong> for a batch of 10 full-length sequences: 0.8 MB per token. On a 40 GB A100, the weights take 26 GB (65%), leaving about 12 GB (30%) for the cache.</p>
 </div>
 <h3 id="why-most-of-it-was-wasted">Why most of it was wasted<a class="headerlink" href="#why-most-of-it-was-wasted" title="Permanent link">&para;</a></h3>
@@ -3246,10 +3246,10 @@
 <p class="admonition-title">Why needed?</p>
 <p>Each large-model step is memory-bound: verifying several tokens in one forward pass costs about the same as generating one. If someone could <strong>guess</strong> the next few tokens, the big model could check them all at once.</p>
 </div>
-<p>Many tokens are easy (<em>"A group of flamingos is called a</em> <strong>flamboyance</strong>" is hard, but <em>"is called"</em> → <em>"a"</em> is easy). In the slides' HumanEval example, only a few tokens (in red) needed the big model; a small model gets the rest right.</p>
+<p>Many tokens are easy (<em>"A group of flamingos is called a</em> <strong>flamboyance</strong>" is hard, but <em>"is called"</em> → <em>"a"</em> is easy). In a HumanEval example, only a few tokens needed the big model; a small model gets the rest right.</p>
 <p><strong>Guess and verify.</strong> Prompt <em>"The cat sat"</em>. A small <strong>draft</strong> model guesses <em>"on the chair \&lt;/s&gt;"</em>; the <strong>target</strong> model scores all guesses in one pass, accepts <em>"on"</em>, rejects <em>"the chair \&lt;/s&gt;"</em>, and puts its own choice (<em>"a"</em>) in place of the first rejected token. The new prompt is <em>"The cat sat on a"</em>; repeat.</p>
 <h3 id="speculative-sampling-leviathan-et-al-2023-chen-et-al-2023">Speculative sampling (Leviathan et al., 2023; Chen et al., 2023)<a class="headerlink" href="#speculative-sampling-leviathan-et-al-2023-chen-et-al-2023" title="Permanent link">&para;</a></h3>
-<p>With draft model <span class="arithmatex">\(M_p\)</span> and target <span class="arithmatex">\(M_q\)</span> (the slides' notation), prefix <span class="arithmatex">\(pf\)</span> and <span class="arithmatex">\(K\)</span> guesses:</p>
+<p>With draft model <span class="arithmatex">\(M_p\)</span> and target <span class="arithmatex">\(M_q\)</span> prefix <span class="arithmatex">\(pf\)</span> and <span class="arithmatex">\(K\)</span> guesses:</p>
 <ol>
 <li>The draft generates <span class="arithmatex">\(x_1, \dots, x_K\)</span> one by one: <span class="arithmatex">\(x_i \sim p_i(x) = M_p(pf, x_1, \dots, x_{i-1})\)</span>.</li>
 <li>The target computes <span class="arithmatex">\(q_1, \dots, q_{K+1}\)</span> for all <span class="arithmatex">\(K+1\)</span> positions <strong>in one forward pass</strong>.</li>
@@ -3263,7 +3263,7 @@
 <p>The first term is <span class="arithmatex">\(p(x) \min\big(1, q(x)/p(x)\big) = \min(p(x), q(x))\)</span>. The total rejection probability is <span class="arithmatex">\(1 - \sum_x \min(p(x), q(x)) = \sum_x \max(0, q(x) - p(x))\)</span>, and <span class="arithmatex">\(r(x) = \max(0, q(x) - p(x)) / \sum_{x'} \max(0, q(x')-p(x'))\)</span>. So the second term is <span class="arithmatex">\(\max(0, q(x) - p(x))\)</span>. The sum is <span class="arithmatex">\(\min(p, q) + \max(0, q - p) = q(x)\)</span>.</p>
 </details>
 <div class="admonition example">
-<p class="admonition-title">The slides' rejection-sampling table</p>
+<p class="admonition-title">A rejection-sampling table</p>
 <table>
 <thead>
 <tr>
@@ -3305,7 +3305,7 @@
 <p><em>dogs</em> and <em>love</em> are accepted for sure (<span class="arithmatex">\(q \ge p\)</span>). <em>chasing</em> is accepted with probability <span class="arithmatex">\(0.8/0.9 = 0.889\)</span>; <em>after</em> only with <span class="arithmatex">\(0.3/0.8 = 0.375\)</span>. If <em>after</em> is rejected, a replacement is drawn from the residual, and <em>cars</em> is discarded even though the target likes it, because it was conditioned on the rejected <em>after</em>.</p>
 </div>
 <p><strong>Expected speed-up.</strong> If each guess is accepted independently with probability <span class="arithmatex">\(\alpha\)</span>, one target pass yields on average <span class="arithmatex">\(\frac{1 - \alpha^{K+1}}{1 - \alpha}\)</span> tokens. With <span class="arithmatex">\(\alpha = 0.8\)</span>, <span class="arithmatex">\(K = 4\)</span>: <span class="arithmatex">\((1 - 0.8^5)/0.2 = 3.36\)</span> tokens per target pass. The wall-clock gain is smaller, because the draft costs time too.</p>
-<p>Reported results (from the slides; Chen et al. 2023, Chinchilla 70B target with a 4B draft, <span class="arithmatex">\(K = 4\)</span>): XSum 1.92× faster with nucleus sampling and 2.01× with greedy decoding, HumanEval 2.46×, with the same benchmark scores.</p>
+<p>Reported results (Chen et al. 2023, Chinchilla 70B target with a 4B draft, <span class="arithmatex">\(K = 4\)</span>): XSum 1.92× faster with nucleus sampling and 2.01× with greedy decoding, HumanEval 2.46×, with the same benchmark scores.</p>
 <div class="admonition example">
 <p class="admonition-title">Speculative sampling on our GPT (run for this post)</p>
 <p><strong>Target:</strong> our text8 GPT (<span class="arithmatex">\(d = 256\)</span>, 4 layers). <strong>Drafts:</strong> the <span class="arithmatex">\(d = 64\)</span> and <span class="arithmatex">\(d = 128\)</span> GPTs from the <a href="../../pretrained-lms/scaling-moe/">scaling experiment</a> (same tokenizer). 20 held-out prompts of 32 tokens, 64 new tokens each (1,280 tokens), temperature 1, exact rejection sampling as above. No KV cache in any run, so every forward pass re-reads the whole context.</p>
@@ -3400,7 +3400,7 @@
 <li><strong>Tree attention.</strong> Process all candidates in <strong>one</strong> forward pass, with an attention mask that lets each candidate token see only its own ancestors in the tree; prune the tree to the most likely paths.</li>
 <li><strong>Acceptance (typical acceptance).</strong> Instead of exact rejection sampling, accept a candidate token if the original model gives it probability above <span class="arithmatex">\(\min\big(\epsilon, \delta \exp(-H(p_{\text{original}}))\big)\)</span>, a hard threshold and an entropy-dependent one; always accept the first token greedily, and keep the longest accepted prefix.</li>
 </ul>
-<p>Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (the slides: about 1.9–2× more tokens per second).</p>
+<p>Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (other reports: about 1.9–2× more tokens per second).</p>
 <div class="admonition example">
 <p class="admonition-title">Experiment: Medusa heads on our small GPT</p>
 <p>We froze the shared text8 GPT (d = 256, 4 layers) and trained <strong>two Medusa heads</strong> (one residual SiLU layer each, initialised to zero so they start as copies of the normal head) for 600 steps of 32 × 128 tokens with AdamW (lr <span class="arithmatex">\(10^{-3}\)</span>). Accuracy on 100 held-out windows of validation text (12,700 positions for the normal head):</p>
@@ -3438,7 +3438,7 @@
 </div>
 <h2 id="6-lookahead-and-prompt-lookup-decoding">6. Lookahead and prompt-lookup decoding<a class="headerlink" href="#6-lookahead-and-prompt-lookup-decoding" title="Permanent link">&para;</a></h2>
 <p><span class="def"><strong>Lookahead decoding</strong> (Fu et al., 2023) needs no extra heads or model: inspired by Jacobi iteration for solving equations, it starts from a random guess of the next tokens, refines all positions in parallel, keeps a pool of n-grams that the model itself produced, and verifies candidate n-grams with tree attention, all in the same forward pass.</span></p>
-<p><span class="def"><strong>Prompt-lookup decoding</strong> (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the <strong>prompt</strong>.</span> The slides report about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.</p>
+<p><span class="def"><strong>Prompt-lookup decoding</strong> (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the <strong>prompt</strong>.</span> It gives about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.</p>
 <h2 id="7-continuous-batching">7. Continuous batching<a class="headerlink" href="#7-continuous-batching" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3626,7 +3626,7 @@
 <p>Tokens per target pass: <span class="arithmatex">\((1 - 0.7^5)/(1 - 0.7) = (1 - 0.168)/0.3 = 2.77\)</span>. Cost per iteration: <span class="arithmatex">\(1 + Kc = 1 + 0.4 = 1.4\)</span> target-pass equivalents. Speed-up <span class="arithmatex">\(= 2.77 / 1.4 = 1.98\times\)</span>. With <span class="arithmatex">\(K = 8\)</span>: <span class="arithmatex">\((1 - 0.7^9)/0.3 = 3.20\)</span> tokens for <span class="arithmatex">\(1.8\)</span> units: <span class="arithmatex">\(1.78\times\)</span>, worse: larger <span class="arithmatex">\(K\)</span> only pays when <span class="arithmatex">\(\alpha\)</span> is high or the draft is very cheap.</p>
 </details>
 <details class="question">
-<summary>Q7. In the slides' table (dogs 0.8/0.9, love 0.7/0.8, chasing 0.9/0.8, after 0.8/0.3, cars 0.7/0.8 as draft/target), what is the probability that all five drafted tokens are accepted? That at least the first three are?</summary>
+<summary>Q7. In the rejection-sampling table (dogs 0.8/0.9, love 0.7/0.8, chasing 0.9/0.8, after 0.8/0.3, cars 0.7/0.8 as draft/target), what is the probability that all five drafted tokens are accepted? That at least the first three are?</summary>
 <p>Acceptance probabilities <span class="arithmatex">\(\min(1, q/p)\)</span>: 1, 1, 0.889, 0.375, 1 (<span class="arithmatex">\(0.8/0.7 &gt; 1\)</span>). All five: <span class="arithmatex">\(1 \times 1 \times 0.889 \times 0.375 \times 1 = 0.333\)</span>. First three: <span class="arithmatex">\(0.889\)</span>. So the expected number of accepted tokens before the first rejection is <span class="arithmatex">\(1 + 1 + 0.889 + 0.889 \times 0.375 + 0.333 = 3.56\)</span> out of 5.</p>
 </details>
 <details class="question">

@@ -3157,7 +3157,7 @@
 <ul>
 <li><strong>Corpus:</strong> text8 (100M characters of cleaned English Wikipedia: lower-case letters and spaces only). <strong>Train</strong> on the first 5M words, <strong>test</strong> on the last 500k words: the same split as the <a href="../../language-models/ngram-language-models/">n-gram post</a>.</li>
 <li><strong>Tokenizers:</strong> our from-scratch BPE, WordPiece and Unigram code (the <a href="#code">Code</a> section), Hugging Face <code>tokenizers</code> 0.23 and Google <code>sentencepiece</code> 0.2, with vocabularies of 1k to 32k.</li>
-<li>Every toy example from the lecture slides was re-run in code. Where our numbers differ from the slides, the difference is explained.</li>
+<li>Every toy example was re-run in code. Where our numbers differ from the commonly quoted ones, the difference is explained.</li>
 </ul>
 </div>
 <h2 id="why-do-we-need-subwords">Why do we need subwords?<a class="headerlink" href="#why-do-we-need-subwords" title="Permanent link">&para;</a></h2>
@@ -3192,7 +3192,7 @@
 </tr>
 </tbody>
 </table>
-<p>The word row is the <a href="../text-normalization/#zipfs-law-few-words-are-common-most-are-rare">Zipf's law</a> problem in action: of the 125,354 word types in our 5M training words, <strong>57,182 occur only once</strong>. A word-level model can never learn those, and new words (<em>COVID</em>, names, typos) keep arriving at test time. Subwords are the middle ground the lecture describes:</p>
+<p>The word row is the <a href="../text-normalization/#zipfs-law-few-words-are-common-most-are-rare">Zipf's law</a> problem in action: of the 125,354 word types in our 5M training words, <strong>57,182 occur only once</strong>. A word-level model can never learn those, and new words (<em>COVID</em>, names, typos) keep arriving at test time. Subwords are the middle ground:</p>
 <ul>
 <li><strong>frequent words are not split</strong> (<em>the</em>, <em>running</em>);</li>
 <li><strong>rare words are decomposed into meaningful subwords</strong> (<em>un + believ + ably</em>), so their meaning can be composed from pieces the model has seen many times.</li>
@@ -3237,7 +3237,7 @@
 </code></pre></div>
 <p><strong>Pre-tokenization</strong> comes first: the corpus is split into words (on spaces and punctuation) and each distinct word is stored once with its count. Merges never cross a word boundary. Many implementations add an end-of-word marker (<code>&lt;/w&gt;</code>, or <code>▁</code> at the start of a word) so that <em>est</em> at the end of <em>newest</em> differs from <em>est</em> in <em>estimate</em>.</p>
 <div class="admonition example">
-<p class="admonition-title">Worked example: the lecture's toy corpus (verified in code)</p>
+<p class="admonition-title">Worked example: a toy corpus (verified in code)</p>
 <p>Corpus: <em>cat</em> ×10, <em>bat</em> ×5, <em>bag</em> ×12, <em>tag</em> ×4, <em>cats</em> ×5. Base vocabulary: {a, b, c, g, s, t}.</p>
 <p><strong>Merge 1.</strong> Count adjacent pairs, weighting by word frequency:</p>
 <table>
@@ -3285,7 +3285,7 @@
 <p><strong>Merge 2.</strong> Counts now: a g 16, c at 15, b a 12, b at 5, at s 5, t a 4. Merge <strong>a + g → ag</strong>.</p>
 <p><strong>Merge 3.</strong> c at 15, b ag 12, b at 5, at s 5, t ag 4. Merge <strong>c + at → cat</strong>.</p>
 <p>After 3 merges: vocabulary {a, b, c, g, s, t, at, ag, cat}; corpus <em>cat</em>, b·at, b·ag, t·ag, cat·s.</p>
-<p>(The slide's first pair table leaves out <em>t a</em> = 4. It never wins, so the result is the same.)</p>
+<p>(Pair tables often leave out <em>t a</em> = 4. It never wins, so the result is the same.)</p>
 </div>
 <h3 id="the-segmenter">The segmenter<a class="headerlink" href="#the-segmenter" title="Permanent link">&para;</a></h3>
 <p>To tokenize new text, split each word into characters and <strong>apply the learned merges in the order they were learned</strong>:</p>
@@ -3368,10 +3368,10 @@
 <div class="arithmatex">\[
 \Delta \log L \approx \operatorname{freq}(ab)\,\log\frac{p(ab)}{p(a)\,p(b)} .
 \]</div>
-<p><span class="def">The fraction inside the log is the <strong>pointwise mutual information</strong> (PMI) of the pair: how much more often <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> occur together than if they were independent (the same PMI as in the <a href="../../embeddings/sparse-vectors/">sparse vectors post</a>).</span> The score <span class="arithmatex">\(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\)</span> equals <span class="arithmatex">\(p(ab)/(p(a)p(b))\)</span> divided by the constant <span class="arithmatex">\(N\)</span>, so ranking pairs by it ranks them by PMI. The Hugging Face implementation (and the lecture) uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.</p>
+<p><span class="def">The fraction inside the log is the <strong>pointwise mutual information</strong> (PMI) of the pair: how much more often <span class="arithmatex">\(a\)</span> and <span class="arithmatex">\(b\)</span> occur together than if they were independent (the same PMI as in the <a href="../../embeddings/sparse-vectors/">sparse vectors post</a>).</span> The score <span class="arithmatex">\(\operatorname{freq}(ab)/(\operatorname{freq}(a)\operatorname{freq}(b))\)</span> equals <span class="arithmatex">\(p(ab)/(p(a)p(b))\)</span> divided by the constant <span class="arithmatex">\(N\)</span>, so ranking pairs by it ranks them by PMI. The Hugging Face implementation uses exactly this score. Google's original WordPiece was described only as "maximise the language-model likelihood"; its exact rule was never published, so the PMI score is the standard reconstruction.</p>
 </details>
 <div class="admonition example">
-<p class="admonition-title">Worked example: the lecture's toy corpus (verified in code)</p>
+<p class="admonition-title">Worked example: a toy corpus (verified in code)</p>
 <p>Corpus: <em>sunflower</em> ×1, <em>sun</em> ×2, <em>flower</em> ×1, <em>flow</em> ×1, <em>flowers</em> ×1, <em>flowing</em> ×2, <em>flows</em> ×2, <em>flowed</em> ×1.</p>
 <p>Initial split: s ##u ##n ##f ##l ##o ##w ##e ##r (sunflower), s ##u ##n (sun), f ##l ##o ##w ##e ##r, … Base vocabulary: {##d, ##e, ##f, ##g, ##i, ##l, ##n, ##o, ##r, ##s, ##u, ##w, f, s}.</p>
 <p><strong>Merge 1.</strong> <em>s</em> occurs 3 times (sunflower 1 + sun 2), <em>##u</em> 3 times, and the pair <em>s ##u</em> 3 times:</p>
@@ -3418,7 +3418,7 @@
 </tbody>
 </table>
 <p>Merge <strong>s + ##u → su</strong>. Compare <em>f, ##l</em>: it occurs 8 times (in every <em>flow…</em> word), far more than <em>s, ##u</em>, but scores only 8/(8 × 9) = 0.111, because <em>f</em> and <em>##l</em> are each common on their own. Frequency alone (BPE) would have merged <em>##l, ##o</em> or <em>##o, ##w</em> first (9 each), which score only 9/(9 × 9) = 0.111.</p>
-<p><strong>Merge 2.</strong> ##e ##r and ##e ##d tie at 0.25; the slides (and our code) take <strong>##e + ##r → ##er</strong>.</p>
+<p><strong>Merge 2.</strong> ##e ##r and ##e ##d tie at 0.25; the usual choice (and our code) takes <strong>##e + ##r → ##er</strong>.</p>
 <p><strong>Merge 3.</strong> Now <em>##e</em> occurs only once outside <em>##er</em> (in <em>flowed</em>), so <em>##e, ##d</em> scores 1/(1 × 1) = <strong>1.0</strong>: merge <strong>##e + ##d → ##ed</strong>.</p>
 <p>Vocabulary after 3 merges: the 14 base symbols + {su, ##er, ##ed}.</p>
 </div>
@@ -3476,13 +3476,13 @@ P(\mathbf{x}) = \prod_{i=1}^{m} p(x_i),
 \]</div>
 <ol>
 <li><strong>Seed vocabulary:</strong> all characters plus the most frequent substrings (or, in a toy example, <em>all</em> substrings).</li>
-<li><strong>E/M steps:</strong> segment every word with the current probabilities, re-estimate <span class="arithmatex">\(p(x)\)</span> from how often each token is used (the full algorithm uses expected counts over all segmentations; the lecture uses the simpler "count every occurrence of the substring" version).</li>
+<li><strong>E/M steps:</strong> segment every word with the current probabilities, re-estimate <span class="arithmatex">\(p(x)\)</span> from how often each token is used (the full algorithm uses expected counts over all segmentations; here we use the simpler "count every occurrence of the substring" version).</li>
 <li><strong>Score each token:</strong> how much would <span class="arithmatex">\(\mathcal{L}\)</span> increase if this token were removed?</li>
 <li><strong>Prune</strong> the 10–20% of tokens whose removal hurts least. <strong>Single characters are never removed</strong>, so every word can still be segmented.</li>
 <li>Repeat until the vocabulary reaches the target size.</li>
 </ol>
 <div class="admonition example">
-<p class="admonition-title">Worked example: the lecture's toy corpus (verified in code)</p>
+<p class="admonition-title">Worked example: a toy corpus (verified in code)</p>
 <p>Corpus: <em>run</em> ×3, <em>bug</em> ×5, <em>fun</em> ×13, <em>sun</em> ×10. Vocabulary = all strict substrings: {r, u, n, ru, un, b, g, bu, ug, f, fu, s, su}.</p>
 <p>Frequency of each token = how often it appears as a substring, weighted by word count; probability = frequency / 155.</p>
 <table>
@@ -3563,9 +3563,9 @@ P(\mathbf{x}) = \prod_{i=1}^{m} p(x_i),
 </tr>
 </tbody>
 </table>
-<p>The two best splits tie. The slides pick <em>ru · n</em>; our Viterbi happens to pick <em>r · un</em>; the loss is the same.</p>
-<p>Loss with base-10 logs (as on the slides): <span class="arithmatex">\(3(-\log_{10} 0.00325) + 5(-\log_{10} 0.00104) + 13(-\log_{10} 0.01407) + 10(-\log_{10} 0.01082) = 66.11\)</span>.</p>
-<p><strong>Iteration 1.</strong> Removing any one of {ru, un, bu, ug, fu, su} leaves the loss at 66.11 (each word has an equally good alternative split), so the slides remove <em>un</em> arbitrarily.</p>
+<p>The two best splits tie. Either may be chosen (<em>ru · n</em> is the usual one); our Viterbi happens to pick <em>r · un</em>; the loss is the same.</p>
+<p>Loss with base-10 logs: <span class="arithmatex">\(3(-\log_{10} 0.00325) + 5(-\log_{10} 0.00104) + 13(-\log_{10} 0.01407) + 10(-\log_{10} 0.01082) = 66.11\)</span>.</p>
+<p><strong>Iteration 1.</strong> Removing any one of {ru, un, bu, ug, fu, su} leaves the loss at 66.11 (each word has an equally good alternative split), so <em>un</em> is removed arbitrarily.</p>
 <p><strong>Iteration 2.</strong> Re-estimate without <em>un</em>: the total becomes 155 − 26 = 129, so <span class="arithmatex">\(p(u) = 31/129 = 0.2403\)</span>, <span class="arithmatex">\(p(n) = 26/129 = 0.2016\)</span>, and the loss falls to 61.17. Now score each removal:</p>
 <table>
 <thead>
@@ -3592,11 +3592,11 @@ P(\mathbf{x}) = \prod_{i=1}^{m} p(x_i),
 <p><em>bu</em> or <em>ug</em> can go at no cost (<em>bug</em> can still be split the other way). <em>fu</em> is the most valuable token: without it, the 13 occurrences of <em>fun</em> become f·u·n.</p>
 </div>
 <div class="admonition note">
-<p class="admonition-title">Corrections to the slides</p>
+<p class="admonition-title">Common mistakes with this example</p>
 <ul>
-<li>The slides' loss of 66.102 uses <strong>base-10</strong> logarithms. Natural logs (used by the Hugging Face course and by SentencePiece) give 152.2. Only the ranking matters, so both are fine, but don't mix them.</li>
-<li>One slide says "the probability of the subword <em>hu</em> is 15/155". There is no <em>hu</em> in this corpus; the example meant a token with frequency 5, such as <em>ug</em> = 5/155.</li>
-<li>Small differences in the last digit (66.102 vs 66.109, 61.155 vs 61.165) come from the slides rounding probabilities to 4 decimals before multiplying.</li>
+<li>The often-quoted loss of 66.102 uses <strong>base-10</strong> logarithms. Natural logs (used by the Hugging Face course and by SentencePiece) give 152.2. Only the ranking matters, so both are fine, but don't mix them.</li>
+<li>The probability of the subword <em>hu</em> is sometimes given as 15/155. There is no <em>hu</em> in this corpus; the example meant a token with frequency 5, such as <em>ug</em> = 5/155.</li>
+<li>Small differences in the last digit (66.102 vs 66.109, 61.155 vs 61.165) come from rounding probabilities to 4 decimals before multiplying.</li>
 </ul>
 </div>
 <h3 id="subword-regularisation-sampling-segmentations">Subword regularisation: sampling segmentations<a class="headerlink" href="#subword-regularisation-sampling-segmentations" title="Permanent link">&para;</a></h3>
@@ -3963,7 +3963,7 @@ P(\mathbf{x}) = \prod_{i=1}^{m} p(x_i),
 </details>
 <details class="question">
 <summary>Q7. Unigram: with p(r) = 0.0194, p(u) = 0.2, p(n) = 0.1677, p(ru) = 0.0194, p(un) = 0.1677, list all segmentations of 'run' and their probabilities. Which is chosen?</summary>
-<p>r·u·n: 0.0194 × 0.2 × 0.1677 = 0.00065. ru·n: 0.0194 × 0.1677 = 0.00325. r·un: 0.0194 × 0.1677 = 0.00325. The two-token splits tie; either may be chosen (the slides pick ru·n). In general the Viterbi algorithm finds the best split in <span class="arithmatex">\(O(n^2)\)</span> without listing all <span class="arithmatex">\(2^{n-1}\)</span> segmentations.</p>
+<p>r·u·n: 0.0194 × 0.2 × 0.1677 = 0.00065. ru·n: 0.0194 × 0.1677 = 0.00325. r·un: 0.0194 × 0.1677 = 0.00325. The two-token splits tie; either may be chosen. In general the Viterbi algorithm finds the best split in <span class="arithmatex">\(O(n^2)\)</span> without listing all <span class="arithmatex">\(2^{n-1}\)</span> segmentations.</p>
 </details>
 <details class="question">
 <summary>Q8. Contrast how BPE and Unigram build their vocabularies, and what each optimises.</summary>

@@ -3086,7 +3086,7 @@
   
 
   <div class="post-content">
-    <p>One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, logic, questions that need facts the model does not have) need the model to <strong>work in steps</strong>, to <strong>try several times</strong>, to <strong>hand off computation</strong>, or to <strong>use tools</strong>. This post follows the advanced techniques of the course in the order they were invented, each with the paper's headline result and a small experiment that shows <em>why</em> it works:</p>
+    <p>One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, logic, questions that need facts the model does not have) need the model to <strong>work in steps</strong>, to <strong>try several times</strong>, to <strong>hand off computation</strong>, or to <strong>use tools</strong>. This post follows the advanced techniques in the order they were invented, each with the paper's headline result and a small experiment that shows <em>why</em> it works:</p>
 <ul>
 <li>zero-shot and few-shot prompting, and where few-shot stops helping;</li>
 <li><strong>chain-of-thought</strong> (few-shot and zero-shot), <strong>prompt chaining</strong> and <strong>meta prompting</strong>;</li>
@@ -3101,10 +3101,10 @@
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
-<p>No commercial LLM is reachable from this site's build sandbox, so model <strong>prompts and answers are illustrative</strong> (from the papers and slides, or written for this post) and labelled as such. Three things were run: a tiny Transformer trained to answer the slides' "odd numbers" question <strong>directly</strong> or <strong>step by step</strong> (why chain-of-thought helps); a simulation of <strong>self-consistency</strong> voting; and a <strong>PAL</strong> program and a <strong>ReAct</strong> loop whose tools really execute.</p>
+<p>No commercial LLM is reachable from this site's build sandbox, so model <strong>prompts and answers are illustrative</strong> (from the papers or written for this post) and labelled as such. Three things were run: a tiny Transformer trained to answer the "odd numbers" question below <strong>directly</strong> or <strong>step by step</strong> (why chain-of-thought helps); a simulation of <strong>self-consistency</strong> voting; and a <strong>PAL</strong> program and a <strong>ReAct</strong> loop whose tools really execute.</p>
 </div>
 <h2 id="why-do-we-need-advanced-prompting">Why do we need advanced prompting?<a class="headerlink" href="#why-do-we-need-advanced-prompting" title="Permanent link">&para;</a></h2>
-<p>The <em>Generative AI Applications</em> slides show the limit of plain few-shot prompting with one task:</p>
+<p>One task shows the limit of plain few-shot prompting:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>The odd numbers in this group add up to an even number: 4, 8, 9, 15, 12, 2, 1.        A: False.
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>The odd numbers in this group add up to an even number: 17, 10, 19, 4, 8, 12, 24.     A: True.
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>The odd numbers in this group add up to an even number: 16, 11, 14, 4, 8, 13, 24.     A: True.
@@ -3133,13 +3133,13 @@
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Sentiment:
 </code></pre></div>
 <p>Instruction-tuned models (with RLHF) answer this well (<em>Neutral</em>), because <a href="../../../nlp/adapting-llms/instruction-tuning/">instruction tuning</a> trained them on thousands of tasks phrased as instructions. Pre-trained-only models often fail at it.</p>
-<p><strong>Few-shot</strong> prompting adds demonstrations (Brown et al., 2020). The slides' example teaches a made-up word's usage from <strong>one</strong> example:</p>
+<p><strong>Few-shot</strong> prompting adds demonstrations (Brown et al., 2020). The classic example teaches a made-up word's usage from <strong>one</strong> example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>A "whatpu" is a small, furry animal native to Tanzania. An example of a sentence that
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uses the word whatpu is: We saw very cute whatpus.
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>A "farduddle" means to jump up and down really fast. An example of a sentence that
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uses the word farduddle is:
 </code></pre></div>
-<p>(Answer from the slides: <em>We all started to farduddle in celebration.</em>)</p>
+<p>(A typical answer: <em>We all started to farduddle in celebration.</em>)</p>
 <p><strong>What do the demonstrations teach?</strong> Min et al. (2022) replaced the labels in few-shot classification demonstrations with <strong>random</strong> labels and found accuracy dropped only a little for many models and tasks. What mattered more was the <strong>label space</strong> (which answers are possible), the <strong>distribution of the input text</strong>, and the <strong>format</strong>. Demonstrations mostly tell the model <em>what kind of task this is and how to answer</em>, not new input–output facts.</p>
 <table>
 <thead>
@@ -3177,7 +3177,7 @@
 <p class="admonition-title">Why needed?</p>
 <p>A model produces one token per forward pass, with a fixed amount of computation per token. A problem that needs several dependent steps cannot be solved in one token, but it can be solved one step per token if the model is allowed to <strong>write the steps</strong>.</p>
 </div>
-<p><span class="def"><strong>Few-shot chain-of-thought</strong> (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer.</span> The slides' odd-numbers example becomes:</p>
+<p><span class="def"><strong>Few-shot chain-of-thought</strong> (Wei et al., 2022): the demonstrations include the reasoning, written in natural language, before the answer.</span> The odd-numbers example becomes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>The odd numbers in this group add up to an even number: 4, 8, 9, 15, 12, 2, 1.
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>A: Adding all the odd numbers (9, 15, 1) gives 25. The answer is False.
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>The odd numbers in this group add up to an even number: 17, 10, 19, 4, 8, 12, 24.
@@ -3185,7 +3185,7 @@
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>The odd numbers in this group add up to an even number: 15, 32, 5, 13, 82, 7, 1.
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>A:
 </code></pre></div>
-<p>Model answer from the slides: <em>Adding all the odd numbers (15, 5, 13, 7, 1) gives 41. The answer is False.</em> Correct.</p>
+<p>A typical model answer: <em>Adding all the odd numbers (15, 5, 13, 7, 1) gives 41. The answer is False.</em> Correct.</p>
 <table>
 <thead>
 <tr>
@@ -3234,7 +3234,7 @@
 </figure>
 <h3 id="3-prompt-chaining-and-meta-prompting">3. Prompt chaining and meta prompting<a class="headerlink" href="#3-prompt-chaining-and-meta-prompting" title="Permanent link">&para;</a></h3>
 <p><span class="def"><strong>Prompt chaining</strong> splits a task into subtasks, each a separate prompt whose output becomes the next one's input.</span> For example, to answer a question about a long document: prompt 1 extracts the relevant quotes, prompt 2 answers using only those quotes. Compared with one big prompt, each step is simpler, intermediate outputs can be checked, logged and fixed, and the pipeline is easier to debug and control.</p>
-<p><strong>Meta prompting</strong> (the <em>GenAI Applications</em> slides) gives the model the <strong>structure</strong> of a solution instead of concrete examples: a template of steps, a required output syntax, categories to fill. It uses fewer tokens than few-shot, works zero-shot, and avoids biasing the model towards the content of particular examples.</p>
+<p><strong>Meta prompting</strong> gives the model the <strong>structure</strong> of a solution instead of concrete examples: a template of steps, a required output syntax, categories to fill. It uses fewer tokens than few-shot, works zero-shot, and avoids biasing the model towards the content of particular examples.</p>
 <div class="admonition example">
 <p class="admonition-title">Meta prompt (illustrative, written for this post)</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Solve the problem using this structure:
@@ -3270,7 +3270,7 @@
 \]</div>
 <p>where <span class="arithmatex">\(a_i\)</span> is the final answer of path <span class="arithmatex">\(i\)</span>. It marginalises over reasoning paths: the answer with the most probability mass across paths wins.</p>
 <div class="admonition example">
-<p class="admonition-title">The slides' example</p>
+<p class="admonition-title">An example</p>
 <p><em>A student buys 3 notebooks at ₹40 and 2 pens at ₹15 and pays ₹200. What is the change?</em> Five sampled paths answer ₹50, ₹50, ₹65, ₹50, ₹40. Majority: <strong>₹50</strong> (3 of 5), which is correct: <span class="arithmatex">\(200 - (3 \times 40 + 2 \times 15) = 200 - 150 = 50\)</span>.</p>
 </div>
 <table>
@@ -3351,7 +3351,7 @@
 </tr>
 </tbody>
 </table>
-<p>Voting works when the correct answer is the <strong>most likely single answer</strong>, even at 30% per sample. With a trap, the trap answer has probability <span class="arithmatex">\(0.7 \times 0.8 = 0.56 &gt; 0.3\)</span>, and more votes make the wrong answer win more surely. This is the slides' warning: "majority agreement does not guarantee correctness", and why recent studies find self-consistency can hurt on hard questions for small models.</p>
+<p>Voting works when the correct answer is the <strong>most likely single answer</strong>, even at 30% per sample. With a trap, the trap answer has probability <span class="arithmatex">\(0.7 \times 0.8 = 0.56 &gt; 0.3\)</span>, and more votes make the wrong answer win more surely. Majority agreement does not guarantee correctness, and this is why recent studies find self-consistency can hurt on hard questions for small models.</p>
 </div>
 <p><strong>Cost and limits.</strong> <span class="arithmatex">\(N\)</span> paths cost <span class="arithmatex">\(N\)</span> times the tokens. Answers must be comparable (a fixed "Answer: <number>" line); open-ended outputs need other aggregations (e.g. asking a model to pick the most consistent response). Newer <strong>reasoning models</strong> already explore several lines of thought internally and often fix their temperature, so voting gives less extra gain for its cost; test it on your own problems.</p>
 <h3 id="5-knowledge-augmented-prompting">5. Knowledge-augmented prompting<a class="headerlink" href="#5-knowledge-augmented-prompting" title="Permanent link">&para;</a></h3>
@@ -3386,7 +3386,7 @@
 <em>Knowledge prompt output:</em> "The objective of golf is to play a set of holes in the least number of strokes."<br/>
 <em>Answer with that knowledge:</em> "No. In golf the lowest score wins."</p>
 </div>
-<p>RAG's limits (from the slides): wrong or irrelevant retrieved text leads to wrong answers, retrieval adds latency, a retrieved chunk can be out of context, and hallucination and bias still exist.</p>
+<p>RAG's limits: wrong or irrelevant retrieved text leads to wrong answers, retrieval adds latency, a retrieved chunk can be out of context, and hallucination and bias still exist.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Even with the right facts, language models make arithmetic and symbolic slips inside a chain (a correct plan with <span class="arithmatex">\(3 \times 4{,}617{,}293\)</span> computed wrong), and they cannot look things up or act on their own.</p>
@@ -3403,7 +3403,7 @@
 </div>
 <p>PAL (Gao et al., 2023): the few-shot demonstrations show problems solved as <strong>Python programs</strong>, with comments carrying the reasoning; the model writes a program for the new problem, and the program is <strong>executed</strong> to get the answer.</p>
 <div class="admonition example">
-<p class="admonition-title">PAL on the slides' problem (program illustrative, execution real)</p>
+<p class="admonition-title">PAL on a word problem (program illustrative, execution real)</p>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">notebooks</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">40</span>          <span class="c1"># 3 notebooks at Rs 40</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">pens</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">15</span>               <span class="c1"># 2 pens at Rs 15</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">paid</span> <span class="o">=</span> <span class="mi">200</span>
@@ -3539,7 +3539,7 @@ Executed: <code>50</code>. With big numbers (3 notebooks at ₹4,617,293, 2 pens
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">values</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">answers</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="k">return</span> <span class="n">values</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">counts</span> <span class="o">==</span> <span class="n">counts</span><span class="o">.</span><span class="n">max</span><span class="p">()))]</span>   <span class="c1"># random tie-break</span>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># The slides' five paths</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Five paths</span>
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">paths</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">40</span><span class="p">]);</span> <span class="nb">print</span><span class="p">(</span><span class="n">self_consistency</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">paths</span><span class="p">),</span> <span class="mi">5</span><span class="p">))</span>   <span class="c1"># 50</span>
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># A "model" that is right 30% of the time; compare scattered mistakes with one common trap</span>

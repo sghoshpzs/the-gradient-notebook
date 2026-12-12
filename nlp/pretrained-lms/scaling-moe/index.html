@@ -3117,7 +3117,7 @@ L(C_{\min}) = \left(\frac{C_c}{C_{\min}}\right)^{\alpha_C},
 <p class="admonition-title">What α = 0.076 means</p>
 <p>Multiply <span class="arithmatex">\(N\)</span> by 10: the loss is multiplied by <span class="arithmatex">\(10^{-0.076} = 0.839\)</span>, a 16% drop. To halve the loss you would need <span class="arithmatex">\(2^{1/0.076} = 2^{13.2} \approx 9{,}000\)</span> times more parameters. Steady, predictable, and expensive.</p>
 </div>
-<p>The paper's main observations (the slides' "key takeaways"):</p>
+<p>The paper's main observations:</p>
 <table>
 <thead>
 <tr>
@@ -3327,7 +3327,7 @@ Chinchilla: <span class="arithmatex">\(N = 70\)</span>B, <span class="arithmatex
 </table>
 <p><span class="arithmatex">\(p\)</span> rises steadily, but <span class="arithmatex">\(p^5\)</span> is almost flat at first and then climbs fast. Plotted against log model size, this looks like a capability "switching on".</p>
 </div>
-<p>Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed; the slides frame it as "is the value of scaling laws only in predicting?" The practical lesson: <strong>measure abilities with continuous metrics</strong> when you want to extrapolate.</p>
+<p>Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed: is the value of scaling laws only in predicting? The practical lesson: <strong>measure abilities with continuous metrics</strong> when you want to extrapolate.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Scaling laws tell us bigger is better, but a <strong>dense</strong> model's compute per token grows with its size: a 10× bigger model is 10× more expensive for every token, in training and in serving.</p>
@@ -3513,7 +3513,7 @@ P_i = \frac{1}{T}\sum_x p_i(x),
 <p class="admonition-title">Capacity, one batch</p>
 <p>1,024 tokens, 8 experts, capacity factor 1.25: capacity <span class="arithmatex">\(= 1{,}024/8 \times 1.25 = 160\)</span> tokens per expert. If the router sends 230 tokens to expert 3, then 70 of them are dropped for this layer.</p>
 </div>
-<p><strong>Training tricks</strong> from the paper (the slides' list):</p>
+<p><strong>Training tricks</strong> from the paper:</p>
 <table>
 <thead>
 <tr>
@@ -3543,7 +3543,7 @@ P_i = \frac{1}{T}\sum_x p_i(x),
 <p>Results: Switch-Base reached T5-Base quality <strong>7× faster</strong> at the same FLOPs per token, and a 1.6T-parameter Switch-C was trained. Compared with top-2 MoE at the same compute, Switch (top-1) was faster per step and reached better quality per unit of wall-clock time.</p>
 <h3 id="8-mixtral-8x7b">8. Mixtral 8x7B<a class="headerlink" href="#8-mixtral-8x7b" title="Permanent link">&para;</a></h3>
 <p>Mixtral (Jiang et al., 2024) replaces every FFN of a Mistral-7B-style model with <strong>8 experts</strong> and top-2 routing. Attention weights are shared, so the total is <strong>46.7B parameters</strong>, not 56B, and each token uses <strong>12.9B</strong> (two experts plus the shared parts). It matched or beat LLaMA-2-70B on most benchmarks while using about 5× fewer active parameters per token.</p>
-<p>What the routing analysis found (the slides' "interpreting routing decisions"):</p>
+<p>What the routing analysis found:</p>
 <ul>
 <li>experts do <strong>not</strong> specialise by topic (biology, philosophy, code, maths get similar expert distributions);</li>
 <li>they specialise by <strong>syntax</strong>: e.g. <code>self</code> in Python, indentation, and consecutive tokens often go to the same expert;</li>

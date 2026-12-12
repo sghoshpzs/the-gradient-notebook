@@ -2968,7 +2968,7 @@
 
   <div class="post-content">
     <p>The <a href="../seq2seq/">encoder–decoder</a> squeezes a whole sentence into one vector, and its quality collapses once sentences get long. <strong>Attention</strong> (Bahdanau, Cho &amp; Bengio, 2014) removes the squeeze. <span class="def">The decoder keeps access to <strong>every</strong> encoder state, and before writing each word it decides which source words to look at, building a fresh context vector for that word alone.</span></p>
-<p>This post follows the CampusX lectures: the idea and its notation, <strong>Bahdanau (additive)</strong> attention with every matrix shape worked out, <strong>Luong (multiplicative)</strong> attention and how it differs, then the general query–key–value view from the LCS2 lecture that leads straight to the Transformer. Every claim about what attention does is checked on models trained for this post.</p>
+<p>This post covers the idea and its notation, <strong>Bahdanau (additive)</strong> attention with every matrix shape worked out, <strong>Luong (multiplicative)</strong> attention and how it differs, then the general query–key–value view that leads straight to the Transformer. Every claim about what attention does is checked on models trained for this post.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
 <p><strong>Deep Learning:</strong> Attention mechanism. <strong>LLMs, Unit 1:</strong> Encoder–decoder with attention (the bridge to self-attention).</p>
@@ -2983,7 +2983,7 @@
 </ul>
 </div>
 <h2 id="where-we-left-off-the-bottleneck">Where we left off: the bottleneck<a class="headerlink" href="#where-we-left-off-the-bottleneck" title="Permanent link">&para;</a></h2>
-<p>The seq2seq post ended with two weaknesses of the encoder–decoder, and CampusX names one on each side:</p>
+<p>The seq2seq post ended with two weaknesses of the encoder–decoder, one on each side:</p>
 <table>
 <thead>
 <tr>
@@ -3002,7 +3002,7 @@
 </tr>
 </tbody>
 </table>
-<p>CampusX's example: <em>"Turn off the lights"</em> → <em>"laait band karo"</em>. To write <em>laait</em> (lights) the decoder needs only <em>lights</em>; to write <em>band karo</em> (switch off) it needs <em>turn off</em>. A human translator does exactly this: their <strong>attention</strong> moves across the source sentence as they write.</p>
+<p>An example: <em>"Turn off the lights"</em> → <em>"laait band karo"</em>. To write <em>laait</em> (lights) the decoder needs only <em>lights</em>; to write <em>band karo</em> (switch off) it needs <em>turn off</em>. A human translator does exactly this: their <strong>attention</strong> moves across the source sentence as they write.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A["Encoder–decoder&lt;br/&gt;Sutskever 2014"] -- "one fixed context vector: fails on long sentences" --&gt; B["Additive attention&lt;br/&gt;Bahdanau 2014"]
@@ -3024,7 +3024,7 @@
 <p><em>"Turn off the lights"</em> (4 encoder states) → <em>"laait band karo <end>"</em> (4 decoder steps) needs <span class="arithmatex">\(4\times4 = 16\)</span> weights <span class="arithmatex">\(\alpha_{ij}\)</span>, one row of 4 per output step. In general: (source length) × (target length) weights per sentence pair.</p>
 </div>
 <h3 id="what-should-alpha_ij-depend-on">What should <span class="arithmatex">\(\alpha_{ij}\)</span> depend on?<a class="headerlink" href="#what-should-alpha_ij-depend-on" title="Permanent link">&para;</a></h3>
-<p>CampusX's argument: how useful source word <span class="arithmatex">\(j\)</span> is right now depends on</p>
+<p>The argument: how useful source word <span class="arithmatex">\(j\)</span> is right now depends on</p>
 <ol>
 <li>the word itself, <span class="arithmatex">\(\mathbf{h}_j\)</span>, and</li>
 <li><strong>what has been translated so far</strong>, which the decoder state <span class="arithmatex">\(\mathbf{s}_{i-1}\)</span> summarises.</li>
@@ -3045,7 +3045,7 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 \alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k=1}^{n}\exp(e_{ik})}, \qquad
 \mathbf{c}_i = \sum_j \alpha_{ij}\mathbf{h}_j .
 \]</div>
-<p><span class="arithmatex">\(W_a\mathbf{s}_{i-1} + U_a\mathbf{h}_j\)</span> is the same as one weight matrix applied to the concatenation <span class="arithmatex">\([\mathbf{s}_{i-1};\mathbf{h}_j]\)</span>, which is how CampusX draws it. <span class="def">The two vectors are combined by <strong>addition</strong> inside the tanh, hence the name <strong>additive attention</strong>.</span> Then the decoder updates its state and predicts:</p>
+<p><span class="arithmatex">\(W_a\mathbf{s}_{i-1} + U_a\mathbf{h}_j\)</span> is the same as one weight matrix applied to the concatenation <span class="arithmatex">\([\mathbf{s}_{i-1};\mathbf{h}_j]\)</span>, which is how it is often drawn. <span class="def">The two vectors are combined by <strong>addition</strong> inside the tanh, hence the name <strong>additive attention</strong>.</span> Then the decoder updates its state and predicts:</p>
 <div class="arithmatex">\[
 \mathbf{s}_i = \operatorname{RNN}\big(\mathbf{s}_{i-1},\ [\,\mathbf{y}_{i-1};\ \mathbf{c}_i\,]\big), \qquad P(y_i\mid\cdot) = \operatorname{softmax}\big(g(\mathbf{s}_i, \mathbf{c}_i, \mathbf{y}_{i-1})\big).
 \]</div>
@@ -3064,13 +3064,13 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 <figcaption>Each row of the left matrix is one pair [s<sub>i-1</sub>; h<sub>j</sub>]. One small network (W, bias, v: 30 weights) scores all four source words at once; softmax turns the scores into weights that mix the encoder states into c<sub>i</sub>.</figcaption>
 </figure>
 <div class="admonition example">
-<p class="admonition-title">Worked shapes (CampusX)</p>
+<p class="admonition-title">Worked shapes</p>
 <p>Let <span class="arithmatex">\(\mathbf{h}_j\)</span> and <span class="arithmatex">\(\mathbf{s}_{i-1}\)</span> be 4-d, with 4 source words, and give the alignment network 3 hidden units, as in the figure above.</p>
 <p>The NumPy code below runs exactly these shapes; with its random weights the four <span class="arithmatex">\(\alpha\)</span>s come out (0.21, 0.78, 0.01, 0.003).</p>
 </div>
 <p>Three details:</p>
 <ul>
-<li><strong>One network, reused.</strong> The same <span class="arithmatex">\(W_a, U_a, \mathbf{v}_a\)</span> score every pair <span class="arithmatex">\((i, j)\)</span>, so CampusX calls it a <em>time-distributed</em> fully connected network. Its weights are trained by the usual backpropagation through time, from the translation loss alone: no one tells it which words align.</li>
+<li><strong>One network, reused.</strong> The same <span class="arithmatex">\(W_a, U_a, \mathbf{v}_a\)</span> score every pair <span class="arithmatex">\((i, j)\)</span>, so it is often called a <em>time-distributed</em> fully connected network. Its weights are trained by the usual backpropagation through time, from the translation loss alone: no one tells it which words align.</li>
 <li><strong><span class="arithmatex">\(U_a\mathbf{h}_j\)</span> can be pre-computed</strong> once per sentence, since it does not depend on <span class="arithmatex">\(i\)</span>.</li>
 <li><strong>Bidirectional encoder.</strong> Bahdanau et al. encode with a bidirectional RNN, so <span class="arithmatex">\(\mathbf{h}_j = [\overrightarrow{\mathbf{h}}_j; \overleftarrow{\mathbf{h}}_j]\)</span> summarises the words both before and after <span class="arithmatex">\(j\)</span> (see <a href="../lstm-gru/">bidirectional RNNs</a>). Their decoder starts from <span class="arithmatex">\(\mathbf{s}_0 = \tanh(W_s\overleftarrow{\mathbf{h}}_1)\)</span>.</li>
 </ul>
@@ -3091,7 +3091,7 @@ e_{ij} = \mathbf{v}_a^{\top}\tanh\!\big(W_a\,\mathbf{s}_{i-1} + U_a\,\mathbf{h}_
 <p class="admonition-title">Why needed?</p>
 <p>Simplify and speed up the score, and test which architectural choices matter.</p>
 </div>
-<p>Luong, Pham &amp; Manning (2015) made two changes, which CampusX highlights:</p>
+<p>Luong, Pham &amp; Manning (2015) made two changes:</p>
 <ol>
 <li><strong>Use the current decoder state <span class="arithmatex">\(\mathbf{s}_i\)</span></strong>, not <span class="arithmatex">\(\mathbf{s}_{i-1}\)</span>. The decoder RNN runs first; attention comes after it.</li>
 <li><strong>Score with a dot product</strong>, with no neural network:</li>
@@ -3156,8 +3156,8 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 </table>
 <p>Luong et al. also proposed <strong>local attention</strong> (attend to a window around a predicted source position, cheaper for long inputs) and <strong>input feeding</strong> (feed <span class="arithmatex">\(\tilde{\mathbf{h}}_{i-1}\)</span> into the next RNN step so the model knows what it attended to before). With these, they reported gains of up to 5.0 BLEU over non-attentional systems, and an ensemble set a new state of the art on WMT'15 English → German (25.9 BLEU).</p>
 <div class="admonition note">
-<p class="admonition-title">What CampusX simplifies</p>
-<p>The lecture presents Luong attention as "dot product with the current state". The paper actually compares three scores (dot, general, concat) and two scopes (global, local); for global attention "dot" worked best and for local attention "general" did. The lecture's "Luong is faster and better" is a fair summary of those experiments, not a universal law.</p>
+<p class="admonition-title">A common simplification</p>
+<p>Luong attention is often presented as just "dot product with the current state". The paper actually compares three scores (dot, general, concat) and two scopes (global, local); for global attention "dot" worked best and for local attention "general" did. The usual summary "Luong is faster and better" is fair of those experiments, not a universal law.</p>
 </div>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
@@ -3231,17 +3231,17 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 <figcaption>Bahdanau attention weights of the date model on two test inputs (both decoded correctly). The year is copied character by character (the diagonal at top right), then the model jumps back to the day ("1", "2"). For the month digits "03" it reads the word "march" (left) or the "3" (right): the alignment is learned, not hard-coded, and the order of the output differs from the input.</figcaption>
 </figure>
 <p>On the copy task the Luong model puts <strong>99.98%</strong> of its attention on the diagonal (output <span class="arithmatex">\(i\)</span> reads input <span class="arithmatex">\(i\)</span>), exactly the alignment the task needs.</p>
-<p>LCS2 calls this "soft alignment for free": statistical MT needed a separate alignment model, attention gets it as a side effect of training for translation.</p>
+<p>This is often called "soft alignment for free": statistical MT needed a separate alignment model, attention gets it as a side effect of training for translation.</p>
 <div class="admonition warning">
 <p class="admonition-title">Attention is not always explanation</p>
-<p>Attention weights show where the model <strong>looked</strong>, not necessarily <strong>why</strong> it decided. Jain &amp; Wallace (2019) found that very different attention patterns can give the same prediction; Wiegreffe &amp; Pinter (2019) answered that attention can still be a useful, if partial, explanation. LCS2 presents both sides; treat heatmaps as evidence, not proof.</p>
+<p>Attention weights show where the model <strong>looked</strong>, not necessarily <strong>why</strong> it decided. Jain &amp; Wallace (2019) found that very different attention patterns can give the same prediction; Wiegreffe &amp; Pinter (2019) answered that attention can still be a useful, if partial, explanation. Both sides have a point; treat heatmaps as evidence, not proof.</p>
 </div>
 <h2 id="6-the-general-view-queries-keys-and-values">6. The general view: queries, keys and values<a class="headerlink" href="#6-the-general-view-queries-keys-and-values" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
 <p>To see that attention is not tied to translation, or even to RNNs.</p>
 </div>
-<p>LCS2 states attention in general form. Given a set of <strong>values</strong> <span class="arithmatex">\(\mathbf{h}_1,\dots,\mathbf{h}_n\)</span> and a <strong>query</strong> <span class="arithmatex">\(\mathbf{s}\)</span>:</p>
+<p>Attention can be stated in a general form. Given a set of <strong>values</strong> <span class="arithmatex">\(\mathbf{h}_1,\dots,\mathbf{h}_n\)</span> and a <strong>query</strong> <span class="arithmatex">\(\mathbf{s}\)</span>:</p>
 <ol>
 <li>score every value against the query: <span class="arithmatex">\(e_j = \operatorname{score}(\mathbf{s},\mathbf{h}_j)\)</span>;</li>
 <li>turn the scores into a distribution: <span class="arithmatex">\(\boldsymbol{\alpha} = \operatorname{softmax}(\mathbf{e})\)</span>;</li>
@@ -3284,7 +3284,7 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 </tr>
 </tbody>
 </table>
-<p>Three benefits LCS2 lists:</p>
+<p>Three benefits:</p>
 <ul>
 <li><strong>Solves the bottleneck:</strong> the decoder reads the source directly.</li>
 <li><strong>Helps vanishing gradients:</strong> attention is a short path from every output step to every input word, like a skip connection.</li>
@@ -3292,7 +3292,7 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 </ul>
 <div class="admonition failure">
 <p class="admonition-title">Drawback: still an RNN</p>
-<p>The keys and values are RNN states, so the encoder must still run word by word, and so must the decoder. Training cannot be parallelised over time steps, which limits the amount of data the model can see. LCS2's question for the next lecture: if every decoder step can reach every encoder state through attention, <strong>why keep the recurrence at all?</strong></p>
+<p>The keys and values are RNN states, so the encoder must still run word by word, and so must the decoder. Training cannot be parallelised over time steps, which limits the amount of data the model can see. The natural next question: if every decoder step can reach every encoder state through attention, <strong>why keep the recurrence at all?</strong></p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">What came next</p>
@@ -3310,7 +3310,7 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">z</span><span class="o">.</span><span class="n">max</span><span class="p">());</span> <span class="k">return</span> <span class="n">e</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 4 encoder annotations h_1..h_4 and one decoder state, all 4-d (CampusX's shapes)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># 4 encoder annotations h_1..h_4 and one decoder state, all 4-d (the worked shapes above)</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">H</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>          <span class="c1"># rows = h_j</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">s_prev</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>          <span class="c1"># s_{i-1}  (Bahdanau uses the PREVIOUS state)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">s_cur</span>  <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>          <span class="c1"># s_i      (Luong uses the CURRENT state)</span>

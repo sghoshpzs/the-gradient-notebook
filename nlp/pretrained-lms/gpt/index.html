@@ -3037,7 +3037,7 @@
     <h1 class="post-title">GPT: Causal LM Pre-training & In-Context Learning</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 22 min</span>
+        <span>Estimated reading time: 21 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3163,7 +3163,7 @@
 </ul>
 </div>
 <h2 id="why-do-we-need-pre-training">Why do we need pre-training?<a class="headerlink" href="#why-do-we-need-pre-training" title="Permanent link">&para;</a></h2>
-<p>The lecture starts from a contrast. Humans generalise from very few examples: after <em>C-A-T → T-A-C</em>, everyone answers <em>D-O-G → G-O-D</em>, because they bring a lifetime of knowledge. Classical machine learning instead learns every task <strong>from scratch</strong>, so it needs a large labelled dataset per task. The web, however, holds trillions of words of <strong>unlabelled</strong> text.</p>
+<p>Start from a contrast. Humans generalise from very few examples: after <em>C-A-T → T-A-C</em>, everyone answers <em>D-O-G → G-O-D</em>, because they bring a lifetime of knowledge. Classical machine learning instead learns every task <strong>from scratch</strong>, so it needs a large labelled dataset per task. The web, however, holds trillions of words of <strong>unlabelled</strong> text.</p>
 <p><strong>Pre-training</strong> uses that text to learn general knowledge of language once, so that each later task needs little or no labelled data. For a language model the "label" is free: it is simply the next word. ChatGPT-style assistants are built in three stages:</p>
 <table>
 <thead>
@@ -3247,7 +3247,7 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 <p>The same eight words in a scrambled order are <span class="arithmatex">\(10^{10}\)</span> times less likely. After <em>capital</em>, the model gives <em>of</em> 33%: it has learned the phrase <em>the capital of</em>.</p>
 </div>
 <h3 id="what-should-compute-the-p_j">What should compute the <span class="arithmatex">\(p_j\)</span>?<a class="headerlink" href="#what-should-compute-the-p_j" title="Permanent link">&para;</a></h3>
-<p>Put a <code>BOS</code> (beginning-of-sequence) token in front, run a network over <em>BOS The cat ran</em>, and read the distribution <span class="arithmatex">\(p_{j+1}\)</span> from the output vector <span class="arithmatex">\(e_j\)</span> at position <span class="arithmatex">\(j\)</span> through an output matrix <span class="arithmatex">\(W\)</span>. The lecture compares three choices of network:</p>
+<p>Put a <code>BOS</code> (beginning-of-sequence) token in front, run a network over <em>BOS The cat ran</em>, and read the distribution <span class="arithmatex">\(p_{j+1}\)</span> from the output vector <span class="arithmatex">\(e_j\)</span> at position <span class="arithmatex">\(j\)</span> through an output matrix <span class="arithmatex">\(W\)</span>. There are three choices of network:</p>
 <table>
 <thead>
 <tr>
@@ -3284,7 +3284,7 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 <div class="arithmatex">\[
 \mathcal{L}(\theta) = -\frac{1}{N}\sum_{j} \log p_\theta\big(t_{j+1}\mid t_1, \dots, t_j\big).
 \]</div>
-<p>Thanks to the causal mask, <strong>one sequence of 128 tokens gives 128 training examples in one forward pass</strong>: position 1 predicts token 2, position 2 predicts token 3, and so on. That is why decoder-only training is so efficient. The lecture's example for <em>I love machine learning</em>: row 1 (<em>I</em>) predicts <em>love</em>, row 2 (<em>I love</em>) predicts <em>machine</em>, row 3 predicts <em>learning</em>, row 4 predicts whatever comes next.</p>
+<p>Thanks to the causal mask, <strong>one sequence of 128 tokens gives 128 training examples in one forward pass</strong>: position 1 predicts token 2, position 2 predicts token 3, and so on. That is why decoder-only training is so efficient. For <em>I love machine learning</em>: row 1 (<em>I</em>) predicts <em>love</em>, row 2 (<em>I love</em>) predicts <em>machine</em>, row 3 predicts <em>learning</em>, row 4 predicts whatever comes next.</p>
 <h2 id="2-gpt-1-gpt-2-gpt-3">2. GPT-1, GPT-2, GPT-3<a class="headerlink" href="#2-gpt-1-gpt-2-gpt-3" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3403,7 +3403,7 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 <h2 id="3-pre-training-in-practice">3. Pre-training in practice<a class="headerlink" href="#3-pre-training-in-practice" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
-<p>"Train on the internet" hides most of the work. The lecture lists four groups of decisions.</p>
+<p>"Train on the internet" hides most of the work. There are four groups of decisions.</p>
 </div>
 <table>
 <thead>
@@ -3523,11 +3523,11 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 <p>A pre-trained LM is not yet an assistant. Knowing what it does by default explains why the next two stages exist.</p>
 </div>
 <p><strong>They imitate their training text.</strong> GPT-2's paper found English–French translation pairs that occur naturally on web pages (<em>"I'm not the cleverest man in the world, but like they say in French: Je ne suis pas un imbecile [I'm not a fool]"</em>). Given a prompt that looks like the start of such text, the model continues it in the same style. Given the first lines of a poem, LLaMA-3-8B continues the poem.</p>
-<p><strong>They can't follow instructions.</strong> The lecture's example: prompted with <em>"Write a poem that describes a sun getting dipped in chocolate. It should be a haiku…"</em>, the base model <strong>repeats the instruction</strong> over and over instead of writing a haiku. Its training data contains very few "instruction → answer" pairs, so "continue this text" means "write more instructions".</p>
+<p><strong>They can't follow instructions.</strong> For example, prompted with <em>"Write a poem that describes a sun getting dipped in chocolate. It should be a haiku…"</em>, the base model <strong>repeats the instruction</strong> over and over instead of writing a haiku. Its training data contains very few "instruction → answer" pairs, so "continue this text" means "write more instructions".</p>
 <p>Two ways to make them useful:</p>
 <ol>
 <li><strong>In-context learning</strong> (this post): show examples of the task in the prompt.</li>
-<li><strong>Instruction tuning</strong>: fine-tune on (instruction, output) pairs. In the FLAN results shown in the lecture, instruction-tuned models beat untuned ones by a growing margin as training compute grows.</li>
+<li><strong>Instruction tuning</strong>: fine-tune on (instruction, output) pairs. In the FLAN results, instruction-tuned models beat untuned ones by a growing margin as training compute grows.</li>
 </ol>
 <h2 id="5-in-context-learning">5. In-context learning<a class="headerlink" href="#5-in-context-learning" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
@@ -3562,22 +3562,22 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 </tr>
 </tbody>
 </table>
-<p>GPT-3's key finding: few-shot ability <strong>emerges with scale</strong>. On many tasks the 175B model's few-shot accuracy approached fine-tuned models, while small models barely benefited from demonstrations. The lecture's takeaway: <strong>ICL is an emergent property of pre-trained models</strong>.</p>
+<p>GPT-3's key finding: few-shot ability <strong>emerges with scale</strong>. On many tasks the 175B model's few-shot accuracy approached fine-tuned models, while small models barely benefited from demonstrations. The takeaway: <strong>ICL is an emergent property of pre-trained models</strong>.</p>
 <h3 id="making-icl-better-during-pre-training">Making ICL better during pre-training<a class="headerlink" href="#making-icl-better-during-pre-training" title="Permanent link">&para;</a></h3>
-<p>ICL improves when the pre-training data contains <strong>related documents next to each other</strong>, so the model learns to use earlier text in its context. In-context pre-training (Shi et al., 2024) retrieves similar documents and packs them into the same training sequence, instead of concatenating random documents. The lecture's takeaways: <strong>diverse</strong> pre-training corpora help ICL, and <strong>clustered</strong> data (similar examples occurring together) helps ICL.</p>
+<p>ICL improves when the pre-training data contains <strong>related documents next to each other</strong>, so the model learns to use earlier text in its context. In-context pre-training (Shi et al., 2024) retrieves similar documents and packs them into the same training sequence, instead of concatenating random documents. The takeaways: <strong>diverse</strong> pre-training corpora help ICL, and <strong>clustered</strong> data (similar examples occurring together) helps ICL.</p>
 <h3 id="making-icl-better-at-inference-choose-the-demonstrations">Making ICL better at inference: choose the demonstrations<a class="headerlink" href="#making-icl-better-at-inference-choose-the-demonstrations" title="Permanent link">&para;</a></h3>
 <p>Which <span class="arithmatex">\(k\)</span> examples go into the prompt matters a lot. <strong>KATE</strong> (Liu et al., 2022) embeds the query and all training examples with a sentence encoder such as RoBERTa, and picks the <span class="arithmatex">\(k\)</span> <strong>nearest neighbours</strong> by cosine similarity:</p>
 <div class="arithmatex">\[
 \operatorname{score}(x) = \Big\langle \frac{e(x)}{\lVert e(x)\rVert}, \frac{e(q)}{\lVert e(q)\rVert} \Big\rangle ,
 \]</div>
 <p>where <span class="arithmatex">\(e(\cdot)\)</span> is the sentence embedding, <span class="arithmatex">\(q\)</span> the query and <span class="arithmatex">\(x\)</span> a candidate example. For the query <em>"What county is Frederick, MD in?"</em>, the selected demonstration is <em>"What county is Duluth, Minnesota in? → St. Louis County"</em>, and GPT-3 answers <em>Frederick County</em>.</p>
-<p>A better similarity metric can be <strong>learned</strong>: EPR (Rubin et al., 2022) scores candidate demonstrations by how much they raise the LM's probability of the correct answer, then trains a retriever with <strong>contrastive learning</strong> (top-scored candidates as positives, low-scored ones as hard negatives). The lecture's open question, "how can you make this set diverse?", matters because the <span class="arithmatex">\(k\)</span> nearest neighbours are often near-duplicates of each other; methods that trade similarity against diversity (such as maximal marginal relevance) usually help.</p>
+<p>A better similarity metric can be <strong>learned</strong>: EPR (Rubin et al., 2022) scores candidate demonstrations by how much they raise the LM's probability of the correct answer, then trains a retriever with <strong>contrastive learning</strong> (top-scored candidates as positives, low-scored ones as hard negatives). The open question, "how can you make this set diverse?", matters because the <span class="arithmatex">\(k\)</span> nearest neighbours are often near-duplicates of each other; methods that trade similarity against diversity (such as maximal marginal relevance) usually help.</p>
 <h2 id="6-why-does-in-context-learning-work">6. Why does in-context learning work?<a class="headerlink" href="#6-why-does-in-context-learning-work" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
 <p>No weights change, yet the model behaves as if it had learned. Two explanations are studied; we test the second one.</p>
 </div>
-<p>The lecture motivates the question with GPT-3: given <em>(apples are red) (bananas are yellow) (grapes are ??)</em> it says <em>purple</em>; given <em>(lemons are sour) (cranberries are bitter) (grapes are ??)</em> it says <em>sweet</em>. The demonstrations don't teach new facts. They tell the model <strong>which task</strong> (colour or taste) is being asked.</p>
+<p>GPT-3 motivates the question: given <em>(apples are red) (bananas are yellow) (grapes are ??)</em> it says <em>purple</em>; given <em>(lemons are sour) (cranberries are bitter) (grapes are ??)</em> it says <em>sweet</em>. The demonstrations don't teach new facts. They tell the model <strong>which task</strong> (colour or taste) is being asked.</p>
 <p><strong>Claim 1: ICL is implicit Bayesian inference</strong> (Xie et al., 2022). Pre-training text is a mixture of documents, each generated by some hidden "concept" (topic, format, task). To predict the next token well, the model must infer the concept from the context. A few-shot prompt is just a document whose concept is the task, so the model infers it and continues accordingly:</p>
 <div class="arithmatex">\[
 p(\text{output}\mid\text{prompt}) = \int p(\text{output}\mid\text{concept}, \text{prompt})\, p(\text{concept}\mid\text{prompt})\, d(\text{concept}).
@@ -3676,7 +3676,7 @@ p(\text{output}\mid\text{prompt}) = \int p(\text{output}\mid\text{concept}, \tex
 </tr>
 </tbody>
 </table>
-<p>Gradient training of the attention weights found (almost exactly) the gradient-descent solution from the derivation. This supports the lecture's claim for linear attention on regression; whether large softmax LLMs do the same on language tasks is still debated, and the Bayesian view and the gradient-descent view are not mutually exclusive.</p>
+<p>Gradient training of the attention weights found (almost exactly) the gradient-descent solution from the derivation. This supports the claim for linear attention on regression; whether large softmax LLMs do the same on language tasks is still debated, and the Bayesian view and the gradient-descent view are not mutually exclusive.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>A pre-trained GPT continues text; it does not follow instructions, and ICL is sensitive to which examples are chosen, their order, and the format of the prompt. Every demonstration also uses context and compute on every call. And the model only gives distributions: how to turn them into text is a separate choice.</p>

@@ -3611,7 +3611,7 @@
 <li><strong>Unknown words</strong> are handled systematically, through an embedding.</li>
 </ul>
 </div>
-<p>The lecture views this as a 1-D convolution: a "kernel" <span class="arithmatex">\(W\)</span> slides along the sentence and sees a patch of 4 words at a time.</p>
+<p>One can view this as a 1-D convolution: a "kernel" <span class="arithmatex">\(W\)</span> slides along the sentence and sees a patch of 4 words at a time.</p>
 <h3 id="three-problems-with-a-fixed-window">Three problems with a fixed window<a class="headerlink" href="#three-problems-with-a-fixed-window" title="Permanent link">&para;</a></h3>
 <figure>
   <img alt="Fixed window vs RNN weights" src="../img/fixed-window-vs-rnn.svg" width="760" />
@@ -3624,14 +3624,14 @@
 <li><strong>No sharing across positions.</strong> Split <span class="arithmatex">\(W\)</span> into one block per slot: <span class="arithmatex">\(W\mathbf{e} = W^{(1)}\mathbf{e}_1 + W^{(2)}\mathbf{e}_2 + W^{(3)}\mathbf{e}_3 + W^{(4)}\mathbf{e}_4\)</span>. Each word only meets its own block, so the model learns four separate functions. What it learns about <em>students</em> in slot 2 doesn't help when <em>students</em> is in slot 3.</li>
 </ol>
 <details class="example">
-<summary>The lecture's 4 × 4 example of problem 3</summary>
+<summary>A 4 × 4 example of problem 3</summary>
 <p>Take 1-d embeddings <span class="arithmatex">\(e_1, \dots, e_4\)</span> for the four words, and</p>
 <div class="arithmatex">\[
 W = \begin{bmatrix} 4 &amp; 3 &amp; 1 &amp; 5 \\ 7 &amp; 4 &amp; 3 &amp; 2 \\ 1 &amp; 2 &amp; 7 &amp; 5 \\ 1 &amp; 1 &amp; 2 &amp; 5 \end{bmatrix},
 \qquad
 [e_1\; e_2\; e_3\; e_4]\,W = \begin{bmatrix} 4e_1 + 7e_2 + e_3 + e_4 \\ 3e_1 + 4e_2 + 2e_3 + e_4 \\ e_1 + 3e_2 + 7e_3 + 2e_4 \\ 5e_1 + 2e_2 + 5e_3 + 5e_4 \end{bmatrix}^{\!\top}
 \]</div>
-<p><span class="arithmatex">\(e_1\)</span> is only ever multiplied by row 1 of <span class="arithmatex">\(W\)</span>, <span class="arithmatex">\(e_2\)</span> only by row 2, and so on. The gradient for row 1 depends only on the word in slot 1. The lecture calls this the lack of "message passing" between positions. In CS224N's words, there is "no symmetry in how the inputs are processed".</p>
+<p><span class="arithmatex">\(e_1\)</span> is only ever multiplied by row 1 of <span class="arithmatex">\(W\)</span>, <span class="arithmatex">\(e_2\)</span> only by row 2, and so on. The gradient for row 1 depends only on the word in slot 1. There is no "message passing" between positions, and no symmetry in how the inputs are processed.</p>
 </details>
 <p>We trained the model on PTB with windows of 2, 4 and 8 words:</p>
 <table>
@@ -3725,7 +3725,7 @@ h_{t,j} = \tanh\Big(\underbrace{\textstyle\sum_i W_e[j,i]\,x_{t,i}}_{\text{from 
 \]</div>
 <p>Stacking all hidden neurons gives the vector form <span class="arithmatex">\(\mathbf{h}_t = \tanh(W_e\mathbf{x}_t + W_h\mathbf{h}_{t-1} + \mathbf{b})\)</span>. The output layer is a normal dense layer on top of <span class="arithmatex">\(\mathbf{h}_t\)</span>: one sigmoid neuron for a yes/no label, or <span class="arithmatex">\(|V|\)</span> neurons with a softmax for a language model.</p>
 <h3 id="counting-the-weights">Counting the weights<a class="headerlink" href="#counting-the-weights" title="Permanent link">&para;</a></h3>
-<p>The CampusX example has 5 inputs, 3 hidden units and 1 sigmoid output:</p>
+<p>The example has 5 inputs, 3 hidden units and 1 sigmoid output:</p>
 <figure>
   <img alt="Every matrix of the RNN with its shape" src="../img/rnn-shapes.svg" width="720" />
 <br />
@@ -3734,7 +3734,7 @@ h_{t,j} = \tanh\Big(\underbrace{\textstyle\sum_i W_e[j,i]\,x_{t,i}}_{\text{from 
 <p>Keras' <code>model.summary()</code> prints exactly 31. None of these shapes contains the <strong>sentence length</strong>: a 3-word review and a 300-word review use the same 31 weights. Only the hidden size and the embedding size matter.</p>
 <details class="example">
 <summary>A forward pass with real numbers</summary>
-<p>This is the network drawn neuron by neuron in the figure above. Vocabulary <em>cat, mat, rat</em> (one-hot, 3-d), 2 hidden units, review <em>cat mat rat</em> with label 1 (positive). Row-vector convention as in the CampusX lecture: <span class="arithmatex">\(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\)</span>, <span class="arithmatex">\(\hat y = \sigma(\mathbf{o}_3 W_{out})\)</span>.</p>
+<p>This is the network drawn neuron by neuron in the figure above. Vocabulary <em>cat, mat, rat</em> (one-hot, 3-d), 2 hidden units, review <em>cat mat rat</em> with label 1 (positive). Row-vector convention: <span class="arithmatex">\(\mathbf{o}_t = \tanh(\mathbf{x}_t W_{in} + \mathbf{o}_{t-1} W_h)\)</span>, <span class="arithmatex">\(\hat y = \sigma(\mathbf{o}_3 W_{out})\)</span>.</p>
 <div class="arithmatex">\[
 W_{in} = \begin{bmatrix} 0.5 &amp; -0.3 \\ 0.2 &amp; 0.4 \\ -0.1 &amp; 0.6 \end{bmatrix} \begin{matrix} \leftarrow \textit{cat} \\ \leftarrow \textit{mat} \\ \leftarrow \textit{rat} \end{matrix}
 \qquad
@@ -4062,7 +4062,7 @@ J_t = -\log \frac{e^{z_{w^\ast}}}{\sum_j e^{z_j}} = -z_{w^\ast} + \log \sum_j e^
 <p class="admonition-title">Why needed?</p>
 <p>At step <span class="arithmatex">\(t\)</span> the model needs an input word. Should it be the model's own (possibly wrong) prediction from step <span class="arithmatex">\(t-1\)</span>, or the true word?</p>
 </div>
-<p>The lecture's example, with the true text <em>the students opened their</em>. The model's first guess is wrong (<em>teachers</em>):</p>
+<p>An example, with the true text <em>the students opened their</em>. The model's first guess is wrong (<em>teachers</em>):</p>
 <figure>
   <img alt="Teacher forcing vs free running" src="../img/teacher-forcing-flow.svg" width="720" />
 <br />
@@ -4170,7 +4170,7 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 \qquad
 \frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k} = \prod_{j=k+1}^{T} \frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}}\;}
 \]</div>
-<p>The same form holds for <span class="arithmatex">\(W_{in}\)</span>. In the CampusX notation for three steps:</p>
+<p>The same form holds for <span class="arithmatex">\(W_{in}\)</span>. In this notation, for three steps:</p>
 <div class="arithmatex">\[
 \frac{\partial L}{\partial W_{in}} = \sum_{j=1}^{3} \frac{\partial L}{\partial \hat y}\,\frac{\partial \hat y}{\partial \mathbf{o}_3}\,\frac{\partial \mathbf{o}_3}{\partial \mathbf{o}_j}\,\frac{\partial^{+} \mathbf{o}_j}{\partial W_{in}}
 \]</div>
@@ -4460,8 +4460,8 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>The CampusX example: tokenize, pad, then Embedding → SimpleRNN → sigmoid on IMDB reviews.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Many-to-one RNN for IMDB sentiment (the CampusX Keras example)</span>
+<p>The recipe: tokenize, pad, then Embedding → SimpleRNN → sigmoid on IMDB reviews.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Many-to-one RNN for IMDB sentiment (Keras)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">keras</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras.preprocessing.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tokenizer</span>
@@ -4492,7 +4492,7 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 <a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>              <span class="n">loss</span><span class="o">=</span><span class="s2">"binary_crossentropy"</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">])</span>
 <a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">))</span>
 </code></pre></div>
-<p>Output: the model has 20,000 + 1,120 + 33 = 21,153 parameters, as counted in Q3. Validation accuracy reaches 79–81% within 5 epochs, about the 80% shown in the video, while training accuracy climbs to 89%, so it starts to overfit. Only the first 50 words of each review are used.</p>
+<p>Output: the model has 20,000 + 1,120 + 33 = 21,153 parameters, as counted in Q3. Validation accuracy reaches 79–81% within 5 epochs, about 80%, while training accuracy climbs to 89%, so it starts to overfit. Only the first 50 words of each review are used.</p>
 </div>
 </div>
 </div>

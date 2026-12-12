@@ -3071,7 +3071,7 @@
     <h1 class="post-title">Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 18 min</span>
+        <span>Estimated reading time: 19 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3186,8 +3186,8 @@
   
 
   <div class="post-content">
-    <p>Translation, summarisation and chatbots all map a <strong>sequence to a sequence</strong>: the input and the output are both sentences, of different and unknown lengths. The <strong>encoder–decoder</strong> (Sutskever, Vinyals &amp; Le, 2014) was the first neural model to do this end to end. One LSTM reads the input into a single <strong>context vector</strong>; a second LSTM, a language model conditioned on that vector, writes the output one word at a time.</p>
-<p>This post builds the encoder–decoder in the order of the CampusX lecture: the simplest version, how it is <strong>trained</strong> (teacher forcing), how it <strong>generates</strong> (greedy decoding and <strong>beam search</strong>, from the LCS2 lecture), the three <strong>improvements</strong> of the original paper, and finally the problem that sank it: <strong>one vector cannot hold a long sentence</strong>. That problem is what <a href="../attention/">attention</a> fixes.</p>
+    <p>Translation, summarisation and chatbots all map a <strong>sequence to a sequence</strong>: the input and the output are both sentences, of different and unknown lengths. <span class="def">A <strong>sequence-to-sequence (seq2seq)</strong> model is an <strong>encoder–decoder</strong> built from two RNNs: a special <strong>many-to-many</strong> RNN set-up designed for <strong>machine translation</strong>, where the input and the output are sentences of different, unrelated lengths.</span> It is one of the <a href="../rnn/#4-types-of-rnn">types of RNN</a>, the one where the network reads the whole input before it writes anything. The encoder–decoder (Sutskever, Vinyals &amp; Le, 2014; Cho et al., 2014) was the first neural model to translate end to end. One LSTM, the <strong>encoder</strong>, reads the input into a single <strong>context vector</strong>; a second LSTM, the <strong>decoder</strong>, a language model conditioned on that vector, writes the output one word at a time.</p>
+<p>This post builds the encoder–decoder step by step: the simplest version, how it is <strong>trained</strong> (teacher forcing), how it <strong>generates</strong> (greedy decoding and <strong>beam search</strong>), the three <strong>improvements</strong> of the original paper, and finally the problem that sank it: <strong>one vector cannot hold a long sentence</strong>. That problem is what <a href="../attention/">attention</a> fixes.</p>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
 <p><strong>Deep Learning:</strong> Seq2seq models. <strong>LLMs, Unit 1:</strong> Teacher forcing; encoder–decoder. <strong>LLMs, Unit 2:</strong> Decoding (greedy and beam search; sampling methods are in <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a>).</p>
@@ -3198,7 +3198,7 @@
 <p>All models were <strong>trained for this post</strong> on a <strong>copy task</strong>: the input is a random sequence of 5–40 symbols from an alphabet of 20, and the correct output is the same sequence. Copying is trivial for a human but is a pure test of <strong>memory</strong>: the decoder must reproduce, from one vector, every symbol in order. Because the task has no ambiguity, every error is a memory error. Each model has 32-d embeddings and a 256-unit GRU encoder and decoder (453k parameters), was trained for 4,000 steps of 64 sequences with Adam (learning rate <span class="arithmatex">\(10^{-3}\)</span>) on one CPU core, and was tested on 200 fresh sequences per length with greedy decoding. We used a small synthetic task instead of WMT translation data so that every run fits on a laptop; the trends, not the absolute numbers, carry over to translation.</p>
 </div>
 <h2 id="where-we-left-off-rnns-map-sequences-but-only-of-matching-shape">Where we left off: RNNs map sequences, but only of matching shape<a class="headerlink" href="#where-we-left-off-rnns-map-sequences-but-only-of-matching-shape" title="Permanent link">&para;</a></h2>
-<p>The <a href="../rnn/">RNN post</a> listed the RNN types. Three of them cover most of NLP, but one case is missing:</p>
+<p>The <a href="../rnn/#4-types-of-rnn">RNN post</a> listed the RNN types. Three of them cover most of NLP with a single RNN, but one case does not fit:</p>
 <table>
 <thead>
 <tr>
@@ -3235,13 +3235,14 @@
 </tr>
 </tbody>
 </table>
-<p>CampusX lists the three challenges of the last row:</p>
+<p>The last row, <strong>machine translation</strong>, is the case seq2seq was built for. Three things make it hard:</p>
 <ol>
 <li>The <strong>input length varies</strong> from sentence to sentence.</li>
 <li>The <strong>output length varies</strong> too.</li>
 <li>The two lengths are <strong>unrelated</strong>: <em>"Nice to meet you"</em> (4 words) → <em>"aapse milkar accha laga"</em> (4 words) is a coincidence; <em>"Thank you"</em> (2) → <em>"dhanyavaad"</em> (1) is not.</li>
 </ol>
 <p>A tagger emits one label per input word as it reads. A translator cannot: it must <strong>read the whole sentence first</strong>, because word order differs between languages and the first output word may depend on the last input word.</p>
+<p>So seq2seq is still an RNN model, but wired as a special <strong>many-to-many</strong> case: one RNN only <strong>reads</strong> (the encoder), a second RNN only <strong>writes</strong> (the decoder), and the two are joined by the encoder's final state.</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A["RNN / LSTM&lt;br/&gt;one output per input step"] -- "input and output lengths differ" --&gt; B["Encoder–decoder&lt;br/&gt;Sutskever 2014, Cho 2014"]
@@ -3254,7 +3255,7 @@
 <p class="admonition-title">Why needed?</p>
 <p>We need a model that first <strong>reads</strong> an input of any length, and then <strong>writes</strong> an output of any other length.</p>
 </div>
-<p>The answer is two RNNs (in practice LSTMs or GRUs; a vanilla RNN forgets too fast, as the <a href="../lstm-gru/">LSTM post</a> showed):</p>
+<p>The answer is two RNNs joined end to end (in practice LSTMs or GRUs; a vanilla RNN forgets too fast, as the <a href="../lstm-gru/">LSTM post</a> showed):</p>
 <ul>
 <li>The <strong>encoder</strong> reads the source word by word. Its outputs are thrown away; only its <strong>final state</strong> is kept. For an LSTM that is <span class="arithmatex">\((\mathbf{h}_T, \mathbf{c}_T)\)</span>. <span class="def">This is the <strong>context vector</strong>: a fixed-size summary of the whole input.</span></li>
 <li>The <strong>decoder</strong> starts from the context vector as its initial state. At each step it takes the previous output word, updates its state, and a softmax layer over the target vocabulary picks the next word. It stops when it emits <code>&lt;end&gt;</code>.</li>
@@ -3262,17 +3263,17 @@
 <figure>
   <img alt="Encoder-decoder unrolled on &quot;think about it&quot; → &quot;soch lo&quot;" src="../img/encoder-decoder.svg" width="720" />
 <br />
-<figcaption>The encoder compresses "think about it" into the context vector; the decoder, starting from it, generates "soch lo &lt;end&gt;". At inference each output is fed back as the next input (dashed).</figcaption>
+<figcaption>Top (blue): the <b>encoder</b> RNN. Bottom (green): the <b>decoder</b> RNN. The encoder compresses "think about it" into the context vector; the decoder, starting from it, generates "soch lo &lt;end&gt;". At inference each output is fed back as the next input (dashed).</figcaption>
 </figure>
 <h3 id="the-decoder-is-a-conditional-language-model">The decoder is a conditional language model<a class="headerlink" href="#the-decoder-is-a-conditional-language-model" title="Permanent link">&para;</a></h3>
-<p>The LCS2 lecture puts it in one line. A <a href="../../language-models/ngram-language-models/">language model</a> assigns <span class="arithmatex">\(P(y_1,\dots,y_T)\)</span>. The decoder assigns the same thing <strong>given the source</strong> <span class="arithmatex">\(\mathbf{x}\)</span>:</p>
+<p>In one line: a <a href="../../language-models/ngram-language-models/">language model</a> assigns <span class="arithmatex">\(P(y_1,\dots,y_T)\)</span>. The decoder assigns the same thing <strong>given the source</strong> <span class="arithmatex">\(\mathbf{x}\)</span>:</p>
 <div class="arithmatex">\[
 P(\mathbf{y}\mid\mathbf{x}) = \prod_{t=1}^{T} P\big(y_t \mid y_1,\dots,y_{t-1},\ \mathbf{x}\big), \qquad
 P(y_t\mid\cdot) = \operatorname{softmax}(U\mathbf{s}_t + \mathbf{b}),
 \]</div>
 <p>where <span class="arithmatex">\(\mathbf{s}_t\)</span> is the decoder state and <span class="arithmatex">\(\mathbf{x}\)</span> enters only through <span class="arithmatex">\(\mathbf{s}_0 = \)</span>  context vector. The parameters are the encoder's LSTM and embedding weights, the decoder's (separate) LSTM and embedding weights, and the output matrix <span class="arithmatex">\(U\)</span>. For translation the two embedding tables are different, one per language; for summarisation they can be shared.</p>
 <div class="admonition example">
-<p class="admonition-title">CampusX's toy dataset</p>
+<p class="admonition-title">A toy dataset</p>
 <p>Two training pairs: <em>"Think about it"</em> → <em>"soch lo"</em> and <em>"Come in"</em> → <em>"andar aa jao"</em>. The English vocabulary has 5 words; the Hindi vocabulary has 5 words plus <code>&lt;start&gt;</code> and <code>&lt;end&gt;</code>, so the decoder's softmax has <strong>7 units</strong>. Words enter as one-hot vectors in the simplest version. Before training the weights are random, so the first prediction is wrong: the decoder outputs <em>"lo"</em> where <em>"soch"</em> is needed.</p>
 </div>
 <div class="admonition failure">
@@ -3288,7 +3289,7 @@ P(y_t\mid\cdot) = \operatorname{softmax}(U\mathbf{s}_t + \mathbf{b}),
 <p class="admonition-title">Why needed?</p>
 <p>During training, if the decoder's wrong word at step 1 is fed in at step 2, every later step is conditioned on nonsense, and the error signal for step 2 says little about what step 2 should have done.</p>
 </div>
-<p><span class="def"><strong>Teacher forcing</strong> feeds the <strong>true</strong> previous word, from the training data, as the decoder input at every step, whatever the decoder actually predicted.</span> On the CampusX example: the decoder predicts <em>"lo"</em> at step 1, the loss records the mistake, but step 2 still receives <em>"soch"</em>. (The <a href="../rnn/#teacher-forcing">RNN post</a> introduced the same idea for language models.)</p>
+<p><span class="def"><strong>Teacher forcing</strong> feeds the <strong>true</strong> previous word, from the training data, as the decoder input at every step, whatever the decoder actually predicted.</span> On the toy example: the decoder predicts <em>"lo"</em> at step 1, the loss records the mistake, but step 2 still receives <em>"soch"</em>. (The <a href="../rnn/#teacher-forcing">RNN post</a> introduced the same idea for language models.)</p>
 <p>The loss is the cross-entropy of the true word at every step, summed (or averaged) over the output:</p>
 <div class="arithmatex">\[
 J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \mathbf{x}).
@@ -3332,7 +3333,7 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p>Teacher forcing learned several times faster. (Both fail at length 15 after this short training; the next sections show why long inputs are hard.)</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback: exposure bias</p>
-<p>At test time there is no teacher: the decoder sees its <strong>own</strong> previous words, which it never saw during training. One early mistake puts it in a state it has never been trained on, and errors can snowball. <span class="def">This train–test mismatch is called <strong>exposure bias</strong>.</span> CampusX notes it in passing; LCS2 calls teacher forcing "a kind of cheating that works." Remedies include <strong>scheduled sampling</strong> (Bengio et al., 2015), which feeds the model's own predictions with a probability that rises during training.</p>
+<p>At test time there is no teacher: the decoder sees its <strong>own</strong> previous words, which it never saw during training. One early mistake puts it in a state it has never been trained on, and errors can snowball. <span class="def">This train–test mismatch is called <strong>exposure bias</strong>.</span> Teacher forcing is, in effect, a kind of cheating that works. Remedies include <strong>scheduled sampling</strong> (Bengio et al., 2015), which feeds the model's own predictions with a probability that rises during training.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">What came next</p>
@@ -3343,8 +3344,8 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p class="admonition-title">Why needed?</p>
 <p>At test time we must turn the decoder's probabilities into one output sentence.</p>
 </div>
-<p>The simplest rule: at each step pick the <strong>most probable</strong> word (argmax), feed it back, repeat until <code>&lt;end&gt;</code>. CampusX shows how an error propagates: for the input <em>"I am fine"</em> the decoder emits <em>"main"</em>, then <em>"ghatiya"</em> (bad) instead of <em>"badhiya"</em> (good), then <em>"hoon"</em>: every word after the mistake is conditioned on it.</p>
-<p>Greedy decoding maximises each step, not the <strong>whole</strong> sentence. LCS2's example: translating the French <em>"il a m'entarté"</em> ("he hit me with a pie"), a greedy decoder may commit to <em>"he hit a …"</em> at step 3 and can never go back.</p>
+<p>The simplest rule: at each step pick the <strong>most probable</strong> word (argmax), feed it back, repeat until <code>&lt;end&gt;</code>. An example of how an error propagates: for the input <em>"I am fine"</em> the decoder emits <em>"main"</em>, then <em>"ghatiya"</em> (bad) instead of <em>"badhiya"</em> (good), then <em>"hoon"</em>: every word after the mistake is conditioned on it.</p>
+<p>Greedy decoding maximises each step, not the <strong>whole</strong> sentence. For example, when translating the French <em>"il a m'entarté"</em> ("he hit me with a pie"), a greedy decoder may commit to <em>"he hit a …"</em> at step 3 and can never go back.</p>
 <p>The best sentence is <span class="arithmatex">\(\arg\max_{\mathbf{y}} P(\mathbf{y}\mid\mathbf{x})\)</span>, but searching all of them costs <span class="arithmatex">\(O(|V|^T)\)</span>: with a 50,000-word vocabulary and 20 output words, <span class="arithmatex">\(50{,}000^{20} \approx 10^{94}\)</span> sentences.</p>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
@@ -3383,7 +3384,7 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <div class="arithmatex">\[
 \operatorname{score}_{\text{norm}}(\mathbf{y}) = \frac{1}{|\mathbf{y}|^{\alpha}}\sum_{i=1}^{|\mathbf{y}|}\log P(y_i\mid y_{&lt;i},\mathbf{x}),
 \]</div>
-<p>with <span class="arithmatex">\(\alpha = 1\)</span> (LCS2's version) or a tuned <span class="arithmatex">\(\alpha \approx 0.6\)</span>–<span class="arithmatex">\(0.7\)</span> (Wu et al., 2016).</p>
+<p>with <span class="arithmatex">\(\alpha = 1\)</span> (the simplest version) or a tuned <span class="arithmatex">\(\alpha \approx 0.6\)</span>–<span class="arithmatex">\(0.7\)</span> (Wu et al., 2016).</p>
 <h3 id="measured-greedy-vs-beam-search">Measured: greedy vs beam search<a class="headerlink" href="#measured-greedy-vs-beam-search" title="Permanent link">&para;</a></h3>
 <p>We decoded 150 test sequences per length with the plain encoder–decoder from section 6, greedily and with a beam of 5:</p>
 <table>
@@ -3426,13 +3427,13 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p>Beam search costs <span class="arithmatex">\(k\)</span> times more decoding work and finds the most <em>probable</em> sentence, which is not always the best one; large beams can even prefer short or generic outputs. (For open-ended generation, sampling methods such as top-k and top-p are used instead; they get their own post in the <em>Pre-trained Language Models</em> chapter.)</p>
 </div>
 <h2 id="5-three-improvements-from-the-original-paper">5. Three improvements from the original paper<a class="headerlink" href="#5-three-improvements-from-the-original-paper" title="Permanent link">&para;</a></h2>
-<p>CampusX goes from the toy model to the paper's model in three steps.</p>
+<p>Three steps take us from the toy model to the paper's model.</p>
 <h3 id="improvement-1-embeddings-instead-of-one-hot-vectors">Improvement 1: embeddings instead of one-hot vectors<a class="headerlink" href="#improvement-1-embeddings-instead-of-one-hot-vectors" title="Permanent link">&para;</a></h3>
 <p>With a 100,000-word vocabulary, one-hot inputs are 100,000-dimensional and say nothing about similarity. An <strong>embedding layer</strong> maps each word to a dense vector (the paper: 1,000-d). It can be initialised from <a href="../../embeddings/word2vec/">Word2Vec</a> or GloVe, or learned with the rest of the model (Keras <code>Embedding</code>, PyTorch <code>nn.Embedding</code>). Both the encoder and the decoder get one.</p>
 <h3 id="improvement-2-deep-stacked-lstms">Improvement 2: deep (stacked) LSTMs<a class="headerlink" href="#improvement-2-deep-stacked-lstms" title="Permanent link">&para;</a></h3>
-<p>Stack several LSTM layers in the encoder and the decoder; the final state of encoder layer <span class="arithmatex">\(\ell\)</span> initialises decoder layer <span class="arithmatex">\(\ell\)</span> (see <a href="../lstm-gru/">deep RNNs</a>). CampusX gives three reasons: more capacity for long inputs, <strong>hierarchical</strong> features (lower layers closer to words, higher layers to phrases and sentences; e.g. <em>"the phone's battery is bad but overall the phone is great"</em> needs both levels), and more parameters. The paper found each extra layer cut perplexity by nearly 10%, and used <strong>4 layers</strong>.</p>
+<p>Stack several LSTM layers in the encoder and the decoder; the final state of encoder layer <span class="arithmatex">\(\ell\)</span> initialises decoder layer <span class="arithmatex">\(\ell\)</span> (see <a href="../lstm-gru/">deep RNNs</a>). There are three reasons: more capacity for long inputs, <strong>hierarchical</strong> features (lower layers closer to words, higher layers to phrases and sentences; e.g. <em>"the phone's battery is bad but overall the phone is great"</em> needs both levels), and more parameters. The paper found each extra layer cut perplexity by nearly 10%, and used <strong>4 layers</strong>.</p>
 <h3 id="improvement-3-reverse-the-input">Improvement 3: reverse the input<a class="headerlink" href="#improvement-3-reverse-the-input" title="Permanent link">&para;</a></h3>
-<p>Feed <em>"it about think"</em> instead of <em>"think about it"</em>. Then the <strong>first</strong> source word is the <strong>last</strong> one the encoder reads, right next to the decoder's <strong>first</strong> output word. The paper's explanation: reversing introduces many short-term dependencies between the start of the source and the start of the target, which makes optimisation easier. It raised the paper's BLEU from 25.9 to 30.6 for a single LSTM. CampusX adds a caveat: it helps for language pairs with similar word order (English–French) and is not a universal rule.</p>
+<p>Feed <em>"it about think"</em> instead of <em>"think about it"</em>. Then the <strong>first</strong> source word is the <strong>last</strong> one the encoder reads, right next to the decoder's <strong>first</strong> output word. The paper's explanation: reversing introduces many short-term dependencies between the start of the source and the start of the target, which makes optimisation easier. It raised the paper's BLEU from 25.9 to 30.6 for a single LSTM. One caveat: it helps for language pairs with similar word order (English–French) and is not a universal rule.</p>
 <div class="admonition example">
 <p class="admonition-title">Measured: reversing the input on the copy task</p>
 <p>The output must start with the first input symbol. Without reversal, that symbol is the oldest thing in the encoder's memory; with reversal, it is the newest.</p>
@@ -3506,15 +3507,15 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 </table>
 <p>It was the first time a pure neural model beat a strong phrase-based system on a large translation benchmark. Cho et al. (2014) proposed the same encoder–decoder idea in parallel (with the GRU) and used it to re-score SMT output.</p>
 <details class="note">
-<summary>Transcript corrections</summary>
-<p>The auto-generated CampusX transcript gives the vocabulary sizes as "1600" and "8 thousand"; the paper says 160,000 and 80,000. LCS2 dates attention to "2016"; Bahdanau et al. appeared on arXiv in September 2014 and at ICLR 2015.</p>
+<summary>Common errors in these numbers</summary>
+<p>The vocabulary sizes are sometimes quoted as "1,600" and "8,000"; the paper says 160,000 and 80,000. Attention is sometimes dated to 2016; Bahdanau et al. appeared on arXiv in September 2014 and at ICLR 2015.</p>
 </details>
 <h2 id="7-the-bottleneck-one-vector-for-the-whole-sentence">7. The bottleneck: one vector for the whole sentence<a class="headerlink" href="#7-the-bottleneck-one-vector-for-the-whole-sentence" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
 <p>Everything the decoder knows about the source must pass through the context vector, a few hundred numbers regardless of input length. Is that enough?</p>
 </div>
-<p>CampusX's human analogy: read a 50-word sentence once, close your eyes, and translate it from memory. You will manage 5 words, perhaps 15, but not 50. The encoder is in the same position.</p>
+<p>A human analogy: read a 50-word sentence once, close your eyes, and translate it from memory. You will manage 5 words, perhaps 15, but not 50. The encoder is in the same position.</p>
 <figure>
   <img alt="Copy accuracy vs length for the encoder-decoder" src="../img/copy-length.svg" width="720" />
 <br />

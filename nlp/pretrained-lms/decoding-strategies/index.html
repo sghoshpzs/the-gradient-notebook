@@ -2972,7 +2972,7 @@
 <ul>
 <li><strong>Model:</strong> a small GPT trained for this series on text8 (100M characters of Wikipedia, lower-case, numbers spelled out as words): SentencePiece BPE with 8,000 tokens, 4 Transformer decoder layers, <span class="arithmatex">\(d = 256\)</span>, 4 heads, 128-token context, 5.2M parameters, about 24M training tokens on 4 CPU cores. Its held-out perplexity is 110 per token (406 per word). It is a weak model by modern standards, which makes the failure modes of each decoding method easy to see.</li>
 <li><strong>Generation test:</strong> 40 random 40-token prompts from the held-out last 5% of text8; each method writes 60 tokens. We measure repetition, diversity and how probable the model finds the text, and compare with the real 60-token continuation.</li>
-<li>The small worked examples (four words, seven words) use the numbers from the Prompt Engineering course slides, re-computed exactly.</li>
+<li>The small worked examples (four words, seven words) use commonly quoted textbook numbers, re-computed exactly.</li>
 </ul>
 </div>
 <h2 id="why-do-we-need-a-decoding-strategy">Why do we need a decoding strategy?<a class="headerlink" href="#why-do-we-need-a-decoding-strategy" title="Permanent link">&para;</a></h2>
@@ -3110,7 +3110,7 @@ p_i(T) = \frac{\exp(z_i / T)}{\sum_{j} \exp(z_j / T)} .
 </table>
 <p>Temperature never removes a token and never changes the <strong>order</strong> of tokens; it only changes how far apart their probabilities are. Dividing logits by <span class="arithmatex">\(T\)</span> is the same as raising each probability to the power <span class="arithmatex">\(1/T\)</span> and renormalising: <span class="arithmatex">\(p_i(T) \propto p_i^{1/T}\)</span>.</p>
 <div class="admonition example">
-<p class="admonition-title">Worked example: <em>The best way to learn is by ___</em> (from the Prompting for Tasks slides, verified)</p>
+<p class="admonition-title">Worked example: <em>The best way to learn is by ___</em> (verified in code)</p>
 <p>The model's probabilities at <span class="arithmatex">\(T = 1\)</span>: <em>doing</em> 50%, <em>reading</em> 30%, <em>teaching</em> 15%, <em>guessing</em> 5%. Raise to the power <span class="arithmatex">\(1/T\)</span> and renormalise.</p>
 <p><strong><span class="arithmatex">\(T = 0.5\)</span></strong> (square each, since <span class="arithmatex">\(1/T = 2\)</span>): <span class="arithmatex">\(0.25, 0.09, 0.0225, 0.0025\)</span>, total <span class="arithmatex">\(0.365\)</span>:</p>
 <table>
@@ -3259,8 +3259,8 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 <p>Cumulative: <em>doing</em> 50%, + <em>reading</em> 80%, + <em>teaching</em> 95% ≥ 90%. So top-<span class="arithmatex">\(p = 0.9\)</span> keeps three words: <span class="arithmatex">\(0.50/0.95 = 52.6\%\)</span>, <span class="arithmatex">\(0.30/0.95 = 31.6\%\)</span>, <span class="arithmatex">\(0.15/0.95 = 15.8\%\)</span>. <em>Guessing</em> is cut.</p>
 </div>
 <div class="admonition note">
-<p class="admonition-title">Correction to the Prompt Engineering introduction slides</p>
-<p>The slides list seven next-token probabilities, <em>the</em> 37%, <em>a</em> 18%, <em>cat</em> 8%, <em>dog</em> 5%, <em>pizza</em> 2%, <em>moon</em> 1%, <em>void</em> 0.7%, and conclude that with <span class="arithmatex">\(p = 0.9\)</span> "we haven't hit 90%, so we keep all of them". These seven numbers add up to only <strong>72.4%</strong>, so they cannot be a complete softmax; the other 27.6% belongs to tokens not shown, and the slide's own code output keeps 5 tokens at <span class="arithmatex">\(p = 0.9\)</span>, not 7. If the seven tokens were the whole vocabulary, renormalising gives cumulative totals 51.0%, 76.2%, 87.6%, 94.5%, …, so <span class="arithmatex">\(p = 0.7\)</span> keeps 2 tokens (<em>the</em>, <em>a</em>), <span class="arithmatex">\(p = 0.9\)</span> keeps 4 (<em>the, a, cat, dog</em>) and <span class="arithmatex">\(p = 0.95\)</span> keeps 5. Either way, the rule is: add tokens from the top until the running total first reaches <span class="arithmatex">\(p\)</span>.</p>
+<p class="admonition-title">A common mistake with this example</p>
+<p>A widely shown version of this example lists seven next-token probabilities, <em>the</em> 37%, <em>a</em> 18%, <em>cat</em> 8%, <em>dog</em> 5%, <em>pizza</em> 2%, <em>moon</em> 1%, <em>void</em> 0.7%, and conclude that with <span class="arithmatex">\(p = 0.9\)</span> "we haven't hit 90%, so we keep all of them". These seven numbers add up to only <strong>72.4%</strong>, so they cannot be a complete softmax; the other 27.6% belongs to tokens not shown, and running the code keeps 5 tokens at <span class="arithmatex">\(p = 0.9\)</span>, not 7. If the seven tokens were the whole vocabulary, renormalising gives cumulative totals 51.0%, 76.2%, 87.6%, 94.5%, …, so <span class="arithmatex">\(p = 0.7\)</span> keeps 2 tokens (<em>the</em>, <em>a</em>), <span class="arithmatex">\(p = 0.9\)</span> keeps 4 (<em>the, a, cat, dog</em>) and <span class="arithmatex">\(p = 0.95\)</span> keeps 5. Either way, the rule is: add tokens from the top until the running total first reaches <span class="arithmatex">\(p\)</span>.</p>
 </div>
 <p>How much does the nucleus size really vary? We measured the top-<span class="arithmatex">\(p = 0.9\)</span> nucleus at 2,048 held-out positions of text8.</p>
 <p><figure markdown="span">
@@ -3430,7 +3430,7 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 <p class="admonition-title">Why needed?</p>
 <p>The Prompt Engineering course frames decoding as a <strong>randomness budget</strong>: spend it only where many different answers are acceptable.</p>
 </div>
-<p>The course's guiding question: <strong>how many different answers would I accept?</strong> If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.</p>
+<p>A useful guiding question: <strong>how many different answers would I accept?</strong> If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.</p>
 <table>
 <thead>
 <tr>
@@ -3500,16 +3500,16 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 </tr>
 </tbody>
 </table>
-<p>These are the course's starting points, to be tuned on your own data. Four rules go with them:</p>
+<p>These are common starting points, to be tuned on your own data. Four rules go with them:</p>
 <ul>
 <li><strong>Change one setting at a time</strong>, otherwise you cannot tell what caused a change. Many providers advise tuning temperature <em>or</em> top-p, not both.</li>
 <li><strong><span class="arithmatex">\(T = 0\)</span> switches the other knobs off</strong>: the top token always wins, so top-k and top-p do nothing.</li>
-<li><strong><span class="arithmatex">\(T = 0\)</span> is not a guarantee of identical outputs.</strong> If two tokens have almost equal scores (the course's example: 14.3021 and 14.3020), tiny floating-point differences between runs, batch sizes or hardware can swap them, and every later token changes. Keep outputs short and structured, pin the model version, and set a seed where offered.</li>
+<li><strong><span class="arithmatex">\(T = 0\)</span> is not a guarantee of identical outputs.</strong> If two tokens have almost equal scores (for example 14.3021 and 14.3020), tiny floating-point differences between runs, batch sizes or hardware can swap them, and every later token changes. Keep outputs short and structured, pin the model version, and set a seed where offered.</li>
 <li><strong>Self-consistency needs randomness.</strong> Voting over 5 reasoning chains at <span class="arithmatex">\(T = 0\)</span> gives 5 identical chains; use <span class="arithmatex">\(T \approx 0.7\)</span> (covered with the other prompting techniques in the Prompt Engineering chapter).</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Faithfulness and temperature</p>
-<p>For summaries of legal, medical or financial text the course recommends staying near <span class="arithmatex">\(T = 0\)</span>: the risky words are numbers, negations (<em>not</em>, <em>no</em>) and near-pairs (<em>may/must</em>, <em>increase/decrease</em>). A random slip to <em>60 days' notice</em> instead of <em>30</em> still reads smoothly, so a reader may not notice.</p>
+<p>For summaries of legal, medical or financial text stay near <span class="arithmatex">\(T = 0\)</span>: the risky words are numbers, negations (<em>not</em>, <em>no</em>) and near-pairs (<em>may/must</em>, <em>increase/decrease</em>). A random slip to <em>60 days' notice</em> instead of <em>30</em> still reads smoothly, so a reader may not notice.</p>
 </div>
 <p>Some newer hosted reasoning models fix or ignore these parameters; then the prompt (format, examples, length) is the only control.</p>
 <h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
@@ -3674,7 +3674,7 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 </details>
 <details class="question">
 <summary>Q7. A support-ticket classifier must output one of 4 labels. Which settings and why? What if you also want a confidence score?</summary>
-<p><span class="arithmatex">\(T = 0\)</span> (or top-k = 1): one correct label, and the same input should always get the same label; top-p is irrelevant at <span class="arithmatex">\(T = 0\)</span>. For a confidence estimate, sample the answer 5 times at <span class="arithmatex">\(T \approx 0.7\)</span> and report how often the labels agree (the course's suggestion), or read the label token's probability if the API exposes log-probabilities.</p>
+<p><span class="arithmatex">\(T = 0\)</span> (or top-k = 1): one correct label, and the same input should always get the same label; top-p is irrelevant at <span class="arithmatex">\(T = 0\)</span>. For a confidence estimate, sample the answer 5 times at <span class="arithmatex">\(T \approx 0.7\)</span> and report how often the labels agree, or read the label token's probability if the API exposes log-probabilities.</p>
 </details>
 <details class="question">
 <summary>Q8. Why can T = 0 still give different outputs on two runs?</summary>

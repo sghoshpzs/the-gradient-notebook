@@ -3036,7 +3036,7 @@
   
 
   <div class="post-content">
-    <p>Self-attention costs time and memory that grow with the <strong>square</strong> of the sequence length, and at generation time a model must keep the keys and values of every past token. This post follows the tricks that made long-context LLMs practical, in the order the slides teach them, and measures each one on <a href="../gpt/">our small GPT</a>:</p>
+    <p>Self-attention costs time and memory that grow with the <strong>square</strong> of the sequence length, and at generation time a model must keep the keys and values of every past token. This post follows the tricks that made long-context LLMs practical, in the order they were developed, and measures each one on <a href="../gpt/">our small GPT</a>:</p>
 <ul>
 <li>the <strong>KV cache</strong>: never recompute the past during generation, and how big that cache gets;</li>
 <li><strong>sliding-window attention</strong>: cache only the last <span class="arithmatex">\(w\)</span> tokens;</li>
@@ -3057,7 +3057,7 @@
 <div class="arithmatex">\[
 \underbrace{QK^\top}_{N \times d \,\cdot\, d \times N:\; N^2 d \text{ mult-adds}} \;\rightarrow\; \underbrace{\operatorname{softmax}}_{N^2} \;\rightarrow\; \underbrace{PV}_{N \times N \,\cdot\, N \times d:\; N^2 d}
 \]</div>
-<p>so time is <span class="arithmatex">\(O(N^2 d)\)</span> and the score matrix needs <span class="arithmatex">\(O(N^2)\)</span> memory per head. The slides write the space as <span class="arithmatex">\(O(3Nd + N^2)\)</span>: <span class="arithmatex">\(Q\)</span>, <span class="arithmatex">\(K\)</span>, <span class="arithmatex">\(V\)</span> plus the <span class="arithmatex">\(N\times N\)</span> matrix. Three different costs grow from this:</p>
+<p>so time is <span class="arithmatex">\(O(N^2 d)\)</span> and the score matrix needs <span class="arithmatex">\(O(N^2)\)</span> memory per head. The space is often written as <span class="arithmatex">\(O(3Nd + N^2)\)</span>: <span class="arithmatex">\(Q\)</span>, <span class="arithmatex">\(K\)</span>, <span class="arithmatex">\(V\)</span> plus the <span class="arithmatex">\(N\times N\)</span> matrix. Three different costs grow from this:</p>
 <table>
 <thead>
 <tr>
@@ -3102,7 +3102,7 @@
 <p class="admonition-title">Why needed?</p>
 <p>A decoder generates one token at a time. Without a cache, step <span class="arithmatex">\(t\)</span> runs the model on all <span class="arithmatex">\(t\)</span> tokens again, although the keys and values of the first <span class="arithmatex">\(t-1\)</span> tokens have not changed.</p>
 </div>
-<p>Take the slides' example, <em>"I love machine learning"</em>. In <strong>training</strong>, all four rows of the causal score matrix are computed at once, and each row predicts a different next token:</p>
+<p>Take the example <em>"I love machine learning"</em>. In <strong>training</strong>, all four rows of the causal score matrix are computed at once, and each row predicts a different next token:</p>
 <table>
 <thead>
 <tr>
@@ -3412,7 +3412,7 @@
 </table>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
-<p>The slides list two costs: a <strong>decline in quality</strong> (all heads must share one notion of "what to retrieve") and <strong>training instability</strong>. And a model trained with MHA cannot simply be switched to MQA.</p>
+<p>There are two costs: a <strong>decline in quality</strong> (all heads must share one notion of "what to retrieve") and <strong>training instability</strong>. And a model trained with MHA cannot simply be switched to MQA.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">What came next</p>
@@ -3434,7 +3434,7 @@
 <li>build each group's key projection as the <strong>mean</strong> of the key projections of the heads in that group (same for values): <span class="arithmatex">\(W^K_{\text{group}} = \frac{1}{h/g}\sum_{i \in \text{group}} W^K_i\)</span>;</li>
 <li>continue pre-training for a small fraction <span class="arithmatex">\(\alpha\)</span> of the original steps.</li>
 </ol>
-<p>Ainslie et al. found mean-pooling better than keeping one head or random initialisation, and <span class="arithmatex">\(\alpha = 5\%\)</span> enough for GQA-8 to come close to the MHA-XXL (T5) quality while running almost as fast as MQA. Their T5-XXL numbers (the slides' table):</p>
+<p>Ainslie et al. found mean-pooling better than keeping one head or random initialisation, and <span class="arithmatex">\(\alpha = 5\%\)</span> enough for GQA-8 to come close to the MHA-XXL (T5) quality while running almost as fast as MQA. Their T5-XXL numbers:</p>
 <table>
 <thead>
 <tr>
@@ -3515,7 +3515,7 @@
 </div>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
-<p>MQA and GQA shrink the cache but not the <strong>computation</strong>: every query head still computes an <span class="arithmatex">\(N \times N\)</span> score matrix (the slides' "cannot significantly reduce the computational load"). And some quality loss remains.</p>
+<p>MQA and GQA shrink the cache but not the <strong>computation</strong>: every query head still computes an <span class="arithmatex">\(N \times N\)</span> score matrix, so the computational load hardly drops. And some quality loss remains.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">What came next</p>
@@ -3553,7 +3553,7 @@
 </tr>
 </tbody>
 </table>
-<p>SRAM is about 10× faster than HBM but about 2,000× smaller. Every operation in the standard implementation (the slides' "what was happening so far") does <em>read from HBM → compute → write to HBM</em>:</p>
+<p>SRAM is about 10× faster than HBM but about 2,000× smaller. Every operation in the standard implementation does <em>read from HBM → compute → write to HBM</em>:</p>
 <ol>
 <li>read <span class="arithmatex">\(Q, K\)</span> → compute <span class="arithmatex">\(S = QK^\top\)</span> → write <span class="arithmatex">\(S\)</span> (<span class="arithmatex">\(N \times N\)</span>),</li>
 <li>read <span class="arithmatex">\(S\)</span> → mask → write <span class="arithmatex">\(S'\)</span>,</li>
@@ -3561,7 +3561,7 @@
 <li>read <span class="arithmatex">\(P, V\)</span> → compute <span class="arithmatex">\(O = PV\)</span> → write <span class="arithmatex">\(O\)</span>.</li>
 </ol>
 <h3 id="idea-1-a-fused-kernel">Idea 1: a fused kernel<a class="headerlink" href="#idea-1-a-fused-kernel" title="Permanent link">&para;</a></h3>
-<p>Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: read <span class="arithmatex">\(Q, K, V\)</span> once, write <span class="arithmatex">\(O\)</span> once. The <span class="arithmatex">\(N \times N\)</span> matrices never touch HBM. The slides' bar chart (GPT-2 attention, from the paper) shows the PyTorch matmul, dropout, softmax and mask steps taking about 15 ms in total against about 2 ms for the fused kernel.</p>
+<p>Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: read <span class="arithmatex">\(Q, K, V\)</span> once, write <span class="arithmatex">\(O\)</span> once. The <span class="arithmatex">\(N \times N\)</span> matrices never touch HBM. The paper's bar chart (GPT-2 attention) shows the PyTorch matmul, dropout, softmax and mask steps taking about 15 ms in total against about 2 ms for the fused kernel.</p>
 <h3 id="idea-2-tiling">Idea 2: tiling<a class="headerlink" href="#idea-2-tiling" title="Permanent link">&para;</a></h3>
 <p>The whole <span class="arithmatex">\(N \times N\)</span> matrix does not fit in SRAM for long sequences. So split <span class="arithmatex">\(Q\)</span> into row blocks of size <span class="arithmatex">\(B_r\)</span> and <span class="arithmatex">\(K, V\)</span> into blocks of size <span class="arithmatex">\(B_c\)</span>, sized to fit SRAM. For each query block, loop over the key/value blocks, and accumulate the output.</p>
 <h3 id="idea-3-the-online-softmax">Idea 3: the online softmax<a class="headerlink" href="#idea-3-the-online-softmax" title="Permanent link">&para;</a></h3>
@@ -3573,7 +3573,7 @@ o' = e^{m - m'}\, o + \sum_j e^{s_j - m'}\, v_j,
 \]</div>
 <p>and at the end <span class="arithmatex">\(O = o / \ell\)</span>. The factor <span class="arithmatex">\(e^{m - m'}\)</span> rescales what was summed before when a larger score appears; subtracting the max keeps every exponential <span class="arithmatex">\(\le 1\)</span>, so nothing overflows.</p>
 <div class="admonition example">
-<p class="admonition-title">The slides' example, one key at a time</p>
+<p class="admonition-title">A small example, one key at a time</p>
 <p><span class="arithmatex">\(q = [1]\)</span>, <span class="arithmatex">\(K = [1, 2, 3]\)</span>, <span class="arithmatex">\(V = [2, 4, 8]\)</span> (so <span class="arithmatex">\(d = 1\)</span> and <span class="arithmatex">\(\sqrt{d} = 1\)</span>). The exact answer is</p>
 <div class="arithmatex">\[
 O = \frac{2e^1 + 4e^2 + 8e^3}{e^1 + e^2 + e^3} = \frac{5.437 + 29.556 + 160.684}{2.718 + 7.389 + 20.086} = \frac{195.677}{30.193} = 6.4809.
@@ -3621,7 +3621,7 @@ O = \frac{2e^1 + 4e^2 + 8e^3}{e^1 + e^2 + e^3} = \frac{5.437 + 29.556 + 160.684}
 </tr>
 </tbody>
 </table>
-<p>The final <span class="arithmatex">\(o/\ell = 9.7422/1.5032 = 6.4809\)</span>, the exact value, although no step ever saw all three scores together. (Our NumPy run of this example prints the same numbers to 15 digits.) The slides' version keeps <span class="arithmatex">\(D\)</span> and <span class="arithmatex">\(N\)</span> without the max: <span class="arithmatex">\(D = e^1 \to e^1 + e^2 \to e^1+e^2+e^3\)</span>, which is the same quantity scaled by <span class="arithmatex">\(e^{m}\)</span>.</p>
+<p>The final <span class="arithmatex">\(o/\ell = 9.7422/1.5032 = 6.4809\)</span>, the exact value, although no step ever saw all three scores together. (Our NumPy run of this example prints the same numbers to 15 digits.) A simpler version keeps <span class="arithmatex">\(D\)</span> and <span class="arithmatex">\(N\)</span> without the max: <span class="arithmatex">\(D = e^1 \to e^1 + e^2 \to e^1+e^2+e^3\)</span>, which is the same quantity scaled by <span class="arithmatex">\(e^{m}\)</span>.</p>
 </div>
 <details class="note">
 <summary>Why the rescaling is exact (proof by induction)</summary>
@@ -3661,10 +3661,10 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
 </table>
 <p>For typical <span class="arithmatex">\(d = 64\)</span>–128 and <span class="arithmatex">\(M \approx 100\)</span> KB, <span class="arithmatex">\(d^2/M\)</span> is much less than 1, so FlashAttention moves many times fewer bytes. Reported results (Dao et al., 2022): BERT-large training 15% faster than the MLPerf 1.1 record (17.4 vs 20.0 minutes), GPT-2 3× faster, and longer contexts (up to 64k) that previously ran out of memory.</p>
 <div class="admonition note">
-<p class="admonition-title">Corrections to the slides</p>
+<p class="admonition-title">Common mistakes</p>
 <ul>
-<li>The slide "How well did they do?" gives FlashAttention <strong>time</strong> as <span class="arithmatex">\(O(N \cdot d)\)</span>. The arithmetic is still <span class="arithmatex">\(O(N^2 d)\)</span>: every query is compared with every key. What becomes linear is the <strong>extra memory</strong>, <span class="arithmatex">\(O(N)\)</span> (or <span class="arithmatex">\(O(Nd)\)</span> counting <span class="arithmatex">\(Q, K, V, O\)</span> themselves). FlashAttention is faster because it moves fewer bytes, not because it does less arithmetic.</li>
-<li>The "summary statistics" slides keep a running denominator <span class="arithmatex">\(D\)</span> without the running <strong>maximum</strong>. That is correct algebra, but in floating point <span class="arithmatex">\(e^{s}\)</span> overflows for scores above about 88 (fp32) or 11 (fp16). The real algorithm also tracks <span class="arithmatex">\(m\)</span>, as above.</li>
+<li>FlashAttention <strong>time</strong> is sometimes given as <span class="arithmatex">\(O(N \cdot d)\)</span>. The arithmetic is still <span class="arithmatex">\(O(N^2 d)\)</span>: every query is compared with every key. What becomes linear is the <strong>extra memory</strong>, <span class="arithmatex">\(O(N)\)</span> (or <span class="arithmatex">\(O(Nd)\)</span> counting <span class="arithmatex">\(Q, K, V, O\)</span> themselves). FlashAttention is faster because it moves fewer bytes, not because it does less arithmetic.</li>
+<li>Simplified "summary statistics" versions keep a running denominator <span class="arithmatex">\(D\)</span> without the running <strong>maximum</strong>. That is correct algebra, but in floating point <span class="arithmatex">\(e^{s}\)</span> overflows for scores above about 88 (fp32) or 11 (fp16). The real algorithm also tracks <span class="arithmatex">\(m\)</span>, as above.</li>
 </ul>
 </div>
 <div class="admonition example">
@@ -3735,7 +3735,7 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
 </div>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
-<p>The slides' "so, finally solved?": FlashAttention is a hand-written <strong>GPU kernel</strong>. It needs fast shared memory and tensor cores, was first written for NVIDIA (Ampere, Volta...) in CUDA and must be rewritten for AMD (ROCm) or Intel (SYCL), and any <strong>new attention variant</strong> needs a new fused kernel. It also leaves the <span class="arithmatex">\(O(N^2)\)</span> arithmetic: very long contexts are still expensive.</p>
+<p>So, is the problem finally solved? Not quite. FlashAttention is a hand-written <strong>GPU kernel</strong>. It needs fast shared memory and tensor cores, was first written for NVIDIA (Ampere, Volta...) in CUDA and must be rewritten for AMD (ROCm) or Intel (SYCL), and any <strong>new attention variant</strong> needs a new fused kernel. It also leaves the <span class="arithmatex">\(O(N^2)\)</span> arithmetic: very long contexts are still expensive.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">What came next</p>
@@ -3895,14 +3895,14 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
 </div>
 <h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
-<summary>Q1. Give the time and memory of one causal attention head for N tokens of size d. Evaluate for the slides' N = 4,096, d = 4,096 in fp16.</summary>
+<summary>Q1. Give the time and memory of one causal attention head for N tokens of size d. Evaluate for N = 4,096, d = 4,096 in fp16.</summary>
 <p><span class="arithmatex">\(QK^\top\)</span>: <span class="arithmatex">\(N^2 d\)</span> multiply-adds; softmax <span class="arithmatex">\(O(N^2)\)</span>; <span class="arithmatex">\(PV\)</span>: <span class="arithmatex">\(N^2 d\)</span>. Time <span class="arithmatex">\(O(N^2 d)\)</span>. Memory: <span class="arithmatex">\(Q, K, V\)</span> are <span class="arithmatex">\(3Nd\)</span> numbers and the score matrix <span class="arithmatex">\(N^2\)</span>: <span class="arithmatex">\(O(3Nd + N^2)\)</span>.</p>
 <p>With <span class="arithmatex">\(N = d = 4{,}096\)</span>: <span class="arithmatex">\(N^2 d = 6.87\times10^{10}\)</span> multiply-adds per matmul, about <span class="arithmatex">\(2.7\times10^{11}\)</span> FLOPs for both (2 FLOPs each). Memory: <span class="arithmatex">\(3Nd = 50.3\)</span>M numbers and <span class="arithmatex">\(N^2 = 16.8\)</span>M numbers, so <span class="arithmatex">\(67.1\)</span>M × 2 bytes = 134 MB for one head of one layer, of which the <span class="arithmatex">\(N\times N\)</span> matrix is 33.6 MB.</p>
 </details>
 <details class="question">
 <summary>Q2. Why do we cache K and V but not Q? Does a KV cache work for encoder (bidirectional) models?</summary>
 <p>At step <span class="arithmatex">\(t\)</span> only the new token's query <span class="arithmatex">\(q_t\)</span> is used: old queries produced old outputs that are already done. Keys and values of all earlier tokens are needed again at every step, and in a <strong>causal</strong> model they never change, because token <span class="arithmatex">\(j\)</span> only ever attended to tokens <span class="arithmatex">\(\le j\)</span>.</p>
-<p>In a bidirectional encoder, adding a token changes the attention of <strong>every</strong> earlier token in every layer, so all keys and values above layer 1 change: no cache is possible. (The slides' question "Is it only for causal models?") In an encoder–decoder, the decoder's self-attention is cached as usual, and the cross-attention keys and values are computed <strong>once</strong> from the encoder output and reused at every step.</p>
+<p>In a bidirectional encoder, adding a token changes the attention of <strong>every</strong> earlier token in every layer, so all keys and values above layer 1 change: no cache is possible. (Is the cache only for causal models? Yes.) In an encoder–decoder, the decoder's self-attention is cached as usual, and the cross-attention keys and values are computed <strong>once</strong> from the encoder output and reused at every step.</p>
 </details>
 <details class="question">
 <summary>Q3. Llama-2-7B has L = 32 layers, 32 heads of size 128. How much KV cache does a batch of 8 sequences of 4,096 tokens need in fp16?</summary>

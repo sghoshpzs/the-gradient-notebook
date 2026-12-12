@@ -3396,7 +3396,7 @@
 <ul>
 <li>the <strong>LSTM</strong> cell: cell state, hidden state and its three gates, with a worked step and the reason its gradient doesn't vanish</li>
 <li>the <strong>GRU</strong>: the same idea with two gates and one state</li>
-<li><strong>LSTM vs GRU</strong>, measured on Penn Treebank, and the conflicting advice from the two lecture series</li>
+<li><strong>LSTM vs GRU</strong>, measured on Penn Treebank, and the two conflicting rules of thumb for choosing between them</li>
 <li>two ways to arrange any of these cells: <strong>deep (stacked)</strong> and <strong>bidirectional</strong> RNNs</li>
 <li>a <strong>next-word predictor</strong> and a <strong>BiLSTM POS tagger</strong> as applications</li>
 </ul>
@@ -3424,7 +3424,7 @@
 <p class="admonition-title">Why needed?</p>
 <p>Many predictions depend on something said long ago. An RNN's single hidden state is rewritten at every word, so old information is diluted step by step, and the gradient that should teach the network to keep it shrinks exponentially with distance.</p>
 </div>
-<p>Three examples from the lectures show the two kinds of memory a reader needs:</p>
+<p>Three examples show the two kinds of memory a reader needs:</p>
 <table>
 <thead>
 <tr>
@@ -3519,7 +3519,7 @@
 \mathbf{h}_t &amp;= \mathbf{o}_t \odot \tanh(\mathbf{c}_t) &amp;&amp; \text{expose part of the memory}
 \end{aligned}
 \]</div>
-<p>The LCS2 lecture writes each <span class="arithmatex">\(W\,[\mathbf{h}; \mathbf{x}]\)</span> as two matrices, <span class="arithmatex">\(W\mathbf{x}_t + U\mathbf{h}_{t-1}\)</span>. It is the same thing: <span class="arithmatex">\(W_f = [U_f \; W_f']\)</span> side by side.</p>
+<p>Many texts write each <span class="arithmatex">\(W\,[\mathbf{h}; \mathbf{x}]\)</span> as two matrices, <span class="arithmatex">\(W\mathbf{x}_t + U\mathbf{h}_{t-1}\)</span>. It is the same thing: <span class="arithmatex">\(W_f = [U_f \; W_f']\)</span> side by side.</p>
 <table>
 <thead>
 <tr>
@@ -3793,7 +3793,7 @@
 + \operatorname{diag}\big(\mathbf{i}_t \odot (1-\tilde{\mathbf{c}}_t^2)\big) W_{c,h}\Big]\,
 \operatorname{diag}\big(\mathbf{o}_{t-1} \odot (1-\tanh^2 \mathbf{c}_{t-1})\big)
 \]</div>
-<p>where <span class="arithmatex">\(W_{\cdot,h}\)</span> is the <span class="arithmatex">\(\mathbf{h}\)</span>-part of each weight matrix. The bracketed terms look like the vanilla RNN's and can still vanish or explode. The first term does not, which is why the LSTM <strong>reduces</strong> the problem without <strong>guaranteeing</strong> to remove it (the LCS2 lecture makes this point). In the from-scratch code below this is the line <code>dc = dc * f</code>.</p>
+<p>where <span class="arithmatex">\(W_{\cdot,h}\)</span> is the <span class="arithmatex">\(\mathbf{h}\)</span>-part of each weight matrix. The bracketed terms look like the vanilla RNN's and can still vanish or explode. The first term does not, which is why the LSTM <strong>reduces</strong> the problem without <strong>guaranteeing</strong> to remove it. In the from-scratch code below this is the line <code>dc = dc * f</code>.</p>
 </details>
 <div class="admonition tip">
 <p class="admonition-title">Initialize the forget-gate bias to 1</p>
@@ -3873,7 +3873,7 @@
 <p>The additive path is still there: <span class="arithmatex">\(\partial \mathbf{h}_t / \partial \mathbf{h}_{t-1}\)</span> contains <span class="arithmatex">\(\operatorname{diag}(1 - \mathbf{z}_t)\)</span>, so with <span class="arithmatex">\(\mathbf{z} \approx 0\)</span> the state (and its gradient) is copied forward.</p>
 <div class="admonition example">
 <p class="admonition-title">Worked example: the GRU reading a story</p>
-<p>The CampusX lecture imagines a 4-unit hidden state where each unit tracks one aspect of a story: <strong>power, conflict, tragedy, revenge</strong>. (Real units are not this interpretable; it's a teaching device.) After the story of King Vikram's death, <span class="arithmatex">\(\mathbf{h}_{t-1} = [0.5,\ 0.6,\ 0.9,\ 0.0]\)</span>. The next sentence is <em>Vikram Junior vows to avenge his father.</em></p>
+<p>Imagine a 4-unit hidden state where each unit tracks one aspect of a story: <strong>power, conflict, tragedy, revenge</strong>. (Real units are not this interpretable; it's a teaching device.) After the story of King Vikram's death, <span class="arithmatex">\(\mathbf{h}_{t-1} = [0.5,\ 0.6,\ 0.9,\ 0.0]\)</span>. The next sentence is <em>Vikram Junior vows to avenge his father.</em></p>
 <p>Suppose the reset gate has kept most of the past (the story so far matters for the new content), and the cell produces the candidate <span class="arithmatex">\(\tilde{\mathbf{h}}_t = [0.6,\ 0.9,\ 0.7,\ 0.9]\)</span> and update gate <span class="arithmatex">\(\mathbf{z}_t = [0.1,\ 0.3,\ 0.05,\ 0.95]\)</span>:</p>
 <table>
 <thead>
@@ -3913,7 +3913,7 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Which side gets <span class="arithmatex">\(z\)</span>? Check the convention</p>
-<p>Cho et al. (2014), PyTorch, Keras and d2l.ai write <span class="arithmatex">\(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\)</span>: there <span class="arithmatex">\(z\)</span> is the fraction <strong>kept</strong>. Both lectures (CampusX and LCS2, which calls the gate <span class="arithmatex">\(\mathbf{u}_t\)</span>), Olah's blog and this post put <span class="arithmatex">\(z\)</span> on the <strong>new</strong> content. Both are the same model with <span class="arithmatex">\(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\)</span>. State your convention in an exam.</p>
+<p>Cho et al. (2014), PyTorch, Keras and d2l.ai write <span class="arithmatex">\(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\)</span>: there <span class="arithmatex">\(z\)</span> is the fraction <strong>kept</strong>. Many course notes (some call the gate <span class="arithmatex">\(\mathbf{u}_t\)</span>), Olah's blog and this post put <span class="arithmatex">\(z\)</span> on the <strong>new</strong> content. Both are the same model with <span class="arithmatex">\(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\)</span>. State your convention in an exam.</p>
 </div>
 <h3 id="the-gru-as-pseudocode">The GRU as pseudocode<a class="headerlink" href="#the-gru-as-pseudocode" title="Permanent link">&para;</a></h3>
 <p>The same loop as the <a href="#the-lstm-as-pseudocode">LSTM pseudocode</a>, with one state, two gates and three weight matrices:</p>
@@ -4188,15 +4188,15 @@
 </tbody>
 </table>
 <div class="admonition note">
-<p class="admonition-title">Which one should you start with? The two lectures disagree</p>
+<p class="admonition-title">Which one should you start with? Two rules of thumb</p>
 <ul>
-<li><strong>CampusX:</strong> start with a <strong>GRU</strong> (fewer parameters, faster, often as good); switch to LSTM if results are not good enough.</li>
-<li><strong>LCS2 (IIT Delhi):</strong> start with an <strong>LSTM</strong> as the robust default; switch to GRU when speed or parameter count matters.</li>
+<li><strong>Speed first:</strong> start with a <strong>GRU</strong> (fewer parameters, faster, often as good); switch to LSTM if results are not good enough.</li>
+<li><strong>Robustness first:</strong> start with an <strong>LSTM</strong> as the robust default; switch to GRU when speed or parameter count matters.</li>
 </ul>
-<p>Both agree there is <strong>no clear winner</strong>. Large comparisons support that: Chung et al. (2014) found GRU and LSTM comparable and both far better than tanh RNNs; Jozefowicz et al. (2015) searched 10,000 architectures and found none consistently better than an LSTM with forget-bias 1, with the GRU ahead on some tasks; Greff et al. (2017) found that the <strong>forget gate</strong> and the <strong>output activation</strong> are the LSTM's most critical parts. Our own runs agree: on Penn Treebank the GRU was slightly ahead (119.5 vs 121.2), on POS tagging the LSTM was slightly ahead (91.3% vs 91.0% bidirectional), and both gaps are within seed noise.</p>
+<p>Both accept there is <strong>no clear winner</strong>. Large comparisons support that: Chung et al. (2014) found GRU and LSTM comparable and both far better than tanh RNNs; Jozefowicz et al. (2015) searched 10,000 architectures and found none consistently better than an LSTM with forget-bias 1, with the GRU ahead on some tasks; Greff et al. (2017) found that the <strong>forget gate</strong> and the <strong>output activation</strong> are the LSTM's most critical parts. Our own runs agree: on Penn Treebank the GRU was slightly ahead (119.5 vs 121.2), on POS tagging the LSTM was slightly ahead (91.3% vs 91.0% bidirectional), and both gaps are within seed noise.</p>
 </div>
 <h2 id="6-application-a-next-word-predictor">6. Application: a next-word predictor<a class="headerlink" href="#6-application-a-next-word-predictor" title="Permanent link">&para;</a></h2>
-<p>The CampusX project builds a <strong>next-word predictor</strong> (the feature behind phone keyboards: SwiftKey was one of the first to use an LSTM for it, and Gmail's Smart Compose does the same for phrases). It is a many-to-one model trained as a classifier over the vocabulary.</p>
+<p>The project builds a <strong>next-word predictor</strong> (the feature behind phone keyboards: SwiftKey was one of the first to use an LSTM for it, and Gmail's Smart Compose does the same for phrases). It is a many-to-one model trained as a classifier over the vocabulary.</p>
 <p>Every prefix of every sentence becomes one training example:</p>
 <table>
 <thead>
@@ -4395,7 +4395,7 @@
 <p>Twice the parameters and compute, so more overfitting risk and slower training. It needs the <strong>whole</strong> input before producing any output, which rules out streaming. And every hidden state is still computed one step at a time.</p>
 </div>
 <h2 id="9-other-fixes-for-vanishing-gradients">9. Other fixes for vanishing gradients<a class="headerlink" href="#9-other-fixes-for-vanishing-gradients" title="Permanent link">&para;</a></h2>
-<p>Gating is one way to give the gradient a short, multiplicative-free path. The LCS2 lecture lists the others; they reappear in deep CNNs and Transformers:</p>
+<p>Gating is one way to give the gradient a short, multiplicative-free path. There are others; they reappear in deep CNNs and Transformers:</p>
 <table>
 <thead>
 <tr>
@@ -4658,7 +4658,7 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="sd">"""Next-word predictor with an LSTM (Keras), following the CampusX recipe:</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="sd">"""Next-word predictor with an LSTM (Keras), step by step:</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="sd">every prefix of every sentence becomes one training example."""</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tensorflow.keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span><span class="p">,</span> <span class="n">Sequential</span><span class="p">,</span> <span class="n">Input</span>
@@ -4702,7 +4702,7 @@
 <a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>    <span class="k">return</span> <span class="n">seed</span>
 <a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a><span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'the company said'</span><span class="p">,</span> <span class="s1">'stock prices'</span><span class="p">,</span> <span class="s1">'the federal'</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'&gt;&gt;'</span><span class="p">,</span> <span class="n">complete</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
 <a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>
-<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a><span class="c1"># Deep (stacked) and bidirectional variants from the lectures</span>
+<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a><span class="c1"># Deep (stacked) and bidirectional variants</span>
 <a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a><span class="n">deep</span> <span class="o">=</span> <span class="n">Sequential</span><span class="p">([</span><span class="n">Input</span><span class="p">((</span><span class="n">maxlen</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,)),</span> <span class="n">layers</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
 <a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a>                   <span class="n">layers</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>   <span class="c1"># pass the WHOLE sequence up</span>
 <a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a>                   <span class="n">layers</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="mi">150</span><span class="p">),</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s1">'softmax'</span><span class="p">)])</span>
@@ -4813,7 +4813,7 @@
 <details class="question">
 <summary>Q10. For sentence-level sentiment with a BiLSTM, which hidden states should go into the classifier?</summary>
 <p>The forward LSTM has read the whole sentence at its <strong>last</strong> step, <span class="arithmatex">\(\overrightarrow{\mathbf{h}}_n\)</span>; the backward LSTM has read it at its <strong>first</strong> step, <span class="arithmatex">\(\overleftarrow{\mathbf{h}}_1\)</span>. Concatenate those two: <span class="arithmatex">\([\overrightarrow{\mathbf{h}}_n; \overleftarrow{\mathbf{h}}_1]\)</span>. (This is what Keras <code>Bidirectional(LSTM(...))</code> returns with <code>return_sequences=False</code>.)</p>
-<p>Taking <span class="arithmatex">\([\overrightarrow{\mathbf{h}}_n; \overleftarrow{\mathbf{h}}_n]\)</span> would be a mistake: the backward state at <span class="arithmatex">\(n\)</span> has seen only the last word. Alternatives from the LCS2 lecture: mean- or max-pool all the per-position states.</p>
+<p>Taking <span class="arithmatex">\([\overrightarrow{\mathbf{h}}_n; \overleftarrow{\mathbf{h}}_n]\)</span> would be a mistake: the backward state at <span class="arithmatex">\(n\)</span> has seen only the last word. Alternatives: mean- or max-pool all the per-position states.</p>
 </details>
 <h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
 <p><a class="video-card" href="https://www.youtube.com/watch?v=dn4_S_mDXSQ">

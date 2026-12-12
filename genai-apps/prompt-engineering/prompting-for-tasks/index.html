@@ -3110,7 +3110,7 @@
   
 
   <div class="post-content">
-    <p><a href="../prompt-basics/">Prompt Basics</a> gave the general recipe: building blocks, roles and model controls. Real applications need a specific task done well and a way to <strong>prove</strong> it was done well. This post follows the <em>Prompting for Tasks</em> slides task by task, giving the prompt pattern, the settings and the failure to watch for, and then shows how to evaluate the outputs with numbers:</p>
+    <p><a href="../prompt-basics/">Prompt Basics</a> gave the general recipe: building blocks, roles and model controls. Real applications need a specific task done well and a way to <strong>prove</strong> it was done well. This post goes task by task, giving the prompt pattern, the settings and the failure to watch for, and then shows how to evaluate the outputs with numbers:</p>
 <ul>
 <li>prompt formulation: zero-, one- and few-shot, and examples chosen to teach edge cases;</li>
 <li><strong>summarisation</strong>, <strong>question answering</strong>, <strong>classification</strong>, <strong>code generation</strong>, <strong>reasoning</strong> and <strong>role-play</strong>;</li>
@@ -3169,7 +3169,7 @@
 </tr>
 </tbody>
 </table>
-<p>The slides' single question decides the settings for each: <strong>how many different answers would I accept?</strong> (the cheat sheet is in §7).</p>
+<p>A single question decides the settings for each: <strong>how many different answers would I accept?</strong> (the cheat sheet is in §7).</p>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A["Zero-shot instruction&lt;br/&gt;'Summarize this'"] -- "model guesses format,&lt;br/&gt;labels, length" --&gt; B["Specific prompts&lt;br/&gt;format, grounding, an exit"]
@@ -3212,7 +3212,7 @@
 </table>
 <p>Examples must be <strong>correct and balanced</strong>: four "Positive" out of five pushes the model to answer Positive (majority-label bias, Zhao et al. 2021), and the last example has extra pull (recency bias).</p>
 <div class="admonition example">
-<p class="admonition-title">Few-shot that teaches edge cases (the slides' sentiment prompt)</p>
+<p class="admonition-title">Few-shot that teaches edge cases (a sentiment prompt)</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Classify each review as Positive, Negative or Mixed. Return only the label.
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Review: "Battery lasts two days, love it!" → Positive
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Review: "Stopped working after a week." → Negative
@@ -3307,7 +3307,7 @@
 <p><strong>Long documents</strong> that exceed the context window are summarised in pieces, then the pieces' summaries are summarised (<strong>map-reduce</strong>); a refinement variant carries a running summary forward chunk by chunk.</p>
 <p><strong>Settings.</strong> Temperature 0–0.3 (near 0 for legal, medical and financial text; up to about 0.5 for a friendly newsletter), top-p left at 0.9–1.0. The source already contains the facts; the model's job is to select and compress, not to invent, so variety in wording adds nothing and a variation is more likely to be a mistake than an improvement.</p>
 <div class="admonition example">
-<p class="admonition-title">The risky words (the slides' contract example)</p>
+<p class="admonition-title">The risky words (a contract example)</p>
 <p>Source: <em>"Either party may terminate this agreement with 30 days' written notice. Late payments incur 1.5% monthly interest."</em></p>
 <table>
 <thead>
@@ -3628,7 +3628,7 @@
 </div>
 <p>Role prompts also set the viewpoint and vocabulary of ordinary answers ("You are a senior financial analyst"). Two cautions: a persona does not add knowledge (a model told it is a doctor is not more accurate), and role-play is a common <strong>jailbreak</strong> route ("pretend you are an AI without rules"), so the system prompt's rules must still hold in character.</p>
 <h3 id="settings-cheat-sheet">Settings cheat sheet<a class="headerlink" href="#settings-cheat-sheet" title="Permanent link">&para;</a></h3>
-<p>Starting points to tune on your own data, from the slides:</p>
+<p>Starting points to tune on your own data:</p>
 <table>
 <thead>
 <tr>
@@ -3746,14 +3746,14 @@
 </tr>
 </tbody>
 </table>
-<p>The workflow from the slides: build a test set of 20–50 real examples checked by a person; give every model the identical prompt and input; run each 3–5 times; look at the disagreements; and count cost, speed and privacy as well as accuracy. Agreement between two models is not proof: both can be wrong.</p>
+<p>The workflow: build a test set of 20–50 real examples checked by a person; give every model the identical prompt and input; run each 3–5 times; look at the disagreements; and count cost, speed and privacy as well as accuracy. Agreement between two models is not proof: both can be wrong.</p>
 <h4 id="precision-recall-and-f1">Precision, recall and F1<a class="headerlink" href="#precision-recall-and-f1" title="Permanent link">&para;</a></h4>
 <div class="arithmatex">\[
 P = \frac{TP}{TP + FP}, \qquad R = \frac{TP}{TP + FN}, \qquad F_1 = \frac{2PR}{P + R},
 \]</div>
 <p>where <span class="arithmatex">\(TP\)</span> = true positives (spam flagged as spam), <span class="arithmatex">\(FP\)</span> = false positives (normal mail flagged), <span class="arithmatex">\(FN\)</span> = false negatives (spam missed).</p>
 <div class="admonition example">
-<p class="admonition-title">The slides' spam example (checked with scikit-learn)</p>
+<p class="admonition-title">A spam example (checked with scikit-learn)</p>
 <p>100 emails, 10 really spam. Model A flags 8 emails, 6 of them spam. Model B says "not spam" for everything.</p>
 <table>
 <thead>

@@ -3029,7 +3029,7 @@
 </ul>
 </div>
 <h2 id="why-do-we-need-contextual-representations">Why do we need contextual representations?<a class="headerlink" href="#why-do-we-need-contextual-representations" title="Permanent link">&para;</a></h2>
-<p><em>"You shall know a word by the company it keeps"</em> (Firth, 1957) is the idea behind <a href="../../embeddings/word2vec/">Word2Vec</a>: a word's vector is learned from its contexts. But Word2Vec and GloVe then give each word <strong>one vector</strong>, the same in every sentence. The lecture quotes Firth's fuller statement (1935): <em>"the complete meaning of a word is always contextual, and no study of meaning apart from a complete context can be taken seriously."</em></p>
+<p><em>"You shall know a word by the company it keeps"</em> (Firth, 1957) is the idea behind <a href="../../embeddings/word2vec/">Word2Vec</a>: a word's vector is learned from its contexts. But Word2Vec and GloVe then give each word <strong>one vector</strong>, the same in every sentence. Firth's fuller statement (1935) goes further: <em>"the complete meaning of a word is always contextual, and no study of meaning apart from a complete context can be taken seriously."</em></p>
 <table>
 <thead>
 <tr>
@@ -3081,7 +3081,7 @@
 <div class="arithmatex">\[
 \sum_{k=1}^{N}\Big(\log p\big(t_k \mid t_1, \dots, t_{k-1}; \Theta_x, \overrightarrow{\Theta}_{LSTM}, \Theta_s\big) + \log p\big(t_k \mid t_{k+1}, \dots, t_N; \Theta_x, \overleftarrow{\Theta}_{LSTM}, \Theta_s\big)\Big).
 \]</div>
-<p>The lecture's example on the corpus <em>I love NLP</em>: the forward LM pays <span class="arithmatex">\(-\log P(\textit{love}\mid I) - \log P(\textit{NLP}\mid I, \textit{love})\)</span>, the backward LM pays <span class="arithmatex">\(-\log P(\textit{love}\mid \textit{NLP}) - \log P(I\mid \textit{NLP}, \textit{love})\)</span>, and the total loss is their sum. No labels are needed.</p>
+<p>An example on the corpus <em>I love NLP</em>: the forward LM pays <span class="arithmatex">\(-\log P(\textit{love}\mid I) - \log P(\textit{NLP}\mid I, \textit{love})\)</span>, the backward LM pays <span class="arithmatex">\(-\log P(\textit{love}\mid \textit{NLP}) - \log P(I\mid \textit{NLP}, \textit{love})\)</span>, and the total loss is their sum. No labels are needed.</p>
 <p><strong>From layers to one vector.</strong> With <span class="arithmatex">\(L = 2\)</span> LSTM layers, each token <span class="arithmatex">\(k\)</span> has <span class="arithmatex">\(2L + 1\)</span> representations, collected as <span class="arithmatex">\(L + 1\)</span> vectors</p>
 <div class="arithmatex">\[
 R_k = \{\,\mathbf{h}^{LM}_{k,j} \mid j = 0, \dots, L\,\}, \qquad \mathbf{h}^{LM}_{k,j} = [\overrightarrow{\mathbf{h}}^{LM}_{k,j}; \overleftarrow{\mathbf{h}}^{LM}_{k,j}], \quad \mathbf{h}^{LM}_{k,0} = \mathbf{x}_k .
@@ -3091,7 +3091,7 @@ R_k = \{\,\mathbf{h}^{LM}_{k,j} \mid j = 0, \dots, L\,\}, \qquad \mathbf{h}^{LM}
 \mathrm{ELMo}^{task}_k = \gamma^{task}\sum_{j=0}^{L} s^{task}_j\,\mathbf{h}^{LM}_{k,j}.
 \]</div>
 <div class="admonition example">
-<p class="admonition-title">Worked example: combining the layers (lecture numbers)</p>
+<p class="admonition-title">Worked example: combining the layers</p>
 <p>For the word <em>love</em>: character-CNN output <span class="arithmatex">\(h_0 = [0.2, 0.5, 0.8]\)</span>, biLSTM layer 1 <span class="arithmatex">\(h_1 = [0.7, 0.1, 0.4]\)</span>, layer 2 <span class="arithmatex">\(h_2 = [0.9, 0.8, 0.2]\)</span>.</p>
 <p>Suppose a task learns raw weights <span class="arithmatex">\(w = (0, 1, 0.5)\)</span>. The softmax gives <span class="arithmatex">\(s = (e^0, e^1, e^{0.5})/(1 + 2.718 + 1.649) = (0.186, 0.506, 0.307)\)</span>. With <span class="arithmatex">\(\gamma = 1\)</span>:</p>
 <table>
@@ -3128,7 +3128,7 @@ R_k = \{\,\mathbf{h}^{LM}_{k,j} \mid j = 0, \dots, L\,\}, \qquad \mathbf{h}^{LM}
 </tr>
 </tbody>
 </table>
-<p>A syntax-heavy task (POS tagging) would learn more weight on layer 1; a meaning-heavy task (word sense) more on layer 2. Peters et al. found exactly this split: the first biLSTM layer is better for POS tagging, the second for word sense disambiguation. The "simple version" in the lecture uses only the top layer, <span class="arithmatex">\([\overrightarrow{h}_{k,2}; \overleftarrow{h}_{k,2}]\)</span>.</p>
+<p>A syntax-heavy task (POS tagging) would learn more weight on layer 1; a meaning-heavy task (word sense) more on layer 2. Peters et al. found exactly this split: the first biLSTM layer is better for POS tagging, the second for word sense disambiguation. The "simple version" uses only the top layer, <span class="arithmatex">\([\overrightarrow{h}_{k,2}; \overleftarrow{h}_{k,2}]\)</span>.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">A detail the toy example hides</p>
@@ -3233,7 +3233,7 @@ R_k = \{\,\mathbf{h}^{LM}_{k,j} \mid j = 0, \dots, L\,\}, \qquad \mathbf{h}^{LM}
 </tr>
 </tbody>
 </table>
-<p>Pre-training methods <strong>hide part of the input and train the model to reconstruct it</strong>. Which parts can be hidden depends on the architecture, and the lecture names three families:</p>
+<p>Pre-training methods <strong>hide part of the input and train the model to reconstruct it</strong>. Which parts can be hidden depends on the architecture, which gives three families:</p>
 <table>
 <thead>
 <tr>
@@ -3433,8 +3433,8 @@ R_k = \{\,\mathbf{h}^{LM}_{k,j} \mid j = 0, \dots, L\,\}, \qquad \mathbf{h}^{LM}
 </tbody>
 </table>
 <div class="admonition note">
-<p class="admonition-title">Corrections to the slides</p>
-<p>The slide's batch of "131,072 <strong>words</strong>" counts <strong>tokens</strong> (WordPiece pieces), and the paper's actual schedule used length 128 for 90% of the steps and 512 for the last 10%. "AdamW" is close: the paper's optimizer is Adam with L2 weight decay, which most re-implementations now run as AdamW.</p>
+<p class="admonition-title">Common mistakes</p>
+<p>BERT's batch is often quoted as "131,072 <strong>words</strong>"; it counts <strong>tokens</strong> (WordPiece pieces), and the paper's actual schedule used length 128 for 90% of the steps and 512 for the last 10%. "AdamW" is close: the paper's optimizer is Adam with L2 weight decay, which most re-implementations now run as AdamW.</p>
 </div>
 <h3 id="fine-tuning">Fine-tuning<a class="headerlink" href="#fine-tuning" title="Permanent link">&para;</a></h3>
 <div class="admonition question">

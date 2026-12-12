@@ -2964,7 +2964,7 @@
   
 
   <div class="post-content">
-    <p>Fine-tuning every weight of an LLM needs many times the model's memory and a full copy per task. <strong>Parameter-efficient fine-tuning (PEFT)</strong> freezes the pre-trained model and trains a tiny number of new parameters instead. This post follows the slides through the main families and compares them on one task with our small GPT:</p>
+    <p>Fine-tuning every weight of an LLM needs many times the model's memory and a full copy per task. <strong>Parameter-efficient fine-tuning (PEFT)</strong> freezes the pre-trained model and trains a tiny number of new parameters instead. This post goes through the main families and compares them on one task with our small GPT:</p>
 <ul>
 <li>why full fine-tuning and in-context learning both fall short;</li>
 <li><strong>soft prompt tuning</strong> and <strong>prefix tuning</strong>: learn virtual tokens;</li>
@@ -2983,7 +2983,7 @@
 </div>
 <h2 id="why-do-we-need-parameter-efficient-fine-tuning">Why do we need parameter-efficient fine-tuning?<a class="headerlink" href="#why-do-we-need-parameter-efficient-fine-tuning" title="Permanent link">&para;</a></h2>
 <p>Before LLMs, transfer learning meant: pre-train (Word2Vec, GloVe, ELMo, ULMFiT, BERT), then <strong>fine-tune all the weights</strong> for each task (classification, sequence labelling, QA). With LLMs (GPT-4, LLaMA, Mixtral, PaLM), <strong>in-context learning</strong> replaced much of this: write a few examples in the prompt, no training at all. It is the only option when the model sits behind an API.</p>
-<p>But in-context learning has four downsides (the slides):</p>
+<p>But in-context learning has four downsides:</p>
 <table>
 <thead>
 <tr>
@@ -3079,7 +3079,7 @@
 <li><strong>Multi-task serving:</strong> one frozen model, one small prompt per task. A batch can mix tasks: each row gets its own soft prompt.</li>
 <li>Initialising <span class="arithmatex">\(P\)</span> from real token embeddings (e.g. class label words) works better than random.</li>
 </ul>
-<p>The slides' findings (Lester et al.): prompt tuning is poor for small models and harder tasks, but approaches full fine-tuning as T5 grows to 11B parameters; longer prompts help up to about 20 tokens, with only marginal gains beyond. On out-of-domain QA it even generalised better than fine-tuning (e.g. TextbookQA F1 66.8 vs 54.3).</p>
+<p>The findings of Lester et al.: prompt tuning is poor for small models and harder tasks, but approaches full fine-tuning as T5 grows to 11B parameters; longer prompts help up to about 20 tokens, with only marginal gains beyond. On out-of-domain QA it even generalised better than fine-tuning (e.g. TextbookQA F1 66.8 vs 54.3).</p>
 <h2 id="2-prefix-tuning">2. Prefix tuning<a class="headerlink" href="#2-prefix-tuning" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3101,7 +3101,7 @@ h_i = \operatorname{MLP}_\phi\big(P'_i\big), \qquad P' \in \mathbb{R}^{|P| \time
 \]</div>
 <p>where <span class="arithmatex">\(f\)</span> is a non-linearity. The residual connection and a near-zero initialisation of <span class="arithmatex">\(W_{\text{up}}\)</span> make the adapter start as the identity, so training starts from the pre-trained model.</p>
 <div class="admonition example">
-<p class="admonition-title">Parameter count (the slides' numbers)</p>
+<p class="admonition-title">Parameter count</p>
 <p><span class="arithmatex">\(d = 1{,}024\)</span>, bottleneck <span class="arithmatex">\(m = 24\)</span>: one adapter has <span class="arithmatex">\(2 \times 1{,}024 \times 24 = 49{,}152\)</span> weights, against <span class="arithmatex">\(1{,}024 \times 1{,}024 = 1{,}048{,}576\)</span> for one full <span class="arithmatex">\(d \times d\)</span> layer: 21× fewer. <span class="arithmatex">\(m\)</span> sets the trade-off between parameters and performance.</p>
 </div>
 <p>On GLUE with BERT-Large, adapters came within 0.4% of full fine-tuning while training <strong>3.6%</strong> of the parameters; adapters tuning 3% of the parameters matched prefix tuning with 0.1%. <strong>Drawback:</strong> the extra layers run sequentially at inference, adding <strong>latency</strong>.</p>
@@ -3162,10 +3162,10 @@ h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{
 </ul>
 <div class="admonition example">
 <p class="admonition-title">LoRA parameter count</p>
-<p>One <span class="arithmatex">\(4{,}096 \times 4{,}096\)</span> attention matrix: full update 16.8M numbers. LoRA <span class="arithmatex">\(r = 8\)</span>: <span class="arithmatex">\(8 \times (4{,}096 + 4{,}096) = 65{,}536\)</span>, 256× fewer. On GPT-3 175B (from the slides): LoRA trains <strong>4.7M</strong> parameters (0.003%) and matches or beats full fine-tuning (WikiSQL 73.4 vs 73.8, MNLI 91.7 vs 89.5, SAMSum 53.8 vs 52.0 ROUGE-1).</p>
+<p>One <span class="arithmatex">\(4{,}096 \times 4{,}096\)</span> attention matrix: full update 16.8M numbers. LoRA <span class="arithmatex">\(r = 8\)</span>: <span class="arithmatex">\(8 \times (4{,}096 + 4{,}096) = 65{,}536\)</span>, 256× fewer. On GPT-3 175B (from the paper): LoRA trains <strong>4.7M</strong> parameters (0.003%) and matches or beats full fine-tuning (WikiSQL 73.4 vs 73.8, MNLI 91.7 vs 89.5, SAMSum 53.8 vs 52.0 ROUGE-1).</p>
 </div>
 <p><strong>Which matrices, which rank?</strong> With a fixed budget of 18M trainable parameters on GPT-3, adapting <span class="arithmatex">\(W_q\)</span> and <span class="arithmatex">\(W_v\)</span> together (rank 4 each) beat putting rank 8 on <span class="arithmatex">\(W_q\)</span> alone (WikiSQL 73.7 vs 70.4); spreading over <span class="arithmatex">\(W_q, W_k, W_v, W_o\)</span> at rank 2 was equally good. And rank 1–4 was already about as good as rank 64: the update really is low-rank.</p>
-<p><strong>Extensions</strong> (the slides): <strong>QLoRA</strong> (Dettmers et al., 2023) backpropagates through a 4-bit quantised base model (next post); <strong>LongLoRA</strong> (Chen et al., 2024) uses sparse local attention for long-context fine-tuning; <strong>LoRA+</strong> (Hayou et al., 2024) uses a larger learning rate for <span class="arithmatex">\(B\)</span> than for <span class="arithmatex">\(A\)</span>; <strong>DyLoRA</strong> (Valipour et al., 2023) trains many ranks at once so the rank need not be chosen in advance.</p>
+<p><strong>Extensions</strong>: <strong>QLoRA</strong> (Dettmers et al., 2023) backpropagates through a 4-bit quantised base model (next post); <strong>LongLoRA</strong> (Chen et al., 2024) uses sparse local attention for long-context fine-tuning; <strong>LoRA+</strong> (Hayou et al., 2024) uses a larger learning rate for <span class="arithmatex">\(B\)</span> than for <span class="arithmatex">\(A\)</span>; <strong>DyLoRA</strong> (Valipour et al., 2023) trains many ranks at once so the rank need not be chosen in advance.</p>
 <h2 id="5-comparing-the-methods-on-our-gpt">5. Comparing the methods on our GPT<a class="headerlink" href="#5-comparing-the-methods-on-our-gpt" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why do this?</p>
