@@ -274,3 +274,7 @@ code, kbd, pre { font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
   .video-row__arrow--prev { left: 4px; }
   .video-row__arrow--next { right: 4px; }
 }
+
+/* ---------- "Additional knowledge" asides: small text starting with * ---------- */
+.md-typeset p.aside { font-size: .68rem; line-height: 1.55; color: var(--pm-secondary); }
+.md-typeset p.aside::before { content: "* "; font-weight: 700; }

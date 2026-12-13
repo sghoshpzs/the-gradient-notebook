@@ -79,6 +79,9 @@ Each source token's 512-d embedding is multiplied by \(\sqrt{d_{\text{model}}}\)
 - **Gradient flow:** \(\partial(\mathbf{x} + F(\mathbf{x}))/\partial\mathbf{x} = I + \partial F/\partial\mathbf{x}\), so the gradient always has a direct path (the \(I\)) to earlier layers.
 - **Preserving the input:** if a sub-layer learns something unhelpful, the original features still pass through.
 
+A widely shared story from the Kaggle community: a user implemented the Transformer from the paper, left out the residual connections, and got poor results however the other settings were tuned, until the residuals were added back. The paper uses them but never explains why they matter so much, which is why the story spread. The experiment below reproduces it.
+{ .aside }
+
 We trained the same 6+6-layer model with and without them:
 
 <figure markdown="span">
