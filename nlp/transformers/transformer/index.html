@@ -3128,7 +3128,7 @@
     <h1 class="post-title">Transformer Architecture: Encoder & Decoder</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 25 min</span>
+        <span>Estimated reading time: 26 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3346,6 +3346,7 @@
 <li><strong>Gradient flow:</strong> <span class="arithmatex">\(\partial(\mathbf{x} + F(\mathbf{x}))/\partial\mathbf{x} = I + \partial F/\partial\mathbf{x}\)</span>, so the gradient always has a direct path (the <span class="arithmatex">\(I\)</span>) to earlier layers.</li>
 <li><strong>Preserving the input:</strong> if a sub-layer learns something unhelpful, the original features still pass through.</li>
 </ul>
+<p class="aside">A widely shared story from the Kaggle community: a user implemented the Transformer from the paper, left out the residual connections, and got poor results however the other settings were tuned, until the residuals were added back. The paper uses them but never explains why they matter so much, which is why the story spread. The experiment below reproduces it.</p>
 <p>We trained the same 6+6-layer model with and without them:</p>
 <figure>
   <img alt="Training with and without residual connections" src="../img/residual-ablation.svg" width="600" />
