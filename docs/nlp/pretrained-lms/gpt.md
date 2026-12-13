@@ -83,7 +83,7 @@ Put a `BOS` (beginning-of-sequence) token in front, run a network over *BOS The 
 | **RNN** | \(h_j\), which summarises \(t_1, \dots, t_j\) | ✓ correct, but \(h_{j+1}\) needs \(h_j\): training time grows with length and cannot be parallelised ([RNN post](../sequence/rnn.md)) |
 | Transformer with a **causal mask** | only \(t_1, \dots, t_j\) | ✓ correct **and** every position is computed in parallel |
 
-<span class="def">The **causal mask** sets the attention score from position \(i\) to every later position \(k > i\) to \(-\infty\) before the softmax, so those weights are exactly 0 (the masked self-attention of the [Transformer decoder](../transformers/transformer.md#6-masked-self-attention))</span>:
+<span class="def">The **causal mask** sets the attention score from position \(i\) to every later position \(k > i\) to \(-\infty\) before the softmax, so those weights are exactly 0 (the masked self-attention of the [Transformer decoder](../transformers/transformer.md#7-masked-self-attention))</span>:
 
 \[
 \operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)V, \qquad M_{ik} = \begin{cases} 0 & k \le i \\ -\infty & k > i .\end{cases}

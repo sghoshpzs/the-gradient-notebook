@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" style="font-family:'Helvetica Neue',Helvetica,Arial,'DejaVu Sans',sans-serif" role="img" aria-label="Final linear layer and softmax of the Transformer decoder">
+<defs><marker id="ah-333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="720" height="520" rx="8" fill="#fff"/>
+<g font-family="Helvetica Neue, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#222">
+<text x="20" y="30" font-size="14" text-anchor="start" fill="#1f3f9a" font-weight="bold">A. One linear layer and a softmax turn each decoder vector into a next-token distribution</text>
+<text x="44" y="87" font-size="12" text-anchor="end" fill="#555">&lt;s&gt;</text>
+<text x="44" y="113" font-size="12" text-anchor="end" fill="#555">hum</text>
+<text x="44" y="139" font-size="12" text-anchor="end" fill="#555">dost</text>
+<text x="44" y="165" font-size="12" text-anchor="end" fill="#555">hain</text>
+<text x="95.0" y="58" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">decoder output</text>
+<rect x="50" y="70" width="90" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="95.0" y="87" font-size="12" text-anchor="middle" fill="#222">h₁</text>
+<rect x="50" y="96" width="90" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="95.0" y="113" font-size="12" text-anchor="middle" fill="#222">h₂</text>
+<rect x="50" y="122" width="90" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="95.0" y="139" font-size="12" text-anchor="middle" fill="#222">h₃</text>
+<rect x="50" y="148" width="90" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="95.0" y="165" font-size="12" text-anchor="middle" fill="#222">h₄</text>
+<text x="95.0" y="192" font-size="12" text-anchor="middle" fill="#555">4 × 512</text>
+<path d="M140,122 H168" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-333)"/>
+<rect x="170" y="94" width="90" height="56" rx="6" fill="#dcdcf3" stroke="#333" stroke-width="1.3"/>
+<text x="215.0" y="118.7" font-size="12" text-anchor="middle" fill="#222">Linear</text>
+<text x="215.0" y="133.7" font-size="12" text-anchor="middle" fill="#222">W: 512 × V</text>
+<path d="M260,122 H288" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-333)"/>
+<text x="350.0" y="58" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">logits z = hW + b</text>
+<rect x="290" y="70" width="120" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="350.0" y="87" font-size="12" text-anchor="middle" fill="#222">z₁</text>
+<rect x="290" y="96" width="120" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="350.0" y="113" font-size="12" text-anchor="middle" fill="#222">z₂</text>
+<rect x="290" y="122" width="120" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="350.0" y="139" font-size="12" text-anchor="middle" fill="#222">z₃</text>
+<rect x="290" y="148" width="120" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="350.0" y="165" font-size="12" text-anchor="middle" fill="#222">z₄</text>
+<text x="350.0" y="192" font-size="12" text-anchor="middle" fill="#555">4 × V scores</text>
+<path d="M410,122 H438" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-333)"/>
+<rect x="440" y="94" width="80" height="56" rx="6" fill="#d3ecd0" stroke="#333" stroke-width="1.3"/>
+<text x="480.0" y="118.7" font-size="12" text-anchor="middle" fill="#222">softmax</text>
+<text x="480.0" y="133.7" font-size="12" text-anchor="middle" fill="#222">(each row)</text>
+<path d="M520,122 H548" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-333)"/>
+<text x="590.0" y="58" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">probabilities</text>
+<rect x="550" y="70" width="80" height="26" rx="3" fill="#f3f9f2" stroke="#333" stroke-width="1.3"/>
+<text x="590.0" y="87" font-size="12" text-anchor="middle" fill="#222">p₁</text>
+<rect x="550" y="96" width="80" height="26" rx="3" fill="#f3f9f2" stroke="#333" stroke-width="1.3"/>
+<text x="590.0" y="113" font-size="12" text-anchor="middle" fill="#222">p₂</text>
+<rect x="550" y="122" width="80" height="26" rx="3" fill="#f3f9f2" stroke="#333" stroke-width="1.3"/>
+<text x="590.0" y="139" font-size="12" text-anchor="middle" fill="#222">p₃</text>
+<rect x="550" y="148" width="80" height="26" rx="3" fill="#f3f9f2" stroke="#333" stroke-width="1.3"/>
+<text x="590.0" y="165" font-size="12" text-anchor="middle" fill="#222">p₄</text>
+<text x="590.0" y="192" font-size="12" text-anchor="middle" fill="#555">4 × V, rows sum to 1</text>
+<text x="642" y="87" font-size="12" text-anchor="start" fill="#2b8a3e" font-weight="bold">→ hum</text>
+<text x="642" y="113" font-size="12" text-anchor="start" fill="#2b8a3e" font-weight="bold">→ dost</text>
+<text x="642" y="139" font-size="12" text-anchor="start" fill="#2b8a3e" font-weight="bold">→ hain</text>
+<text x="642" y="165" font-size="12" text-anchor="start" fill="#2b8a3e" font-weight="bold">→ &lt;end&gt;</text>
+<text x="360" y="236" font-size="12" text-anchor="middle" fill="#555" font-style="italic">Training: cross-entropy at all 4 rows at once.   Inference: only the last row is used.</text>
+<path d="M20,256 H700" stroke="#ccc" stroke-width="1"/>
+<text x="20" y="284" font-size="14" text-anchor="start" fill="#1f3f9a" font-weight="bold">B. Worked example, row 1 (input &lt;s&gt;), toy vocabulary V = 6</text>
+<path d="M110,460 H670" stroke="#333" stroke-width="1.2"/>
+<rect x="130.66666666666666" y="453.8" width="52" height="6.2" fill="#9cc3e6"/>
+<text x="156.66666666666666" y="447.7857142857143" font-size="12" text-anchor="middle" fill="#222">0.029</text>
+<text x="156.66666666666666" y="478" font-size="12" text-anchor="middle" fill="#222">&lt;end&gt;</text>
+<text x="156.66666666666666" y="496" font-size="11" text-anchor="middle" fill="#555">z = -0.45</text>
+<rect x="224.0" y="320.3" width="52" height="139.7" fill="#2b8a3e"/>
+<text x="250.0" y="314.2857142857143" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">0.652</text>
+<text x="250.0" y="478" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">hum</text>
+<text x="250.0" y="496" font-size="11" text-anchor="middle" fill="#555">z = 2.65</text>
+<rect x="317.3333333333333" y="450.1" width="52" height="9.9" fill="#9cc3e6"/>
+<text x="343.3333333333333" y="444.14285714285717" font-size="12" text-anchor="middle" fill="#222">0.046</text>
+<text x="343.3333333333333" y="478" font-size="12" text-anchor="middle" fill="#222">dost</text>
+<text x="343.3333333333333" y="496" font-size="11" text-anchor="middle" fill="#555">z = 0.00</text>
+<rect x="410.66666666666663" y="446.1" width="52" height="13.9" fill="#9cc3e6"/>
+<text x="436.66666666666663" y="440.07142857142856" font-size="12" text-anchor="middle" fill="#222">0.065</text>
+<text x="436.66666666666663" y="478" font-size="12" text-anchor="middle" fill="#222">hain</text>
+<text x="436.66666666666663" y="496" font-size="11" text-anchor="middle" fill="#555">z = 0.35</text>
+<rect x="504.0" y="419.9" width="52" height="40.1" fill="#9cc3e6"/>
+<text x="530.0" y="413.92857142857144" font-size="12" text-anchor="middle" fill="#222">0.187</text>
+<text x="530.0" y="478" font-size="12" text-anchor="middle" fill="#222">aap</text>
+<text x="530.0" y="496" font-size="11" text-anchor="middle" fill="#555">z = 1.40</text>
+<rect x="597.3333333333333" y="455.7" width="52" height="4.3" fill="#9cc3e6"/>
+<text x="623.3333333333333" y="449.7142857142857" font-size="12" text-anchor="middle" fill="#222">0.020</text>
+<text x="623.3333333333333" y="478" font-size="12" text-anchor="middle" fill="#222">kaise</text>
+<text x="623.3333333333333" y="496" font-size="11" text-anchor="middle" fill="#555">z = -0.85</text>
+<text x="98" y="478" font-size="11" text-anchor="end" fill="#555">word</text>
+<text x="98" y="496" font-size="11" text-anchor="end" fill="#555">logit</text>
+<text x="98" y="320" font-size="12" text-anchor="end" fill="#222" font-weight="bold">p</text>
+</g></svg>
