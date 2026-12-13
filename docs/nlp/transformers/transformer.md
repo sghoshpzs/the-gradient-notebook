@@ -47,7 +47,7 @@ Start from the simplest possible view and add detail in three steps:
 
 <figure markdown="span">
   ![Transformer architecture](img/transformer-architecture.svg){ width="700" }
-  <figcaption>The Transformer. Each encoder block: self-attention and a feed-forward network, each followed by "add & norm". Each decoder block: masked self-attention, cross-attention (queries from the decoder, keys and values from the encoder's final output) and a feed-forward network. Green: residual connections.</figcaption>
+  <figcaption>The Transformer, redrawn after Figure 1 of Vaswani et al. (2017). Encoder (left): multi-head self-attention and a feed-forward network, each wrapped by a residual connection (green) that skips the sublayer and is added back in "Add & Norm". Decoder (right): masked self-attention, cross-attention and a feed-forward network, each with its own residual. The encoder's final output (purple) supplies the keys K and values V of the cross-attention in every decoder layer; the queries Q come from the decoder. Both stacks repeat N = 6 times.</figcaption>
 </figure>
 
 | Hyper-parameter | Base model | Big model |
