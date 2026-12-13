@@ -77,6 +77,11 @@ Each downstream task learns its own **softmax-normalised layer weights** \(s^{ta
 \mathrm{ELMo}^{task}_k = \gamma^{task}\sum_{j=0}^{L} s^{task}_j\,\mathbf{h}^{LM}_{k,j}.
 \]
 
+<figure markdown="span">
+  ![ELMo: character CNN, two biLSTM layers with forward and backward states, and a task-specific weighted sum of the three layers](img/elmo-architecture.svg){ width="700" }
+  <figcaption>ELMo on <i>I record the record</i>. Left: the pre-trained biLM. Each token is spelled through a character CNN (<i>h</i><sub>k,0</sub>); each biLSTM layer holds a forward state (blue, reads left to right) and a backward state (orange, reads right to left), concatenated into <i>h</i><sub>k,j</sub>. Right: for token <i>k</i> (the second <i>record</i>), a task mixes the three layers with softmax weights <i>s</i><sub>j</sub> (values from the worked example below) and a scale γ. The two <i>record</i>s get different vectors because their LSTM states differ.</figcaption>
+</figure>
+
 !!! example "Worked example: combining the layers"
     For the word *love*: character-CNN output \(h_0 = [0.2, 0.5, 0.8]\), biLSTM layer 1 \(h_1 = [0.7, 0.1, 0.4]\), layer 2 \(h_2 = [0.9, 0.8, 0.2]\).
 
@@ -141,6 +146,11 @@ Why not simply train a bidirectional Transformer as a language model? Because in
 
 BERT (Devlin et al., 2019) solves this with a different task.
 
+<figure markdown="span">
+  ![Connectivity of ELMo, GPT and BERT over four tokens and two layers](img/elmo-gpt-bert.svg){ width="700" }
+  <figcaption>How each model sees context, over two layers. <b>ELMo:</b> a left-to-right and a right-to-left LSTM that never exchange information; their states are only concatenated. <b>GPT:</b> each position attends to itself and the positions to its left. <b>BERT:</b> each position attends to every position at every layer, which is only possible because the words to be predicted are hidden from the input.</figcaption>
+</figure>
+
 ### Masked language modelling (MLM)
 
 Choose **15%** of the input tokens at random, and predict the original tokens at those positions from the whole (bidirectional) context:
@@ -177,15 +187,21 @@ To learn relations **between** sentences (needed for question answering and natu
 
 (Later work, RoBERTa in particular, found NSP unnecessary and dropped it.)
 
+**Both tasks in one network.** The two losses are added and trained together. MLM reads the output vectors at the masked positions; NSP reads only the output of `[CLS]`, written \(C\):
+
+<figure markdown="span">
+  ![BERT pre-training: embeddings, a bidirectional Transformer encoder stack, an NSP head on C and MLM heads on the masked positions](img/bert-architecture.svg){ width="700" }
+  <figcaption>BERT pre-training on a sentence pair with two masked tokens. The encoder is a stack of <i>L</i> Transformer encoder blocks with no attention mask (dark lines: the attention of the first <code>[MASK]</code> to every position). The MLM head (linear + softmax over the 30k WordPiece vocabulary) is applied only at masked positions; the NSP head (linear + softmax over 2 classes) only at <i>C</i>. Highlighted outputs feed a loss; the others are ignored during pre-training.</figcaption>
+</figure>
+
 ### Input representation
 
 BERT uses a **30,000-token WordPiece** vocabulary (30,522 in the released English model; see [WordPiece](../foundations/subword-tokenization.md#2-wordpiece)). Each input vector is the **sum** of three embeddings:
 
-| | [CLS] | my | dog | is | cute | [SEP] | he | likes | play | ##ing | [SEP] |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| token | E[CLS] | E_my | E_dog | E_is | E_cute | E[SEP] | E_he | E_likes | E_play | E_##ing | E[SEP] |
-| segment | A | A | A | A | A | A | B | B | B | B | B |
-| position | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+<figure markdown="span">
+  ![BERT input: token, segment and position embeddings summed for each WordPiece of a sentence pair](img/bert-input-embeddings.svg){ width="660" }
+  <figcaption>BERT's input for the pair <i>my dog is cute</i> / <i>he likes playing</i>. Each row is one WordPiece token: its vector (768 numbers in BERT-Base) is the sum of a token embedding, a segment embedding (A or B) and a position embedding. All three are learned lookup tables.</figcaption>
+</figure>
 
 `[CLS]` is a special first token whose final vector summarises the sequence (used for classification); `[SEP]` separates the two sentences; the **segment** embedding marks sentence A or B; **position** embeddings are learned (not sinusoidal).
 
