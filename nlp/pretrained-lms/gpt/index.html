@@ -3311,7 +3311,7 @@ p(s) = p_1(t_1)\prod_{j=1}^{m-1} p_{j+1}\big(t_{j+1}\mid t_1, \dots, t_j\big),
 </tr>
 </tbody>
 </table>
-<p><span class="def">The <strong>causal mask</strong> sets the attention score from position <span class="arithmatex">\(i\)</span> to every later position <span class="arithmatex">\(k &gt; i\)</span> to <span class="arithmatex">\(-\infty\)</span> before the softmax, so those weights are exactly 0 (the masked self-attention of the <a href="../../transformers/transformer/#6-masked-self-attention">Transformer decoder</a>)</span>:</p>
+<p><span class="def">The <strong>causal mask</strong> sets the attention score from position <span class="arithmatex">\(i\)</span> to every later position <span class="arithmatex">\(k &gt; i\)</span> to <span class="arithmatex">\(-\infty\)</span> before the softmax, so those weights are exactly 0 (the masked self-attention of the <a href="../../transformers/transformer/#7-masked-self-attention">Transformer decoder</a>)</span>:</p>
 <div class="arithmatex">\[
 \operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)V, \qquad M_{ik} = \begin{cases} 0 &amp; k \le i \\ -\infty &amp; k &gt; i .\end{cases}
 \]</div>
