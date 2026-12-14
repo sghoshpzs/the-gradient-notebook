@@ -15,7 +15,20 @@ mkdocs serve          # open http://127.0.0.1:8000
 
 ## Publish to GitHub Pages
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site with `mkdocs gh-deploy` and pushes it to the `gh-pages` branch. GitHub Pages serves that branch (Settings → Pages → *Deploy from a branch*, `gh-pages` / root).
+Every push to `main` runs `.github/workflows/deploy.yml`: `mkdocs build --strict`, then `tools/make_pdfs.mjs` (one PDF per post, rendered in headless Chromium), then `ghp-import` pushes `site/` to the `gh-pages` branch. GitHub Pages serves that branch (Settings → Pages → *Deploy from a branch*, `gh-pages` / root).
+
+## Claps, share, PDF and comments
+
+Every post (not index pages) gets a toolbar under the title and again at the end, then a comments section.
+
+| Feature | How it works | Setting (`mkdocs.yml` → `extra`) |
+|---|---|---|
+| Clap | Anonymous counter in a free Cloudflare Worker (`tools/claps-worker/`); up to 10 claps per reader per post; no cookies | `claps.api` (empty = hidden) |
+| Share | Phone share sheet; on desktop a menu: copy link, X, LinkedIn, WhatsApp, email. No third-party scripts | none |
+| PDF | Links to `<slug>.pdf` made in CI; falls back to the browser's print dialog (print stylesheet opens collapsed boxes and shows every code tab) | none |
+| Comments | [giscus](https://giscus.app): GitHub Discussions, readers sign in with GitHub | `giscus.category_id` (empty = hidden) |
+
+Make PDFs locally: `mkdocs build && node tools/make_pdfs.mjs site` (needs Playwright with Chromium).
 
 ## Structure
 
@@ -28,8 +41,11 @@ docs/
 ├── <path>/<chapter>/<post>.md        # Posts
 └── <path>/<chapter>/img/             # Figures
 paths: ml/  cv/  nlp/  genai-apps/
-overrides/                            # Layout (post header, TOC box, header menu)
+overrides/                            # Layout (post header, TOC box, header menu, toolbar, comments)
 docs/javascripts/toc.js               # Left sticky TOC + right dash rail
+docs/javascripts/post-actions.js      # Clap, share, PDF buttons; giscus theme
+tools/make_pdfs.mjs                   # One PDF per post (run in CI)
+tools/claps-worker/                   # Clap counter (Cloudflare Worker) + setup steps
 docs/stylesheets/extra.css            # PaperMod-style look, status pills, path cards
 hooks/reading_time.py                 # "Estimated reading time"
 tools/build_site.py                   # PATHS + COURSES: single source of truth

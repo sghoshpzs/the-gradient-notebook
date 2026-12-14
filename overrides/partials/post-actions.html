@@ -1,0 +1,35 @@
+{#- Article toolbar: clap, share, PDF. Shown on posts only (see main.html).
+    Behaviour lives in docs/javascripts/post-actions.js; settings in mkdocs.yml `extra`. -#}
+{% set claps_api = config.extra.claps.api if config.extra.claps else "" %}
+{% set page_abs = (config.site_url ~ page.url) if config.site_url else page.url %}
+<div class="post-actions" role="toolbar" aria-label="Article actions"
+     data-url="{{ page_abs }}" data-path="/{{ page.url }}" data-title="{{ (page.meta.title if page.meta and page.meta.title else page.title) | e }}">
+  {% if claps_api %}
+    <button type="button" class="pa-btn pa-clap" data-api="{{ claps_api }}" aria-label="Clap for this post" title="Clap (up to 10 times)">
+      <span class="pa-icon">{% include ".icons/material/hand-clap.svg" %}</span>
+      <span class="pa-clap__count" aria-live="polite"></span>
+    </button>
+  {% endif %}
+  <div class="pa-share">
+    <button type="button" class="pa-btn pa-share__btn" aria-haspopup="true" aria-expanded="false" title="Share this post">
+      <span class="pa-icon">{% include ".icons/material/share-variant-outline.svg" %}</span><span>Share</span>
+    </button>
+    <div class="pa-share__menu" hidden>
+      <button type="button" class="pa-share__item" data-share="copy"><span class="pa-icon">{% include ".icons/material/link-variant.svg" %}</span><span class="pa-share__label">Copy link</span></button>
+      <a class="pa-share__item" data-share="x" target="_blank" rel="noopener"><span class="pa-icon">{% include ".icons/fontawesome/brands/x-twitter.svg" %}</span>X (Twitter)</a>
+      <a class="pa-share__item" data-share="linkedin" target="_blank" rel="noopener"><span class="pa-icon">{% include ".icons/fontawesome/brands/linkedin.svg" %}</span>LinkedIn</a>
+      <a class="pa-share__item" data-share="whatsapp" target="_blank" rel="noopener"><span class="pa-icon">{% include ".icons/fontawesome/brands/whatsapp.svg" %}</span>WhatsApp</a>
+      <a class="pa-share__item" data-share="email"><span class="pa-icon">{% include ".icons/material/email-outline.svg" %}</span>Email</a>
+    </div>
+  </div>
+  {% if not pa_bottom %}
+    <a class="pa-btn pa-pdf" href="{{ (page.url ~ page.file.name ~ '.pdf') | url }}" download title="Download this post as a PDF">
+      <span class="pa-icon">{% include ".icons/material/file-pdf-box.svg" %}</span><span>PDF</span>
+    </a>
+    {% if giscus_on %}
+      <a class="pa-btn pa-comments" href="#comments" title="Jump to comments">
+        <span class="pa-icon">{% include ".icons/material/comment-text-multiple-outline.svg" %}</span><span>Comments</span>
+      </a>
+    {% endif %}
+  {% endif %}
+</div>

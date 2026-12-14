@@ -6,6 +6,7 @@
 {% block content %}
   {% set kind = page.meta.kind if page.meta and page.meta.kind else "post" %}
   {% set status = page.meta.status if page.meta else None %}
+  {% set giscus_on = config.extra.giscus and config.extra.giscus.category_id %}
 
   <header class="post-header">
     {% if kind == "post" and page.parent %}
@@ -26,6 +27,7 @@
         {% endif %}
       </div>
     {% endif %}
+    {% if kind == "post" %}{% include "partials/post-actions.html" %}{% endif %}
   </header>
 
   {% if kind == "post" and page.toc | length %}
@@ -53,4 +55,8 @@
   <div class="post-content">
     {{ page.content }}
   </div>
+
+  {% if kind == "post" %}
+    {% include "partials/post-end.html" %}
+  {% endif %}
 {% endblock %}

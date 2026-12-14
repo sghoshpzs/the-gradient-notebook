@@ -118,6 +118,17 @@ extra:
       link: https://github.com/sghoshpzs
       name: GitHub
   generator: false
+  # Article toolbar and comments (overrides/partials/post-actions.html, post-end.html).
+  # Claps: URL of the clap counter (tools/claps-worker). Empty = clap button hidden.
+  claps:
+    api: ""
+  # Comments via giscus (GitHub Discussions). Empty category_id = comments hidden.
+  # Get the ids from https://giscus.app after enabling Discussions and installing the giscus app.
+  giscus:
+    repo: sghoshpzs/the-gradient-notebook
+    repo_id: R_kgDOWMT_Ng
+    category: Comments
+    category_id: ""
 
 markdown_extensions:
   - admonition
@@ -147,6 +158,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
   - javascripts/toc.js
   - javascripts/video-row.js
+  - javascripts/post-actions.js
 
 extra_css:
   - stylesheets/extra.css

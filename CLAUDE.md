@@ -108,4 +108,6 @@ Each post answers four questions: **why is it needed → how does it work → wh
 
 ## 9. Publishing
 
-Repo: `sghoshpzs/the-gradient-notebook`, live at <https://sghoshpzs.github.io/the-gradient-notebook/>. Pushing to `main` triggers `.github/workflows/deploy.yml` (`mkdocs gh-deploy --force` to `gh-pages`). Ask Sourav before pushing. The build must pass `mkdocs build --strict`.
+Repo: `sghoshpzs/the-gradient-notebook`, live at <https://sghoshpzs.github.io/the-gradient-notebook/>. Pushing to `main` triggers `.github/workflows/deploy.yml` (`mkdocs build --strict`, then `tools/make_pdfs.mjs` makes one PDF per post, then `ghp-import` to `gh-pages`). Ask Sourav before pushing. The build must pass `mkdocs build --strict`.
+
+Every post automatically gets the clap / share / PDF toolbar and giscus comments (`overrides/partials/post-actions.html`, `post-end.html`, `docs/javascripts/post-actions.js`); nothing to add in the Markdown. Settings are under `extra.claps` and `extra.giscus` in `mkdocs.yml`.
