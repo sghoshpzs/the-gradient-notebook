@@ -100,6 +100,7 @@
     bars.forEach(function (b) { var c = b.querySelector(".pa-clap"); if (c) btns.push(c); });
     if (!btns.length) return;
     var api = btns[0].dataset.api.replace(/\/+$/, "");
+    if (!/^https?:\/\//.test(api)) api = "https://" + api;  // tolerate a URL written without https://
     var path = bars[0].dataset.path;
     var key = "gn-claps:" + path;
     var mine = parseInt(localStorage.getItem(key) || "0", 10) || 0;

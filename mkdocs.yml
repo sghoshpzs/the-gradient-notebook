@@ -121,7 +121,7 @@ extra:
   # Article toolbar and comments (overrides/partials/post-actions.html, post-end.html).
   # Claps: URL of the clap counter (tools/claps-worker). Empty = clap button hidden.
   claps:
-    api: "gradient-claps.s-ghosh-pzs.workers.dev"
+    api: "https://gradient-claps.s-ghosh-pzs.workers.dev"
   # Comments via giscus (GitHub Discussions). Empty category_id = comments hidden.
   # Get the ids from https://giscus.app after enabling Discussions and installing the giscus app.
   giscus:
