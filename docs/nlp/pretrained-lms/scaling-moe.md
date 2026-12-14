@@ -219,7 +219,12 @@ where \(W_{\text{noise}}\) is a second trainable matrix that learns how much noi
     y = 0.622\, E_1(x) + 0.378\, E_3(x).
     \]
 
-    Experts 2 and 4 are never run for this token: half the FFN compute of a dense 4-expert mixture, and a quarter of the parameters touched.
+    Experts 2 and 4 are never run for this token: half the FFN compute of a dense 4-expert mixture, and half of the expert parameters touched.
+
+<figure markdown="span">
+  ![A sparse MoE layer: inside a pre-LN Transformer block it replaces the dense FFN; the router turns the token's logits into top-2 gate weights, only experts 1 and 3 run, and their outputs are added with weights 0.622 and 0.378](img/moe-layer.svg){ width="700" }
+  <figcaption>(A) The MoE layer takes the place of the feed-forward network in a Transformer block; attention, LayerNorm and the residual connections are unchanged. (B) The router scores all \(n = 4\) experts, keeps the top \(k = 2\) and softmaxes them; the token is sent only to experts 1 and 3, and their outputs are mixed with the gate weights. All experts are stored, but each token pays for only \(k\) of them.</figcaption>
+</figure>
 
 ### 6. Why do experts not collapse? Load balancing
 
