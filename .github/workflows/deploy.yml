@@ -28,4 +28,18 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - run: mkdocs gh-deploy --force --strict
+      - name: Build site
+        run: mkdocs build --strict
+      # One PDF per post (MathJax, mermaid and figures rendered in headless Chromium).
+      # If this step fails, the PDF buttons fall back to the browser's print dialog.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build PDFs
+        continue-on-error: true
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node tools/make_pdfs.mjs site
+      - name: Publish to gh-pages
+        run: ghp-import --no-jekyll --push --force --message "Deploy ${GITHUB_SHA::7}" site

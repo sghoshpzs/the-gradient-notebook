@@ -1,0 +1,13 @@
+# Only needed if you deploy with the command line (npx wrangler deploy).
+# The dashboard route in README.md needs no files at all.
+name = "gradient-claps"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://sghoshpzs.github.io"
+# SALT is set as a secret:  npx wrangler secret put SALT
+
+[[kv_namespaces]]
+binding = "CLAPS"
+id = "PASTE_THE_KV_NAMESPACE_ID_HERE"

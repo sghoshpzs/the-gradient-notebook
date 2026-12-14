@@ -1,0 +1,29 @@
+{#- End of a post: clap/share again, then giscus comments (GitHub Discussions). -#}
+<section class="post-end">
+  <p class="post-end__ask">Found this useful? Clap, share it, or leave a question below.</p>
+  {% set pa_bottom = true %}
+  {% include "partials/post-actions.html" %}
+</section>
+{% if giscus_on %}
+  {% set g = config.extra.giscus %}
+  <section class="post-comments" id="comments">
+    <h2 class="post-comments__title">Comments</h2>
+    <p class="post-comments__note">Comments are stored in this site's GitHub Discussions. Sign in with GitHub to post.</p>
+    <div class="giscus"></div>
+    <script src="https://giscus.app/client.js"
+            data-repo="{{ g.repo }}"
+            data-repo-id="{{ g.repo_id }}"
+            data-category="{{ g.category }}"
+            data-category-id="{{ g.category_id }}"
+            data-mapping="pathname"
+            data-strict="1"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="preferred_color_scheme"
+            data-lang="en"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async></script>
+  </section>
+{% endif %}
