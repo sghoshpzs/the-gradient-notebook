@@ -75,7 +75,8 @@ async function main() {
   const server = await serve(SITE);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
-  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1000, height: 1400 } });
+  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1000, height: 1400 },
+                                              serviceWorkers: "block" });  // PDFs come from the network, not the offline cache
   if (process.env.CDN_MIRROR) {
     const mirror = path.resolve(process.env.CDN_MIRROR, "node_modules");
     await context.route(/https:\/\/(cdn\.jsdelivr\.net\/npm|unpkg\.com)\/.*/, (route) => {

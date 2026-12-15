@@ -30,6 +30,15 @@ Every post (not index pages) gets a toolbar under the title and again at the end
 
 Make PDFs locally: `mkdocs build && node tools/make_pdfs.mjs site` (needs Playwright with Chromium).
 
+## Install as an app (PWA)
+
+The site is a progressive web app. Readers can install it from the browser ("Install app" / "Add to Home Screen") and read any post they have opened before while offline.
+
+- `docs/manifest.webmanifest`: app name, colours and icons (`docs/assets/pwa/`).
+- `docs/sw.js`: service worker. Pages are network-first (always fresh online, cached copy offline); CSS, JS, images and the MathJax/mermaid CDN files are cached and refreshed in the background. PDFs, claps and comments are never cached. Unsaved pages fall back to `docs/offline.html`, which lists the posts saved on the device.
+- `hooks/pwa.py` stamps a build id into `site/sw.js`, so every deploy gets fresh caches and old ones are deleted.
+- Head tags and the service-worker registration are in `overrides/main.html`.
+
 ## Structure
 
 ```

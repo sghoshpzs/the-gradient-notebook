@@ -1,5 +1,30 @@
 {% extends "base.html" %}
 
+{#- Progressive web app: manifest, icons and the offline service worker (docs/sw.js). -#}
+{% block extrahead %}
+  {{ super() }}
+  <link rel="manifest" href="{{ 'manifest.webmanifest' | url }}">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1e20">
+  <link rel="apple-touch-icon" href="{{ 'assets/pwa/apple-touch-icon.png' | url }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ 'assets/pwa/icon-192.png' | url }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gradient Notebook">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("{{ 'sw.js' | url }}").catch(function () {});
+      });
+    }
+  </script>
+{% endblock %}
+
 {#- PaperMod-style post layout: centred column, title + meta, Table of Contents box on top.
     The left sticky TOC and the right "dash rail" are built by docs/javascripts/toc.js. -#}
 
