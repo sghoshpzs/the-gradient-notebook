@@ -51,6 +51,17 @@
 
     
     
+  
+  <link rel="manifest" href="/the-gradient-notebook/manifest.webmanifest">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1e20">
+  <link rel="apple-touch-icon" href="/the-gradient-notebook/assets/pwa/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/the-gradient-notebook/assets/pwa/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gradient Notebook">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
   </head>
   
   
@@ -2592,6 +2603,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "/the-gradient-notebook/", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "content.tabs.link", "content.code.copy", "search.highlight"], "search": "/the-gradient-notebook/assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
+  
       <script src="/the-gradient-notebook/assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="/the-gradient-notebook/javascripts/mathjax.js"></script>
@@ -2605,5 +2617,13 @@
         <script src="/the-gradient-notebook/javascripts/post-actions.js"></script>
       
     
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/the-gradient-notebook/sw.js").catch(function () {});
+      });
+    }
+  </script>
+
   </body>
 </html>
