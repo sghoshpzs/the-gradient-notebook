@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3120,7 +3120,7 @@
     <h1 class="post-title">Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 19 min</span>
+        <span>Estimated reading time: 20 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3343,6 +3343,11 @@
 <br />
 <figcaption>Top (blue): the <b>encoder</b> RNN. Bottom (green): the <b>decoder</b> RNN. The encoder compresses "think about it" into the context vector; the decoder, starting from it, generates "soch lo &lt;end&gt;". At inference each output is fed back as the next input (dashed).</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Encoder RNN and decoder RNN translating il m'a entarté" loading="lazy" src="../img/slides/c53-encoder-decoder.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The sequence-to-sequence model: the encoder RNN's final state initialises the decoder RNN. <span class="slide-src">LCS2 Lecture 5.3, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="the-decoder-is-a-conditional-language-model">The decoder is a conditional language model<a class="headerlink" href="#the-decoder-is-a-conditional-language-model" title="Permanent link">&para;</a></h3>
 <p>In one line: a <a href="../../language-models/ngram-language-models/">language model</a> assigns <span class="arithmatex">\(P(y_1,\dots,y_T)\)</span>. The decoder assigns the same thing <strong>given the source</strong> <span class="arithmatex">\(\mathbf{x}\)</span>:</p>
 <div class="arithmatex">\[
@@ -3377,6 +3382,11 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p class="admonition-title">One training step, by hand</p>
 <p>Pair: <em>"Think about it"</em> → <em>"soch lo <end>"</em>. Suppose the untrained decoder gives the true word probability 0.2 at step 1 (<em>soch</em>), 0.3 at step 2 (<em>lo</em>) and 0.5 at step 3 (<code>&lt;end&gt;</code>). The step losses are <span class="arithmatex">\(-\ln 0.2 = 1.61\)</span>, <span class="arithmatex">\(-\ln 0.3 = 1.20\)</span> and <span class="arithmatex">\(-\ln 0.5 = 0.69\)</span>, so <span class="arithmatex">\(J = 3.50\)</span> summed or 1.17 averaged. The gradient of this loss updates every weight, from <span class="arithmatex">\(U\)</span> back to the encoder's embedding table.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Training an NMT system end to end" loading="lazy" src="../img/slides/c53-training.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Training: the loss is the average negative log-probability of each correct target word. <span class="slide-src">LCS2 Lecture 5.3, slide 9 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="measured-training-with-and-without-teacher-forcing">Measured: training with and without teacher forcing<a class="headerlink" href="#measured-training-with-and-without-teacher-forcing" title="Permanent link">&para;</a></h3>
 <p>We trained the same model twice on copies of length 5–15 for 1,500 steps: once with teacher forcing, once feeding its own greedy predictions back in ("free running").</p>
 <figure>
@@ -3425,6 +3435,11 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <p>The simplest rule: at each step pick the <strong>most probable</strong> word (argmax), feed it back, repeat until <code>&lt;end&gt;</code>. An example of how an error propagates: for the input <em>"I am fine"</em> the decoder emits <em>"main"</em>, then <em>"ghatiya"</em> (bad) instead of <em>"badhiya"</em> (good), then <em>"hoon"</em>: every word after the mistake is conditioned on it.</p>
 <p>Greedy decoding maximises each step, not the <strong>whole</strong> sentence. For example, when translating the French <em>"il a m'entarté"</em> ("he hit me with a pie"), a greedy decoder may commit to <em>"he hit a …"</em> at step 3 and can never go back.</p>
 <p>The best sentence is <span class="arithmatex">\(\arg\max_{\mathbf{y}} P(\mathbf{y}\mid\mathbf{x})\)</span>, but searching all of them costs <span class="arithmatex">\(O(|V|^T)\)</span>: with a 50,000-word vocabulary and 20 output words, <span class="arithmatex">\(50{,}000^{20} \approx 10^{94}\)</span> sentences.</p>
+<figure class="slide-fig">
+  <img alt="Problems with greedy decoding" loading="lazy" src="../img/slides/c53-greedy.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Greedy decoding cannot undo a decision. <span class="slide-src">LCS2 Lecture 5.3, slide 11 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Greedy is fast but short-sighted; exhaustive search is exact but impossible.</p>
@@ -3456,6 +3471,11 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
   <img alt="Beam search tree for the worked example" src="../img/beam-search.svg" width="720" />
 <br />
 <figcaption>The search tree of the worked example. Greedy commits to "the" at step 1; beam search keeps "a" alive and finds the more probable sentence.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Beam search tree with k = 2" loading="lazy" src="../img/slides/c53-beam.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Beam search with k = 2: backtrack from the best finished hypothesis. <span class="slide-src">LCS2 Lecture 5.3, slide 27 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <h3 id="length-normalisation">Length normalisation<a class="headerlink" href="#length-normalisation" title="Permanent link">&para;</a></h3>
 <p>Every extra word multiplies by a probability below 1, so raw scores <strong>favour short outputs</strong>. The fix is to compare finished hypotheses by the average log-probability per word:</p>
@@ -3600,6 +3620,11 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 <figcaption>Copy task, greedy decoding. Left: share of sequences reproduced exactly; right: share of symbols correct. The plain encoder–decoder (red) falls from 98% exact at length 5 to 61% at 10, 7.5% at 15 and 0% from 25 on; per-symbol accuracy approaches the 5% chance level. Reversed input (orange) pushes the cliff out by about 5 symbols but does not remove it. Shaded: lengths longer than any training sequence.</figcaption>
 </figure>
 <p>The same cliff appears in real translation: Cho et al. (2014) and Bahdanau et al. (2014) showed BLEU of encoder–decoder models falling sharply once sentences exceed about 20–30 words.</p>
+<figure class="slide-fig">
+  <img alt="The information bottleneck in seq2seq" loading="lazy" src="../img/slides/c53-bottleneck.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The bottleneck: the last encoder state must hold everything about the source sentence. <span class="slide-src">LCS2 Lecture 5.3, slide 34 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <ol>

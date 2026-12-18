@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3042,7 +3042,7 @@
     <h1 class="post-title">Model Compression: Quantization, Pruning & Distillation</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 18 min</span>
+        <span>Estimated reading time: 20 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3172,7 +3172,7 @@
 </ul>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 4:</strong> quantization, pruning and distillation (Lecture 14). <strong>Generative AI Applications, Module 1:</strong> fine-tuning LLMs for domains with 4-bit quantization (QLoRA).</p>
+<p><strong>Large Language Models, Unit 4:</strong> quantization, pruning and distillation (Lecture 15). <strong>Generative AI Applications, Module 1:</strong> fine-tuning LLMs for domains with 4-bit quantization (QLoRA).</p>
 <p><strong>Prerequisites:</strong> <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model and its loss), <a href="../peft/">PEFT</a> (LoRA, used by QLoRA), <a href="../../pretrained-lms/scaling-moe/">Scaling Laws &amp; MoE</a> (why models are big).</p>
 </div>
 <div class="admonition info">
@@ -3284,6 +3284,11 @@
 </tbody>
 </table>
 <p>A 7B model is 28 GB in FP32, 14 GB in FP16, 7 GB in INT8 and 3.5 GB in 4-bit.</p>
+<figure class="slide-fig">
+  <img alt="FP32, FP16 and INT8 bit layouts" loading="lazy" src="../img/slides/l15-number-formats.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Bit layouts of FP32, FP16 and INT8. <span class="slide-src">LLM Lecture 15, slide 49 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="2-absmax-and-zero-point-quantization">2. Absmax and zero-point quantization<a class="headerlink" href="#2-absmax-and-zero-point-quantization" title="Permanent link">&para;</a></h3>
 <p><span class="def"><strong>Absmax (symmetric) quantization</strong> maps <span class="arithmatex">\([-\max|x|, \max|x|]\)</span> onto <span class="arithmatex">\([-127, 127]\)</span></span>:</p>
 <div class="arithmatex">\[
@@ -3356,6 +3361,11 @@ s = \frac{2^{b-1} - 1}{\max |X|}, \qquad X_q = \operatorname{round}(s \cdot X), 
 s = \frac{2^b - 1}{\max X - \min X}, \qquad z = \operatorname{round}(-s \cdot \min X), \qquad X_q = \operatorname{clamp}\big(\operatorname{round}(s X) + z,\; 0,\; 2^b - 1\big).
 \]</div>
 <p><strong>Granularity.</strong> One scale for a whole matrix (<strong>per-tensor</strong>) is ruined by a single large value. One scale per row (<strong>per-channel</strong>, or "vector-wise") or per block of 64 values adapts to local ranges, at the cost of storing more scales.</p>
+<figure class="slide-fig">
+  <img alt="Absmax quantization of FP32 to INT8" loading="lazy" src="../img/slides/l15-absmax.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Absmax quantization: scale by 127 / max|x| and round. <span class="slide-src">LLM Lecture 15, slide 50 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="3-post-training-quantization-ptq">3. Post-training quantization (PTQ)<a class="headerlink" href="#3-post-training-quantization-ptq" title="Permanent link">&para;</a></h3>
 <p>PTQ quantizes a trained model <strong>without retraining</strong>. Weights are constants, so their scales are computed once. Activations depend on the input, so their scales come from a <strong>calibration set</strong> of typical inputs (or are computed on the fly). Hardware rewards this: an H100 does 1,979 TFLOPS in FP16/BF16 tensor cores but 3,958 TOPS in INT8, twice as many.</p>
 <p><strong>Vector-wise INT8 matmul</strong>: quantize each row of <span class="arithmatex">\(X\)</span> with its own constant <span class="arithmatex">\(c_x\)</span> and each column of <span class="arithmatex">\(W\)</span> with <span class="arithmatex">\(c_w\)</span>, multiply in INT8 (accumulating in INT32), then rescale:</p>
@@ -3451,6 +3461,16 @@ X W \approx \frac{(X_{i8} W_{i8}) \odot (c_x \otimes c_w)}{127 \cdot 127},
 </table>
 <p>The outlier inflates every row's scale, so the error almost quadruples. Moving that one column (0.4% of the features) to full precision cuts the error below even the no-outlier case, because the largest values are now exact.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="An outlier squashing all other values to zero" loading="lazy" src="../img/slides/l15-outlier.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> One outlier stretches the range, and every normal value rounds to zero. <span class="slide-src">LLM Lecture 15, slide 57 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="LLM.int8 mixed-precision decomposition" loading="lazy" src="../img/slides/l15-llm-int8.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> LLM.int8(): outlier columns go through FP16, the rest through INT8. <span class="slide-src">LLM Lecture 15, slide 58 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="5-qlora-fine-tuning-on-a-4-bit-base-model">5. QLoRA: fine-tuning on a 4-bit base model<a class="headerlink" href="#5-qlora-fine-tuning-on-a-4-bit-base-model" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3504,6 +3524,11 @@ Y^{\text{BF16}} = X^{\text{BF16}}\, \operatorname{doubleDequant}\big(c_1^{\text{
 </table>
 <p>Smaller blocks help a little; putting the 16 levels at normal quantiles helps more. NF4 cuts the INT4 damage by a third at the same 4 bits (plus 0.5 bits per weight for FP32 block scales, which double quantization would cut to 0.127). We did not train QLoRA itself: the <code>bitsandbytes</code> kernels need a GPU.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="NF4: equal-sized buckets under a normal distribution" loading="lazy" src="../img/slides/l15-nf4.webp" width="560" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> NF4 puts the 16 levels at quantiles of a normal distribution, so each bucket holds equally many weights. <span class="slide-src">LLM Lecture 15, slide 61 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 class="part" id="part-2-pruning">Part 2 — Pruning<a class="headerlink" href="#part-2-pruning" title="Permanent link">&para;</a></h2>
 <h3 id="6-magnitude-pruning">6. Magnitude pruning<a class="headerlink" href="#6-magnitude-pruning" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
@@ -3512,6 +3537,11 @@ Y^{\text{BF16}} = X^{\text{BF16}}\, \operatorname{doubleDequant}\big(c_1^{\text{
 </div>
 <p>Han et al. (2015) and See et al. (2016): set the weights with the smallest <span class="arithmatex">\(|W_{ij}|\)</span> to zero. See et al. pruned 40% of a translation model's weights with negligible loss, and with a <strong>retraining</strong> phase after pruning, 80%.</p>
 <p><strong>Unstructured vs structured.</strong> Removing individual weights gives sparse matrices that save time only with hardware or kernels that support sparsity. <strong>Structured</strong> pruning removes whole rows, attention heads, neurons or layers, giving a genuinely smaller dense model (e.g. CoFi, Xia et al. 2022, learns masks over heads, FFN dimensions and layers of BERT). In between, NVIDIA A100 tensor cores accelerate <strong>2:4 sparsity</strong>: in every block of 4 consecutive weights, 2 are zero, storing the 2 values plus 2-bit indices.</p>
+<figure class="slide-fig">
+  <img alt="Unstructured vs structured pruning" loading="lazy" src="../img/slides/l15-pruning-types.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Unstructured pruning removes single weights; structured pruning removes whole neurons. <span class="slide-src">LLM Lecture 15, slide 69 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="7-wanda-pruning-by-weights-and-activations">7. Wanda: pruning by weights and activations<a class="headerlink" href="#7-wanda-pruning-by-weights-and-activations" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3600,6 +3630,11 @@ S_{ij} = |W_{ij}| \cdot \|X_j\|_2,
 <br />
 <figcaption>Perplexity after one-shot pruning. Both criteria are fine up to 30% and break past 50%; on this small model magnitude beats Wanda. Squares: the 2:4 semi-structured pattern at 50%.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Magnitude pruning vs Wanda on a small weight matrix" loading="lazy" src="../img/slides/l15-wanda.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Magnitude pruning vs Wanda (|W|·‖X‖), compared per output row. <span class="slide-src">LLM Lecture 15, slide 72 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 class="part" id="part-3-distillation">Part 3 — Distillation<a class="headerlink" href="#part-3-distillation" title="Permanent link">&para;</a></h2>
 <h3 id="8-knowledge-distillation">8. Knowledge distillation<a class="headerlink" href="#8-knowledge-distillation" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
@@ -3661,6 +3696,11 @@ S_{ij} = |W_{ij}| \cdot \|X_j\|_2,
   <img alt="Validation perplexity of plain and distilled students" src="../img/distill-curves.svg" width="680" />
 <br />
 <figcaption>Validation perplexity during training. The teacher's soft targets help at every step, and the distilled student ends 21% lower in perplexity than the one trained on hard labels.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Teacher-student distillation with soft targets" loading="lazy" src="../img/slides/l15-distillation.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Knowledge distillation: the student learns from the teacher's soft predictions as well as the gold label. <span class="slide-src">LLM Lecture 15, slide 77 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
@@ -3853,7 +3893,7 @@ S_{ij} = |W_{ij}| \cdot \|X_j\|_2,
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 14: Quantization, Pruning &amp; Distillation</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Course slides: <em>Large Language Models, Lecture 15: Quantization, Pruning &amp; Distillation</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer (2022). <em>LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.</em> NeurIPS.</li>
 <li>T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer (2023). <em>QLoRA: Efficient Finetuning of Quantized LLMs.</em> NeurIPS.</li>
 <li>S. Han, J. Pool, J. Tran, W. Dally (2015). <em>Learning both Weights and Connections for Efficient Neural Networks.</em> NeurIPS.</li>

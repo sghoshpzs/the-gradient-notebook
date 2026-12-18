@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2930,7 +2930,7 @@
     <h1 class="post-title">PEFT: Prompt Tuning, Adapters, LoRA & QLoRA</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 15 min</span>
+        <span>Estimated reading time: 17 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3052,7 +3052,7 @@
 </ul>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 4:</strong> parameter-efficient fine-tuning: prompt tuning, prefix tuning, adapters, LoRA, QLoRA (Lecture 14). <strong>Generative AI Applications, Module 1:</strong> fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization.</p>
+<p><strong>Large Language Models, Unit 4:</strong> parameter-efficient fine-tuning: prompt tuning, prefix tuning, adapters, LoRA, QLoRA (Lecture 15). <strong>Generative AI Applications, Module 1:</strong> fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization.</p>
 <p><strong>Prerequisites:</strong> <a href="../instruction-tuning/">Instruction Tuning</a> (what fine-tuning is for), <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model), <a href="../../pretrained-lms/bert/">BERT</a> (pre-train then fine-tune), linear algebra: rank and SVD.</p>
 </div>
 <div class="admonition info">
@@ -3134,6 +3134,11 @@
 <p>16 bytes per parameter is 8× the fp16 weights; activations push it higher. It does not fit on one 80 GB GPU.</p>
 </div>
 <p><span class="def"><strong>Parameter-efficient fine-tuning (PEFT)</strong> freezes (almost) all pre-trained weights and trains a small number of new or selected parameters.</span> Advantages: lower compute and GPU memory (no gradients or optimizer states for the frozen weights), often <strong>better</strong> generalisation on small data (less overfitting and less catastrophic forgetting), and tiny per-task storage, because the big model is shared across tasks.</p>
+<figure class="slide-fig">
+  <img alt="Hardware and storage cost of full fine-tuning" loading="lazy" src="../img/slides/l15-full-ft-cost.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Why full fine-tuning is hard: 12–20× the weights in memory, and one full copy per task. <span class="slide-src">LLM Lecture 15, slide 7 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     F["Full fine-tuning&lt;br/&gt;all weights, one copy per task"] -- "too much memory and storage" --&gt; A["Adapters (2019)&lt;br/&gt;small bottleneck layers inside each block"]
@@ -3158,6 +3163,16 @@
 <li>Initialising <span class="arithmatex">\(P\)</span> from real token embeddings (e.g. class label words) works better than random.</li>
 </ul>
 <p>The findings of Lester et al.: prompt tuning is poor for small models and harder tasks, but approaches full fine-tuning as T5 grows to 11B parameters; longer prompts help up to about 20 tokens, with only marginal gains beyond. On out-of-domain QA it even generalised better than fine-tuning (e.g. TextbookQA F1 66.8 vs 54.3).</p>
+<figure class="slide-fig">
+  <img alt="Soft prompt prepended to the input embeddings" loading="lazy" src="../img/slides/l15-soft-prompt.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Soft prompt tuning: a trainable tensor is prepended to the input embeddings. <span class="slide-src">LLM Lecture 15, slide 11 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Prompt tuning vs model tuning across T5 sizes" loading="lazy" src="../img/slides/l15-prompt-tuning-scale.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Prompt tuning only catches up with full fine-tuning at large model sizes (Lester et al., 2021). <span class="slide-src">LLM Lecture 15, slide 15 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="2-prefix-tuning">2. Prefix tuning<a class="headerlink" href="#2-prefix-tuning" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3168,6 +3183,11 @@
 h_i = \operatorname{MLP}_\phi\big(P'_i\big), \qquad P' \in \mathbb{R}^{|P| \times d'}, \; d' &lt; d,
 \]</div>
 <p>and only the resulting prefixes are kept afterwards. With GPT-2 (table-to-text) and BART (summarisation), prefix tuning trained <strong>0.1%</strong> of the parameters and came close to full fine-tuning, and it extrapolated better to topics unseen in training.</p>
+<figure class="slide-fig">
+  <img alt="Transformer block with prefix" loading="lazy" src="../img/slides/l15-prefix-tuning.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Prefix tuning adds trainable prefix vectors at every layer. <span class="slide-src">LLM Lecture 15, slide 18 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="3-adapters">3. Adapters<a class="headerlink" href="#3-adapters" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3183,6 +3203,11 @@ h_i = \operatorname{MLP}_\phi\big(P'_i\big), \qquad P' \in \mathbb{R}^{|P| \time
 <p><span class="arithmatex">\(d = 1{,}024\)</span>, bottleneck <span class="arithmatex">\(m = 24\)</span>: one adapter has <span class="arithmatex">\(2 \times 1{,}024 \times 24 = 49{,}152\)</span> weights, against <span class="arithmatex">\(1{,}024 \times 1{,}024 = 1{,}048{,}576\)</span> for one full <span class="arithmatex">\(d \times d\)</span> layer: 21× fewer. <span class="arithmatex">\(m\)</span> sets the trade-off between parameters and performance.</p>
 </div>
 <p>On GLUE with BERT-Large, adapters came within 0.4% of full fine-tuning while training <strong>3.6%</strong> of the parameters; adapters tuning 3% of the parameters matched prefix tuning with 0.1%. <strong>Drawback:</strong> the extra layers run sequentially at inference, adding <strong>latency</strong>.</p>
+<figure class="slide-fig">
+  <img alt="Transformer block with adapters" loading="lazy" src="../img/slides/l15-adapters.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Adapters: small bottleneck layers inserted after attention and after the FFN (Houlsby et al., 2019). <span class="slide-src">LLM Lecture 15, slide 22 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="4-lora-low-rank-adaptation">4. LoRA: low-rank adaptation<a class="headerlink" href="#4-lora-low-rank-adaptation" title="Permanent link">&para;</a></h2>
 <h3 id="low-rank-composition-and-intrinsic-dimension">Low-rank composition and intrinsic dimension<a class="headerlink" href="#low-rank-composition-and-intrinsic-dimension" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
@@ -3244,6 +3269,16 @@ h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{
 </div>
 <p><strong>Which matrices, which rank?</strong> With a fixed budget of 18M trainable parameters on GPT-3, adapting <span class="arithmatex">\(W_q\)</span> and <span class="arithmatex">\(W_v\)</span> together (rank 4 each) beat putting rank 8 on <span class="arithmatex">\(W_q\)</span> alone (WikiSQL 73.7 vs 70.4); spreading over <span class="arithmatex">\(W_q, W_k, W_v, W_o\)</span> at rank 2 was equally good. And rank 1–4 was already about as good as rank 64: the update really is low-rank.</p>
 <p><strong>Extensions</strong>: <strong>QLoRA</strong> (Dettmers et al., 2023) backpropagates through a 4-bit quantised base model (next post); <strong>LongLoRA</strong> (Chen et al., 2024) uses sparse local attention for long-context fine-tuning; <strong>LoRA+</strong> (Hayou et al., 2024) uses a larger learning rate for <span class="arithmatex">\(B\)</span> than for <span class="arithmatex">\(A\)</span>; <strong>DyLoRA</strong> (Valipour et al., 2023) trains many ranks at once so the rank need not be chosen in advance.</p>
+<figure class="slide-fig">
+  <img alt="Regular fine-tuning vs LoRA" loading="lazy" src="../img/slides/l15-lora-vs-ft.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Regular fine-tuning learns a full weight update ΔW. <span class="slide-src">LLM Lecture 15, slide 31 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="LoRA initialisation: B = 0, A Gaussian" loading="lazy" src="../img/slides/l15-lora-init.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> LoRA replaces ΔW with BA; B starts at zero so training starts from the original model. <span class="slide-src">LLM Lecture 15, slide 37 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="5-comparing-the-methods-on-our-gpt">5. Comparing the methods on our GPT<a class="headerlink" href="#5-comparing-the-methods-on-our-gpt" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why do this?</p>
@@ -3529,7 +3564,7 @@ h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 14: Parameter-Efficient Fine-Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Course slides: <em>Large Language Models, Lecture 15: Parameter-Efficient Fine-Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>N. Houlsby et al. (2019). <em>Parameter-Efficient Transfer Learning for NLP.</em> ICML (adapters).</li>
 <li>B. Lester, R. Al-Rfou, N. Constant (2021). <em>The Power of Scale for Parameter-Efficient Prompt Tuning.</em> EMNLP.</li>
 <li>X. L. Li, P. Liang (2021). <em>Prefix-Tuning: Optimizing Continuous Prompts for Generation.</em> ACL.</li>

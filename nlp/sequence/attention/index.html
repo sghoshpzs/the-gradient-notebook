@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2930,7 +2930,7 @@
     <h1 class="post-title">Attention: Bahdanau & Luong</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 15 min</span>
+        <span>Estimated reading time: 17 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3101,6 +3101,11 @@
 <p class="admonition-title">Counting the weights</p>
 <p><em>"Turn off the lights"</em> (4 encoder states) → <em>"laait band karo <end>"</em> (4 decoder steps) needs <span class="arithmatex">\(4\times4 = 16\)</span> weights <span class="arithmatex">\(\alpha_{ij}\)</span>, one row of 4 per output step. In general: (source length) × (target length) weights per sentence pair.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Seq2seq with attention: attention scores, distribution and output" loading="lazy" src="../img/slides/c53-attention-step.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> One decoder step with attention: scores, softmax, then a weighted sum of the encoder states. <span class="slide-src">LCS2 Lecture 5.3, slide 41 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="what-should-alpha_ij-depend-on">What should <span class="arithmatex">\(\alpha_{ij}\)</span> depend on?<a class="headerlink" href="#what-should-alpha_ij-depend-on" title="Permanent link">&para;</a></h3>
 <p>The argument: how useful source word <span class="arithmatex">\(j\)</span> is right now depends on</p>
 <ol>
@@ -3237,6 +3242,11 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 <p class="admonition-title">A common simplification</p>
 <p>Luong attention is often presented as just "dot product with the current state". The paper actually compares three scores (dot, general, concat) and two scopes (global, local); for global attention "dot" worked best and for local attention "general" did. The usual summary "Luong is faster and better" is fair of those experiments, not a universal law.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Attention in equations" loading="lazy" src="../img/slides/c53-attention-eqs.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Attention in equations: dot-product scores, softmax, weighted sum, then concatenate with the decoder state. <span class="slide-src">LCS2 Lecture 5.3, slide 48 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>The dot score needs <span class="arithmatex">\(\mathbf{s}_i\)</span> and <span class="arithmatex">\(\mathbf{h}_j\)</span> of the same size, and both are still produced one step at a time by RNNs.</p>
@@ -3308,6 +3318,11 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 <br />
 <figcaption>Bahdanau attention weights of the date model on two test inputs (both decoded correctly). The year is copied character by character (the diagonal at top right), then the model jumps back to the day ("1", "2"). For the month digits "03" it reads the word "march" (left) or the "3" (right): the alignment is learned, not hard-coded, and the order of the output differs from the input.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Attention gives soft alignment for free" loading="lazy" src="../img/slides/c53-alignment.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Attention helps with the bottleneck and vanishing gradients, and its weights show a soft alignment. <span class="slide-src">LCS2 Lecture 5.3, slide 49 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <p>On the copy task the Luong model puts <strong>99.98%</strong> of its attention on the diagonal (output <span class="arithmatex">\(i\)</span> reads input <span class="arithmatex">\(i\)</span>), exactly the alignment the task needs.</p>
 <p>This is often called "soft alignment for free": statistical MT needed a separate alignment model, attention gets it as a side effect of training for translation.</p>
 <div class="admonition warning">
@@ -3368,6 +3383,16 @@ e_{ij} = \mathbf{s}_i^{\top}\mathbf{h}_j \quad (\text{dot}), \qquad e_{ij} = \ma
 <li><strong>Helps vanishing gradients:</strong> attention is a short path from every output step to every input word, like a skip connection.</li>
 <li><strong>Interpretability:</strong> the alignment heatmaps above.</li>
 </ul>
+<figure class="slide-fig">
+  <img alt="Keys, values and queries over encoder and decoder states" loading="lazy" src="../img/slides/c53-qkv.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Keys, queries and values: the output is a weighted sum of value vectors. <span class="slide-src">LCS2 Lecture 5.3, slide 56 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Variants of attention scoring functions" loading="lazy" src="../img/slides/c53-variants.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Scoring functions: additive, bilinear, dot product and scaled dot product. <span class="slide-src">LCS2 Lecture 5.3, slide 57 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback: still an RNN</p>
 <p>The keys and values are RNN states, so the encoder must still run word by word, and so must the decoder. Training cannot be parallelised over time steps, which limits the amount of data the model can see. The natural next question: if every decoder step can reach every encoder state through attention, <strong>why keep the recurrence at all?</strong></p>

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3086,7 +3086,7 @@
     <h1 class="post-title">Instruction Tuning: FLAN, Self-Instruct & LIMA</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 19 min</span>
+        <span>Estimated reading time: 21 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3234,7 +3234,7 @@
 </ul>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 4:</strong> instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 12). <strong>Generative AI Applications, Module 1:</strong> SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.</p>
+<p><strong>Large Language Models, Unit 4:</strong> instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 13). <strong>Generative AI Applications, Module 1:</strong> SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.</p>
 <p><strong>Prerequisites:</strong> <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model, causal LM loss, in-context learning), <a href="../../pretrained-lms/bert/">BERT</a> (pre-train then fine-tune), <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a>.</p>
 </div>
 <div class="admonition info">
@@ -3348,6 +3348,11 @@
 </table>
 <p>Four of the twelve positions are trained. Learning to emit <code>&lt;eos&gt;</code> matters: it teaches the model to <strong>stop</strong> when the answer is complete, which a pre-trained model never learned.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Instruction tuning a decoder-only model" loading="lazy" src="../img/slides/l13-it-decoder.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Instruction tuning a decoder-only model: the loss is on the output tokens only. <span class="slide-src">LLM Lecture 13, slide 33 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="encoderdecoder-models">Encoder–decoder models<a class="headerlink" href="#encoderdecoder-models" title="Permanent link">&para;</a></h3>
 <p>For T5-style models (FLAN-T5, T0, Tk-Instruct), the instruction goes into the <strong>encoder</strong> and the decoder generates the output with cross-attention to it. The loss is the same sum over output tokens; there is nothing to mask because the instruction is never a decoder target.</p>
 <table>
@@ -3381,6 +3386,11 @@
 </tr>
 </tbody>
 </table>
+<figure class="slide-fig">
+  <img alt="Instruction tuning an encoder-decoder model" loading="lazy" src="../img/slides/l13-it-encdec.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Instruction tuning an encoder-decoder model: the instruction goes to the encoder, the output is decoded. <span class="slide-src">LLM Lecture 13, slide 34 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="2-human-crafted-instruction-data">2. Human-crafted instruction data<a class="headerlink" href="#2-human-crafted-instruction-data" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3411,6 +3421,11 @@
 </tbody>
 </table>
 <p>The key test was <strong>unseen task clusters</strong>: to evaluate on NLI, all NLI datasets were held out of training. Instruction-tuned FLAN (137B) beat zero-shot GPT-3 (175B) on 20 of 25 datasets. T0 (Sanh et al., 2021) did the same on T5 with crowd-sourced prompts (PromptSource).</p>
+<figure class="slide-fig">
+  <img alt="FLAN instruction templates for an NLI example" loading="lazy" src="../img/slides/l13-flan-templates.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> FLAN turns one NLI example into several instruction templates. <span class="slide-src">LLM Lecture 13, slide 35 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="super-naturalinstructions">Super-NaturalInstructions<a class="headerlink" href="#super-naturalinstructions" title="Permanent link">&para;</a></h3>
 <p>FLAN's tasks were templated versions of classic benchmarks. <strong>Super-NaturalInstructions</strong> (Wang et al., 2022) collected <strong>1,616 tasks</strong> from NLP practitioners, each with:</p>
 <ul>
@@ -3510,6 +3525,11 @@
 </tbody>
 </table>
 <p><strong>Alpaca</strong> (Stanford, 2023) applied the same recipe with text-davinci-003 as the generator and fine-tuned LLaMA-7B on the 52k results, for a few hundred dollars.</p>
+<figure class="slide-fig">
+  <img alt="Self-Instruct pipeline" loading="lazy" src="../img/slides/l13-self-instruct.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The Self-Instruct pipeline: generate instructions, classify the task type, generate instances, filter. <span class="slide-src">LLM Lecture 13, slide 43 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Generated instructions are <strong>simple and similar to the seeds</strong>, and the outputs are no better than the generator model.</p>
@@ -3603,6 +3623,11 @@
 </tbody>
 </table>
 <p>The information content per example is far higher, and Orca-13B came much closer to ChatGPT on reasoning benchmarks (BigBench-Hard, AGIEval) than Vicuna-13B.</p>
+<figure class="slide-fig">
+  <img alt="Orca: adding a system instruction to get explanations from GPT-4" loading="lazy" src="../img/slides/l13-orca.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Orca adds system instructions so the teacher explains its reasoning. <span class="slide-src">LLM Lecture 13, slide 49 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>The student is capped by the teacher, and "imitation" can copy style without capability: small models trained on ChatGPT outputs sound confident even when wrong (Gudibande et al., 2023, "The False Promise of Imitating Proprietary LLMs").</p>
@@ -3644,6 +3669,11 @@
 </tbody>
 </table>
 <p>The resulting model ranked above other LLaMA-based models that did not use distilled data from proprietary models, on the Alpaca leaderboard.</p>
+<figure class="slide-fig">
+  <img alt="Instruction back-translation steps" loading="lazy" src="../img/slides/l13-backtranslation.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Instruction back-translation, step by step. <span class="slide-src">LLM Lecture 13, slide 50 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="6-instruction-tuning-a-small-gpt">6. Instruction tuning a small GPT<a class="headerlink" href="#6-instruction-tuning-a-small-gpt" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why do this?</p>
@@ -3809,6 +3839,11 @@
 </tbody>
 </table>
 <p>So 1,000 good examples beat 52,000 generated ones (Alpaca), and came close to RLHF-trained models. <strong>Quality and diversity matter more than quantity.</strong></p>
+<figure class="slide-fig">
+  <img alt="LIMA human and GPT-4 preference evaluations" loading="lazy" src="../img/slides/l13-lima.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> LIMA (1,000 examples) against five baselines, judged by humans (left) and GPT-4 (right). <span class="slide-src">LLM Lecture 13, slide 54 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Instruction tuning is <strong>imitation</strong>: the model learns to produce outputs that look like the demonstrations. It cannot learn what humans <strong>prefer</strong> between two acceptable answers, it learns to imitate even the demonstrators' mistakes, and it gets no signal for what <strong>not</strong> to say (harmful, untruthful or overconfident answers). LIMA's authors note the same: the model was less robust to adversarial prompts.</p>
@@ -4024,7 +4059,7 @@
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 12: Instruction Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Course slides: <em>Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning &amp; Instruction Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>J. Wei et al. (2022). <em>Finetuned Language Models Are Zero-Shot Learners.</em> ICLR (FLAN).</li>
 <li>V. Sanh et al. (2022). <em>Multitask Prompted Training Enables Zero-Shot Task Generalization.</em> ICLR (T0).</li>
 <li>Y. Wang et al. (2022). <em>Super-NaturalInstructions: Generalization via Declarative Instructions on 1600+ NLP Tasks.</em> EMNLP.</li>

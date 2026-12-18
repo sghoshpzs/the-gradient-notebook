@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3152,7 +3152,7 @@
     <h1 class="post-title">What is NLP? Ambiguity, Layers & Tasks</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 19 min</span>
+        <span>Estimated reading time: 22 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3309,6 +3309,11 @@
 </blockquote>
 <p>Most readers first parse it as <em>"Donald Trump's death"</em> and think a word is missing. It is a correct sentence: <em>trumps</em> is a <strong>verb</strong> (to beat, as in a trump card). Donald <strong>trumps</strong> death. One word, two parts of speech, two opposite meanings.</p>
 <p>Humans resolve this in a second, using world knowledge (he survived). A computer sees only a string of characters. That gap is what NLP is about.</p>
+<figure class="slide-fig">
+  <img alt="Times of India headline Donald Trumps Death" loading="lazy" src="../img/slides/c2-headline.webp" width="560" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> An ambiguous headline: is trumps a verb or a name? <span class="slide-src">LCS2 Lecture 2, slide 3 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="what-is-nlp">What is NLP?<a class="headerlink" href="#what-is-nlp" title="Permanent link">&para;</a></h2>
 <p><span class="def">A <strong>natural language</strong> is one that evolved among people, with grammar described <strong>after</strong> the fact: English, Hindi, Bengali.</span> <span class="def">A <strong>formal language</strong> (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning.</span> Natural languages are full of ambiguity, exceptions and change. Formal ones are not.</p>
 <p>NLP sits where three fields meet:</p>
@@ -3427,6 +3432,11 @@
 </tr>
 </tbody>
 </table>
+<figure class="slide-fig">
+  <img alt="Why natural language understanding is difficult" loading="lazy" src="../img/slides/c2-why-hard.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> More reasons: non-standard English, segmentation, idioms, neologisms, world knowledge, tricky entity names. <span class="slide-src">LCS2 Lecture 2, slide 40 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 class="part" id="part-1-ambiguity-at-every-level">Part 1 — Ambiguity at every level<a class="headerlink" href="#part-1-ambiguity-at-every-level" title="Permanent link">&para;</a></h2>
 <h3 id="1-lexical-ambiguity-one-word-many-meanings">1. Lexical ambiguity: one word, many meanings<a class="headerlink" href="#1-lexical-ambiguity-one-word-many-meanings" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
@@ -3534,6 +3544,11 @@
 <p class="admonition-title">An honest failure</p>
 <p><em>Time flies like an arrow</em> has several readings. NLTK's tagger chose <code>Time/NNP flies/NNS like/IN</code>, i.e. <em>"Time-flies (a kind of fly) are fond of an arrow"</em>, not the intended <em>time/NN flies/VBZ</em>. Statistics picks the reading most like its training data, not the one that makes sense.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="POS tags for park as noun and verb" loading="lazy" src="../img/slides/c2-pos.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> POS ambiguity: park is a noun in one sentence and a verb in the other. <span class="slide-src">LCS2 Lecture 2, slide 53 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="3-structural-ambiguity-one-sentence-many-trees">3. Structural ambiguity: one sentence, many trees<a class="headerlink" href="#3-structural-ambiguity-one-sentence-many-trees" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3570,11 +3585,21 @@
 <br />
 <figcaption>Parse trees for "I saw a girl with a telescope on the hill in the park with a bicycle in a week", adding one prepositional phrase at a time, counted with NLTK's chart parser. The counts 1, 2, 5, 14, 42, 132 are the Catalan numbers: five phrases already give 132 trees.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Two parse trees for I saw a girl with a telescope" loading="lazy" src="../img/slides/c2-parse-trees.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The two parse trees of I saw a girl with a telescope. <span class="slide-src">LCS2 Lecture 2, slide 61 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="arithmatex">\[
 C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 \qquad C_1 = 1,\ C_2 = 2,\ C_3 = 5,\ C_4 = 14,\ C_5 = 42,\ C_6 = 132
 \]</div>
 <p>With <span class="arithmatex">\(k\)</span> prepositional phrases after the object there are <span class="arithmatex">\(C_{k+1}\)</span> trees. Listing them all is hopeless for long sentences, which is why parsers use <strong>dynamic programming</strong> (CKY, see <a href="../../structure/constituency-parsing/">Constituency Parsing</a>) and <strong>probabilities</strong> to pick the best tree.</p>
+<figure class="slide-fig">
+  <img alt="I saw a girl with a telescope: who had the telescope?" loading="lazy" src="../img/slides/c2-telescope.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> I saw a girl with a telescope: who had the telescope? <span class="slide-src">LCS2 Lecture 2, slide 20 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="4-semantic-ambiguity-same-structure-different-roles">4. Semantic ambiguity: same structure, different roles<a class="headerlink" href="#4-semantic-ambiguity-same-structure-different-roles" title="Permanent link">&para;</a></h3>
 <blockquote>
 <p><em>I ate rice with a <strong>spoon</strong>.</em> · <em>I ate rice with <strong>curd</strong>.</em> · <em>I ate rice with <strong>Rahul</strong>.</em></p>
@@ -3663,6 +3688,11 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </tbody>
 </table>
 <p>A tweet-aware tokenizer keeps <code>#GreatDay</code>, <code>:)</code> and the URL whole. <a href="../text-normalization/">Text Normalization</a> covers these choices in depth.</p>
+<figure class="slide-fig">
+  <img alt="Let's eat Grandma vs Let's eat, Grandma" loading="lazy" src="../img/slides/c2-punctuation.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Punctuation changes meaning. <span class="slide-src">LCS2 Lecture 2, slide 33 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="6-pragmatic-and-discourse-ambiguity">6. Pragmatic and discourse ambiguity<a class="headerlink" href="#6-pragmatic-and-discourse-ambiguity" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3750,6 +3780,11 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </tr>
 </tbody>
 </table>
+<figure class="slide-fig">
+  <img alt="NLP layers from morphology to pragmatics" loading="lazy" src="../img/slides/c2-layers.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> NLP happens in layers, from morphology up to pragmatics and discourse. <span class="slide-src">LCS2 Lecture 2, slide 42 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="the-nlp-trinity-language-task-algorithm">The NLP trinity: language × task × algorithm<a class="headerlink" href="#the-nlp-trinity-language-task-algorithm" title="Permanent link">&para;</a></h3>
 <p>Every NLP system is one point in a three-dimensional space:</p>
 <table>
@@ -3775,6 +3810,11 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </tbody>
 </table>
 <p>Classical NLP built one model per (language, task) cell. Multilingual LLMs try to cover the whole cube with one model.</p>
+<figure class="slide-fig">
+  <img alt="The NLP trinity: problem, language, algorithm" loading="lazy" src="../img/slides/c2-trinity.webp" width="560" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The NLP trinity: problem × language × algorithm. <span class="slide-src">LCS2 Lecture 2, slide 43 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="7-morphology-the-structure-of-words">7. Morphology: the structure of words<a class="headerlink" href="#7-morphology-the-structure-of-words" title="Permanent link">&para;</a></h3>
 <p><span class="def"><strong>Morphology</strong> studies how words are built from <strong>morphemes</strong>, the smallest units that carry meaning: roots, prefixes, suffixes (and, in some languages, infixes and circumfixes).</span> A morphological analyser maps</p>
 <div class="arithmatex">\[
@@ -3884,6 +3924,11 @@ C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 </tbody>
 </table>
 <p>The distributional view, learned from raw text, is the premise of every modern embedding and of LLMs.</p>
+<figure class="slide-fig">
+  <img alt="Decompositional semantics: boy, girl, man, woman as features" loading="lazy" src="../img/slides/c2-decompositional.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Decompositional semantics: meaning as features such as ±human, ±female, ±adult. <span class="slide-src">LCS2 Lecture 2, slide 65 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="10-pragmatics-and-discourse">10. Pragmatics and discourse<a class="headerlink" href="#10-pragmatics-and-discourse" title="Permanent link">&para;</a></h3>
 <p><span class="def"><strong>Pragmatics</strong> is "the negotiation of meaning between speaker and listener": what the speaker <strong>intends</strong>, given context, tone and shared knowledge (the <em>water bottle</em> request above).</span> <strong>Discourse</strong> looks at meaning across sentences and dialogue turns: references (<em>he, it, that</em>), and relations such as explanation, contrast and elaboration.</p>
 <p>These are the hardest layers. Even chat LLMs show it: switch topic abruptly inside one conversation and a model may interpret an acronym in the old context (<em>NLP</em> read as "neuro-linguistic programming" instead of "natural language processing"). Search for <em>NLP</em> and you will find more than a dozen expansions.</p>

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3030,7 +3030,7 @@
     <h1 class="post-title">Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 19 min</span>
+        <span>Estimated reading time: 22 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3170,7 +3170,7 @@
 </ul>
 <div class="admonition abstract">
 <p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 5:</strong> efficient LLM decoding: PagedAttention, speculative decoding, Medusa, lookahead decoding, continuous batching (Lecture 15). <strong>Generative AI Applications, Module 1:</strong> serving LLMs.</p>
+<p><strong>Large Language Models, Unit 5:</strong> efficient LLM decoding: PagedAttention, speculative decoding, Medusa, lookahead decoding, continuous batching (Lecture 16). <strong>Generative AI Applications, Module 1:</strong> serving LLMs.</p>
 <p><strong>Prerequisites:</strong> <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a>, <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a> (sampling, temperature), <a href="../../pretrained-lms/efficient-attention/">Efficient Attention</a> (KV cache, FlashAttention, online softmax).</p>
 </div>
 <div class="admonition info">
@@ -3240,6 +3240,11 @@
 </tbody>
 </table>
 <p>During decoding, a 13B model in fp16 reads 26 GB of weights to produce <strong>one</strong> token per sequence. Doing that for many sequences at once (batching) reuses each weight load, so throughput is limited by how many sequences' KV caches fit in memory.</p>
+<figure class="slide-fig">
+  <img alt="Prefill phase and decoding phase sharing the KV cache" loading="lazy" src="../img/slides/l16-prefill-decode.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Prefill processes the whole prompt in parallel; decoding then adds one token per iteration, reusing the KV cache. <span class="slide-src">LLM Lecture 16, slide 73 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="2-kv-cache-memory-and-pagedattention">2. KV-cache memory and PagedAttention<a class="headerlink" href="#2-kv-cache-memory-and-pagedattention" title="Permanent link">&para;</a></h2>
 <h3 id="how-big-is-the-cache">How big is the cache?<a class="headerlink" href="#how-big-is-the-cache" title="Permanent link">&para;</a></h3>
 <div class="arithmatex">\[
@@ -3250,6 +3255,11 @@
 <p class="admonition-title">OPT-13B</p>
 <p><span class="arithmatex">\(2 \times 2 \text{ bytes (fp16)} \times 40 \text{ layers} \times 5{,}120 \times 2{,}048 \text{ tokens} \times 10 = 16.8 \times 10^{9}\)</span> bytes <span class="arithmatex">\(\approx\)</span> <strong>15.6 GiB</strong> for a batch of 10 full-length sequences: 0.8 MB per token. On a 40 GB A100, the weights take 26 GB (65%), leaving about 12 GB (30%) for the cache.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="KV cache memory for OPT-13B" loading="lazy" src="../img/slides/l16-kv-size.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> KV-cache size for OPT-13B with a batch of 10 sequences of 2,048 tokens. <span class="slide-src">LLM Lecture 16, slide 77 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="why-most-of-it-was-wasted">Why most of it was wasted<a class="headerlink" href="#why-most-of-it-was-wasted" title="Permanent link">&para;</a></h3>
 <p>Before vLLM, serving systems <strong>pre-allocated</strong> a contiguous chunk for the maximum length of each request (prompt A <em>"The cat sat"</em> with max 2,048 tokens reserves 2,048 slots even if it stops after 20). Three kinds of waste follow:</p>
 <table>
@@ -3275,6 +3285,11 @@
 </tbody>
 </table>
 <p>Kwon et al. (2023) measured that existing systems used only <strong>20.4–38.2%</strong> of KV-cache memory for actual tokens, limiting batch size to about 8 on OPT-13B (0.8 requests per second).</p>
+<figure class="slide-fig">
+  <img alt="Reserved slots, internal and external fragmentation in a contiguous KV cache" loading="lazy" src="../img/slides/l16-fragmentation.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Contiguous pre-allocation wastes memory three ways: reserved slots, internal and external fragmentation. <span class="slide-src">LLM Lecture 16, slide 85 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="pagedattention">PagedAttention<a class="headerlink" href="#pagedattention" title="Permanent link">&para;</a></h3>
 <p>Borrow <strong>virtual memory paging</strong> from operating systems:</p>
 <ul>
@@ -3313,12 +3328,27 @@
 </table>
 <p>Paging wastes on average 7.6 tokens per request (half a block). The same GPU memory holds about 6× more requests.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="OS paging vs vLLM KV block management" loading="lazy" src="../img/slides/l16-vllm-paging.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> vLLM borrows paging from operating systems: requests map to KV blocks like processes map to pages. <span class="slide-src">LLM Lecture 16, slide 88 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Logical KV blocks, block tables and physical KV blocks for two prompts" loading="lazy" src="../img/slides/l16-block-tables.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Two requests' logical KV blocks mapped through block tables to scattered physical blocks. <span class="slide-src">LLM Lecture 16, slide 109 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="3-flash-decoding">3. Flash-Decoding<a class="headerlink" href="#3-flash-decoding" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
 <p>FlashAttention parallelises over the batch and over <strong>query</strong> blocks. In decoding there is one query per sequence; with a small batch and a very long context, most GPU cores sit idle while one core walks through all the keys.</p>
 </div>
 <p>Flash-Decoding (Dao et al., 2023) also splits the <strong>keys and values</strong> into chunks, computes attention of the query against each chunk in parallel (with FlashAttention), and keeps one extra number per chunk: the <strong>log-sum-exp</strong> of its scores. A final reduction rescales each chunk's output by its share of the total softmax mass, exactly like the online softmax (<a href="../../pretrained-lms/efficient-attention/#5-flashattention">FlashAttention</a>). On CodeLlama-34B it kept decoding speed nearly flat up to 64k-token prompts and was up to 8× faster than earlier kernels for very long sequences.</p>
+<figure class="slide-fig">
+  <img alt="Flash-Decoding splits keys and values into chunks processed in parallel" loading="lazy" src="../img/slides/l16-flash-decoding.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Flash-Decoding splits the keys and values into chunks, attends to each in parallel, then rescales and combines. <span class="slide-src">LLM Lecture 16, slide 131 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="4-speculative-decoding">4. Speculative decoding<a class="headerlink" href="#4-speculative-decoding" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3326,6 +3356,11 @@
 </div>
 <p>Many tokens are easy (<em>"A group of flamingos is called a</em> <strong>flamboyance</strong>" is hard, but <em>"is called"</em> → <em>"a"</em> is easy). In a HumanEval example, only a few tokens needed the big model; a small model gets the rest right.</p>
 <p><strong>Guess and verify.</strong> Prompt <em>"The cat sat"</em>. A small <strong>draft</strong> model guesses <em>"on the chair \&lt;/s&gt;"</em>; the <strong>target</strong> model scores all guesses in one pass, accepts <em>"on"</em>, rejects <em>"the chair \&lt;/s&gt;"</em>, and puts its own choice (<em>"a"</em>) in place of the first rejected token. The new prompt is <em>"The cat sat on a"</em>; repeat.</p>
+<figure class="slide-fig">
+  <img alt="Speculative decoding guess and verify" loading="lazy" src="../img/slides/l16-guess-verify.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Guess and verify: accepted tokens are kept; the first rejected one is replaced by the target model's token. <span class="slide-src">LLM Lecture 16, slide 137 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="speculative-sampling-leviathan-et-al-2023-chen-et-al-2023">Speculative sampling (Leviathan et al., 2023; Chen et al., 2023)<a class="headerlink" href="#speculative-sampling-leviathan-et-al-2023-chen-et-al-2023" title="Permanent link">&para;</a></h3>
 <p>With draft model <span class="arithmatex">\(M_p\)</span> and target <span class="arithmatex">\(M_q\)</span> prefix <span class="arithmatex">\(pf\)</span> and <span class="arithmatex">\(K\)</span> guesses:</p>
 <ol>
@@ -3467,6 +3502,16 @@
 <br />
 <figcaption>Left: speculative sampling roughly halves the number of big-model passes. Right: on a CPU, where a small model is not much cheaper than the big one, the extra draft work makes generation slower. The method pays off only when the target is memory-bound and much bigger than the draft.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Wall time for K = 0, 3, 7" loading="lazy" src="../img/slides/l16-walltime.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Wall time with K = 0, 3 and 7 draft tokens per target call (Leviathan et al., 2023). <span class="slide-src">LLM Lecture 16, slide 149 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Draft and target probabilities with accept or reject marks" loading="lazy" src="../img/slides/l16-rejection.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Speculative sampling: accept x_i when q ≥ p, otherwise accept with probability q/p. <span class="slide-src">LLM Lecture 16, slide 147 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="5-medusa-guessing-with-extra-heads">5. Medusa: guessing with extra heads<a class="headerlink" href="#5-medusa-guessing-with-extra-heads" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3514,6 +3559,16 @@
 </table>
 <p><strong>Reading.</strong> Guessing further ahead from the same hidden state is much harder: head 1 is about 3× worse than the original head, and head 2 worse still. With top-1 candidates only, a step would gain on average less than <span class="arithmatex">\(0.08 + 0.08 \times 0.06 \approx 0.08\)</span> extra tokens, so almost no speed-up. Taking the top-5 of each head into a tree raises the chance that <em>some</em> branch is right to about 19%, which is why Medusa relies on tree attention. The paper's heads reach about 60% top-1 because Vicuna-7B's hidden state carries far more about the future than a 4-layer model trained on raw Wikipedia text, and because chat answers are more predictable than text8. Small models make poor Medusa hosts.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Medusa heads on top of the original model" loading="lazy" src="../img/slides/l16-medusa.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Medusa: extra LM heads guess the next few tokens, and their candidates are checked in one pass with tree attention. <span class="slide-src">LLM Lecture 16, slide 153 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Tree attention mask for Medusa candidates" loading="lazy" src="../img/slides/l16-tree-attention.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The tree-attention mask lets each candidate attend only to its own prefix. <span class="slide-src">LLM Lecture 16, slide 155 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="6-lookahead-and-prompt-lookup-decoding">6. Lookahead and prompt-lookup decoding<a class="headerlink" href="#6-lookahead-and-prompt-lookup-decoding" title="Permanent link">&para;</a></h2>
 <p><span class="def"><strong>Lookahead decoding</strong> (Fu et al., 2023) needs no extra heads or model: inspired by Jacobi iteration for solving equations, it starts from a random guess of the next tokens, refines all positions in parallel, keeps a pool of n-grams that the model itself produced, and verifies candidate n-grams with tree attention, all in the same forward pass.</span></p>
 <p><span class="def"><strong>Prompt-lookup decoding</strong> (PLD) is simpler still: in summarisation or context-grounded QA the output copies long spans of the input, so candidate continuations are found by matching the last few generated tokens against the <strong>prompt</strong>.</span> It gives about 2.4× speed-ups on CNN/DM summarisation and HAGRID context-QA.</p>
@@ -3553,6 +3608,11 @@
   <img alt="Memory and slot utilisation: paging and continuous batching" src="../img/paging-batching.svg" width="680" />
 <br />
 <figcaption>Both simulations on one chart. Paging fills 97.6% of reserved KV memory instead of 15.5%; continuous batching keeps 88% of batch slots busy instead of 27%. Together they are why vLLM-style servers handle several times more requests per GPU.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Traditional vs continuous batching" loading="lazy" src="../img/slides/l16-continuous-batching.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Static batching waits for the longest request; continuous batching fills free slots with new requests. <span class="slide-src">LLM Lecture 16, slide 167 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
@@ -3765,7 +3825,7 @@
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 15: Efficient LLM Decoding</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Course slides: <em>Large Language Models, Lecture 16: Efficient LLM Decoding</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>W. Kwon et al. (2023). <em>Efficient Memory Management for Large Language Model Serving with PagedAttention.</em> SOSP (vLLM).</li>
 <li>T. Dao, D. Haziza, F. Massa, G. Sizov (2023). <em>Flash-Decoding for long-context inference.</em> PyTorch / Stanford CRFM blog.</li>
 <li>Y. Leviathan, M. Kalman, Y. Matias (2023). <em>Fast Inference from Transformers via Speculative Decoding.</em> ICML.</li>

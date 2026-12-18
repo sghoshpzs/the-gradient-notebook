@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3030,7 +3030,7 @@
     <h1 class="post-title">Word2Vec: Skip-gram, CBOW & Negative Sampling</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 16 min</span>
+        <span>Estimated reading time: 18 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3406,6 +3406,11 @@ The <strong>hockey</strong> player ran fast.</p>
 <p>We don't care how well the model predicts neighbours. We care that, <strong>to</strong> predict neighbours well, it is forced to give similar words similar vectors. The embeddings are a <strong>by-product</strong>.</p>
 </div>
 <p>This is <strong>self-supervised learning</strong>: the text supplies its own "labels", so any amount of raw text can be used.</p>
+<figure class="slide-fig">
+  <img alt="CBOW and skip-gram architectures" loading="lazy" src="../img/slides/c41-cbow-sg.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The two Word2Vec models: CBOW predicts the middle word, skip-gram predicts the surrounding words (figure from Mikolov et al., 2013). <span class="slide-src">LCS2 Lecture 4.1, slide 28 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="4-step-1-turn-text-into-training-examples">4. Step 1: Turn text into training examples<a class="headerlink" href="#4-step-1-turn-text-into-training-examples" title="Permanent link">&para;</a></h2>
 <p>Slide a <strong>window</strong> (here ±2 words) over the text. The word in the middle is the <strong>centre</strong> (target) word; the words around it are its <strong>context</strong>.</p>
 <pre class="mermaid"><code>flowchart LR
@@ -3537,6 +3542,16 @@ P(o\mid c) = \frac{\exp(\mathbf{u}_o^{\top}\mathbf{v}_c)}{\sum_{w\in V}\exp(\mat
 <p>Some tutorials recommend CBOW for small datasets (because it is faster) and skip-gram for large ones. The original authors put it the other way round: skip-gram <em>works well with small data and represents rare words well</em>, while CBOW is <em>several times faster with slightly better accuracy for frequent words</em>. On a new project, try both: it is one flag (<code>sg=1</code> / <code>sg=0</code>).</p>
 </div>
 <h2 id="7-step-4-make-it-fast-with-negative-sampling">7. Step 4: Make it fast with negative sampling<a class="headerlink" href="#7-step-4-make-it-fast-with-negative-sampling" title="Permanent link">&para;</a></h2>
+<figure class="slide-fig">
+  <img alt="Positive and negative skip-gram examples for apricot" loading="lazy" src="../img/slides/c41-neg-examples.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> For each positive (target, context) pair, k negative pairs are sampled (example from SLP3). <span class="slide-src">LCS2 Lecture 4.1, slide 40 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Moving apricot towards jam and away from aardvark" loading="lazy" src="../img/slides/c41-learning.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Training pulls the target towards its context words and pushes it away from the sampled noise words. <span class="slide-src">LCS2 Lecture 4.1, slide 44 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">The problem</p>
 <p>The softmax divides by a sum over <strong>all</strong> <span class="arithmatex">\(V\)</span> words. With <span class="arithmatex">\(V = 71{,}290\)</span> (our model) and 17 million words × 10 neighbours each, that is far too slow.</p>
@@ -3644,6 +3659,11 @@ P_{\text{drop}}(w) = 1 - \sqrt{\frac{t}{f(w)}}, \qquad t \approx 10^{-5}
 <br />
 <figcaption>Left: the 3/4 power makes <i>the</i> about 4× less likely and <i>sitar</i> about 4× more likely to be drawn as a negative. Right: subsampling drops 99% of <i>the</i>, 70% of <i>car</i>, and none of rare words like <i>sitar</i>.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Probability of keeping a word in subsampling" loading="lazy" src="../img/slides/c41-subsampling.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Subsampling: the probability of keeping a word falls as its frequency rises. <span class="slide-src">LCS2 Lecture 4.1, slide 51 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="8-step-5-train-your-own">8. Step 5: Train your own<a class="headerlink" href="#8-step-5-train-your-own" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     T["Raw text&lt;br/&gt;17M words"] --&gt; V["Vocabulary&lt;br/&gt;keep words seen ≥ 5×&lt;br/&gt;→ 71,290 words"] --&gt; S["Subsample&lt;br/&gt;frequent words"] --&gt; W["Slide window&lt;br/&gt;make pairs"] --&gt; N["Add K random&lt;br/&gt;negatives per pair"] --&gt; G["SGD updates"] --&gt; E["Embedding table W&lt;br/&gt;71,290 × 100"]</code></pre>
@@ -3724,6 +3744,11 @@ P_{\text{drop}}(w) = 1 - \sqrt{\frac{t}{f(w)}}, \qquad t \approx 10^{-5}
   <img alt="Country to capital offsets" src="../img/country-capital.svg" width="620" />
 <br />
 <figcaption>Country → capital arrows in our model, projected to 2-D with PCA. The arrows point in roughly the same direction, so "capital of" is approximately one vector.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Country to capital vectors" loading="lazy" src="../img/slides/c41-country-capital.webp" width="560" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Country–capital offsets are nearly parallel (figure from Mikolov et al., 2013). <span class="slide-src">LCS2 Lecture 4.1, slide 54 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <p>The analogy <em>a : b :: c : ?</em> is answered by the word closest to <span class="arithmatex">\(\mathbf{v}_b - \mathbf{v}_a + \mathbf{v}_c\)</span>, excluding <span class="arithmatex">\(a\)</span>, <span class="arithmatex">\(b\)</span> and <span class="arithmatex">\(c\)</span> themselves (<strong>3CosAdd</strong>):</p>
 <div class="arithmatex">\[

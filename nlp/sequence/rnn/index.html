@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3374,7 +3374,7 @@
     <h1 class="post-title">Neural Language Models: Fixed-Window, RNNs & BPTT</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 30 min</span>
+        <span>Estimated reading time: 32 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3696,6 +3696,11 @@
 <br />
 <figcaption>Left: in the fixed-window model each slot has its own block of W, so a word is handled differently depending on where it sits. Right: an RNN applies one shared W<sub>e</sub> to every word.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="A fixed-window neural language model" loading="lazy" src="../img/slides/c51-fixed-window.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> A fixed-window neural LM (Bengio et al., 2003): no sparsity problem, but the window is small and positions do not share weights. <span class="slide-src">LCS2 Lecture 5.1, slide 9 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <ol>
 <li><strong>The window is a hyperparameter.</strong> It must be tuned, and no window is "the whole context".</li>
 <li><strong><span class="arithmatex">\(W\)</span> grows with the window.</strong> <span class="arithmatex">\(W\)</span> has <span class="arithmatex">\(n \cdot d \cdot d_h\)</span> weights, so doubling the window doubles <span class="arithmatex">\(W\)</span>.</li>
@@ -3790,12 +3795,22 @@ W = \begin{bmatrix} 4 &amp; 3 &amp; 1 &amp; 5 \\ 7 &amp; 4 &amp; 3 &amp; 2 \\ 1 
 <br />
 <figcaption>An RNN language model reading <i>the students opened their</i>. At every step it predicts the next word and pays a cross-entropy loss J<sub>t</sub>. All copies share W<sub>e</sub>, W<sub>h</sub> and U: this is weight sharing.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="RNN core idea: apply the same weights W repeatedly" loading="lazy" src="../img/slides/c51-rnn-core.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The core idea of an RNN: apply the same weights W at every step. <span class="slide-src">LCS2 Lecture 5.1, slide 10 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="inside-the-box-it-is-still-a-neural-network">Inside the box: it is still a neural network<a class="headerlink" href="#inside-the-box-it-is-still-a-neural-network" title="Permanent link">&para;</a></h3>
 <p>The box labelled "RNN cell" hides an ordinary <strong>layer of neurons</strong>. The <em>tanh</em> and the <em>softmax</em> in the equation are not the network: they are the <strong>activation functions</strong> of two layers of neurons, exactly as in an ANN.</p>
 <figure>
   <img alt="RNN drawn neuron by neuron" src="../img/rnn-neurons.svg" width="720" />
 <br />
 <figcaption>(a) The same RNN drawn as neurons: 3 input neurons, a hidden layer of 2 tanh neurons and 1 sigmoid output neuron. Orange lines are W<sub>e</sub>, green lines are W<sub>out</sub>, and the blue lines (W<sub>h</sub>) are the only new part: they feed the hidden layer's own values from the previous step back in. (b) Unrolled over <i>cat mat rat</i>, with the hidden values computed in the forward-pass example below.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="A simple RNN language model on the students opened their" loading="lazy" src="../img/slides/c51-rnn-lm.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> A simple RNN language model, with every equation labelled. <span class="slide-src">LCS2 Lecture 5.1, slide 11 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <p>Each hidden neuron <span class="arithmatex">\(j\)</span> does what any neuron does, a weighted sum followed by an activation. The only difference from an ANN is the second sum, over the hidden layer's own previous outputs:</p>
 <div class="arithmatex">\[
@@ -3906,6 +3921,11 @@ W_{out} = \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix}
   <img alt="Types of RNN" src="../img/rnn-types.svg" width="720" />
 <br />
 <figcaption>The input/output patterns and where each is used. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="RNN for part-of-speech tagging" loading="lazy" src="../img/slides/c52-tagging.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Many-to-many: an RNN tagging each word with its part of speech. <span class="slide-src">LCS2 Lecture 5.2, slide 4 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <p>The diagram already names the use cases. What changes between the types is <strong>where the loss is computed</strong> and how you ask Keras for it:</p>
 <table>
@@ -4135,6 +4155,11 @@ J_t = -\log \frac{e^{z_{w^\ast}}}{\sum_j e^{z_j}} = -z_{w^\ast} + \log \sum_j e^
 </table>
 <p>The biggest push-downs go to <em>door</em> and <em>teacher</em>, the wrong words the model believed most. This is the line <code>dy = ps[t].copy(); dy[tgt[t]] -= 1</code> in the from-scratch code. From <span class="arithmatex">\(\partial J_t / \partial \mathbf{z}\)</span> the chain rule gives <span class="arithmatex">\(\partial J_t / \partial U = (\hat{\mathbf{y}}_t - \mathbf{y}_t)\,\mathbf{h}_t^\top\)</span>, and the error flows back into <span class="arithmatex">\(\mathbf{h}_t\)</span> as <span class="arithmatex">\(U^\top(\hat{\mathbf{y}}_t - \mathbf{y}_t)\)</span>, which is where BPTT (section 6) starts. The <span class="arithmatex">\(1/T\)</span> in <span class="arithmatex">\(J\)</span> simply scales every gradient by <span class="arithmatex">\(1/T\)</span>.</p>
 </details>
+<figure class="slide-fig">
+  <img alt="Loss at every step of an RNN LM, with teacher forcing" loading="lazy" src="../img/slides/c51-rnn-loss.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The loss is the average of the negative log-probabilities of the true next word at every step (teacher forcing). <span class="slide-src">LCS2 Lecture 5.1, slide 19 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="teacher-forcing">Teacher forcing<a class="headerlink" href="#teacher-forcing" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -4242,6 +4267,11 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
 <br />
 <figcaption>Each use of W<sub>h</sub> gives one path back from the loss. The path to an early step passes through more hidden states, so it multiplies more Jacobians ∂h<sub>j</sub>/∂h<sub>j−1</sub>.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="Backpropagation through time: summing gradients over time steps" loading="lazy" src="../img/slides/c51-bptt.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Backpropagation through time: the gradient for the shared W_h is the sum of its gradients at each step. <span class="slide-src">LCS2 Lecture 5.1, slide 24 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <p>Collecting the paths gives the <strong>BPTT</strong> formula. Here <span class="arithmatex">\(\frac{\partial^{+}\mathbf{h}_k}{\partial W}\)</span> is the "immediate" derivative, which treats <span class="arithmatex">\(\mathbf{h}_{k-1}\)</span> as a constant:</p>
 <div class="arithmatex">\[
 \boxed{\;\frac{\partial L}{\partial W_h} = \sum_{k=1}^{T} \frac{\partial L}{\partial \mathbf{h}_T}\,\frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_k}\,\frac{\partial^{+}\mathbf{h}_k}{\partial W_h},
@@ -4319,6 +4349,11 @@ W_{out} \leftarrow W_{out} - \eta\,\frac{\partial L}{\partial W_{out}}
   <img alt="Gradient vs distance" src="../img/gradient-decay.svg" width="720" />
 <br />
 <figcaption>Left: our trained PTB model. The gradient that reaches the hidden state 59 words back is 230× smaller than at the last word, so updates to W<sub>h</sub> are dominated by recent words. Before training it falls by a factor of 10<sup>18</sup>. Right: random tanh RNNs whose W<sub>h</sub> is an orthogonal matrix scaled by 0.5, 1, 1.5 or 3. Below 1 the gradient vanishes exponentially; above 1 it explodes (10<sup>9</sup> after 60 steps at 3×).</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Vanishing gradient: chain-rule factors shrinking backwards" loading="lazy" src="../img/slides/c52-vanishing.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Vanishing gradients: when the chain-rule factors are small, the signal shrinks as it travels back. <span class="slide-src">LCS2 Lecture 5.2, slide 12 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <p>Our trained <span class="arithmatex">\(W_h\)</span> has <span class="arithmatex">\(\sigma_{\max} = 4.4\)</span>, well above 1, yet the gradient still vanishes. Many hidden units sit in tanh's flat region, where the slope <span class="arithmatex">\(1 - h^2\)</span> is close to 0, so <span class="arithmatex">\(\gamma\)</span> is small. The bound needs the <strong>product</strong> <span class="arithmatex">\(\gamma\,\sigma_{\max}\)</span> to stay near 1 at every step, and that rarely happens.</p>
 <p>A synthetic task shows the effect on what the model can <strong>learn</strong>. The first token of a sequence is <em>A</em> or <em>B</em>. Then come <span class="arithmatex">\(L-1\)</span> random distractor tokens, and at the end the RNN must say which letter came first:</p>

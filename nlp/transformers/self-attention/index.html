@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3196,7 +3196,7 @@
     <h1 class="post-title">Self-Attention: Queries, Keys, Values & Scaled Dot-Product</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 24 min</span>
+        <span>Estimated reading time: 25 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3387,6 +3387,11 @@
 <p>If every decoder state can already reach <strong>all</strong> encoder states through attention, why keep the recurrent links <span class="arithmatex">\(\mathbf{h}_{t-1} \to \mathbf{h}_t\)</span> at all?</p>
 </blockquote>
 <p>Remove them and every position can be computed <strong>at the same time</strong>. What remains is attention of a sequence over <strong>itself</strong>: self-attention.</p>
+<figure class="slide-fig">
+  <img alt="Recap of attention: do we still need recurrence?" loading="lazy" src="../img/slides/c61-recap.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> If attention can reach every step, do we still need recurrence? <span class="slide-src">LCS2 Lecture 6.1, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A["Word2Vec / GloVe&lt;br/&gt;one static vector per word"] -- "same vector for 'bank' in every sentence" --&gt; B["RNN encoder + attention&lt;br/&gt;Bahdanau 2014"]
@@ -3503,6 +3508,11 @@ Y = \operatorname{Attention}(Q,K,V) = \operatorname{softmax}_{\text{row}}\!\left
 \qquad a_{ij} = \frac{\exp(s_{ij}/\sqrt{d_k})}{\sum_{m=1}^{n}\exp(s_{im}/\sqrt{d_k})} .
 \]</div>
 <p>Here <span class="arithmatex">\(X\)</span> is the <span class="arithmatex">\(n\times d_{\text{model}}\)</span> matrix of static embeddings (one row per token), <span class="arithmatex">\(d_k\)</span> is the length of a query or key, <span class="arithmatex">\(d_v\)</span> the length of a value, and <span class="arithmatex">\(a_{ij}\)</span> is how much token <span class="arithmatex">\(i\)</span> attends to token <span class="arithmatex">\(j\)</span>.</p>
+<figure class="slide-fig">
+  <img alt="Self-attention over three inputs with keys, queries and values" loading="lazy" src="../img/slides/c61-self-attention.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Self-attention: every position computes a key, query and value, and attends to all positions. <span class="slide-src">LCS2 Lecture 6.1, slide 21 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="a-worked-example-apple-makes-phones">A worked example: <em>apple makes phones</em><a class="headerlink" href="#a-worked-example-apple-makes-phones" title="Permanent link">&para;</a></h3>
 <div class="admonition example">
 <p class="admonition-title">Worked example: every step with real numbers</p>
@@ -3932,6 +3942,11 @@ E[X_i] = E[q_i]\,E[k_i] = 0 \cdot 0 = 0 .
 <p>For fixed weights, <span class="arithmatex">\(\mathbf{y}_i = \sum_j w_{ij} W_V^\top \mathbf{x}_j = W_V^\top \sum_j w_{ij}\mathbf{x}_j\)</span> is a <strong>linear</strong> function of the inputs. The weights are a non-linear (softmax) function of the inputs, but the mixing step is linear. So the Transformer follows every attention layer with a <strong>position-wise feed-forward network</strong> that adds non-linearity. A useful picture: attention is <em>message passing</em> (fetching from memory), and the feed-forward network is the <em>processing unit</em>.</p>
 </details>
 <h2 id="8-limitations-and-what-came-next">8. Limitations, and what came next<a class="headerlink" href="#8-limitations-and-what-came-next" title="Permanent link">&para;</a></h2>
+<figure class="slide-fig">
+  <img alt="Four elements needed to go from self-attention to Transformers" loading="lazy" src="../img/slides/c61-four-fixes.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> What self-attention still lacks: positional encoding, multiple heads, nonlinearities and masked decoding. <span class="slide-src">LCS2 Lecture 6.1, slide 29 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">What self-attention alone cannot do</p>
 <ul>

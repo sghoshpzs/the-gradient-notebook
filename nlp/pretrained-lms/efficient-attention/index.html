@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2996,7 +2996,7 @@
     <h1 class="post-title">Efficient Attention: KV Cache, MQA, GQA & FlashAttention</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 20 min</span>
+        <span>Estimated reading time: 22 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3310,6 +3310,11 @@
 </table>
 <p>Total: <strong>19.5 s vs 1.1 s</strong>, 17× faster. The logits of the two methods agree to <span class="arithmatex">\(1.4\times10^{-6}\)</span> (checked on 300 positions), so the cache is exact. The cached time still grows slowly, because the new query is compared with <span class="arithmatex">\(t\)</span> cached keys; at this small size the fixed cost of the feed-forward layers dominates. The cache for 1,000 tokens is <span class="arithmatex">\(2 \times 4 \times 4 \times 64 \times 1{,}000 = 2.05\)</span>M numbers (8.2 MB in fp32).</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Attention for the newest token without and with a KV cache" loading="lazy" src="../img/slides/l10-kv-cache.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> One decoding step with and without a KV cache: only the new token's query, key and value are computed. <span class="slide-src">LLM Lecture 10, slide 8 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Time per token is now linear in <span class="arithmatex">\(t\)</span>, but <strong>memory</strong> grows linearly with sequence length, layers, heads and batch. Long contexts and large batches run out of GPU memory.</p>
@@ -3439,6 +3444,11 @@
 </table>
 <p>With <span class="arithmatex">\(w = 32\)</span> the loss rises only 0.065 nats (1.4%), and <span class="arithmatex">\(w = 64\)</span> is within 0.011 of full attention: most of what the model uses is local. But <span class="arithmatex">\(w = 4\)</span> costs 0.82 nats: the distant context does carry information. (Models like Mistral are <strong>trained</strong> with the window, so they learn to pass information through the layers; ours was not, so this is a lower bound on what a window can do.)</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Full n squared attention vs sliding-window attention masks" loading="lazy" src="../img/slides/l10-sliding-window.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Full attention vs a sliding window along the diagonal. <span class="slide-src">LLM Lecture 10, slide 9 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Information outside the window reaches a token only indirectly, through several layers, and fades. Tasks that need an exact fact from far back (retrieving a name from page 1) suffer. Models usually mix windowed layers with some global ones, or use full attention when memory allows.</p>
@@ -3488,6 +3498,11 @@
 </tr>
 </tbody>
 </table>
+<figure class="slide-fig">
+  <img alt="Multi-head vs multi-query attention" loading="lazy" src="../img/slides/l10-mqa.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Multi-query attention keeps one key and one value head, shrinking the KV cache by a factor of h. <span class="slide-src">LLM Lecture 10, slide 13 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>There are two costs: a <strong>decline in quality</strong> (all heads must share one notion of "what to retrieve") and <strong>training instability</strong>. And a model trained with MHA cannot simply be switched to MQA.</p>
@@ -3506,6 +3521,11 @@
   <img alt="Query heads sharing key and value heads in MHA, GQA-2 and MQA" src="../img/mha-gqa-mqa.svg" width="680" />
 <br />
 <figcaption>Four query heads with 4, 2 or 1 key/value heads. The KV cache stores only the top row, so GQA-2 halves it and MQA divides it by 4.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Multi-head, grouped-query and multi-query attention" loading="lazy" src="../img/slides/l10-gqa.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Multi-head, grouped-query and multi-query attention side by side. <span class="slide-src">LLM Lecture 10, slide 17 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 <p><strong>Uptraining.</strong> Instead of training a GQA model from scratch, take a trained MHA checkpoint and</p>
 <ol>
@@ -3591,6 +3611,11 @@
 </table>
 <p>The pattern matches Ainslie et al.: GQA keeps most of the quality (+0.06 nats over MHA) at half the cache, while MQA loses more (+0.18 nats) for a 4× smaller cache. (The MHA loss rises slightly from 4.696 because restarting the learning-rate schedule disturbs a model that had already converged; it is the right baseline for the other two.)</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Uptraining: mean-pooling key heads, and performance vs uptraining proportion" loading="lazy" src="../img/slides/l10-uptraining.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Uptraining converts MHA to MQA by mean-pooling the key and value projections, then training briefly (results from Ainslie et al., 2023). <span class="slide-src">LLM Lecture 10, slide 15 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>MQA and GQA shrink the cache but not the <strong>computation</strong>: every query head still computes an <span class="arithmatex">\(N \times N\)</span> score matrix, so the computational load hardly drops. And some quality loss remains.</p>
@@ -3638,10 +3663,20 @@
 <li>read <span class="arithmatex">\(S'\)</span> → softmax → write <span class="arithmatex">\(P\)</span>,</li>
 <li>read <span class="arithmatex">\(P, V\)</span> → compute <span class="arithmatex">\(O = PV\)</span> → write <span class="arithmatex">\(O\)</span>.</li>
 </ol>
+<figure class="slide-fig">
+  <img alt="GPU memory pyramid: SRAM, HBM, DRAM" loading="lazy" src="../img/slides/l10-gpu-memory.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The GPU memory hierarchy: small fast SRAM, larger HBM, and CPU DRAM. <span class="slide-src">LLM Lecture 10, slide 20 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="idea-1-a-fused-kernel">Idea 1: a fused kernel<a class="headerlink" href="#idea-1-a-fused-kernel" title="Permanent link">&para;</a></h3>
 <p>Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: read <span class="arithmatex">\(Q, K, V\)</span> once, write <span class="arithmatex">\(O\)</span> once. The <span class="arithmatex">\(N \times N\)</span> matrices never touch HBM. The paper's bar chart (GPT-2 attention) shows the PyTorch matmul, dropout, softmax and mask steps taking about 15 ms in total against about 2 ms for the fused kernel.</p>
 <h3 id="idea-2-tiling">Idea 2: tiling<a class="headerlink" href="#idea-2-tiling" title="Permanent link">&para;</a></h3>
 <p>The whole <span class="arithmatex">\(N \times N\)</span> matrix does not fit in SRAM for long sequences. So split <span class="arithmatex">\(Q\)</span> into row blocks of size <span class="arithmatex">\(B_r\)</span> and <span class="arithmatex">\(K, V\)</span> into blocks of size <span class="arithmatex">\(B_c\)</span>, sized to fit SRAM. For each query block, loop over the key/value blocks, and accumulate the output.</p>
+<figure class="slide-fig">
+  <img alt="FlashAttention tiling: outer loop over K,V blocks, inner loop over Q blocks" loading="lazy" src="../img/slides/l10-flash-tiling.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> FlashAttention's tiling: blocks of K, V and Q are copied to SRAM, computed there, and written back. <span class="slide-src">LLM Lecture 10, slide 24 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="idea-3-the-online-softmax">Idea 3: the online softmax<a class="headerlink" href="#idea-3-the-online-softmax" title="Permanent link">&para;</a></h3>
 <p>The obstacle: softmax needs the <strong>whole row</strong> for its denominator <span class="arithmatex">\(\sum_j e^{s_j}\)</span>, but a tile only sees a few columns. The fix keeps three running numbers per query row: the running maximum <span class="arithmatex">\(m\)</span>, the running denominator <span class="arithmatex">\(\ell\)</span> and the running (unnormalised) output <span class="arithmatex">\(o\)</span>. When a new block of scores <span class="arithmatex">\(s\)</span> arrives:</p>
 <div class="arithmatex">\[

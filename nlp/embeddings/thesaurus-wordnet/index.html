@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3030,7 +3030,7 @@
     <h1 class="post-title">Thesaurus-based Meaning: WordNet & Word Similarity</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 19 min</span>
+        <span>Estimated reading time: 20 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3379,6 +3379,11 @@
 </table>
 <p>Notice that <em>car</em> and <em>automobile</em> are in the <strong>same synset</strong> (car.n.01), so WordNet already knows they are synonyms. In the <a href="../sparse-vectors/#part-2-turning-words-into-vectors">sparse-vector post</a> TF-IDF gave cos(car, automobile) = 0 for the same pair.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="WordNet senses of bass" loading="lazy" src="../img/slides/c41-senses-bass.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The noun and adjective senses of bass in WordNet. <span class="slide-src">LCS2 Lecture 4.1, slide 10 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="3-wordnet-a-graph-of-meanings">3. WordNet: a graph of meanings<a class="headerlink" href="#3-wordnet-a-graph-of-meanings" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3496,6 +3501,11 @@
 <li><span class="def">The <strong>lowest common subsumer</strong> (LCS) of <em>car</em> and <em>bicycle</em> is <em>wheeled_vehicle</em> (dark blue).</span> For <em>car</em> and <em>boat</em> it is <em>vehicle</em> (light blue). For <em>car</em> and <em>tree</em> it is only <em>whole</em>.</li>
 <li><em>wheeled_vehicle</em> has <strong>two parents</strong> (<em>vehicle</em> and <em>container</em>). WordNet is a directed acyclic graph, not a strict tree, so "the" depth of a node can be ambiguous.</li>
 </ul>
+<figure class="slide-fig">
+  <img alt="WordNet 3.0 counts by part of speech" loading="lazy" src="../img/slides/c41-wordnet.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> WordNet 3.0: about 118k nouns, 11.5k verbs, 22.5k adjectives and 4.5k adverbs. <span class="slide-src">LCS2 Lecture 4.1, slide 8 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>WordNet is a <strong>graph</strong>, not a number. To use it in a model, we need a function that turns "how far apart are these two synsets?" into a <strong>similarity score</strong>.</p>

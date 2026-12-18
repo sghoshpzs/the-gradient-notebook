@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3298,7 +3298,7 @@
     <h1 class="post-title">LSTM, GRU, Deep & Bidirectional RNNs</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 33 min</span>
+        <span>Estimated reading time: 34 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3575,6 +3575,11 @@
 <br />
 <figcaption>One LSTM step. The cell state (top line) runs straight through with only an element-wise × (forget) and + (write). All four boxes read the same input [h<sub>t−1</sub>, x<sub>t</sub>]. Three σ boxes are gates; the tanh box proposes new content.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="LSTM cell diagram" loading="lazy" src="../img/slides/c52-lstm-diagram.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The LSTM equations drawn as a cell (diagram from colah.github.io). <span class="slide-src">LCS2 Lecture 5.2, slide 19 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="two-lines-and-pointwise-operations">Two lines, and pointwise operations<a class="headerlink" href="#two-lines-and-pointwise-operations" title="Permanent link">&para;</a></h3>
 <p>The cell has two horizontal lines. <span class="def">The top one is the <strong>cell state</strong> <span class="arithmatex">\(\mathbf{c}\)</span>, the "conveyor belt" of long-term memory.</span> <span class="def">The bottom one is the <strong>hidden state</strong> <span class="arithmatex">\(\mathbf{h}\)</span>.</span> Both are vectors of size <span class="arithmatex">\(H\)</span>, the number of <strong>hidden units</strong> (a hyper-parameter, like the number of neurons in a dense layer).</p>
 <p>Everything that touches the cell state is a <strong>pointwise</strong> (element-wise) operation:</p>
@@ -3707,6 +3712,11 @@
 </table>
 <p>Unit 1 <strong>remembers</strong> (forget ≈ 1, input ≈ 0: the old 2.0 survives almost untouched). Unit 2 is <strong>overwritten</strong> (forget ≈ 0, input ≈ 1). Unit 3 <strong>blends</strong> old and new half-and-half. The same cell does all three, per unit, decided by the current input.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="LSTM gate and state equations" loading="lazy" src="../img/slides/c52-lstm-eqs.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The LSTM equations, gate by gate. <span class="slide-src">LCS2 Lecture 5.2, slide 18 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="the-lstm-as-pseudocode">The LSTM as pseudocode<a class="headerlink" href="#the-lstm-as-pseudocode" title="Permanent link">&para;</a></h3>
 <p>The six equations fit in a ten-line loop. Here <code>@</code> is a matrix product and <code>*</code> is element-wise (<span class="arithmatex">\(\odot\)</span>). <span class="def"><strong>Pseudocode</strong> is code-shaped notation that shows the steps of an algorithm without the details of any one library.</span></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># x: input sequence of T vectors (size d each)</span>
@@ -3913,6 +3923,11 @@
   <img alt="GRU cell" src="../img/gru-cell.svg" width="680" />
 <br />
 <figcaption>One GRU step. A single state h carries both long- and short-term memory. The reset gate r decides how much of the past is used to build the candidate; the update gate z mixes the old state with the candidate (1 − z of the old, z of the new; PyTorch swaps z and 1 − z). The green line hops over the red one: they do not connect.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="GRU equations" loading="lazy" src="../img/slides/c52-gru.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The GRU: an update gate and a reset gate, and no separate cell state. <span class="slide-src">LCS2 Lecture 5.2, slide 23 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <div class="arithmatex">\[
 \begin{aligned}
@@ -4319,6 +4334,11 @@
 <br />
 <figcaption>A 2-layer (stacked) RNN unrolled in time. The whole sequence of hidden states of layer 1 is the input sequence of layer 2. Each layer has its own weights, shared across time.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="A three-layer RNN" loading="lazy" src="../img/slides/c52-multilayer.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> A stacked RNN: the hidden states of layer i are the inputs to layer i+1. <span class="slide-src">LCS2 Lecture 5.2, slide 27 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="arithmatex">\[
 \mathbf{h}^{(\ell)}_t = \operatorname{cell}^{(\ell)}\!\big(\mathbf{h}^{(\ell-1)}_t,\ \mathbf{h}^{(\ell)}_{t-1}\big), \qquad \mathbf{h}^{(0)}_t = \mathbf{x}_t
 \]</div>
@@ -4367,6 +4387,11 @@
   <img alt="Bidirectional RNN" src="../img/bidirectional-rnn.svg" width="680" />
 <br />
 <figcaption>A bidirectional RNN runs one RNN left → right and a second, separate RNN right → left, and joins their states at each position. The output for "Amazon" can now use "website".</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Bidirectional RNN equations and diagram" loading="lazy" src="../img/slides/c52-birnn.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> A bidirectional RNN concatenates a forward and a backward hidden state. <span class="slide-src">LCS2 Lecture 5.2, slide 25 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <div class="arithmatex">\[
 \overrightarrow{\mathbf{h}}_t = f\big(\overrightarrow{W}\mathbf{x}_t + \overrightarrow{U}\,\overrightarrow{\mathbf{h}}_{t-1}\big),\qquad
@@ -4506,6 +4531,11 @@
 </tbody>
 </table>
 <p>The derivative of <span class="arithmatex">\(F(\mathbf{x}) + \mathbf{x}\)</span> is <span class="arithmatex">\(F'(\mathbf{x}) + I\)</span>: the identity term keeps the gradient from vanishing, exactly as <span class="arithmatex">\(\operatorname{diag}(\mathbf{f})\)</span> does along the LSTM cell.</p>
+<figure class="slide-fig">
+  <img alt="Vanishing gradients in deep feed-forward nets and residual connections" loading="lazy" src="../img/slides/c52-residual.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Vanishing gradients are not only an RNN problem: residual (skip) connections help very deep networks too. <span class="slide-src">LCS2 Lecture 5.2, slide 21 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="10-where-gated-rnns-fall-short-and-what-came-next">10. Where gated RNNs fall short, and what came next<a class="headerlink" href="#10-where-gated-rnns-fall-short-and-what-came-next" title="Permanent link">&para;</a></h2>
 <p>From about 2013 to 2016, LSTMs were the state of the art for speech recognition, handwriting, machine translation (Google's GNMT, 2016) and language modelling. Two limits remained:</p>
 <div class="admonition failure">

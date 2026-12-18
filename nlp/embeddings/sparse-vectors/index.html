@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3086,7 +3086,7 @@
     <h1 class="post-title">Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 18 min</span>
+        <span>Estimated reading time: 19 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3390,6 +3390,11 @@
   <img alt="One-hot vectors are equidistant" src="../img/one-hot-equidistant.svg" width="720" />
 <br />
 <figcaption>Left: in one-hot space every pair of words is exactly √2 apart, so similarity is invisible. Right: what we want, where similar words have similar directions.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="One-hot vectors for motel and hotel" loading="lazy" src="../img/slides/c41-one-hot.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> One-hot vectors: motel and hotel share no non-zero position, so their similarity is 0. <span class="slide-src">LCS2 Lecture 4.1, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <h3 id="2-bag-of-words-bow">2. Bag-of-Words (BoW)<a class="headerlink" href="#2-bag-of-words-bow" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
@@ -3727,6 +3732,11 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 <summary>Why scikit-learn's numbers differ</summary>
 <p><code>TfidfVectorizer</code> uses <span class="arithmatex">\(\text{TF} = \text{raw count}\)</span>, <span class="arithmatex">\(\text{IDF} = \ln\dfrac{1+N}{1+\text{df}} + 1\)</span>, then L2-normalizes each document. The <strong>+1</strong> means a word in every document still gets a small weight instead of exactly 0. For our corpus: IDF(cricket) = 1.223 and every other word = 1.511. The ranking is the same as ours. Other common variants: <span class="arithmatex">\(\text{TF} = \log(1+\text{count})\)</span> (Jurafsky &amp; Martin), and <strong>BM25</strong>, which adds TF saturation and length normalization (see the Information Retrieval chapter).</p>
 </details>
+<figure class="slide-fig">
+  <img alt="Raw counts and tf-idf weights for four Shakespeare plays" loading="lazy" src="../img/slides/c41-tfidf.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Raw counts vs tf-idf on four Shakespeare plays: good appears in every play, so its weight drops to 0 (example from SLP3). <span class="slide-src">LCS2 Lecture 4.1, slide 22 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition success">
 <p class="admonition-title">Where TF-IDF shines</p>
 <p><strong>Information retrieval and search:</strong> ranking millions of pages for a query. It is still a strong baseline for document classification.</p>
@@ -3921,6 +3931,11 @@ w_{t,d} = \text{TF}(t, d) \times \text{IDF}(t)
 </tbody>
 </table>
 </div>
+<figure class="slide-fig">
+  <img alt="Term-context matrix: apricot, pineapple, digital, information" loading="lazy" src="../img/slides/c41-term-context.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> A word–word (term–context) matrix: apricot and pineapple have similar rows. <span class="slide-src">LCS2 Lecture 4.1, slide 16 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Raw counts are again dominated by <strong>frequent context words</strong> (<em>the</em>). <em>car</em> and <em>cat</em> look almost as similar as <em>car</em> and <em>automobile</em>.</p>
@@ -4011,6 +4026,11 @@ X \approx X_k = U_k\, \Sigma_k\, V_k^{T}, \qquad \text{word vectors} = U_k \Sigm
   <img alt="Words in 2 latent dimensions" src="../img/lsa-2d.svg" width="560" />
 <br />
 <figcaption>Truncated SVD (k = 2) of the PPMI matrix. Vehicle words (blue) and pet words (orange) form two clear groups, and <i>car</i> sits next to <i>automobile</i> even though they never appear in the same document.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Low-dimensional vectors by SVD" loading="lazy" src="../img/slides/c41-svd.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Truncated SVD keeps the top k singular values to get dense, low-dimensional word vectors. <span class="slide-src">LCS2 Lecture 4.1, slide 24 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <div class="admonition example">
 <p class="admonition-title">Example: <em>car</em> vs <em>automobile</em> across the whole evolution</p>

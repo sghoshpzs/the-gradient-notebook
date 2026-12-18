@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3086,7 +3086,7 @@
     <h1 class="post-title">GloVe: Global Vectors from Co-occurrence Counts</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 27 min</span>
+        <span>Estimated reading time: 28 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3278,6 +3278,11 @@
 <p>Count-based methods use the statistics well but produce poor vector spaces; prediction-based methods produce good vector spaces but use the statistics poorly. Can one model do both: learn word2vec-quality vectors <strong>directly from the global co-occurrence counts</strong>?</p>
 </div>
 <p>GloVe's answer, in one line: <span class="def"><strong>GloVe</strong> is a log-bilinear regression model that learns a word vector <span class="arithmatex">\(\mathbf{w}_i\)</span> and a context vector <span class="arithmatex">\(\tilde{\mathbf{w}}_j\)</span> for every word so that their dot product plus two biases equals <span class="arithmatex">\(\log X_{ij}\)</span>, the logarithm of how often the two words co-occur in the corpus</span>.</p>
+<figure class="slide-fig">
+  <img alt="Count-based vs prediction-based methods" loading="lazy" src="../img/slides/c42-count-vs-predict.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Count-based methods are fast and use global statistics; prediction-based methods scale and capture patterns beyond similarity. <span class="slide-src">LCS2 Lecture 4.2, slide 4 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h2 id="how-the-ideas-evolved">How the ideas evolved<a class="headerlink" href="#how-the-ideas-evolved" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A["Co-occurrence counts · PPMI · LSA (1990s–2000s)&lt;br/&gt;global statistics, sparse or SVD-compressed"] -- "frequent pairs dominate; no linear analogy structure" --&gt; B["Word2Vec (2013)&lt;br/&gt;predict neighbours, one window at a time"]
@@ -3357,6 +3362,11 @@ X_i = \sum_{k} X_{ik}, \qquad P_{ik} = P(k \mid i) = \frac{X_{ik}}{X_i}
 </table>
 <p><em>ice</em> occurs 1,717 times in text8 and <em>steam</em> 422 times, which is why their row totals differ by about 4×. Raw counts are not comparable between rows; probabilities are.</p>
 </div>
+<figure class="slide-fig">
+  <img alt="Co-occurrence matrix X for a toy corpus" loading="lazy" src="../img/slides/c42-cooc.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The co-occurrence matrix X and P(j | i) = X_ij / X_i. <span class="slide-src">LCS2 Lecture 4.2, slide 7 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="2-ratios-carry-the-meaning">2. Ratios carry the meaning<a class="headerlink" href="#2-ratios-carry-the-meaning" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3412,6 +3422,11 @@ X_i = \sum_{k} X_{ik}, \qquad P_{ik} = P(k \mid i) = \frac{X_{ik}}{X_i}
   <img alt="Ratio P(k|ice)/P(k|steam) for five probe words, paper vs text8" src="../img/glove-ratios.svg" width="700" />
 <br />
 <figcaption>The ratio P(k | ice) / P(k | steam) on a log scale. Blue: Table 1 of Pennington et al. (2014), counted on 6 billion tokens. Orange: our text8 counts (17 million tokens). The pattern holds on both corpora (solid ≫ 1, gas ≪ 1, water and the ≈ 1), but the small corpus gives weaker ratios and has never seen <i>steam</i> near <i>fashion</i>, so its ratio is undefined. Rare pairs are noisy: this is why GloVe will down-weight them.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Co-occurrence probability ratios for ice and steam" loading="lazy" src="../img/slides/c42-ratios.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The ratio P(k | ice) / P(k | steam) separates solid from gas (table from Pennington et al., 2014). <span class="slide-src">LCS2 Lecture 4.2, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <div class="admonition tip">
 <p class="admonition-title">The key insight</p>
@@ -3531,6 +3546,11 @@ f(x) =
   <img alt="Weighting function and the distribution of co-occurrence counts" src="../img/glove-weighting.svg" width="720" />
 <br />
 <figcaption>Left: f(x) for three exponents with x_max = 100. Right: where the counts of our text8 matrix sit. 78% of the non-zero cells are below 1 (fractional counts from distant neighbours) but hold only 11% of the total count; just 0.19% of the cells (85,915) reach x_max = 100, yet they hold 47% of all counts. f gives the first group small weights and caps the second.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="GloVe weighting function f(x)" loading="lazy" src="../img/slides/c42-weighting.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The weighting function f(x) and its three required properties. <span class="slide-src">LCS2 Lecture 4.2, slide 12 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <div class="admonition example">
 <p class="admonition-title">Worked example: one cell, one gradient step</p>

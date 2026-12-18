@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3030,7 +3030,7 @@
     <h1 class="post-title">Scaling Laws & Mixture of Experts</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 22 min</span>
+        <span>Estimated reading time: 25 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3238,6 +3238,11 @@ L(C_{\min}) = \left(\frac{C_c}{C_{\min}}\right)^{\alpha_C},
 </tbody>
 </table>
 <p>From these fits Kaplan concluded that, as compute grows, most of it should go into <strong>model size</strong>: <span class="arithmatex">\(N_{\text{opt}} \propto C^{0.73}\)</span>, <span class="arithmatex">\(D_{\text{opt}} \propto C^{0.27}\)</span>. GPT-3 (175B parameters, 300B tokens, under 2 tokens per parameter) followed this advice.</p>
+<figure class="slide-fig">
+  <img alt="Loss vs compute, dataset size and parameters on log-log axes" loading="lazy" src="../img/slides/c110-kaplan.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Test loss falls as a power law in compute, data and parameters (Kaplan et al., 2020). <span class="slide-src">LCS2 Lecture 11, slide 19 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="2-chinchilla-compute-optimal-training-hoffmann-et-al-2022">2. Chinchilla: compute-optimal training (Hoffmann et al., 2022)<a class="headerlink" href="#2-chinchilla-compute-optimal-training-hoffmann-et-al-2022" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3349,6 +3354,11 @@ Chinchilla: <span class="arithmatex">\(N = 70\)</span>B, <span class="arithmatex
 <br />
 <figcaption>(a) Wider models learn faster from the same data. (b) Final loss vs non-embedding parameters: straight on log–log axes at first (a power law), then flattening towards a floor set by the fixed 8.2M training tokens.</figcaption>
 </figure>
+<figure class="slide-fig">
+  <img alt="The Chinchilla scaling law" loading="lazy" src="../img/slides/c110-chinchilla.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The Chinchilla law: fitting the constants gives α ≈ β, so N and D should grow equally. <span class="slide-src">LCS2 Lecture 11, slide 32 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="3-emergent-abilities-real-or-a-mirage">3. Emergent abilities: real or a mirage?<a class="headerlink" href="#3-emergent-abilities-real-or-a-mirage" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3406,6 +3416,16 @@ Chinchilla: <span class="arithmatex">\(N = 70\)</span>B, <span class="arithmatex
 <p><span class="arithmatex">\(p\)</span> rises steadily, but <span class="arithmatex">\(p^5\)</span> is almost flat at first and then climbs fast. Plotted against log model size, this looks like a capability "switching on".</p>
 </div>
 <p>Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed: is the value of scaling laws only in predicting? The practical lesson: <strong>measure abilities with continuous metrics</strong> when you want to extrapolate.</p>
+<figure class="slide-fig">
+  <img alt="Few-shot accuracy jumping with model size on three tasks" loading="lazy" src="../img/slides/c110-emergence.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Few-shot accuracy that seems to jump with scale (from Wei et al., 2022). <span class="slide-src">LCS2 Lecture 11, slide 5 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Exact match vs token edit distance on k-digit addition" loading="lazy" src="../img/slides/c110-edit-distance.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The same model scored with a continuous metric (token edit distance) improves smoothly (Schaeffer et al., 2023). <span class="slide-src">LCS2 Lecture 11, slide 41 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <div class="admonition failure">
 <p class="admonition-title">Drawback</p>
 <p>Scaling laws tell us bigger is better, but a <strong>dense</strong> model's compute per token grows with its size: a 10× bigger model is 10× more expensive for every token, in training and in serving.</p>
@@ -3472,6 +3492,11 @@ y = \sum_{i=1}^{n} G(x)_i\, E_i(x), \qquad G(x) = \operatorname{softmax}(x W_g),
 </tbody>
 </table>
 <p><strong>Backpropagation</strong> through a (dense) MoE layer is ordinary: <span class="arithmatex">\(\partial y / \partial E_i(x) = G(x)_i\)</span>, so each expert's gradient is scaled by its gate weight, and <span class="arithmatex">\(\partial y / \partial G(x)_i = E_i(x)\)</span> trains the router to give more weight to experts whose output reduces the loss. Experts that a token routes to strongly learn more from it; this is what makes them <strong>specialise</strong>.</p>
+<figure class="slide-fig">
+  <img alt="Mixture of experts with a softmax gating network" loading="lazy" src="../img/slides/c101-moe.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> A mixture of experts: a gating network weights the experts' outputs. <span class="slide-src">LCS2 Lecture 10.1, slide 27 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017">5. Sparse MoE: noisy top-k gating (Shazeer et al., 2017)<a class="headerlink" href="#5-sparse-moe-noisy-top-k-gating-shazeer-et-al-2017" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3499,6 +3524,16 @@ y = 0.622\, E_1(x) + 0.378\, E_3(x).
   <img alt="A sparse MoE layer: inside a pre-LN Transformer block it replaces the dense FFN; the router turns the token's logits into top-2 gate weights, only experts 1 and 3 run, and their outputs are added with weights 0.622 and 0.378" src="../img/moe-layer.svg" width="700" />
 <br />
 <figcaption>(A) The MoE layer takes the place of the feed-forward network in a Transformer block; attention, LayerNorm and the residual connections are unchanged. (B) The router scores all \(n = 4\) experts, keeps the top \(k = 2\) and softmaxes them; the token is sent only to experts 1 and 3, and their outputs are mixed with the gate weights. All experts are stored, but each token pays for only \(k\) of them.</figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="A dense Transformer block vs a sparsely activated MoE block" loading="lazy" src="../img/slides/c101-moe-layer.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> An MoE layer replaces the FFN in a Transformer block. <span class="slide-src">LCS2 Lecture 10.1, slide 39 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Noisy top-k gating equations" loading="lazy" src="../img/slides/c101-noisy-topk.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Noisy top-k gating: add learned noise, keep the top k logits, softmax. <span class="slide-src">LCS2 Lecture 10.1, slide 66 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 <h3 id="6-why-do-experts-not-collapse-load-balancing">6. Why do experts not collapse? Load balancing<a class="headerlink" href="#6-why-do-experts-not-collapse-load-balancing" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
@@ -3581,6 +3616,16 @@ P_i = \frac{1}{T}\sum_x p_i(x),
 </tbody>
 </table>
 </div>
+<figure class="slide-fig">
+  <img alt="Mixture of linear experts at initialization, training and finished" loading="lazy" src="../img/slides/c101-collapse.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Experts specialise during training on clustered data (Chen et al., 2022). <span class="slide-src">LCS2 Lecture 10.1, slide 71 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Load balancing loss" loading="lazy" src="../img/slides/c102-balance.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The load-balancing loss: α·N·Σ f_i·P_i. <span class="slide-src">LCS2 Lecture 10.2, slide 46 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="7-switch-transformer">7. Switch Transformer<a class="headerlink" href="#7-switch-transformer" title="Permanent link">&para;</a></h3>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
@@ -3624,6 +3669,16 @@ P_i = \frac{1}{T}\sum_x p_i(x),
 </tbody>
 </table>
 <p>Results: Switch-Base reached T5-Base quality <strong>7× faster</strong> at the same FLOPs per token, and a 1.6T-parameter Switch-C was trained. Compared with top-2 MoE at the same compute, Switch (top-1) was faster per step and reached better quality per unit of wall-clock time.</p>
+<figure class="slide-fig">
+  <img alt="Switch Transformer layer routing to one expert" loading="lazy" src="../img/slides/c102-switch.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> The Switch Transformer routes each token to a single expert. <span class="slide-src">LCS2 Lecture 10.2, slide 7 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+<figure class="slide-fig">
+  <img alt="Switch-Base reaching T5-Base quality 7 times faster" loading="lazy" src="../img/slides/c102-speedup.webp" width="640" />
+<br />
+<figcaption><span class="slide-tag">Lecture slide</span> Switch-Base reaches T5-Base quality 7× faster (Fedus et al., 2021). <span class="slide-src">LCS2 Lecture 10.2, slide 18 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 <h3 id="8-mixtral-8x7b">8. Mixtral 8x7B<a class="headerlink" href="#8-mixtral-8x7b" title="Permanent link">&para;</a></h3>
 <p>Mixtral (Jiang et al., 2024) replaces every FFN of a Mistral-7B-style model with <strong>8 experts</strong> and top-2 routing. Attention weights are shared, so the total is <strong>46.7B parameters</strong>, not 56B, and each token uses <strong>12.9B</strong> (two experts plus the shared parts). It matched or beat LLaMA-2-70B on most benchmarks while using about 5× fewer active parameters per token.</p>
 <p>What the routing analysis found:</p>

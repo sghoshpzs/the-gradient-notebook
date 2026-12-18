@@ -156,6 +156,13 @@ code, kbd, pre { font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
 .md-typeset figcaption { font-style: italic; font-size: .75rem; color: var(--pm-secondary); max-width: 90%; }
 [data-md-color-scheme="slate"] .md-typeset figure img.invert-dark { filter: invert(.88) hue-rotate(180deg); }
 .mermaid { text-align: center; margin: 1.4em 0; }
+/* Lecture-slide figures: shown next to our own SVGs so readers recognise them from the video lectures.
+   Slides are white, so they keep a white card with a thin border in both light and dark mode. */
+.md-typeset figure.slide-fig img { background: #fff; border: 1px solid var(--pm-border); padding: 6px; box-sizing: border-box; }
+.md-typeset figure.slide-fig .slide-tag { font-style: normal; font-weight: 600; font-size: .62rem; letter-spacing: .04em;
+  text-transform: uppercase; padding: 1px 7px; margin-right: .35em; border-radius: 4px;
+  background: var(--pm-code-bg); color: var(--pm-primary); border: 1px solid var(--pm-border); }
+.md-typeset figure.slide-fig .slide-src { display: block; font-size: .66rem; margin-top: .2em; opacity: .85; }
 
 /* ---------- Evolution call-outs ---------- */
 .md-typeset .admonition, .md-typeset details { font-size: .8rem; border-radius: var(--pm-radius); box-shadow: none; }
