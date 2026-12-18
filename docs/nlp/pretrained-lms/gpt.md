@@ -91,6 +91,11 @@ Put a `BOS` (beginning-of-sequence) token in front, run a network over *BOS The 
 
 Our NumPy check in the [Code](#code) section confirms it: changing token 8 leaves the outputs at positions 0–7 identical.
 
+<figure markdown="span" class="slide-fig">
+  ![Transformer encoder with a causal attention mask producing p1..p4](img/slides/l13-causal-mask.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> With a causal mask, one Transformer pass gives every next-token distribution p_j at once. <span class="slide-src">LLM Lecture 13, slide 14 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### The pre-training objective
 
 Maximise the log-likelihood of every next token in the corpus, i.e. minimise the average cross-entropy
@@ -163,6 +168,11 @@ De-duplication matters more than it looks: repeated documents are memorised, was
 
 Documents have different lengths, but training wants fixed-length blocks. So every document is tokenized, an end-of-text token is appended (`<|endoftext|>` in GPT-2), and **all documents are concatenated into one long stream** that is cut into blocks of the context length. A block may therefore start in the middle of one document and end in the middle of the next; the end-of-text token tells the model where the boundary is. Our text8 model does the same: 100M characters → one stream of 21.7M tokens → random 128-token windows.
 
+<figure markdown="span" class="slide-fig">
+  ![Documents concatenated into one token stream separated by endoftext](img/slides/l13-token-stream.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Documents are joined into one long token stream, separated by an end-of-text token. <span class="slide-src">LLM Lecture 13, slide 18 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Our GPT on text8
 
 | | GPT-3 175B | our text8 GPT |
@@ -224,6 +234,11 @@ Review: Good meal!            Sentiment:              ← new query; the model w
 
 GPT-3's key finding: few-shot ability **emerges with scale**. On many tasks the 175B model's few-shot accuracy approached fine-tuned models, while small models barely benefited from demonstrations. The takeaway: **ICL is an emergent property of pre-trained models**.
 
+<figure markdown="span" class="slide-fig">
+  ![In-context learning: k demonstrations and a query fed to a frozen LLM](img/slides/l13-icl.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> In-context learning: demonstrations and a new query in the prompt, model weights frozen. <span class="slide-src">LLM Lecture 13, slide 22 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Making ICL better during pre-training
 
 ICL improves when the pre-training data contains **related documents next to each other**, so the model learns to use earlier text in its context. In-context pre-training (Shi et al., 2024) retrieves similar documents and packs them into the same training sequence, instead of concatenating random documents. The takeaways: **diverse** pre-training corpora help ICL, and **clustered** data (similar examples occurring together) helps ICL.
@@ -239,6 +254,11 @@ Which \(k\) examples go into the prompt matters a lot. **KATE** (Liu et al., 202
 where \(e(\cdot)\) is the sentence embedding, \(q\) the query and \(x\) a candidate example. For the query *"What county is Frederick, MD in?"*, the selected demonstration is *"What county is Duluth, Minnesota in? → St. Louis County"*, and GPT-3 answers *Frederick County*.
 
 A better similarity metric can be **learned**: EPR (Rubin et al., 2022) scores candidate demonstrations by how much they raise the LM's probability of the correct answer, then trains a retriever with **contrastive learning** (top-scored candidates as positives, low-scored ones as hard negatives). The open question, "how can you make this set diverse?", matters because the \(k\) nearest neighbours are often near-duplicates of each other; methods that trade similarity against diversity (such as maximal marginal relevance) usually help.
+
+<figure markdown="span" class="slide-fig">
+  ![Choosing in-context examples nearest to the query](img/slides/l13-icl-knn.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Choosing the demonstrations nearest to the query in embedding space. <span class="slide-src">LLM Lecture 13, slide 24 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 6. Why does in-context learning work?
 
@@ -277,6 +297,11 @@ We tested both parts of the claim.
 <figure markdown="span">
   ![In-context linear regression](img/icl-regression.svg){ width="680" }
   <figcaption>Error on the query point as the number of in-context examples grows (2,000 new tasks per point; error divided by d, so predicting 0 scores about 1). The frozen Transformer's error falls steadily as demonstrations are added, close to least squares for small n and far below 3-nearest-neighbours and one plain gradient step. Least squares is exact once n ≥ 5 because the data are noiseless; the Transformer gets close (0.015 at n = 20) but not exact.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Linear transformer layers as gradient-descent steps](img/slides/l13-icl-gd.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Each linear self-attention layer can perform one gradient-descent step on the in-context examples. <span class="slide-src">LLM Lecture 13, slide 30 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 | in-context examples \(n\) | 1 | 3 | 5 | 10 | 20 |
@@ -529,4 +554,3 @@ All four tabs were run on CPU (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlo
 11. J. von Oswald et al. (2023). *Transformers Learn In-Context by Gradient Descent.* ICML.
 12. E. Akyürek et al. (2023). *What Learning Algorithm is In-Context Learning? Investigations with Linear Models.* ICLR.
 13. S. Garg, D. Tsipras, P. Liang, G. Valiant (2022). *What Can Transformers Learn In-Context? A Case Study of Simple Function Classes.* NeurIPS.
-

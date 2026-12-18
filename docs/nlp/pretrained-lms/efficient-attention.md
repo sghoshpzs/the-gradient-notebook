@@ -109,6 +109,11 @@ where the 2 counts keys and values, \(L\) = number of layers, \(h_{kv}\) = numbe
 
     Total: **19.5 s vs 1.1 s**, 17× faster. The logits of the two methods agree to \(1.4\times10^{-6}\) (checked on 300 positions), so the cache is exact. The cached time still grows slowly, because the new query is compared with \(t\) cached keys; at this small size the fixed cost of the feed-forward layers dominates. The cache for 1,000 tokens is \(2 \times 4 \times 4 \times 64 \times 1{,}000 = 2.05\)M numbers (8.2 MB in fp32).
 
+<figure markdown="span" class="slide-fig">
+  ![Attention for the newest token without and with a KV cache](img/slides/l10-kv-cache.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> One decoding step with and without a KV cache: only the new token's query, key and value are computed. <span class="slide-src">LLM Lecture 10, slide 8 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     Time per token is now linear in \(t\), but **memory** grows linearly with sequence length, layers, heads and batch. Long contexts and large batches run out of GPU memory.
 
@@ -152,6 +157,11 @@ The last row is the key: layer 1 mixes positions \(i-w+1 \dots i\); layer 2 sees
 
     With \(w = 32\) the loss rises only 0.065 nats (1.4%), and \(w = 64\) is within 0.011 of full attention: most of what the model uses is local. But \(w = 4\) costs 0.82 nats: the distant context does carry information. (Models like Mistral are **trained** with the window, so they learn to pass information through the layers; ours was not, so this is a lower bound on what a window can do.)
 
+<figure markdown="span" class="slide-fig">
+  ![Full n squared attention vs sliding-window attention masks](img/slides/l10-sliding-window.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Full attention vs a sliding window along the diagonal. <span class="slide-src">LLM Lecture 10, slide 9 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     Information outside the window reaches a token only indirectly, through several layers, and fades. Tasks that need an exact fact from far back (retrieving a name from page 1) suffer. Models usually mix windowed layers with some global ones, or use full attention when memory allows.
 
@@ -178,6 +188,11 @@ where only \(W_i^Q\) depends on the head \(i\); \(W^K\) and \(W^V\) (each \(d \t
 | K, V projection parameters per layer | \(2 d^2\) | \(2 d\, d_h = 2d^2/h\) |
 | KV cache | \(2 L h d_h N\) | \(2 L d_h N\): **\(h\) times smaller** |
 
+<figure markdown="span" class="slide-fig">
+  ![Multi-head vs multi-query attention](img/slides/l10-mqa.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Multi-query attention keeps one key and one value head, shrinking the KV cache by a factor of h. <span class="slide-src">LLM Lecture 10, slide 13 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     There are two costs: a **decline in quality** (all heads must share one notion of "what to retrieve") and **training instability**. And a model trained with MHA cannot simply be switched to MQA.
 
@@ -194,6 +209,11 @@ The \(h\) query heads are split into \(g\) groups; the heads in a group share on
 <figure markdown="span">
   ![Query heads sharing key and value heads in MHA, GQA-2 and MQA](img/mha-gqa-mqa.svg){ width="680" }
   <figcaption>Four query heads with 4, 2 or 1 key/value heads. The KV cache stores only the top row, so GQA-2 halves it and MQA divides it by 4.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Multi-head, grouped-query and multi-query attention](img/slides/l10-gqa.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Multi-head, grouped-query and multi-query attention side by side. <span class="slide-src">LLM Lecture 10, slide 17 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 **Uptraining.** Instead of training a GQA model from scratch, take a trained MHA checkpoint and
@@ -226,6 +246,11 @@ Ainslie et al. found mean-pooling better than keeping one head or random initial
 
     The pattern matches Ainslie et al.: GQA keeps most of the quality (+0.06 nats over MHA) at half the cache, while MQA loses more (+0.18 nats) for a 4× smaller cache. (The MHA loss rises slightly from 4.696 because restarting the learning-rate schedule disturbs a model that had already converged; it is the right baseline for the other two.)
 
+<figure markdown="span" class="slide-fig">
+  ![Uptraining: mean-pooling key heads, and performance vs uptraining proportion](img/slides/l10-uptraining.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Uptraining converts MHA to MQA by mean-pooling the key and value projections, then training briefly (results from Ainslie et al., 2023). <span class="slide-src">LLM Lecture 10, slide 15 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     MQA and GQA shrink the cache but not the **computation**: every query head still computes an \(N \times N\) score matrix, so the computational load hardly drops. And some quality loss remains.
 
@@ -252,6 +277,11 @@ SRAM is about 10× faster than HBM but about 2,000× smaller. Every operation in
 3. read \(S'\) → softmax → write \(P\),
 4. read \(P, V\) → compute \(O = PV\) → write \(O\).
 
+<figure markdown="span" class="slide-fig">
+  ![GPU memory pyramid: SRAM, HBM, DRAM](img/slides/l10-gpu-memory.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The GPU memory hierarchy: small fast SRAM, larger HBM, and CPU DRAM. <span class="slide-src">LLM Lecture 10, slide 20 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Idea 1: a fused kernel
 
 Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: read \(Q, K, V\) once, write \(O\) once. The \(N \times N\) matrices never touch HBM. The paper's bar chart (GPT-2 attention) shows the PyTorch matmul, dropout, softmax and mask steps taking about 15 ms in total against about 2 ms for the fused kernel.
@@ -259,6 +289,11 @@ Do all four steps in one GPU kernel, keeping the intermediate values in SRAM: re
 ### Idea 2: tiling
 
 The whole \(N \times N\) matrix does not fit in SRAM for long sequences. So split \(Q\) into row blocks of size \(B_r\) and \(K, V\) into blocks of size \(B_c\), sized to fit SRAM. For each query block, loop over the key/value blocks, and accumulate the output.
+
+<figure markdown="span" class="slide-fig">
+  ![FlashAttention tiling: outer loop over K,V blocks, inner loop over Q blocks](img/slides/l10-flash-tiling.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> FlashAttention's tiling: blocks of K, V and Q are copied to SRAM, computed there, and written back. <span class="slide-src">LLM Lecture 10, slide 24 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### Idea 3: the online softmax
 

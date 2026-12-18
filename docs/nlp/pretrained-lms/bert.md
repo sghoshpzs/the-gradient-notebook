@@ -82,6 +82,11 @@ Each downstream task learns its own **softmax-normalised layer weights** \(s^{ta
   <figcaption>ELMo on <i>I record the record</i>. Left: the pre-trained biLM. Each token is spelled through a character CNN (<i>h</i><sub>k,0</sub>); each biLSTM layer holds a forward state (blue, reads left to right) and a backward state (orange, reads right to left), concatenated into <i>h</i><sub>k,j</sub>. Right: for token <i>k</i> (the second <i>record</i>), a task mixes the three layers with softmax weights <i>s</i><sub>j</sub> (values from the worked example below) and a scale γ. The two <i>record</i>s get different vectors because their LSTM states differ.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![ELMo forward and backward LMs over the word cute](img/slides/l09-elmo-architecture.webp){ width="380" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> ELMo's forward and backward LSTM language models; the hidden states at every layer together represent the word. <span class="slide-src">LLM Lecture 9, slide 7 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! example "Worked example: combining the layers"
     For the word *love*: character-CNN output \(h_0 = [0.2, 0.5, 0.8]\), biLSTM layer 1 \(h_1 = [0.7, 0.1, 0.4]\), layer 2 \(h_2 = [0.9, 0.8, 0.2]\).
 
@@ -137,6 +142,11 @@ Pre-training methods **hide part of the input and train the model to reconstruct
 | **Encoders** | bidirectional | masked LM | understanding, classification, tagging | BERT, RoBERTa |
 | **Encoder–decoders** | bidirectional encoder + causal decoder | span corruption / denoising | sequence-to-sequence: translation, summarisation | T5, BART |
 
+<figure markdown="span" class="slide-fig">
+  ![Decoders, encoders and encoder-decoders as pre-training architectures](img/slides/l09-three-architectures.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The three Transformer families and how each one is pre-trained. <span class="slide-src">LLM Lecture 9, slide 13 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 3. BERT: deeply bidirectional pre-training
 
 !!! question "Why needed?"
@@ -149,6 +159,11 @@ BERT (Devlin et al., 2019) solves this with a different task.
 <figure markdown="span">
   ![Connectivity of ELMo, GPT and BERT over four tokens and two layers](img/elmo-gpt-bert.svg){ width="700" }
   <figcaption>How each model sees context, over two layers. <b>ELMo:</b> a left-to-right and a right-to-left LSTM that never exchange information; their states are only concatenated. <b>GPT:</b> each position attends to itself and the positions to its left. <b>BERT:</b> each position attends to every position at every layer, which is only possible because the words to be predicted are hidden from the input.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Unidirectional vs bidirectional RNN language models](img/slides/l09-uni-vs-bi.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A unidirectional model sees only the left context; a bidirectional one also sees the right. <span class="slide-src">LLM Lecture 9, slide 24 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 ### Masked language modelling (MLM)
@@ -194,6 +209,11 @@ To learn relations **between** sentences (needed for question answering and natu
   <figcaption>BERT pre-training on a sentence pair with two masked tokens. The encoder is a stack of <i>L</i> Transformer encoder blocks with no attention mask (dark lines: the attention of the first <code>[MASK]</code> to every position). The MLM head (linear + softmax over the 30k WordPiece vocabulary) is applied only at masked positions; the NSP head (linear + softmax over 2 classes) only at <i>C</i>. Highlighted outputs feed a loss; the others are ignored during pre-training.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![BERT pre-training with NSP and Mask LM, then fine-tuning on MNLI, NER, SQuAD](img/slides/l09-bert-pretrain-finetune.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> BERT pre-training (NSP and masked LM heads) and fine-tuning with the same network. <span class="slide-src">LLM Lecture 9, slide 29 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Input representation
 
 BERT uses a **30,000-token WordPiece** vocabulary (30,522 in the released English model; see [WordPiece](../foundations/subword-tokenization.md#2-wordpiece)). Each input vector is the **sum** of three embeddings:
@@ -201,6 +221,11 @@ BERT uses a **30,000-token WordPiece** vocabulary (30,522 in the released Englis
 <figure markdown="span">
   ![BERT input: token, segment and position embeddings summed for each WordPiece of a sentence pair](img/bert-input-embeddings.svg){ width="660" }
   <figcaption>BERT's input for the pair <i>my dog is cute</i> / <i>he likes playing</i>. Each row is one WordPiece token: its vector (768 numbers in BERT-Base) is the sum of a token embedding, a segment embedding (A or B) and a position embedding. All three are learned lookup tables.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![BERT input: token, segment and position embeddings summed](img/slides/l09-input-representation.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> BERT's input is the sum of token, segment and position embeddings. <span class="slide-src">LLM Lecture 9, slide 27 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 `[CLS]` is a special first token whose final vector summarises the sequence (used for classification); `[SEP]` separates the two sentences; the **segment** embedding marks sentence A or B; **position** embeddings are learned (not sinusoidal).

@@ -109,6 +109,11 @@ function BYTE-PAIR-ENCODING(strings C, number of merges k) returns vocab V
 
     (Pair tables often leave out *t a* = 4. It never wins, so the result is the same.)
 
+<figure markdown="span" class="slide-fig">
+  ![BPE training algorithm pseudocode](img/slides/l11-bpe-algorithm.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The BPE token learner. <span class="slide-src">LLM Lecture 11, slide 5 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### The segmenter
 
 To tokenize new text, split each word into characters and **apply the learned merges in the order they were learned**:
@@ -123,6 +128,11 @@ On 5M words of text8, our from-scratch learner (with `</w>`) takes 4 s for the f
 <figure markdown="span">
   ![First BPE merges on text8](img/bpe-merges.svg){ width="680" }
   <figcaption>The first 12 merges on 5M words of text8. Green merges attach a letter to the end-of-word marker: English word endings (-e, -s, -d, -t, -y) are learned first, then frequent letter pairs (th, in, er), and by merge 10 the whole word <i>the</i>. By merge 1,000 the units are morphemes and short words: <i>party</i>, <i>west</i>, <i>electr</i>, <i>tradi</i>.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![BPE example: token counts and pair counts for cat, bat, bag, tag, cats](img/slides/l11-bpe-example.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A toy BPE run: the most frequent pair is merged at each step. <span class="slide-src">LLM Lecture 11, slide 9 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 With 8,000 merges, the Hugging Face BPE splits rare words like this:
@@ -199,6 +209,11 @@ where \(\operatorname{freq}(ab)\) is how often the pair occurs adjacently and \(
     **Merge 3.** Now *##e* occurs only once outside *##er* (in *flowed*), so *##e, ##d* scores 1/(1 × 1) = **1.0**: merge **##e + ##d → ##ed**.
 
     Vocabulary after 3 merges: the 14 base symbols + {su, ##er, ##ed}.
+
+<figure markdown="span" class="slide-fig">
+  ![WordPiece pair scores](img/slides/l11-wordpiece-scores.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> WordPiece scores each pair by freq(pair) / (freq(first) × freq(second)) and merges the best. <span class="slide-src">LLM Lecture 11, slide 20 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### The segmenter: longest match first
 
@@ -294,6 +309,11 @@ The training loss over the corpus is the negative log-likelihood of each word un
     - The often-quoted loss of 66.102 uses **base-10** logarithms. Natural logs (used by the Hugging Face course and by SentencePiece) give 152.2. Only the ranking matters, so both are fine, but don't mix them.
     - The probability of the subword *hu* is sometimes given as 15/155. There is no *hu* in this corpus; the example meant a token with frequency 5, such as *ug* = 5/155.
     - Small differences in the last digit (66.102 vs 66.109, 61.155 vs 61.165) come from rounding probabilities to 4 decimals before multiplying.
+
+<figure markdown="span" class="slide-fig">
+  ![Unigram LM tokenizer loss on the toy corpus](img/slides/l11-unigram-loss.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The Unigram learner: the loss of the corpus under the current vocabulary. <span class="slide-src">LLM Lecture 11, slide 36 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### Subword regularisation: sampling segmentations
 

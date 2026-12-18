@@ -81,6 +81,14 @@ Each post answers four questions: **why is it needed → how does it work → wh
   </figure>
   ```
 - Prefer a clear diagram (SVG) to a big worked table when explaining a forward pass or pipeline.
+- **Lecture slide figures as well (Sourav, 2026-12-18).** Keep making our own SVGs, *and* add the matching figure from the lecture slides (LCS2 IIT Delhi / the LLM course decks) next to them, so readers recognise what they saw in the video lectures. Crop just the figure from the slide (no title bar or footer), save as WebP in `img/slides/` named `l<lecture>-<topic>.webp`, and place it right after our SVG for the same idea, or at the end of that section before the Drawback box. Pick slides with a real diagram, table or plot; skip text-only slides. Embed as:
+  ```
+  <figure markdown="span" class="slide-fig">
+    ![alt](img/slides/l10-sliding-window.webp){ width="640" loading=lazy }
+    <figcaption><span class="slide-tag">Lecture slide</span> What it shows. <span class="slide-src">LLM Lecture 10, slide 9 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+  </figure>
+  ```
+  The caption credits the slide (this is the one place a source is named next to a figure); the `.slide-fig` CSS gives it a white card in dark mode. If a slide figure is copied from a paper, say so in the caption (e.g. "figure from Rafailov et al., 2023").
 - Must look right in light and dark mode.
 
 ## 7. Turning sources into posts

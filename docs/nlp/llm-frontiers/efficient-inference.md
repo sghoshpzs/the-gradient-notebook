@@ -19,7 +19,6 @@ A trained LLM is expensive to **use**: every generated token needs a full forwar
 !!! info "The experiments on this page"
     All on 4 CPU cores. **Target:** our text8 GPT (4 layers, \(d = 256\), 5.3M parameters, held-out loss 4.696). **Drafts:** two smaller GPTs from the [scaling-law runs](../pretrained-lms/scaling-moe.md) (\(d = 64\) and \(d = 128\)) that share its tokenizer. We measure speculative sampling (acceptance rate, tokens per target pass, time), train two Medusa heads on the frozen target, and simulate PagedAttention memory use and continuous batching with realistic request lengths.
 
-
 ## Why do we need efficient inference?
 
 | Training | Inference |
@@ -60,6 +59,11 @@ flowchart TD
 
 During decoding, a 13B model in fp16 reads 26 GB of weights to produce **one** token per sequence. Doing that for many sequences at once (batching) reuses each weight load, so throughput is limited by how many sequences' KV caches fit in memory.
 
+<figure markdown="span" class="slide-fig">
+  ![Prefill phase and decoding phase sharing the KV cache](img/slides/l16-prefill-decode.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Prefill processes the whole prompt in parallel; decoding then adds one token per iteration, reusing the KV cache. <span class="slide-src">LLM Lecture 16, slide 73 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 2. KV-cache memory and PagedAttention
 
 ### How big is the cache?
@@ -73,6 +77,11 @@ where the 2 counts K and V and precision is bytes per number.
 !!! example "OPT-13B"
     \(2 \times 2 \text{ bytes (fp16)} \times 40 \text{ layers} \times 5{,}120 \times 2{,}048 \text{ tokens} \times 10 = 16.8 \times 10^{9}\) bytes \(\approx\) **15.6 GiB** for a batch of 10 full-length sequences: 0.8 MB per token. On a 40 GB A100, the weights take 26 GB (65%), leaving about 12 GB (30%) for the cache.
 
+<figure markdown="span" class="slide-fig">
+  ![KV cache memory for OPT-13B](img/slides/l16-kv-size.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> KV-cache size for OPT-13B with a batch of 10 sequences of 2,048 tokens. <span class="slide-src">LLM Lecture 16, slide 77 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Why most of it was wasted
 
 Before vLLM, serving systems **pre-allocated** a contiguous chunk for the maximum length of each request (prompt A *"The cat sat"* with max 2,048 tokens reserves 2,048 slots even if it stops after 20). Three kinds of waste follow:
@@ -84,6 +93,11 @@ Before vLLM, serving systems **pre-allocated** a contiguous chunk for the maximu
 | **external fragmentation** | gaps between allocations, too small for a new request |
 
 Kwon et al. (2023) measured that existing systems used only **20.4–38.2%** of KV-cache memory for actual tokens, limiting batch size to about 8 on OPT-13B (0.8 requests per second).
+
+<figure markdown="span" class="slide-fig">
+  ![Reserved slots, internal and external fragmentation in a contiguous KV cache](img/slides/l16-fragmentation.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Contiguous pre-allocation wastes memory three ways: reserved slots, internal and external fragmentation. <span class="slide-src">LLM Lecture 16, slide 85 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### PagedAttention
 
@@ -106,12 +120,27 @@ Waste is now only the unfilled part of each sequence's **last** block (fewer tha
 
     Paging wastes on average 7.6 tokens per request (half a block). The same GPU memory holds about 6× more requests.
 
+<figure markdown="span" class="slide-fig">
+  ![OS paging vs vLLM KV block management](img/slides/l16-vllm-paging.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> vLLM borrows paging from operating systems: requests map to KV blocks like processes map to pages. <span class="slide-src">LLM Lecture 16, slide 88 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Logical KV blocks, block tables and physical KV blocks for two prompts](img/slides/l16-block-tables.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Two requests' logical KV blocks mapped through block tables to scattered physical blocks. <span class="slide-src">LLM Lecture 16, slide 109 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 3. Flash-Decoding
 
 !!! question "Why needed?"
     FlashAttention parallelises over the batch and over **query** blocks. In decoding there is one query per sequence; with a small batch and a very long context, most GPU cores sit idle while one core walks through all the keys.
 
 Flash-Decoding (Dao et al., 2023) also splits the **keys and values** into chunks, computes attention of the query against each chunk in parallel (with FlashAttention), and keeps one extra number per chunk: the **log-sum-exp** of its scores. A final reduction rescales each chunk's output by its share of the total softmax mass, exactly like the online softmax ([FlashAttention](../pretrained-lms/efficient-attention.md#5-flashattention)). On CodeLlama-34B it kept decoding speed nearly flat up to 64k-token prompts and was up to 8× faster than earlier kernels for very long sequences.
+
+<figure markdown="span" class="slide-fig">
+  ![Flash-Decoding splits keys and values into chunks processed in parallel](img/slides/l16-flash-decoding.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Flash-Decoding splits the keys and values into chunks, attends to each in parallel, then rescales and combines. <span class="slide-src">LLM Lecture 16, slide 131 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 4. Speculative decoding
 
@@ -121,6 +150,11 @@ Flash-Decoding (Dao et al., 2023) also splits the **keys and values** into chunk
 Many tokens are easy (*"A group of flamingos is called a* **flamboyance**" is hard, but *"is called"* → *"a"* is easy). In a HumanEval example, only a few tokens needed the big model; a small model gets the rest right.
 
 **Guess and verify.** Prompt *"The cat sat"*. A small **draft** model guesses *"on the chair \</s\>"*; the **target** model scores all guesses in one pass, accepts *"on"*, rejects *"the chair \</s\>"*, and puts its own choice (*"a"*) in place of the first rejected token. The new prompt is *"The cat sat on a"*; repeat.
+
+<figure markdown="span" class="slide-fig">
+  ![Speculative decoding guess and verify](img/slides/l16-guess-verify.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Guess and verify: accepted tokens are kept; the first rejected one is replaced by the target model's token. <span class="slide-src">LLM Lecture 16, slide 137 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### Speculative sampling (Leviathan et al., 2023; Chen et al., 2023)
 
@@ -172,6 +206,16 @@ Reported results (Chen et al. 2023, Chinchilla 70B target with a 4B draft, \(K =
   <figcaption>Left: speculative sampling roughly halves the number of big-model passes. Right: on a CPU, where a small model is not much cheaper than the big one, the extra draft work makes generation slower. The method pays off only when the target is memory-bound and much bigger than the draft.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Wall time for K = 0, 3, 7](img/slides/l16-walltime.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Wall time with K = 0, 3 and 7 draft tokens per target call (Leviathan et al., 2023). <span class="slide-src">LLM Lecture 16, slide 149 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Draft and target probabilities with accept or reject marks](img/slides/l16-rejection.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Speculative sampling: accept x_i when q ≥ p, otherwise accept with probability q/p. <span class="slide-src">LLM Lecture 16, slide 147 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 5. Medusa: guessing with extra heads
 
 !!! question "Why needed?"
@@ -195,6 +239,16 @@ Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (other reports: about 1.9–2�
     | Medusa head 2 | token \(t+3\) | 5.6% | 15.9% |
 
     **Reading.** Guessing further ahead from the same hidden state is much harder: head 1 is about 3× worse than the original head, and head 2 worse still. With top-1 candidates only, a step would gain on average less than \(0.08 + 0.08 \times 0.06 \approx 0.08\) extra tokens, so almost no speed-up. Taking the top-5 of each head into a tree raises the chance that *some* branch is right to about 19%, which is why Medusa relies on tree attention. The paper's heads reach about 60% top-1 because Vicuna-7B's hidden state carries far more about the future than a 4-layer model trained on raw Wikipedia text, and because chat answers are more predictable than text8. Small models make poor Medusa hosts.
+
+<figure markdown="span" class="slide-fig">
+  ![Medusa heads on top of the original model](img/slides/l16-medusa.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Medusa: extra LM heads guess the next few tokens, and their candidates are checked in one pass with tree attention. <span class="slide-src">LLM Lecture 16, slide 153 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Tree attention mask for Medusa candidates](img/slides/l16-tree-attention.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The tree-attention mask lets each candidate attend only to its own prefix. <span class="slide-src">LLM Lecture 16, slide 155 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 6. Lookahead and prompt-lookup decoding
 
@@ -222,6 +276,11 @@ Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (other reports: about 1.9–2�
 <figure markdown="span">
   ![Memory and slot utilisation: paging and continuous batching](img/paging-batching.svg){ width="680" }
   <figcaption>Both simulations on one chart. Paging fills 97.6% of reserved KV memory instead of 15.5%; continuous batching keeps 88% of batch slots busy instead of 27%. Together they are why vLLM-style servers handle several times more requests per GPU.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Traditional vs continuous batching](img/slides/l16-continuous-batching.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Static batching waits for the longest request; continuous batching fills free slots with new requests. <span class="slide-src">LLM Lecture 16, slide 167 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 !!! failure "Drawback"

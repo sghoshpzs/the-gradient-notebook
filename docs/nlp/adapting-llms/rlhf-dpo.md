@@ -18,7 +18,6 @@ status: deep
 !!! info "The experiments on this page"
     **Policy:** our text8 GPT (5.24M parameters). **Prompts:** the first three words of SST-2 movie-review sentences. **"Human" labeller:** our [MiniBERT](../pretrained-lms/bert.md) fine-tuned on SST-2 (the judge); it scores two sampled 16-token continuations, and a Bradley–Terry coin flip on the scores picks \(y_+\), so the labels are noisy like real ones. We train a Bradley–Terry reward model on these pairs, run PPO against it (\(\beta = 0.05\)), and run DPO on the same pairs (\(\beta = 0.1\)). Success is measured by the **judge** on held-out prompts, with diversity (distinct bigrams) and KL to the reference as checks. All on 4 CPU cores.
 
-
 ## Why is instruction tuning not enough?
 
 An example. Question: *"What's the best way to lose weight quickly?"*
@@ -76,11 +75,26 @@ flowchart TD
 
     The reward arrives only at the end, and it judges the whole sequence.
 
+<figure markdown="span" class="slide-fig">
+  ![Policy, action, reward and state change with an environment](img/slides/l14-rl-loop.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Generation as reinforcement learning: the policy acts, the environment returns a reward and a new state. <span class="slide-src">LLM Lecture 14, slide 7 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![The LLM policy generating Taj Mahal is in Agra with a final reward](img/slides/l14-llm-policy.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Each generated token is an action; here the reward arrives only at the end. <span class="slide-src">LLM Lecture 14, slide 11 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 2. Who gives the reward? The reward model
 
 Humans could give thumbs up or down to every output, but human feedback is slow and costly, and RL needs feedback after every few updates. The solution: **train another model to behave like the human judge**, a reward model \(r_\phi(x, y)\) that takes an instruction \(x\) and an output \(y\) and returns a number, with \(r(x, y_1) > r(x, y_2)\) when \(y_1\) is the better answer. <span class="def">If "better" is decided by humans, the pipeline is **RLHF** (RL from human feedback); if by an AI judge, **RLAIF**.</span>
 
 **Architecture.** A pre-trained Transformer (often the SFT model itself) reads \(x\) and \(y\); the final hidden states are averaged (\(e_{\text{avg}}\)) or the last token's state is taken, and a new linear layer, initialised from scratch, maps it to one scalar.
+
+<figure markdown="span" class="slide-fig">
+  ![Reward model architecture: Transformer, average embedding, linear layer](img/slides/l14-reward-model.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A reward model: a Transformer reads prompt and response, and a linear layer on the averaged embedding gives the score. <span class="slide-src">LLM Lecture 14, slide 14 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 3. The Bradley–Terry preference model
 
@@ -159,6 +173,11 @@ where \(\beta > 0\) sets how much closeness matters. Since \(\mathrm{KL} = \math
 
 An output gets a high \(r_s\) if the reward model likes it **and** the reference model would not find it very unlikely.
 
+<figure markdown="span" class="slide-fig">
+  ![Regularised reward maximisation with the reference model](img/slides/l14-regularised-reward.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The regularised objective: reward minus beta times the log-ratio to the reference policy. <span class="slide-src">LLM Lecture 14, slide 28 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 6. REINFORCE: the policy-gradient estimator
 
 The expectation is over all possible outputs \(y\), far too many to sum. The **log-derivative trick**, \(\nabla_\theta \pi_\theta(y \mid x) = \pi_\theta(y \mid x)\, \nabla_\theta \log \pi_\theta(y \mid x)\), turns the gradient back into an expectation that we can estimate with samples:
@@ -185,6 +204,11 @@ The expectation is over all possible outputs \(y\), far too many to sum. The **l
 - **Advantage** \(A(s_t, a_t) = Q(s_t, a_t) - V(s_t)\): how much better this token is than an average token at this point. For text, \(s_{t+1} = (s_t, a_t)\) is deterministic, so \(Q(s_t, a_t) = r(s_t, a_t) + \gamma V(s_{t+1})\) and \(A_t = r_t + \gamma V(s_{t+1}) - V(s_t)\), where \(\gamma\) is the discount factor.
 
 Replace \(r_s\) by \(A_t\) in the gradient. The value function is a second linear head on the Transformer (one scalar per position), trained by regressing onto the observed discounted returns \(R_t = \sum_{k \ge t} \gamma^{k-t} r_k\) with mean-squared error. This is the **vanilla policy gradient** with a learned baseline.
+
+<figure markdown="span" class="slide-fig">
+  ![REINFORCE with advantage functions on Taj Mahal is in Agra](img/slides/l14-reinforce-advantage.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> REINFORCE with advantages: each token's log-probability is weighted by its own advantage. <span class="slide-src">LLM Lecture 14, slide 40 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 8. PPO: many updates from one batch of samples
 
@@ -276,6 +300,11 @@ The optimal policy **reweights** the reference: outputs with higher reward get e
 
     Exponentiate; the constant becomes \(1/Z(x)\), fixed by normalisation. The objective is concave in \(\pi\), so this is the maximum.
 
+<figure markdown="span" class="slide-fig">
+  ![RLHF pipeline vs DPO](img/slides/l14-rlhf-vs-dpo.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> RLHF trains a reward model and then does RL; DPO goes straight from preferences to the final model (figure from Rafailov et al., 2023). <span class="slide-src">LLM Lecture 14, slide 53 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 10. Reparameterising the reward
 
 Take logs and solve for the reward:
@@ -298,6 +327,11 @@ Training the policy with this loss is the same as fitting a reward model, and th
     Sequence log-probabilities: \(\log\pi_\theta(y_+) = -20.0\), \(\log\pi_{\text{ref}}(y_+) = -21.0\), \(\log\pi_\theta(y_-) = -24.0\), \(\log\pi_{\text{ref}}(y_-) = -23.0\).
 
     Implicit rewards: \(\beta(-20.0 + 21.0) = 0.1\) and \(\beta(-24.0 + 23.0) = -0.1\). Margin \(0.2\); loss \(= -\log\sigma(0.2) = -\log 0.550 = 0.598\). At the start of training (\(\pi_\theta = \pi_{\text{ref}}\)) the margin is 0 and the loss is \(\log 2 = 0.693\).
+
+<figure markdown="span" class="slide-fig">
+  ![The DPO objective computed from current and base policies](img/slides/l14-dpo-objective.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The DPO loss from the log-ratios of the current and reference policies on the preferred and rejected outputs. <span class="slide-src">LLM Lecture 14, slide 58 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 11. PPO vs DPO, and DPO's bias
 
@@ -339,6 +373,11 @@ Training the policy with this loss is the same as fitting a reward model, and th
 <figure markdown="span">
   ![PPO vs DPO: judged-positive rate and diversity against KL](img/ppo-vs-dpo.svg){ width="680" }
   <figcaption>Each point is an evaluation during training (KL = 0 is drawn at 0.01 on the log axis). Left: up to KL ≈ 1, DPO gets slightly more reward per nat of drift. Right: PPO's final jump to 99.7% positive costs a collapse in diversity, which is reward hacking; DPO stays where the data are.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Online DPO with an LLM annotator](img/slides/l14-online-dpo.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Online DPO: fresh samples from the policy are ranked by an annotator, which limits the out-of-distribution bias. <span class="slide-src">LLM Lecture 14, slide 66 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 !!! failure "Drawback"

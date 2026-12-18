@@ -19,7 +19,6 @@ Fine-tuning every weight of an LLM needs many times the model's memory and a ful
 !!! info "The experiments on this page"
     Our text8 GPT (4 layers, \(d = 256\), 5.3M parameters) is adapted to **SST-2** sentence sentiment (6,920 training and 1,821 test sentences) with each method: a linear head on the frozen model, LoRA of rank 1 and 8, adapters, soft prompts, prefix tuning, and full fine-tuning. We report trainable parameters, test accuracy and training time, all on 4 CPU cores with one seed (so differences under about 1 point are noise).
 
-
 ## Why do we need parameter-efficient fine-tuning?
 
 Before LLMs, transfer learning meant: pre-train (Word2Vec, GloVe, ELMo, ULMFiT, BERT), then **fine-tune all the weights** for each task (classification, sequence labelling, QA). With LLMs (GPT-4, LLaMA, Mixtral, PaLM), **in-context learning** replaced much of this: write a few examples in the prompt, no training at all. It is the only option when the model sits behind an API.
@@ -50,6 +49,11 @@ And **full fine-tuning** of an LLM is hard:
     16 bytes per parameter is 8× the fp16 weights; activations push it higher. It does not fit on one 80 GB GPU.
 
 <span class="def">**Parameter-efficient fine-tuning (PEFT)** freezes (almost) all pre-trained weights and trains a small number of new or selected parameters.</span> Advantages: lower compute and GPU memory (no gradients or optimizer states for the frozen weights), often **better** generalisation on small data (less overfitting and less catastrophic forgetting), and tiny per-task storage, because the big model is shared across tasks.
+
+<figure markdown="span" class="slide-fig">
+  ![Hardware and storage cost of full fine-tuning](img/slides/l15-full-ft-cost.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Why full fine-tuning is hard: 12–20× the weights in memory, and one full copy per task. <span class="slide-src">LLM Lecture 15, slide 7 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## How the ideas evolved
 
@@ -82,6 +86,16 @@ where \(e(x_i)\) are the frozen token embeddings and \(\theta\) the frozen model
 
 The findings of Lester et al.: prompt tuning is poor for small models and harder tasks, but approaches full fine-tuning as T5 grows to 11B parameters; longer prompts help up to about 20 tokens, with only marginal gains beyond. On out-of-domain QA it even generalised better than fine-tuning (e.g. TextbookQA F1 66.8 vs 54.3).
 
+<figure markdown="span" class="slide-fig">
+  ![Soft prompt prepended to the input embeddings](img/slides/l15-soft-prompt.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Soft prompt tuning: a trainable tensor is prepended to the input embeddings. <span class="slide-src">LLM Lecture 15, slide 11 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Prompt tuning vs model tuning across T5 sizes](img/slides/l15-prompt-tuning-scale.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Prompt tuning only catches up with full fine-tuning at large model sizes (Lester et al., 2021). <span class="slide-src">LLM Lecture 15, slide 15 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 2. Prefix tuning
 
 !!! question "Why needed?"
@@ -94,6 +108,11 @@ h_i = \operatorname{MLP}_\phi\big(P'_i\big), \qquad P' \in \mathbb{R}^{|P| \time
 \]
 
 and only the resulting prefixes are kept afterwards. With GPT-2 (table-to-text) and BART (summarisation), prefix tuning trained **0.1%** of the parameters and came close to full fine-tuning, and it extrapolated better to topics unseen in training.
+
+<figure markdown="span" class="slide-fig">
+  ![Transformer block with prefix](img/slides/l15-prefix-tuning.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Prefix tuning adds trainable prefix vectors at every layer. <span class="slide-src">LLM Lecture 15, slide 18 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 3. Adapters
 
@@ -112,6 +131,11 @@ where \(f\) is a non-linearity. The residual connection and a near-zero initiali
     \(d = 1{,}024\), bottleneck \(m = 24\): one adapter has \(2 \times 1{,}024 \times 24 = 49{,}152\) weights, against \(1{,}024 \times 1{,}024 = 1{,}048{,}576\) for one full \(d \times d\) layer: 21× fewer. \(m\) sets the trade-off between parameters and performance.
 
 On GLUE with BERT-Large, adapters came within 0.4% of full fine-tuning while training **3.6%** of the parameters; adapters tuning 3% of the parameters matched prefix tuning with 0.1%. **Drawback:** the extra layers run sequentially at inference, adding **latency**.
+
+<figure markdown="span" class="slide-fig">
+  ![Transformer block with adapters](img/slides/l15-adapters.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Adapters: small bottleneck layers inserted after attention and after the FFN (Houlsby et al., 2019). <span class="slide-src">LLM Lecture 15, slide 22 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 4. LoRA: low-rank adaptation
 
@@ -158,6 +182,16 @@ where only \(A\) and \(B\) are trained, \(r\) is the rank and \(\alpha\) a scali
 **Which matrices, which rank?** With a fixed budget of 18M trainable parameters on GPT-3, adapting \(W_q\) and \(W_v\) together (rank 4 each) beat putting rank 8 on \(W_q\) alone (WikiSQL 73.7 vs 70.4); spreading over \(W_q, W_k, W_v, W_o\) at rank 2 was equally good. And rank 1–4 was already about as good as rank 64: the update really is low-rank.
 
 **Extensions**: **QLoRA** (Dettmers et al., 2023) backpropagates through a 4-bit quantised base model (next post); **LongLoRA** (Chen et al., 2024) uses sparse local attention for long-context fine-tuning; **LoRA+** (Hayou et al., 2024) uses a larger learning rate for \(B\) than for \(A\); **DyLoRA** (Valipour et al., 2023) trains many ranks at once so the rank need not be chosen in advance.
+
+<figure markdown="span" class="slide-fig">
+  ![Regular fine-tuning vs LoRA](img/slides/l15-lora-vs-ft.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Regular fine-tuning learns a full weight update ΔW. <span class="slide-src">LLM Lecture 15, slide 31 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![LoRA initialisation: B = 0, A Gaussian](img/slides/l15-lora-init.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> LoRA replaces ΔW with BA; B starts at zero so training starts from the original model. <span class="slide-src">LLM Lecture 15, slide 37 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 5. Comparing the methods on our GPT
 
