@@ -108,6 +108,11 @@ One can view this as a 1-D convolution: a "kernel" \(W\) slides along the senten
   <figcaption>Left: in the fixed-window model each slot has its own block of W, so a word is handled differently depending on where it sits. Right: an RNN applies one shared W<sub>e</sub> to every word.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![A fixed-window neural language model](img/slides/c51-fixed-window.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A fixed-window neural LM (Bengio et al., 2003): no sparsity problem, but the window is small and positions do not share weights. <span class="slide-src">LCS2 Lecture 5.1, slide 9 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 1. **The window is a hyperparameter.** It must be tuned, and no window is "the whole context".
 2. **\(W\) grows with the window.** \(W\) has \(n \cdot d \cdot d_h\) weights, so doubling the window doubles \(W\).
 3. **No sharing across positions.** Split \(W\) into one block per slot: \(W\mathbf{e} = W^{(1)}\mathbf{e}_1 + W^{(2)}\mathbf{e}_2 + W^{(3)}\mathbf{e}_3 + W^{(4)}\mathbf{e}_4\). Each word only meets its own block, so the model learns four separate functions. What it learns about *students* in slot 2 doesn't help when *students* is in slot 3.
@@ -178,6 +183,11 @@ An RNN looks like an ANN with an input, a hidden and an output layer, with two d
   <figcaption>An RNN language model reading <i>the students opened their</i>. At every step it predicts the next word and pays a cross-entropy loss J<sub>t</sub>. All copies share W<sub>e</sub>, W<sub>h</sub> and U: this is weight sharing.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![RNN core idea: apply the same weights W repeatedly](img/slides/c51-rnn-core.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The core idea of an RNN: apply the same weights W at every step. <span class="slide-src">LCS2 Lecture 5.1, slide 10 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Inside the box: it is still a neural network
 
 The box labelled "RNN cell" hides an ordinary **layer of neurons**. The *tanh* and the *softmax* in the equation are not the network: they are the **activation functions** of two layers of neurons, exactly as in an ANN.
@@ -185,6 +195,11 @@ The box labelled "RNN cell" hides an ordinary **layer of neurons**. The *tanh* a
 <figure markdown="span">
   ![RNN drawn neuron by neuron](img/rnn-neurons.svg){ width="720" }
   <figcaption>(a) The same RNN drawn as neurons: 3 input neurons, a hidden layer of 2 tanh neurons and 1 sigmoid output neuron. Orange lines are W<sub>e</sub>, green lines are W<sub>out</sub>, and the blue lines (W<sub>h</sub>) are the only new part: they feed the hidden layer's own values from the previous step back in. (b) Unrolled over <i>cat mat rat</i>, with the hidden values computed in the forward-pass example below.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![A simple RNN language model on the students opened their](img/slides/c51-rnn-lm.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A simple RNN language model, with every equation labelled. <span class="slide-src">LCS2 Lecture 5.1, slide 11 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 Each hidden neuron \(j\) does what any neuron does, a weighted sum followed by an activation. The only difference from an ANN is the second sum, over the hidden layer's own previous outputs:
@@ -251,6 +266,11 @@ The same recurrent cell can be wired in different ways, depending on which steps
 <figure markdown="span">
   ![Types of RNN](img/rnn-types.svg){ width="720" }
   <figcaption>The input/output patterns and where each is used. One-to-one has no recurrence: it is an ordinary ANN or CNN. In the encoder–decoder (purple decoder cells) the network reads the whole input before writing anything.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![RNN for part-of-speech tagging](img/slides/c52-tagging.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Many-to-many: an RNN tagging each word with its part of speech. <span class="slide-src">LCS2 Lecture 5.2, slide 4 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 The diagram already names the use cases. What changes between the types is **where the loss is computed** and how you ask Keras for it:
@@ -364,6 +384,11 @@ Minimizing the cross-entropy **is** minimizing perplexity. The PTB perplexities 
 
     The biggest push-downs go to *door* and *teacher*, the wrong words the model believed most. This is the line `dy = ps[t].copy(); dy[tgt[t]] -= 1` in the from-scratch code. From \(\partial J_t / \partial \mathbf{z}\) the chain rule gives \(\partial J_t / \partial U = (\hat{\mathbf{y}}_t - \mathbf{y}_t)\,\mathbf{h}_t^\top\), and the error flows back into \(\mathbf{h}_t\) as \(U^\top(\hat{\mathbf{y}}_t - \mathbf{y}_t)\), which is where BPTT (section 6) starts. The \(1/T\) in \(J\) simply scales every gradient by \(1/T\).
 
+<figure markdown="span" class="slide-fig">
+  ![Loss at every step of an RNN LM, with teacher forcing](img/slides/c51-rnn-loss.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The loss is the average of the negative log-probabilities of the true next word at every step (teacher forcing). <span class="slide-src">LCS2 Lecture 5.1, slide 19 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Teacher forcing
 
 !!! question "Why needed?"
@@ -447,6 +472,11 @@ Every route from \(W_h\) to the loss contributes one term, and the terms add up:
   <figcaption>Each use of W<sub>h</sub> gives one path back from the loss. The path to an early step passes through more hidden states, so it multiplies more Jacobians ∂h<sub>j</sub>/∂h<sub>j−1</sub>.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Backpropagation through time: summing gradients over time steps](img/slides/c51-bptt.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Backpropagation through time: the gradient for the shared W_h is the sum of its gradients at each step. <span class="slide-src">LCS2 Lecture 5.1, slide 24 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 Collecting the paths gives the **BPTT** formula. Here \(\frac{\partial^{+}\mathbf{h}_k}{\partial W}\) is the "immediate" derivative, which treats \(\mathbf{h}_{k-1}\) as a constant:
 
 \[
@@ -519,6 +549,11 @@ We measured it in our trained PTB model: the size of the gradient of the next-wo
 <figure markdown="span">
   ![Gradient vs distance](img/gradient-decay.svg){ width="720" }
   <figcaption>Left: our trained PTB model. The gradient that reaches the hidden state 59 words back is 230× smaller than at the last word, so updates to W<sub>h</sub> are dominated by recent words. Before training it falls by a factor of 10<sup>18</sup>. Right: random tanh RNNs whose W<sub>h</sub> is an orthogonal matrix scaled by 0.5, 1, 1.5 or 3. Below 1 the gradient vanishes exponentially; above 1 it explodes (10<sup>9</sup> after 60 steps at 3×).</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Vanishing gradient: chain-rule factors shrinking backwards](img/slides/c52-vanishing.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Vanishing gradients: when the chain-rule factors are small, the signal shrinks as it travels back. <span class="slide-src">LCS2 Lecture 5.2, slide 12 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 Our trained \(W_h\) has \(\sigma_{\max} = 4.4\), well above 1, yet the gradient still vanishes. Many hidden units sit in tanh's flat region, where the slope \(1 - h^2\) is close to 0, so \(\gamma\) is small. The bound needs the **product** \(\gamma\,\sigma_{\max}\) to stay near 1 at every step, and that rarely happens.

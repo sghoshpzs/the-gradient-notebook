@@ -10,7 +10,7 @@ A model that is cheaper to store and run reaches more users. This post follows t
 - **distillation**: word-level knowledge distillation and sequence-level KD, with a student half the width of our GPT.
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** quantization, pruning and distillation (Lecture 14). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains with 4-bit quantization (QLoRA).
+    **Large Language Models, Unit 4:** quantization, pruning and distillation (Lecture 15). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains with 4-bit quantization (QLoRA).
 
     **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model and its loss), [PEFT](peft.md) (LoRA, used by QLoRA), [Scaling Laws & MoE](../pretrained-lms/scaling-moe.md) (why models are big).
 
@@ -474,7 +474,7 @@ The from-scratch, PyTorch and TensorFlow tabs were run on CPU. The **bitsandbyte
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 14: Quantization, Pruning & Distillation* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 15: Quantization, Pruning & Distillation* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer (2022). *LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.* NeurIPS.
 3. T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer (2023). *QLoRA: Efficient Finetuning of Quantized LLMs.* NeurIPS.
 4. S. Han, J. Pool, J. Tran, W. Dally (2015). *Learning both Weights and Connections for Efficient Neural Networks.* NeurIPS.

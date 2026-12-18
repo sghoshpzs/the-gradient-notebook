@@ -12,7 +12,7 @@ A pre-trained GPT continues text; a chat model **follows instructions**. Instruc
 - an experiment: does pre-training help a tiny model follow instructions phrased in ways it never saw?
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 12). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.
+    **Large Language Models, Unit 4:** instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 13). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.
 
     **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model, causal LM loss, in-context learning), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), [Decoding Strategies](../pretrained-lms/decoding-strategies.md).
 
@@ -510,7 +510,7 @@ The from-scratch, Hugging Face (a tiny randomly initialised GPT-2) and TensorFlo
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 12: Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning & Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. J. Wei et al. (2022). *Finetuned Language Models Are Zero-Shot Learners.* ICLR (FLAN).
 3. V. Sanh et al. (2022). *Multitask Prompted Training Enables Zero-Shot Task Generalization.* ICLR (T0).
 4. Y. Wang et al. (2022). *Super-NaturalInstructions: Generalization via Declarative Instructions on 1600+ NLP Tasks.* EMNLP.

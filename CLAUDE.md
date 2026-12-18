@@ -88,6 +88,7 @@ Each post answers four questions: **why is it needed → how does it work → wh
     <figcaption><span class="slide-tag">Lecture slide</span> What it shows. <span class="slide-src">LLM Lecture 10, slide 9 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
   </figure>
   ```
+  For decks from the LCS2 course site (<https://lcs2-iitd.github.io/ELL881-AIL821-2401/lectures/>), the credit reads `LCS2 Lecture 6.1, slide 21 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)`. For Sourav's course decks (LLM 9–16, K. Ghosh), use the deck's own lecture number, in captions and in the Syllabus box and References too (Sourav, 2026-12-18).
   The caption credits the slide (this is the one place a source is named next to a figure); the `.slide-fig` CSS gives it a white card in dark mode. If a slide figure is copied from a paper, say so in the caption (e.g. "figure from Rafailov et al., 2023").
 - Must look right in light and dark mode.
 

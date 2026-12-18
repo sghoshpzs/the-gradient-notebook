@@ -11,7 +11,7 @@ status: deep
 - an experiment: steer the text8 GPT to write positive text, with an SST-2 sentiment classifier playing the human labeller.
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** alignment: reward models, RLHF with PPO, DPO (Lecture 13). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained).
+    **Large Language Models, Unit 4:** alignment: reward models, RLHF with PPO, DPO (Lecture 14). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained).
 
     **Prerequisites:** [Instruction Tuning](instruction-tuning.md) (the SFT stage that comes before), [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (sequence log-probabilities), [Decoding Strategies](../pretrained-lms/decoding-strategies.md) (sampling), basic RL vocabulary (policy, reward).
 
@@ -585,7 +585,7 @@ The from-scratch, TRL and TensorFlow tabs were run on CPU (the TRL tab on a tiny
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 13: Alignment of Language Models* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 14: Alignment of Language Models* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. R. A. Bradley, M. E. Terry (1952). *Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons.* Biometrika 39.
 3. N. Stiennon et al. (2020). *Learning to summarize from human feedback.* NeurIPS.
 4. L. Ouyang et al. (2022). *Training language models to follow instructions with human feedback.* NeurIPS (InstructGPT).

@@ -27,6 +27,11 @@ Most readers first parse it as *"Donald Trump's death"* and think a word is miss
 
 Humans resolve this in a second, using world knowledge (he survived). A computer sees only a string of characters. That gap is what NLP is about.
 
+<figure markdown="span" class="slide-fig">
+  ![Times of India headline Donald Trumps Death](img/slides/c2-headline.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> An ambiguous headline: is trumps a verb or a name? <span class="slide-src">LCS2 Lecture 2, slide 3 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ## What is NLP?
 
 <span class="def">A **natural language** is one that evolved among people, with grammar described **after** the fact: English, Hindi, Bengali.</span> <span class="def">A **formal language** (Python, C++, SQL) is designed the other way round: the grammar comes first and every program has exactly one meaning.</span> Natural languages are full of ambiguity, exceptions and change. Formal ones are not.
@@ -81,6 +86,11 @@ flowchart TD
 | **Tricky named entities** | *Let It Be was recorded in 1969* (one song title, three ordinary words) | tokenizers, taggers |
 | **Diversity** | about 7,000 living languages; India's 2011 Census recorded 19,569 raw "mother tongue" names, grouped into 121 languages | one model per language |
 
+<figure markdown="span" class="slide-fig">
+  ![Why natural language understanding is difficult](img/slides/c2-why-hard.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> More reasons: non-standard English, segmentation, idioms, neologisms, world knowledge, tricky entity names. <span class="slide-src">LCS2 Lecture 2, slide 40 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ## Part 1 — Ambiguity at every level { .part }
 
 ### 1. Lexical ambiguity: one word, many meanings
@@ -131,6 +141,11 @@ With the full Brown tags (472 distinct labels once compound and title tags are c
 !!! warning "An honest failure"
     *Time flies like an arrow* has several readings. NLTK's tagger chose `Time/NNP flies/NNS like/IN`, i.e. *"Time-flies (a kind of fly) are fond of an arrow"*, not the intended *time/NN flies/VBZ*. Statistics picks the reading most like its training data, not the one that makes sense.
 
+<figure markdown="span" class="slide-fig">
+  ![POS tags for park as noun and verb](img/slides/c2-pos.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> POS ambiguity: park is a noun in one sentence and a verb in the other. <span class="slide-src">LCS2 Lecture 2, slide 53 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 3. Structural ambiguity: one sentence, many trees
 
 !!! question "Why needed?"
@@ -152,12 +167,22 @@ Each added prepositional phrase can attach to any noun or verb before it, so the
   <figcaption>Parse trees for "I saw a girl with a telescope on the hill in the park with a bicycle in a week", adding one prepositional phrase at a time, counted with NLTK's chart parser. The counts 1, 2, 5, 14, 42, 132 are the Catalan numbers: five phrases already give 132 trees.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Two parse trees for I saw a girl with a telescope](img/slides/c2-parse-trees.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The two parse trees of I saw a girl with a telescope. <span class="slide-src">LCS2 Lecture 2, slide 61 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 \[
 C_n = \frac{1}{n+1}\binom{2n}{n} = \frac{(2n)!}{(n+1)!\,n!},
 \qquad C_1 = 1,\ C_2 = 2,\ C_3 = 5,\ C_4 = 14,\ C_5 = 42,\ C_6 = 132
 \]
 
 With \(k\) prepositional phrases after the object there are \(C_{k+1}\) trees. Listing them all is hopeless for long sentences, which is why parsers use **dynamic programming** (CKY, see [Constituency Parsing](../structure/constituency-parsing.md)) and **probabilities** to pick the best tree.
+
+<figure markdown="span" class="slide-fig">
+  ![I saw a girl with a telescope: who had the telescope?](img/slides/c2-telescope.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> I saw a girl with a telescope: who had the telescope? <span class="slide-src">LCS2 Lecture 2, slide 20 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 4. Semantic ambiguity: same structure, different roles
 
@@ -192,6 +217,11 @@ Splitting text into units is ambiguous too. Real tokenizer output (NLTK):
 | `Don't eat the hot dog, LOL :)` | `Don't`, `dog,` | `Do`, `n't`, `:`, `)` (emoticon broken) |
 
 A tweet-aware tokenizer keeps `#GreatDay`, `:)` and the URL whole. [Text Normalization](text-normalization.md) covers these choices in depth.
+
+<figure markdown="span" class="slide-fig">
+  ![Let's eat Grandma vs Let's eat, Grandma](img/slides/c2-punctuation.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Punctuation changes meaning. <span class="slide-src">LCS2 Lecture 2, slide 33 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 6. Pragmatic and discourse ambiguity
 
@@ -230,6 +260,11 @@ Going **up** the ladder, problems get harder and connect more to the world outsi
 | Pragmatics | What does the speaker intend? | utterance | dialogue acts, context models | — |
 | Discourse | How do sentences connect? | text, dialogue | coreference, discourse relations | — |
 
+<figure markdown="span" class="slide-fig">
+  ![NLP layers from morphology to pragmatics](img/slides/c2-layers.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> NLP happens in layers, from morphology up to pragmatics and discourse. <span class="slide-src">LCS2 Lecture 2, slide 42 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### The NLP trinity: language × task × algorithm
 
 Every NLP system is one point in a three-dimensional space:
@@ -241,6 +276,11 @@ Every NLP system is one point in a three-dimensional space:
 | **Algorithm** | HMM, MEMM, CRF, deep neural networks, LLMs |
 
 Classical NLP built one model per (language, task) cell. Multilingual LLMs try to cover the whole cube with one model.
+
+<figure markdown="span" class="slide-fig">
+  ![The NLP trinity: problem, language, algorithm](img/slides/c2-trinity.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The NLP trinity: problem × language × algorithm. <span class="slide-src">LCS2 Lecture 2, slide 43 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 7. Morphology: the structure of words
 
@@ -303,6 +343,11 @@ Two practical ways to undo morphology are **stemming** (chop suffixes by rule; f
 | **Distributional** | the contexts a word appears in | *dog* and *cat* both co-occur with *pet, owner, run* | [Sparse Vectors](../embeddings/sparse-vectors.md), [Word2Vec](../embeddings/word2vec.md) |
 
 The distributional view, learned from raw text, is the premise of every modern embedding and of LLMs.
+
+<figure markdown="span" class="slide-fig">
+  ![Decompositional semantics: boy, girl, man, woman as features](img/slides/c2-decompositional.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Decompositional semantics: meaning as features such as ±human, ±female, ±adult. <span class="slide-src">LCS2 Lecture 2, slide 65 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 10. Pragmatics and discourse
 

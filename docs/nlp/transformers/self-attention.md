@@ -31,6 +31,11 @@ The third row is the expensive one. Because training is sequential, an LSTM cann
 
 Remove them and every position can be computed **at the same time**. What remains is attention of a sequence over **itself**: self-attention.
 
+<figure markdown="span" class="slide-fig">
+  ![Recap of attention: do we still need recurrence?](img/slides/c61-recap.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> If attention can reach every step, do we still need recurrence? <span class="slide-src">LCS2 Lecture 6.1, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ## How the ideas evolved
 
 ```mermaid
@@ -114,6 +119,11 @@ Y = \operatorname{Attention}(Q,K,V) = \operatorname{softmax}_{\text{row}}\!\left
 \]
 
 Here \(X\) is the \(n\times d_{\text{model}}\) matrix of static embeddings (one row per token), \(d_k\) is the length of a query or key, \(d_v\) the length of a value, and \(a_{ij}\) is how much token \(i\) attends to token \(j\).
+
+<figure markdown="span" class="slide-fig">
+  ![Self-attention over three inputs with keys, queries and values](img/slides/c61-self-attention.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Self-attention: every position computes a key, query and value, and attends to all positions. <span class="slide-src">LCS2 Lecture 6.1, slide 21 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### A worked example: *apple makes phones*
 
@@ -374,6 +384,11 @@ The three equations match, so it **is** attention. The difference is where the v
     For fixed weights, \(\mathbf{y}_i = \sum_j w_{ij} W_V^\top \mathbf{x}_j = W_V^\top \sum_j w_{ij}\mathbf{x}_j\) is a **linear** function of the inputs. The weights are a non-linear (softmax) function of the inputs, but the mixing step is linear. So the Transformer follows every attention layer with a **position-wise feed-forward network** that adds non-linearity. A useful picture: attention is *message passing* (fetching from memory), and the feed-forward network is the *processing unit*.
 
 ## 8. Limitations, and what came next
+
+<figure markdown="span" class="slide-fig">
+  ![Four elements needed to go from self-attention to Transformers](img/slides/c61-four-fixes.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> What self-attention still lacks: positional encoding, multiple heads, nonlinearities and masked decoding. <span class="slide-src">LCS2 Lecture 6.1, slide 29 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "What self-attention alone cannot do"
     - **Order-blind.** It sees a sentence as a set of words (checked above to \(10^{-15}\)).

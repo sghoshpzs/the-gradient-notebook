@@ -40,6 +40,11 @@ By 2013 there were two ways to turn words into vectors. **Count-based** methods 
 
 GloVe's answer, in one line: <span class="def">**GloVe** is a log-bilinear regression model that learns a word vector \(\mathbf{w}_i\) and a context vector \(\tilde{\mathbf{w}}_j\) for every word so that their dot product plus two biases equals \(\log X_{ij}\), the logarithm of how often the two words co-occur in the corpus</span>.
 
+<figure markdown="span" class="slide-fig">
+  ![Count-based vs prediction-based methods](img/slides/c42-count-vs-predict.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Count-based methods are fast and use global statistics; prediction-based methods scale and capture patterns beyond similarity. <span class="slide-src">LCS2 Lecture 4.2, slide 4 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ## How the ideas evolved
 
 ```mermaid
@@ -82,6 +87,11 @@ Here \(X_i\) is the total context mass of word \(i\) and \(P_{ik}\) is the proba
 
     *ice* occurs 1,717 times in text8 and *steam* 422 times, which is why their row totals differ by about 4×. Raw counts are not comparable between rows; probabilities are.
 
+<figure markdown="span" class="slide-fig">
+  ![Co-occurrence matrix X for a toy corpus](img/slides/c42-cooc.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The co-occurrence matrix X and P(j | i) = X_ij / X_i. <span class="slide-src">LCS2 Lecture 4.2, slide 7 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 2. Ratios carry the meaning
 
 !!! question "Why needed?"
@@ -105,6 +115,11 @@ Probes related to both or to neither cancel out. Only probes that **discriminate
 <figure markdown="span">
   ![Ratio P(k|ice)/P(k|steam) for five probe words, paper vs text8](img/glove-ratios.svg){ width="700" }
   <figcaption>The ratio P(k | ice) / P(k | steam) on a log scale. Blue: Table 1 of Pennington et al. (2014), counted on 6 billion tokens. Orange: our text8 counts (17 million tokens). The pattern holds on both corpora (solid ≫ 1, gas ≪ 1, water and the ≈ 1), but the small corpus gives weaker ratios and has never seen <i>steam</i> near <i>fashion</i>, so its ratio is undefined. Rare pairs are noisy: this is why GloVe will down-weight them.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Co-occurrence probability ratios for ice and steam](img/slides/c42-ratios.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The ratio P(k | ice) / P(k | steam) separates solid from gas (table from Pennington et al., 2014). <span class="slide-src">LCS2 Lecture 4.2, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 !!! tip "The key insight"
@@ -229,6 +244,11 @@ Below \(x_{\max}\) the weight grows almost linearly; above it the weight stays a
 <figure markdown="span">
   ![Weighting function and the distribution of co-occurrence counts](img/glove-weighting.svg){ width="720" }
   <figcaption>Left: f(x) for three exponents with x_max = 100. Right: where the counts of our text8 matrix sit. 78% of the non-zero cells are below 1 (fractional counts from distant neighbours) but hold only 11% of the total count; just 0.19% of the cells (85,915) reach x_max = 100, yet they hold 47% of all counts. f gives the first group small weights and caps the second.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![GloVe weighting function f(x)](img/slides/c42-weighting.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The weighting function f(x) and its three required properties. <span class="slide-src">LCS2 Lecture 4.2, slide 12 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 !!! example "Worked example: one cell, one gradient step"

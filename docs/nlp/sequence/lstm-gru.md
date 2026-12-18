@@ -69,6 +69,11 @@ Inside the box, three **gates** do the work: the **forget gate** erases from lon
   <figcaption>One LSTM step. The cell state (top line) runs straight through with only an element-wise × (forget) and + (write). All four boxes read the same input [h<sub>t−1</sub>, x<sub>t</sub>]. Three σ boxes are gates; the tanh box proposes new content.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![LSTM cell diagram](img/slides/c52-lstm-diagram.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The LSTM equations drawn as a cell (diagram from colah.github.io). <span class="slide-src">LCS2 Lecture 5.2, slide 19 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Two lines, and pointwise operations
 
 The cell has two horizontal lines. <span class="def">The top one is the **cell state** \(\mathbf{c}\), the "conveyor belt" of long-term memory.</span> <span class="def">The bottom one is the **hidden state** \(\mathbf{h}\).</span> Both are vectors of size \(H\), the number of **hidden units** (a hyper-parameter, like the number of neurons in a dense layer).
@@ -128,6 +133,11 @@ In the *Ankit → Nitish* example: when *Nitish* arrives the forget gate clears 
     | \(\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t)\) | 0.731 × 0.958 = **0.701** | 0.5 × 0.672 = **0.336** | 0.881 × (−0.130) = **−0.115** |
 
     Unit 1 **remembers** (forget ≈ 1, input ≈ 0: the old 2.0 survives almost untouched). Unit 2 is **overwritten** (forget ≈ 0, input ≈ 1). Unit 3 **blends** old and new half-and-half. The same cell does all three, per unit, decided by the current input.
+
+<figure markdown="span" class="slide-fig">
+  ![LSTM gate and state equations](img/slides/c52-lstm-eqs.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The LSTM equations, gate by gate. <span class="slide-src">LCS2 Lecture 5.2, slide 18 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### The LSTM as pseudocode
 
@@ -274,6 +284,11 @@ The LSTM's average forget value is only 0.58, and just 9 of its 256 units averag
 <figure markdown="span">
   ![GRU cell](img/gru-cell.svg){ width="680" }
   <figcaption>One GRU step. A single state h carries both long- and short-term memory. The reset gate r decides how much of the past is used to build the candidate; the update gate z mixes the old state with the candidate (1 − z of the old, z of the new; PyTorch swaps z and 1 − z). The green line hops over the red one: they do not connect.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![GRU equations](img/slides/c52-gru.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The GRU: an update gate and a reset gate, and no separate cell state. <span class="slide-src">LCS2 Lecture 5.2, slide 23 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 \[
@@ -448,6 +463,11 @@ This is the same task as the PTB language model, but trained on independent sent
   <figcaption>A 2-layer (stacked) RNN unrolled in time. The whole sequence of hidden states of layer 1 is the input sequence of layer 2. Each layer has its own weights, shared across time.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![A three-layer RNN](img/slides/c52-multilayer.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A stacked RNN: the hidden states of layer i are the inputs to layer i+1. <span class="slide-src">LCS2 Lecture 5.2, slide 27 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 \[
 \mathbf{h}^{(\ell)}_t = \operatorname{cell}^{(\ell)}\!\big(\mathbf{h}^{(\ell-1)}_t,\ \mathbf{h}^{(\ell)}_{t-1}\big), \qquad \mathbf{h}^{(0)}_t = \mathbf{x}_t
 \]
@@ -486,6 +506,11 @@ The counts were checked in Keras: 320,000 (embedding), 190, 55, 6. The same patt
 <figure markdown="span">
   ![Bidirectional RNN](img/bidirectional-rnn.svg){ width="680" }
   <figcaption>A bidirectional RNN runs one RNN left → right and a second, separate RNN right → left, and joins their states at each position. The output for "Amazon" can now use "website".</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Bidirectional RNN equations and diagram](img/slides/c52-birnn.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A bidirectional RNN concatenates a forward and a backward hidden state. <span class="slide-src">LCS2 Lecture 5.2, slide 25 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 \[
@@ -539,6 +564,11 @@ Gating is one way to give the gradient a short, multiplicative-free path. There 
 | **Gradient clipping** | rescale if \(\lVert\mathbf{g}\rVert > \tau\) | exploding gradients only |
 
 The derivative of \(F(\mathbf{x}) + \mathbf{x}\) is \(F'(\mathbf{x}) + I\): the identity term keeps the gradient from vanishing, exactly as \(\operatorname{diag}(\mathbf{f})\) does along the LSTM cell.
+
+<figure markdown="span" class="slide-fig">
+  ![Vanishing gradients in deep feed-forward nets and residual connections](img/slides/c52-residual.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Vanishing gradients are not only an RNN problem: residual (skip) connections help very deep networks too. <span class="slide-src">LCS2 Lecture 5.2, slide 21 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 10. Where gated RNNs fall short, and what came next
 

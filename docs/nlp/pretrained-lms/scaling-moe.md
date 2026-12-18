@@ -73,6 +73,11 @@ The paper's main observations:
 
 From these fits Kaplan concluded that, as compute grows, most of it should go into **model size**: \(N_{\text{opt}} \propto C^{0.73}\), \(D_{\text{opt}} \propto C^{0.27}\). GPT-3 (175B parameters, 300B tokens, under 2 tokens per parameter) followed this advice.
 
+<figure markdown="span" class="slide-fig">
+  ![Loss vs compute, dataset size and parameters on log-log axes](img/slides/c110-kaplan.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Test loss falls as a power law in compute, data and parameters (Kaplan et al., 2020). <span class="slide-src">LCS2 Lecture 11, slide 19 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 2. Chinchilla: compute-optimal training (Hoffmann et al., 2022)
 
 !!! question "Why needed?"
@@ -138,6 +143,11 @@ N_{\text{opt}} \propto C^{a}, \quad D_{\text{opt}} \propto C^{b}, \qquad a = \fr
   <figcaption>(a) Wider models learn faster from the same data. (b) Final loss vs non-embedding parameters: straight on log–log axes at first (a power law), then flattening towards a floor set by the fixed 8.2M training tokens.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![The Chinchilla scaling law](img/slides/c110-chinchilla.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The Chinchilla law: fitting the constants gives α ≈ β, so N and D should grow equally. <span class="slide-src">LCS2 Lecture 11, slide 32 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 3. Emergent abilities: real or a mirage?
 
 !!! question "Why needed?"
@@ -158,6 +168,16 @@ Schaeffer et al. (2023) argued that much of the "emergence" comes from the **met
     \(p\) rises steadily, but \(p^5\) is almost flat at first and then climbs fast. Plotted against log model size, this looks like a capability "switching on".
 
 Under smooth metrics, most emergent curves become predictable power laws. Some researchers still find abilities whose loss on the task drops sharply past a threshold of pre-training loss, so the debate is not closed: is the value of scaling laws only in predicting? The practical lesson: **measure abilities with continuous metrics** when you want to extrapolate.
+
+<figure markdown="span" class="slide-fig">
+  ![Few-shot accuracy jumping with model size on three tasks](img/slides/c110-emergence.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Few-shot accuracy that seems to jump with scale (from Wei et al., 2022). <span class="slide-src">LCS2 Lecture 11, slide 5 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Exact match vs token edit distance on k-digit addition](img/slides/c110-edit-distance.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The same model scored with a continuous metric (token edit distance) improves smoothly (Schaeffer et al., 2023). <span class="slide-src">LCS2 Lecture 11, slide 41 (Sourish Dasgupta, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     Scaling laws tell us bigger is better, but a **dense** model's compute per token grows with its size: a 10× bigger model is 10× more expensive for every token, in training and in serving.
@@ -192,6 +212,11 @@ where \(W_g\) (\(d \times n\)) is a trainable matrix and \(G(x)_i\) is the weigh
 
 **Backpropagation** through a (dense) MoE layer is ordinary: \(\partial y / \partial E_i(x) = G(x)_i\), so each expert's gradient is scaled by its gate weight, and \(\partial y / \partial G(x)_i = E_i(x)\) trains the router to give more weight to experts whose output reduces the loss. Experts that a token routes to strongly learn more from it; this is what makes them **specialise**.
 
+<figure markdown="span" class="slide-fig">
+  ![Mixture of experts with a softmax gating network](img/slides/c101-moe.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A mixture of experts: a gating network weights the experts' outputs. <span class="slide-src">LCS2 Lecture 10.1, slide 27 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 5. Sparse MoE: noisy top-k gating (Shazeer et al., 2017)
 
 !!! question "Why needed?"
@@ -224,6 +249,16 @@ where \(W_{\text{noise}}\) is a second trainable matrix that learns how much noi
 <figure markdown="span">
   ![A sparse MoE layer: inside a pre-LN Transformer block it replaces the dense FFN; the router turns the token's logits into top-2 gate weights, only experts 1 and 3 run, and their outputs are added with weights 0.622 and 0.378](img/moe-layer.svg){ width="700" }
   <figcaption>(A) The MoE layer takes the place of the feed-forward network in a Transformer block; attention, LayerNorm and the residual connections are unchanged. (B) The router scores all \(n = 4\) experts, keeps the top \(k = 2\) and softmaxes them; the token is sent only to experts 1 and 3, and their outputs are mixed with the gate weights. All experts are stored, but each token pays for only \(k\) of them.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![A dense Transformer block vs a sparsely activated MoE block](img/slides/c101-moe-layer.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> An MoE layer replaces the FFN in a Transformer block. <span class="slide-src">LCS2 Lecture 10.1, slide 39 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Noisy top-k gating equations](img/slides/c101-noisy-topk.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Noisy top-k gating: add learned noise, keep the top k logits, softmax. <span class="slide-src">LCS2 Lecture 10.1, slide 66 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 ### 6. Why do experts not collapse? Load balancing
@@ -267,6 +302,16 @@ where \(f_i\) is the fraction of tokens **dispatched** to expert \(i\) (not diff
     | experts can be spread over devices (expert parallelism) | all-to-all communication between devices |
     | | harder to fine-tune (overfits), harder to serve at small batch sizes |
 
+<figure markdown="span" class="slide-fig">
+  ![Mixture of linear experts at initialization, training and finished](img/slides/c101-collapse.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Experts specialise during training on clustered data (Chen et al., 2022). <span class="slide-src">LCS2 Lecture 10.1, slide 71 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Load balancing loss](img/slides/c102-balance.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The load-balancing loss: α·N·Σ f_i·P_i. <span class="slide-src">LCS2 Lecture 10.2, slide 46 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 7. Switch Transformer
 
 !!! question "Why needed?"
@@ -295,6 +340,16 @@ Tokens routed to a full expert **overflow**: they skip the layer and pass throug
 | **expert parallelism**: each device holds some experts; tokens are exchanged all-to-all | scales parameters with the number of devices |
 
 Results: Switch-Base reached T5-Base quality **7× faster** at the same FLOPs per token, and a 1.6T-parameter Switch-C was trained. Compared with top-2 MoE at the same compute, Switch (top-1) was faster per step and reached better quality per unit of wall-clock time.
+
+<figure markdown="span" class="slide-fig">
+  ![Switch Transformer layer routing to one expert](img/slides/c102-switch.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The Switch Transformer routes each token to a single expert. <span class="slide-src">LCS2 Lecture 10.2, slide 7 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Switch-Base reaching T5-Base quality 7 times faster](img/slides/c102-speedup.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Switch-Base reaches T5-Base quality 7× faster (Fedus et al., 2021). <span class="slide-src">LCS2 Lecture 10.2, slide 18 (Yatin Nandwani, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 8. Mixtral 8x7B
 

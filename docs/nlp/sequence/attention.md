@@ -55,6 +55,11 @@ Keep **all** the encoder hidden states \(\mathbf{h}_1,\dots,\mathbf{h}_n\) (Bahd
 !!! example "Counting the weights"
     *"Turn off the lights"* (4 encoder states) → *"laait band karo <end>"* (4 decoder steps) needs \(4\times4 = 16\) weights \(\alpha_{ij}\), one row of 4 per output step. In general: (source length) × (target length) weights per sentence pair.
 
+<figure markdown="span" class="slide-fig">
+  ![Seq2seq with attention: attention scores, distribution and output](img/slides/c53-attention-step.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> One decoder step with attention: scores, softmax, then a weighted sum of the encoder states. <span class="slide-src">LCS2 Lecture 5.3, slide 41 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### What should \(\alpha_{ij}\) depend on?
 
 The argument: how useful source word \(j\) is right now depends on
@@ -170,6 +175,11 @@ Luong et al. also proposed **local attention** (attend to a window around a pred
 !!! note "A common simplification"
     Luong attention is often presented as just "dot product with the current state". The paper actually compares three scores (dot, general, concat) and two scopes (global, local); for global attention "dot" worked best and for local attention "general" did. The usual summary "Luong is faster and better" is fair of those experiments, not a universal law.
 
+<figure markdown="span" class="slide-fig">
+  ![Attention in equations](img/slides/c53-attention-eqs.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Attention in equations: dot-product scores, softmax, weighted sum, then concatenate with the decoder state. <span class="slide-src">LCS2 Lecture 5.3, slide 48 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     The dot score needs \(\mathbf{s}_i\) and \(\mathbf{h}_j\) of the same size, and both are still produced one step at a time by RNNs.
 
@@ -207,6 +217,11 @@ Our date model (Bahdanau attention) does the same:
   <figcaption>Bahdanau attention weights of the date model on two test inputs (both decoded correctly). The year is copied character by character (the diagonal at top right), then the model jumps back to the day ("1", "2"). For the month digits "03" it reads the word "march" (left) or the "3" (right): the alignment is learned, not hard-coded, and the order of the output differs from the input.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Attention gives soft alignment for free](img/slides/c53-alignment.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Attention helps with the bottleneck and vanishing gradients, and its weights show a soft alignment. <span class="slide-src">LCS2 Lecture 5.3, slide 49 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 On the copy task the Luong model puts **99.98%** of its attention on the diagonal (output \(i\) reads input \(i\)), exactly the alignment the task needs.
 
 This is often called "soft alignment for free": statistical MT needed a separate alignment model, attention gets it as a side effect of training for translation.
@@ -239,6 +254,16 @@ Three benefits:
 - **Solves the bottleneck:** the decoder reads the source directly.
 - **Helps vanishing gradients:** attention is a short path from every output step to every input word, like a skip connection.
 - **Interpretability:** the alignment heatmaps above.
+
+<figure markdown="span" class="slide-fig">
+  ![Keys, values and queries over encoder and decoder states](img/slides/c53-qkv.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Keys, queries and values: the output is a weighted sum of value vectors. <span class="slide-src">LCS2 Lecture 5.3, slide 56 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Variants of attention scoring functions](img/slides/c53-variants.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Scoring functions: additive, bilinear, dot product and scaled dot product. <span class="slide-src">LCS2 Lecture 5.3, slide 57 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback: still an RNN"
     The keys and values are RNN states, so the encoder must still run word by word, and so must the decoder. Training cannot be parallelised over time steps, which limits the amount of data the model can see. The natural next question: if every decoder step can reach every encoder state through attention, **why keep the recurrence at all?**

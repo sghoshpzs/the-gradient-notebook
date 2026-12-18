@@ -105,6 +105,11 @@ Read as vectors (+ = 1, − = 0), this is already a tiny word embedding. *boy* =
 
     Notice that *car* and *automobile* are in the **same synset** (car.n.01), so WordNet already knows they are synonyms. In the [sparse-vector post](sparse-vectors.md#part-2-turning-words-into-vectors) TF-IDF gave cos(car, automobile) = 0 for the same pair.
 
+<figure markdown="span" class="slide-fig">
+  ![WordNet senses of bass](img/slides/c41-senses-bass.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The noun and adjective senses of bass in WordNet. <span class="slide-src">LCS2 Lecture 4.1, slide 10 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 3. WordNet: a graph of meanings
 
 !!! question "Why needed?"
@@ -159,6 +164,11 @@ flowchart TD
 
 - <span class="def">The **lowest common subsumer** (LCS) of *car* and *bicycle* is *wheeled_vehicle* (dark blue).</span> For *car* and *boat* it is *vehicle* (light blue). For *car* and *tree* it is only *whole*.
 - *wheeled_vehicle* has **two parents** (*vehicle* and *container*). WordNet is a directed acyclic graph, not a strict tree, so "the" depth of a node can be ambiguous.
+
+<figure markdown="span" class="slide-fig">
+  ![WordNet 3.0 counts by part of speech](img/slides/c41-wordnet.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> WordNet 3.0: about 118k nouns, 11.5k verbs, 22.5k adjectives and 4.5k adverbs. <span class="slide-src">LCS2 Lecture 4.1, slide 8 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     WordNet is a **graph**, not a number. To use it in a model, we need a function that turns "how far apart are these two synsets?" into a **similarity score**.

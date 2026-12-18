@@ -124,6 +124,11 @@ flowchart LR
 
 This is **self-supervised learning**: the text supplies its own "labels", so any amount of raw text can be used.
 
+<figure markdown="span" class="slide-fig">
+  ![CBOW and skip-gram architectures](img/slides/c41-cbow-sg.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The two Word2Vec models: CBOW predicts the middle word, skip-gram predicts the surrounding words (figure from Mikolov et al., 2013). <span class="slide-src">LCS2 Lecture 4.1, slide 28 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 4. Step 1: Turn text into training examples
 
 Slide a **window** (here ±2 words) over the text. The word in the middle is the **centre** (target) word; the words around it are its **context**.
@@ -223,6 +228,16 @@ Skip-gram is better at rare words because each rare word is a centre word with i
 
 ## 7. Step 4: Make it fast with negative sampling
 
+<figure markdown="span" class="slide-fig">
+  ![Positive and negative skip-gram examples for apricot](img/slides/c41-neg-examples.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> For each positive (target, context) pair, k negative pairs are sampled (example from SLP3). <span class="slide-src">LCS2 Lecture 4.1, slide 40 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Moving apricot towards jam and away from aardvark](img/slides/c41-learning.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Training pulls the target towards its context words and pushes it away from the sampled noise words. <span class="slide-src">LCS2 Lecture 4.1, slide 44 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "The problem"
     The softmax divides by a sum over **all** \(V\) words. With \(V = 71{,}290\) (our model) and 17 million words × 10 neighbours each, that is far too slow.
 
@@ -297,6 +312,11 @@ P_{\text{drop}}(w) = 1 - \sqrt{\frac{t}{f(w)}}, \qquad t \approx 10^{-5}
   <figcaption>Left: the 3/4 power makes <i>the</i> about 4× less likely and <i>sitar</i> about 4× more likely to be drawn as a negative. Right: subsampling drops 99% of <i>the</i>, 70% of <i>car</i>, and none of rare words like <i>sitar</i>.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Probability of keeping a word in subsampling](img/slides/c41-subsampling.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Subsampling: the probability of keeping a word falls as its frequency rises. <span class="slide-src">LCS2 Lecture 4.1, slide 51 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ## 8. Step 5: Train your own
 
 ```mermaid
@@ -339,6 +359,11 @@ If every *capital-of* pair sits at about the same **offset** in vector space, th
 <figure markdown="span">
   ![Country to capital offsets](img/country-capital.svg){ width="620" }
   <figcaption>Country → capital arrows in our model, projected to 2-D with PCA. The arrows point in roughly the same direction, so "capital of" is approximately one vector.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Country to capital vectors](img/slides/c41-country-capital.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Country–capital offsets are nearly parallel (figure from Mikolov et al., 2013). <span class="slide-src">LCS2 Lecture 4.1, slide 54 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 The analogy *a : b :: c : ?* is answered by the word closest to \(\mathbf{v}_b - \mathbf{v}_a + \mathbf{v}_c\), excluding \(a\), \(b\) and \(c\) themselves (**3CosAdd**):

@@ -12,7 +12,7 @@ Fine-tuning every weight of an LLM needs many times the model's memory and a ful
 - an experiment: all of them, plus full fine-tuning and a linear head, on SST-2 sentiment.
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** parameter-efficient fine-tuning: prompt tuning, prefix tuning, adapters, LoRA, QLoRA (Lecture 14). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization.
+    **Large Language Models, Unit 4:** parameter-efficient fine-tuning: prompt tuning, prefix tuning, adapters, LoRA, QLoRA (Lecture 15). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization.
 
     **Prerequisites:** [Instruction Tuning](instruction-tuning.md) (what fine-tuning is for), [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), linear algebra: rank and SVD.
 
@@ -423,7 +423,7 @@ The from-scratch, PEFT-library and TensorFlow tabs were run on CPU (the PEFT tab
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 14: Parameter-Efficient Fine-Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 15: Parameter-Efficient Fine-Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. N. Houlsby et al. (2019). *Parameter-Efficient Transfer Learning for NLP.* ICML (adapters).
 3. B. Lester, R. Al-Rfou, N. Constant (2021). *The Power of Scale for Parameter-Efficient Prompt Tuning.* EMNLP.
 4. X. L. Li, P. Liang (2021). *Prefix-Tuning: Optimizing Continuous Prompts for Generation.* ACL.

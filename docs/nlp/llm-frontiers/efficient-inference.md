@@ -12,7 +12,7 @@ A trained LLM is expensive to **use**: every generated token needs a full forwar
 - **continuous batching**: let requests join and leave the batch at every step.
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 5:** efficient LLM decoding: PagedAttention, speculative decoding, Medusa, lookahead decoding, continuous batching (Lecture 15). **Generative AI Applications, Module 1:** serving LLMs.
+    **Large Language Models, Unit 5:** efficient LLM decoding: PagedAttention, speculative decoding, Medusa, lookahead decoding, continuous batching (Lecture 16). **Generative AI Applications, Module 1:** serving LLMs.
 
     **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md), [Decoding Strategies](../pretrained-lms/decoding-strategies.md) (sampling, temperature), [Efficient Attention](../pretrained-lms/efficient-attention.md) (KV cache, FlashAttention, online softmax).
 
@@ -471,7 +471,7 @@ All four tabs were run on CPU. The Hugging Face tab uses two tiny randomly initi
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 15: Efficient LLM Decoding* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 16: Efficient LLM Decoding* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. W. Kwon et al. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention.* SOSP (vLLM).
 3. T. Dao, D. Haziza, F. Massa, G. Sizov (2023). *Flash-Decoding for long-context inference.* PyTorch / Stanford CRFM blog.
 4. Y. Leviathan, M. Kalman, Y. Matias (2023). *Fast Inference from Transformers via Speculative Decoding.* ICML.

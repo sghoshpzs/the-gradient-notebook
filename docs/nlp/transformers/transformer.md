@@ -49,6 +49,11 @@ The Transformer is an **encoder** stack and a **decoder** stack of \(N = 6\) blo
   <figcaption>The Transformer, redrawn after Figure 1 of Vaswani et al. (2017). Encoder (left): multi-head self-attention and a feed-forward network, each wrapped by a residual connection (green) that skips the sublayer and is added back in "Add & Norm". Decoder (right): masked self-attention, cross-attention and a feed-forward network, each with its own residual. The encoder's final output (purple) supplies the keys K and values V of the cross-attention in every decoder layer; the queries Q come from the decoder. Both stacks repeat N = 6 times.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Transformer architecture from Vaswani et al.](img/slides/c62-architecture.webp){ width="380" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The Transformer as drawn in the paper (Vaswani et al., 2017). <span class="slide-src">LCS2 Lecture 6.2, slide 3 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 | Hyper-parameter | Base model | Big model |
 |---|---|---|
 | layers \(N\) (encoder and decoder each) | 6 | 6 |
@@ -89,6 +94,11 @@ We trained the same 6+6-layer model with and without them:
   <figcaption>Two 6+6-layer Transformers, identical except for the residual connections (705k parameters each, 4,000 steps). With them the loss falls to 0.0003; without them it stalls at 1.5.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Traditional feedforward vs residual block](img/slides/c62-residual.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A residual connection adds a layer's input to its output. <span class="slide-src">LCS2 Lecture 6.2, slide 41 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 | 6+6 layers, date task | exact match | per-character | final training loss |
 |---|---|---|---|
 | with residual connections | **100.0%** | **100.0%** | 0.0003 |
@@ -116,6 +126,16 @@ We trained the same 6+6-layer model with and without them:
 <figure markdown="span">
   ![Batch norm vs layer norm on a padded batch](img/batchnorm-vs-layernorm.svg){ width="760" }
   <figcaption>Left: 79% of the batch is padding (white). Middle: batch norm, with statistics polluted by the padding (mean estimated as 0.42 instead of 2.0), leaves the real tokens with mean 1.68 instead of 0. Right: layer norm normalises each token over its own features, so the real tokens get mean 0.00 and standard deviation 1.00 exactly.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Layer normalization across features](img/slides/c62-layernorm.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Layer norm: statistics per sample, across the features. <span class="slide-src">LCS2 Lecture 6.2, slide 51 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Batch normalization across the mini-batch](img/slides/c62-batchnorm.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Batch norm: statistics per feature, across the mini-batch. <span class="slide-src">LCS2 Lecture 6.2, slide 47 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 Batch norm also needs large batches, behaves differently at training and inference, and makes one sentence's output depend on the rest of the batch: scaling the other 31 sentences changed sentence 1's normalised values by up to 4.2 (layer norm: exactly 0).
@@ -182,6 +202,11 @@ with \(W_1\) of size 512 × 2048 and \(W_2\) of size 2048 × 512 in the base mod
     Both tokens use the same \(W_1, W_2\), and neither sees the other. ReLU switches off different hidden units for each token, which is what makes the map non-linear.
 
 Shapes for 3 tokens: 3 × 512 → 3 × 2048 → 3 × 512. Parameters: \(512\cdot2048 + 2048 + 2048\cdot512 + 512 = 2{,}099{,}712\) per layer, twice the attention sub-layer's 1,050,624, so about **two thirds** of an encoder layer. Geva et al. (2021) found FFN layers act like **key–value memories**: rows of \(W_1\) detect textual patterns, and rows of \(W_2\) push the output towards related next words.
+
+<figure markdown="span" class="slide-fig">
+  ![Position-wise feed-forward network between self-attention layers](img/slides/c61-ffn.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The position-wise FFN adds a nonlinearity after each self-attention layer. <span class="slide-src">LCS2 Lecture 6.1, slide 53 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 5. The full encoder block
 
@@ -262,6 +287,11 @@ Since \(e^{-\infty} = 0\), every weight above the diagonal becomes 0, each row s
   <figcaption>Masking on "&lt;s&gt; hum dost hain": scores, the mask M, and the weights (the box above works the numbers by hand). Everything above the diagonal (red) is 0 after the softmax, leaving a lower-triangular weight matrix.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Masked attention: setting future scores to minus infinity](img/slides/c61-masked.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Masked attention: scores for future positions are set to −∞ before the softmax. <span class="slide-src">LCS2 Lecture 6.1, slide 58 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 Check: changing the **last** target token by +10 changed the first three decoder outputs by exactly **0.0** (NumPy tab).
 
 !!! note "Two common mistakes"
@@ -299,6 +329,11 @@ It is [Bahdanau/Luong attention](../sequence/attention.md) with learned projecti
 <figure markdown="span">
   ![Cross-attention and masked self-attention in the trained model](img/trained-attention.svg){ width="760" }
   <figcaption>The trained 2+2-layer date model on "12.3.1998" (last decoder layer, heads averaged). Each row is a decoder step. Left: cross-attention reads the year digits, then "3" for the month, then "1", "2" for the day, matching the reordering. Right: the decoder's masked self-attention never looks above the diagonal.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Cross-attention in the Transformer decoder](img/slides/c62-cross.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Cross-attention connects the decoder to the encoder's final hidden states. <span class="slide-src">LCS2 Lecture 6.2, slide 61 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 ### 9. The decoder block
@@ -409,6 +444,11 @@ The mask is still applied, so each position computes what it did in training.
     Because of the mask, the keys and values of earlier positions never change. Real implementations **cache** each layer's keys and values and, at step \(t\), compute only the new token's query, key and value. This removes the repeated work over earlier positions, and is why LLM inference memory grows with the context length. Recomputing everything, as above, gives the same outputs.
 
 ## Limitations, and what came next
+
+<figure markdown="span" class="slide-fig">
+  ![Transformer architecture with the role of each component](img/slides/c62-summary.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> What each part of the Transformer adds. <span class="slide-src">LCS2 Lecture 6.2, slide 63 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Where the original Transformer falls short"
     - **Quadratic cost:** attention over \(n\) tokens costs \(O(n^2)\) time and memory, so the context length is limited.
