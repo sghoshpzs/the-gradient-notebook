@@ -98,6 +98,11 @@ Give each vocabulary word a vector of length \(\lvert V\rvert\) with a single 1.
   <figcaption>Left: in one-hot space every pair of words is exactly √2 apart, so similarity is invisible. Right: what we want, where similar words have similar directions.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![One-hot vectors for motel and hotel](img/slides/c41-one-hot.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> One-hot vectors: motel and hotel share no non-zero position, so their similarity is 0. <span class="slide-src">LCS2 Lecture 4.1, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 2. Bag-of-Words (BoW)
 
 !!! question "Why needed?"
@@ -231,6 +236,11 @@ where \(N\) is the **total number of documents** in the corpus (here \(N = 4\): 
 ??? note "Why scikit-learn's numbers differ"
     `TfidfVectorizer` uses \(\text{TF} = \text{raw count}\), \(\text{IDF} = \ln\dfrac{1+N}{1+\text{df}} + 1\), then L2-normalizes each document. The **+1** means a word in every document still gets a small weight instead of exactly 0. For our corpus: IDF(cricket) = 1.223 and every other word = 1.511. The ranking is the same as ours. Other common variants: \(\text{TF} = \log(1+\text{count})\) (Jurafsky & Martin), and **BM25**, which adds TF saturation and length normalization (see the Information Retrieval chapter).
 
+<figure markdown="span" class="slide-fig">
+  ![Raw counts and tf-idf weights for four Shakespeare plays](img/slides/c41-tfidf.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Raw counts vs tf-idf on four Shakespeare plays: good appears in every play, so its weight drops to 0 (example from SLP3). <span class="slide-src">LCS2 Lecture 4.1, slide 22 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! success "Where TF-IDF shines"
     **Information retrieval and search:** ranking millions of pages for a query. It is still a strong baseline for document classification.
 
@@ -313,6 +323,11 @@ Synonyms rarely appear in the **same** short document, but they appear next to t
     | car, cat | **0.72** ✗ (they share only *the*) |
     | cat, kitten | 0.87 |
 
+<figure markdown="span" class="slide-fig">
+  ![Term-context matrix: apricot, pineapple, digital, information](img/slides/c41-term-context.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A word–word (term–context) matrix: apricot and pineapple have similar rows. <span class="slide-src">LCS2 Lecture 4.1, slide 16 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     Raw counts are again dominated by **frequent context words** (*the*). *car* and *cat* look almost as similar as *car* and *automobile*.
 
@@ -390,6 +405,11 @@ flowchart LR
 <figure markdown="span">
   ![Words in 2 latent dimensions](img/lsa-2d.svg){ width="560" }
   <figcaption>Truncated SVD (k = 2) of the PPMI matrix. Vehicle words (blue) and pet words (orange) form two clear groups, and <i>car</i> sits next to <i>automobile</i> even though they never appear in the same document.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Low-dimensional vectors by SVD](img/slides/c41-svd.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Truncated SVD keeps the top k singular values to get dense, low-dimensional word vectors. <span class="slide-src">LCS2 Lecture 4.1, slide 24 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 !!! example "Example: *car* vs *automobile* across the whole evolution"

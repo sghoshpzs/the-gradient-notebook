@@ -12,7 +12,7 @@ A pre-trained GPT continues text; a chat model **follows instructions**. Instruc
 - an experiment: does pre-training help a tiny model follow instructions phrased in ways it never saw?
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 12). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.
+    **Large Language Models, Unit 4:** instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 13). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.
 
     **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model, causal LM loss, in-context learning), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), [Decoding Strategies](../pretrained-lms/decoding-strategies.md).
 
@@ -80,6 +80,11 @@ where \(o_{1:0}\) is empty. The instruction tokens are inputs only: their next-t
 
     Four of the twelve positions are trained. Learning to emit `<eos>` matters: it teaches the model to **stop** when the answer is complete, which a pre-trained model never learned.
 
+<figure markdown="span" class="slide-fig">
+  ![Instruction tuning a decoder-only model](img/slides/l13-it-decoder.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Instruction tuning a decoder-only model: the loss is on the output tokens only. <span class="slide-src">LLM Lecture 13, slide 33 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Encoder–decoder models
 
 For T5-style models (FLAN-T5, T0, Tk-Instruct), the instruction goes into the **encoder** and the decoder generates the output with cross-attention to it. The loss is the same sum over output tokens; there is nothing to mask because the instruction is never a decoder target.
@@ -90,6 +95,11 @@ For T5-style models (FLAN-T5, T0, Tk-Instruct), the instruction goes into the **
 | attention to instruction | causal self-attention | bidirectional encoder + cross-attention |
 | loss | output tokens only (instruction masked) | decoder tokens (all are output) |
 | examples | Alpaca, Vicuna, WizardLM, LIMA | FLAN-T5, T0, Tk-Instruct |
+
+<figure markdown="span" class="slide-fig">
+  ![Instruction tuning an encoder-decoder model](img/slides/l13-it-encdec.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Instruction tuning an encoder-decoder model: the instruction goes to the encoder, the output is decoded. <span class="slide-src">LLM Lecture 13, slide 34 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 2. Human-crafted instruction data
 
@@ -107,6 +117,11 @@ For T5-style models (FLAN-T5, T0, Tk-Instruct), the instruction goes into the **
 | 3 | Read the following and determine if the hypothesis can be inferred from the premise. Premise: `<premise>` Hypothesis: `<hypothesis>` `<options>` |
 
 The key test was **unseen task clusters**: to evaluate on NLI, all NLI datasets were held out of training. Instruction-tuned FLAN (137B) beat zero-shot GPT-3 (175B) on 20 of 25 datasets. T0 (Sanh et al., 2021) did the same on T5 with crowd-sourced prompts (PromptSource).
+
+<figure markdown="span" class="slide-fig">
+  ![FLAN instruction templates for an NLI example](img/slides/l13-flan-templates.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> FLAN turns one NLI example into several instruction templates. <span class="slide-src">LLM Lecture 13, slide 35 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### Super-NaturalInstructions
 
@@ -166,6 +181,11 @@ The result with GPT-3 (davinci): about 52k instructions and 82k instances. Fine-
 
 **Alpaca** (Stanford, 2023) applied the same recipe with text-davinci-003 as the generator and fine-tuned LLaMA-7B on the 52k results, for a few hundred dollars.
 
+<figure markdown="span" class="slide-fig">
+  ![Self-Instruct pipeline](img/slides/l13-self-instruct.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The Self-Instruct pipeline: generate instructions, classify the task type, generate instances, filter. <span class="slide-src">LLM Lecture 13, slide 43 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     Generated instructions are **simple and similar to the seeds**, and the outputs are no better than the generator model.
 
@@ -210,6 +230,11 @@ Orca adds a **system instruction** to each FLAN-v2 query, sampled from a diverse
 
 The information content per example is far higher, and Orca-13B came much closer to ChatGPT on reasoning benchmarks (BigBench-Hard, AGIEval) than Vicuna-13B.
 
+<figure markdown="span" class="slide-fig">
+  ![Orca: adding a system instruction to get explanations from GPT-4](img/slides/l13-orca.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Orca adds system instructions so the teacher explains its reasoning. <span class="slide-src">LLM Lecture 13, slide 49 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     The student is capped by the teacher, and "imitation" can copy style without capability: small models trained on ChatGPT outputs sound confident even when wrong (Gudibande et al., 2023, "The False Promise of Imitating Proprietary LLMs").
 
@@ -229,6 +254,11 @@ Named after back-translation in machine translation (translate target-language t
 | 5. filter and fine-tune | keep the high-scoring pairs, fine-tune; repeat the curation with the improved model |
 
 The resulting model ranked above other LLaMA-based models that did not use distilled data from proprietary models, on the Alpaca leaderboard.
+
+<figure markdown="span" class="slide-fig">
+  ![Instruction back-translation steps](img/slides/l13-backtranslation.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Instruction back-translation, step by step. <span class="slide-src">LLM Lecture 13, slide 50 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 6. Instruction tuning a small GPT
 
@@ -287,6 +317,11 @@ On 300 test prompts, human raters judged LIMA's answer **equal to or better than
 | GPT-4 (April 2023) | 18% | 25% | 57% | 43% |
 
 So 1,000 good examples beat 52,000 generated ones (Alpaca), and came close to RLHF-trained models. **Quality and diversity matter more than quantity.**
+
+<figure markdown="span" class="slide-fig">
+  ![LIMA human and GPT-4 preference evaluations](img/slides/l13-lima.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> LIMA (1,000 examples) against five baselines, judged by humans (left) and GPT-4 (right). <span class="slide-src">LLM Lecture 13, slide 54 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     Instruction tuning is **imitation**: the model learns to produce outputs that look like the demonstrations. It cannot learn what humans **prefer** between two acceptable answers, it learns to imitate even the demonstrators' mistakes, and it gets no signal for what **not** to say (harmful, untruthful or overconfident answers). LIMA's authors note the same: the model was less robust to adversarial prompts.
@@ -475,7 +510,7 @@ The from-scratch, Hugging Face (a tiny randomly initialised GPT-2) and TensorFlo
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 12: Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning & Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. J. Wei et al. (2022). *Finetuned Language Models Are Zero-Shot Learners.* ICLR (FLAN).
 3. V. Sanh et al. (2022). *Multitask Prompted Training Enables Zero-Shot Task Generalization.* ICLR (T0).
 4. Y. Wang et al. (2022). *Super-NaturalInstructions: Generalization via Declarative Instructions on 1600+ NLP Tasks.* EMNLP.

@@ -80,6 +80,11 @@ P(w_1, \dots, w_n) = P(w_1)\,P(w_2 \mid w_1)\,P(w_3 \mid w_1, w_2)\cdots P(w_n \
     P(\text{begun} \mid \text{the monsoon season has}) = \frac{\operatorname{count}(\text{the monsoon season has begun})}{\operatorname{count}(\text{the monsoon season has})}
     \]
 
+<figure markdown="span" class="slide-fig">
+  ![Guess the next word: cheese, corn or tree](img/slides/c31-next-word.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> A language model ranks possible next words: P(cheese | I like pizza with loads of) > P(corn | …) ≫ P(tree | …). <span class="slide-src">LCS2 Lecture 3.1, slide 4 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     The longer the history, the less likely it ever appeared in the corpus. Most long histories have **count 0**, so the estimate is 0 or undefined. One zero factor makes the **whole sentence** probability zero.
 
@@ -186,6 +191,11 @@ We add special tokens `<s>` (start) and `</s>` (end) to every sentence, so that 
 ??? question "Think about it: is a row sum equal to the matching column sum?"
     Row *i* counts every bigram where *i* is the **first** word, and column *i* every bigram where *i* is the **second** word. In running text, every occurrence of *i* has exactly one word before it and one after it, as long as `<s>` and `</s>` are tokens. So **yes**: both sums equal count(*i*). Without the boundary tokens, the first and last words of each sentence would break the equality.
 
+<figure markdown="span" class="slide-fig">
+  ![Raw bigram counts and bigram probabilities for eight words of the Berkeley Restaurant corpus](img/slides/c31-bigram-counts.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Bigram counts turned into MLE probabilities on the Berkeley Restaurant Project corpus (example from Jurafsky & Martin, SLP3). <span class="slide-src">LCS2 Lecture 3.1, slide 30 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### The table is almost all zeros
 
 In our text8 model there are \(V^2 \approx 1.3\) billion possible bigrams, but only 1.39 million occur. **99.9% of the table is zero**, and 21% of the bigrams in the test text were never seen in training.
@@ -197,6 +207,11 @@ Not every zero means the same thing:
 | **Structural** (truly impossible) | *eat want*, *food food* | yes |
 | **Contingent / accidental** (valid, just unseen) | *enjoyed the festival* when training only had *enjoyed the movie / food / game* | **no** |
 | Rare but valid | *to food* (*"I went to food stalls"*) | no |
+
+<figure markdown="span" class="slide-fig">
+  ![Zero-probability n-grams: enjoyed the concert, festival, walk](img/slides/c31-zero-prob.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Bigrams never seen in training get probability zero, so the whole test sentence does too. <span class="slide-src">LCS2 Lecture 3.1, slide 36 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     MLE gives probability **0** to every unseen n-gram, so one unseen bigram makes a whole valid test sentence impossible. Perplexity (§6) becomes **infinite**.
@@ -244,6 +259,11 @@ c^{*}(w_{i-1} w_i) = \big(\operatorname{count}(w_{i-1} w_i) + 1\big)\,\frac{\ope
 <figure markdown="span">
   ![Add-one smoothing reduces frequent counts](img/add-one-steals.svg){ width="560" }
   <figcaption>Effective counts after add-one smoothing in our text8 model. With V = 36,281 there are so many unseen "poor" bigrams that even <i>united states</i> keeps only 10% of its count.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Add-one smoothed bigram counts, Berkeley Restaurant corpus](img/slides/c31-add-one.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Add-one smoothed bigram counts: every zero becomes 1, and frequent counts are pushed down (example from SLP3). <span class="slide-src">LCS2 Lecture 3.1, slide 41 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 A smaller \(k\) steals less. On text8, the bigram perplexity is **1,940 with add-1** but **655 with add-0.01** (tune \(k\) on held-out data).
@@ -339,6 +359,11 @@ P_{\text{GT}}(\text{an item seen } c \text{ times}) = \frac{c^{*}}{N}
   <figcaption>How much smaller a bigram's count is in new text than in training. Good–Turing (blue) tracks the real discount (orange) but underestimates it a little. Both are roughly a constant 0.7–1.2 for every c ≥ 2, not a fraction of c. That near-constant gap is the idea behind absolute discounting. (Church &amp; Gale's 0.75 came from 22M words of AP news; our smaller, sparser corpus needs a slightly larger discount.)</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Good-Turing c* table from Church and Gale](img/slides/c32-good-turing.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Good–Turing adjusted counts on 22M words of AP Newswire (Church & Gale, 1991): c* ≈ c − 0.75. <span class="slide-src">LCS2 Lecture 3.2, slide 22 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     For large \(c\), \(N_{c+1}\) is often **0** (no n-gram was seen exactly 4,312 times), so \(c^*\) collapses. In practice the \(N_c\) curve must first be smoothed (Gale & Sampson's "Simple Good–Turing") and GT is applied only to small \(c\). Since the discount is roughly constant anyway, a simpler method suggests itself.
 
@@ -408,6 +433,11 @@ On text8, KN bigram perplexity is **396**, the best of all our models. Even the 
 | KN bigram perplexity (text8) | 416.5 | 395.7 | **394.9** | 416.0 |
 
 **Modified Kneser–Ney** (Chen & Goodman, 1998) uses three discounts, \(d_1, d_2, d_{3+}\), for counts 1, 2 and ≥ 3, matching the rising curve in the Good–Turing figure. It was the standard in speech and translation systems (SRILM, KenLM) until neural LMs took over.
+
+<figure markdown="span" class="slide-fig">
+  ![Interpolated Kneser-Ney formula and lambda](img/slides/c32-kneser-ney.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Interpolated Kneser–Ney: absolute discounting plus a continuation probability, with λ chosen so the probabilities sum to 1. <span class="slide-src">LCS2 Lecture 3.2, slide 31 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ## 6. Evaluating a language model: perplexity
 
@@ -492,6 +522,11 @@ So **perplexity = 2^(cross-entropy)**. Entropy counts the bits needed per word; 
     Perplexities are comparable only with the **same vocabulary**, **tokenization** and **test set**. A model with a tiny vocabulary or many `<unk>`s gets a deceptively low perplexity. Never tune on the test set: use a separate held-out (dev) set.
 
 ## 7. Limitations, and what came next
+
+<figure markdown="span" class="slide-fig">
+  ![Timeline of language modelling from n-grams to Transformers](img/slides/c32-timeline.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> From n-grams (1948) to Transformers (2017). <span class="slide-src">LCS2 Lecture 3.2, slide 55 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Where n-gram models break"
     1. **No long-range context.** *"The **project**, which he had been working on for months, was finally **approved**."* A 3- or 4-gram model sees only *"months, was finally"* and can't link *approved* to *project*.

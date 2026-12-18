@@ -10,13 +10,12 @@ A model that is cheaper to store and run reaches more users. This post follows t
 - **distillation**: word-level knowledge distillation and sequence-level KD, with a student half the width of our GPT.
 
 !!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** quantization, pruning and distillation (Lecture 14). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains with 4-bit quantization (QLoRA).
+    **Large Language Models, Unit 4:** quantization, pruning and distillation (Lecture 15). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains with 4-bit quantization (QLoRA).
 
     **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model and its loss), [PEFT](peft.md) (LoRA, used by QLoRA), [Scaling Laws & MoE](../pretrained-lms/scaling-moe.md) (why models are big).
 
 !!! info "The experiments on this page"
     **Model:** our text8 GPT (4 layers, \(d = 256\), 5.24M parameters, held-out loss 4.696 nats per token in FP32). Every compressed version is scored on the same 200 held-out windows of 128 tokens. **Quantization:** weights of all linear layers round-tripped through INT8, INT4 and INT3 with absmax or zero-point scales, per tensor, per row, in blocks of 64, and NF4. **Pruning:** magnitude vs Wanda at 30%, 50%, 70% and 2:4. **Distillation:** a \(d = 128\) student trained for 2,000 steps on hard next tokens vs on the teacher's softened distribution (\(\tau = 2\)). All on 4 CPU cores.
-
 
 ## Why do we need model compression?
 
@@ -62,6 +61,11 @@ flowchart TD
 
 A 7B model is 28 GB in FP32, 14 GB in FP16, 7 GB in INT8 and 3.5 GB in 4-bit.
 
+<figure markdown="span" class="slide-fig">
+  ![FP32, FP16 and INT8 bit layouts](img/slides/l15-number-formats.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Bit layouts of FP32, FP16 and INT8. <span class="slide-src">LLM Lecture 15, slide 49 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 2. Absmax and zero-point quantization
 
 <span class="def">**Absmax (symmetric) quantization** maps \([-\max|x|, \max|x|]\) onto \([-127, 127]\)</span>:
@@ -91,6 +95,11 @@ s = \frac{2^b - 1}{\max X - \min X}, \qquad z = \operatorname{round}(-s \cdot \m
 \]
 
 **Granularity.** One scale for a whole matrix (**per-tensor**) is ruined by a single large value. One scale per row (**per-channel**, or "vector-wise") or per block of 64 values adapts to local ranges, at the cost of storing more scales.
+
+<figure markdown="span" class="slide-fig">
+  ![Absmax quantization of FP32 to INT8](img/slides/l15-absmax.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Absmax quantization: scale by 127 / max|x| and round. <span class="slide-src">LLM Lecture 15, slide 50 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 3. Post-training quantization (PTQ)
 
@@ -143,6 +152,16 @@ At that scale, **systematic outlier features** emerge: a few hidden dimensions t
 
     The outlier inflates every row's scale, so the error almost quadruples. Moving that one column (0.4% of the features) to full precision cuts the error below even the no-outlier case, because the largest values are now exact.
 
+<figure markdown="span" class="slide-fig">
+  ![An outlier squashing all other values to zero](img/slides/l15-outlier.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> One outlier stretches the range, and every normal value rounds to zero. <span class="slide-src">LLM Lecture 15, slide 57 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![LLM.int8 mixed-precision decomposition](img/slides/l15-llm-int8.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> LLM.int8(): outlier columns go through FP16, the rest through INT8. <span class="slide-src">LLM Lecture 15, slide 58 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 5. QLoRA: fine-tuning on a 4-bit base model
 
 !!! question "Why needed?"
@@ -175,6 +194,11 @@ Result (from the paper, mean 5-shot MMLU, LLaMA fine-tuned on Alpaca and FLAN v2
 
     Smaller blocks help a little; putting the 16 levels at normal quantiles helps more. NF4 cuts the INT4 damage by a third at the same 4 bits (plus 0.5 bits per weight for FP32 block scales, which double quantization would cut to 0.127). We did not train QLoRA itself: the `bitsandbytes` kernels need a GPU.
 
+<figure markdown="span" class="slide-fig">
+  ![NF4: equal-sized buckets under a normal distribution](img/slides/l15-nf4.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> NF4 puts the 16 levels at quantiles of a normal distribution, so each bucket holds equally many weights. <span class="slide-src">LLM Lecture 15, slide 61 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## Part 2 — Pruning { .part }
 
 ### 6. Magnitude pruning
@@ -185,6 +209,11 @@ Result (from the paper, mean 5-shot MMLU, LLaMA fine-tuned on Alpaca and FLAN v2
 Han et al. (2015) and See et al. (2016): set the weights with the smallest \(|W_{ij}|\) to zero. See et al. pruned 40% of a translation model's weights with negligible loss, and with a **retraining** phase after pruning, 80%.
 
 **Unstructured vs structured.** Removing individual weights gives sparse matrices that save time only with hardware or kernels that support sparsity. **Structured** pruning removes whole rows, attention heads, neurons or layers, giving a genuinely smaller dense model (e.g. CoFi, Xia et al. 2022, learns masks over heads, FFN dimensions and layers of BERT). In between, NVIDIA A100 tensor cores accelerate **2:4 sparsity**: in every block of 4 consecutive weights, 2 are zero, storing the 2 values plus 2-bit indices.
+
+<figure markdown="span" class="slide-fig">
+  ![Unstructured vs structured pruning](img/slides/l15-pruning-types.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Unstructured pruning removes single weights; structured pruning removes whole neurons. <span class="slide-src">LLM Lecture 15, slide 69 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 7. Wanda: pruning by weights and activations
 
@@ -231,6 +260,11 @@ where \(X_j\) collects the \(j\)-th input feature over all calibration tokens. N
   <figcaption>Perplexity after one-shot pruning. Both criteria are fine up to 30% and break past 50%; on this small model magnitude beats Wanda. Squares: the 2:4 semi-structured pattern at 50%.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Magnitude pruning vs Wanda on a small weight matrix](img/slides/l15-wanda.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Magnitude pruning vs Wanda (|W|·‖X‖), compared per output row. <span class="slide-src">LLM Lecture 15, slide 72 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
+</figure>
+
 ## Part 3 — Distillation { .part }
 
 ### 8. Knowledge distillation
@@ -269,6 +303,11 @@ where \(q\) is the teacher's distribution (often softened with a temperature \(\
 <figure markdown="span">
   ![Validation perplexity of plain and distilled students](img/distill-curves.svg){ width="680" }
   <figcaption>Validation perplexity during training. The teacher's soft targets help at every step, and the distilled student ends 21% lower in perplexity than the one trained on hard labels.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Teacher-student distillation with soft targets](img/slides/l15-distillation.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Knowledge distillation: the student learns from the teacher's soft predictions as well as the gold label. <span class="slide-src">LLM Lecture 15, slide 77 (K. Ghosh, adapted from LCS2, IIT Delhi)</span></figcaption>
 </figure>
 
 !!! failure "Drawback"
@@ -435,7 +474,7 @@ The from-scratch, PyTorch and TensorFlow tabs were run on CPU. The **bitsandbyte
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 14: Quantization, Pruning & Distillation* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Course slides: *Large Language Models, Lecture 15: Quantization, Pruning & Distillation* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer (2022). *LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.* NeurIPS.
 3. T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer (2023). *QLoRA: Efficient Finetuning of Quantized LLMs.* NeurIPS.
 4. S. Han, J. Pool, J. Tran, W. Dally (2015). *Learning both Weights and Connections for Efficient Neural Networks.* NeurIPS.

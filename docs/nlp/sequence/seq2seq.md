@@ -62,6 +62,11 @@ The answer is two RNNs joined end to end (in practice LSTMs or GRUs; a vanilla R
   <figcaption>Top (blue): the <b>encoder</b> RNN. Bottom (green): the <b>decoder</b> RNN. The encoder compresses "think about it" into the context vector; the decoder, starting from it, generates "soch lo &lt;end&gt;". At inference each output is fed back as the next input (dashed).</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Encoder RNN and decoder RNN translating il m'a entarté](img/slides/c53-encoder-decoder.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The sequence-to-sequence model: the encoder RNN's final state initialises the decoder RNN. <span class="slide-src">LCS2 Lecture 5.3, slide 6 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### The decoder is a conditional language model
 
 In one line: a [language model](../language-models/ngram-language-models.md) assigns \(P(y_1,\dots,y_T)\). The decoder assigns the same thing **given the source** \(\mathbf{x}\):
@@ -100,6 +105,11 @@ Backpropagation through time runs through the decoder **and on into the encoder*
 !!! example "One training step, by hand"
     Pair: *"Think about it"* → *"soch lo <end>"*. Suppose the untrained decoder gives the true word probability 0.2 at step 1 (*soch*), 0.3 at step 2 (*lo*) and 0.5 at step 3 (`<end>`). The step losses are \(-\ln 0.2 = 1.61\), \(-\ln 0.3 = 1.20\) and \(-\ln 0.5 = 0.69\), so \(J = 3.50\) summed or 1.17 averaged. The gradient of this loss updates every weight, from \(U\) back to the encoder's embedding table.
 
+<figure markdown="span" class="slide-fig">
+  ![Training an NMT system end to end](img/slides/c53-training.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Training: the loss is the average negative log-probability of each correct target word. <span class="slide-src">LCS2 Lecture 5.3, slide 9 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### Measured: training with and without teacher forcing
 
 We trained the same model twice on copies of length 5–15 for 1,500 steps: once with teacher forcing, once feeding its own greedy predictions back in ("free running").
@@ -133,6 +143,11 @@ Greedy decoding maximises each step, not the **whole** sentence. For example, wh
 
 The best sentence is \(\arg\max_{\mathbf{y}} P(\mathbf{y}\mid\mathbf{x})\), but searching all of them costs \(O(|V|^T)\): with a 50,000-word vocabulary and 20 output words, \(50{,}000^{20} \approx 10^{94}\) sentences.
 
+<figure markdown="span" class="slide-fig">
+  ![Problems with greedy decoding](img/slides/c53-greedy.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Greedy decoding cannot undo a decision. <span class="slide-src">LCS2 Lecture 5.3, slide 11 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     Greedy is fast but short-sighted; exhaustive search is exact but impossible.
 
@@ -163,6 +178,11 @@ At every step, extend each of the \(k\) hypotheses by its \(k\) most probable ne
 <figure markdown="span">
   ![Beam search tree for the worked example](img/beam-search.svg){ width="720" }
   <figcaption>The search tree of the worked example. Greedy commits to "the" at step 1; beam search keeps "a" alive and finds the more probable sentence.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Beam search tree with k = 2](img/slides/c53-beam.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Beam search with k = 2: backtrack from the best finished hypothesis. <span class="slide-src">LCS2 Lecture 5.3, slide 27 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 ### Length normalisation
@@ -246,6 +266,11 @@ A human analogy: read a 50-word sentence once, close your eyes, and translate it
 </figure>
 
 The same cliff appears in real translation: Cho et al. (2014) and Bahdanau et al. (2014) showed BLEU of encoder–decoder models falling sharply once sentences exceed about 20–30 words.
+
+<figure markdown="span" class="slide-fig">
+  ![The information bottleneck in seq2seq](img/slides/c53-bottleneck.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The bottleneck: the last encoder state must hold everything about the source sentence. <span class="slide-src">LCS2 Lecture 5.3, slide 34 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     1. **Encoder side:** a fixed-size vector must hold an input of any length; long inputs overflow it.

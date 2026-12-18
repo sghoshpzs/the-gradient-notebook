@@ -48,6 +48,11 @@ Take the classic ambiguous sentence:
 
 Either the man used a telescope to see the astronomer, or the astronomer was holding one. A single self-attention layer computes one weight table: *telescope* attends either mostly to *saw* (instrument reading) or mostly to *astronomer* (possession reading). It cannot keep both. A second example is summarising a long document, where a good summary may need several perspectives: who did what, when, and why.
 
+<figure markdown="span" class="slide-fig">
+  ![One attention distribution is dominated by a single value](img/slides/c61-one-head.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> With one head, the softmax is dominated by a single value, so it is hard to attend to two things at once. <span class="slide-src">LCS2 Lecture 6.1, slide 37 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 !!! failure "Drawback"
     One head = one similarity table per sentence.
 
@@ -69,6 +74,11 @@ Each **head** \(j\) gets its own projections \(W_Q^{(j)}, W_K^{(j)}, W_V^{(j)}\)
 <figure markdown="span">
   ![Multi-head attention: split, attend, concatenate, project](img/multihead-diagram.svg){ width="720" }
   <figcaption>Multi-head attention with h = 4. Each head projects the same input to its own small Q, K, V (d_k = d_model / h), attends independently, and the results are concatenated and mixed by W_O back to d_model.</figcaption>
+</figure>
+
+<figure markdown="span" class="slide-fig">
+  ![Multi-head attention with independent weights per head](img/slides/c61-multihead.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Multi-head attention: each head has its own keys, queries and values; the outputs are concatenated. <span class="slide-src">LCS2 Lecture 6.1, slide 40 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
 </figure>
 
 #### A toy: two heads on *money bank*
@@ -107,6 +117,11 @@ We trained the date-normalisation Transformer described above and plotted the **
   <figcaption>Cross-attention of the last decoder layer for the 4 heads, on the test input "thursday, march 12, 1998" (decoded correctly as 1998-03-12). Rows: decoder steps (input character → character produced); columns: source characters. Darker = more weight; the dashed box marks the letters of "march", which the heads must read to write the month 03.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Multi-head self-attention in the encoder on Nobel committee awards Strickland](img/slides/c61-strubell.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Multi-head self-attention in an encoder layer (figure by Emma Strubell). <span class="slide-src">LCS2 Lecture 6.1, slide 49 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 What the plot shows:
 
 - **Where the job is simple, the heads agree.** Copying the year (rows 2–4) and the day (rows 9–10) is a one-to-one lookup, and every head puts its weight on the matching digit.
@@ -142,6 +157,11 @@ Both models have exactly the same 238,030 parameters and the same training (8,00
 
 ??? note "A bug we hit, and why it matters"
     Our first, shorter run of this experiment (3,000 steps) showed a much smaller difference: 43% vs 23% exact, and errors that looked like order confusion even with positional encoding. The cause: PyTorch initialises `nn.Embedding` with standard deviation 1, and the paper multiplies embeddings by \(\sqrt{d_{\text{model}}} = 8\), so each embedding component was about ±8 while the positional encoding is at most ±1. The position signal was drowned. Initialising embeddings with standard deviation \(1/\sqrt{d_{\text{model}}}\) (as the reference implementation does) fixed it: 100% exact. The \(\sqrt{d_{\text{model}}}\) scaling and the embedding initialisation must match.
+
+<figure markdown="span" class="slide-fig">
+  ![Self-attention is permutation invariant](img/slides/c61-pe-motivation.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Self-attention is permutation invariant: the sun rises in the east and its shuffled version get the same bag of words. <span class="slide-src">LCS2 Lecture 6.1, slide 31 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     We need a position signal, but what kind?
@@ -205,6 +225,11 @@ A position signal is a vector \(PE_{pos}\) added to the word vector at position 
 
     Use a **pair** \((\sin, \cos)\) at one frequency, then another pair at a lower frequency, and so on, until the vector has \(d_{\text{model}}\) components. A collision now requires *every* wave to repeat at once, which never happens in practice. With the full 512-d encoding over 1,000 positions, the closest two positions are **3.71** apart (versus \(1.3\times10^{-7}\) for one sine).
 
+<figure markdown="span" class="slide-fig">
+  ![Binary counting 0 to 15](img/slides/c62-binary.webp){ width="560" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Binary counting: each bit flips at a different rate, the idea behind sinusoids of different frequencies. <span class="slide-src">LCS2 Lecture 6.2, slide 12 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 ### 6. The sinusoidal formula
 
 For position \(pos\) and pair index \(i = 0, 1, \dots, d_{\text{model}}/2 - 1\):
@@ -231,6 +256,11 @@ The angular frequency of pair \(i\) is \(\omega_i = 10000^{-2i/d_{\text{model}}}
   <figcaption>The 50 × 128 encoding. Left columns (high frequency) change at every position; right columns (low frequency) barely change over 50 positions. Longer sequences use more of the slow columns, exactly like the higher bits of a binary counter.</figcaption>
 </figure>
 
+<figure markdown="span" class="slide-fig">
+  ![Positional encoding heatmap for a 50-word sentence](img/slides/c62-pe-heatmap.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> The sinusoidal positional encodings of a 50-word sentence, one row per position. <span class="slide-src">LCS2 Lecture 6.2, slide 21 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
+
 A useful reading of the figure: two **nearby** positions differ mainly in the high-frequency (left) dimensions, while two **distant** positions also differ in the low-frequency (right) ones.
 
 #### Add, or concatenate?
@@ -242,6 +272,11 @@ The encoding has the same size as the embedding and is **added**: \(\mathbf{x}_{
 
 ??? note "Why adding does not destroy the meaning (intuition)"
     In 512 dimensions, the word embeddings and the position vectors can live mostly in different directions, so after the first linear layer the network can still separate the two signals. This is an intuition, not a theorem; empirically the sum works as well as learned alternatives (Vaswani et al., 2017, Table 3, row E).
+
+<figure markdown="span" class="slide-fig">
+  ![Sinusoids of different frequencies across dimensions](img/slides/c62-varying.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> Lower dimensions oscillate fast and higher ones slowly, so positions far apart differ somewhere. <span class="slide-src">LCS2 Lecture 6.2, slide 18 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 ### 7. Relative position for free: the rotation property
 
@@ -308,6 +343,11 @@ so the score depends on the content and on the **relative** position only, while
     a function of \(m - n\) only. Writing \(e^{\mathrm{i}m\theta}\) as the matrix \(\begin{pmatrix}\cos m\theta & -\sin m\theta\\ \sin m\theta & \cos m\theta\end{pmatrix}\) gives the block-diagonal rotation \(R_m\). Because \(R_m\) is mostly zeros, it is implemented with two element-wise products: \(\mathbf{q}\odot\cos + \operatorname{rotate\_half}(\mathbf{q})\odot\sin\). RoPE adds **no parameters** and is **multiplicative**, not additive.
 
 RoFormer (a Transformer with RoPE) gave a small BLEU gain on WMT'14 English–German and faster convergence when pre-training BERT-style models (Su et al., 2021). RoPE is now the default in GPT-NeoX, GPT-J, PaLM and LLaMA. (RoPE is sometimes dated to 2023; the arXiv paper is from April 2021, the journal version from 2024.)
+
+<figure markdown="span" class="slide-fig">
+  ![RoPE implementation: rotating query and key pairs](img/slides/c62-rope.webp){ width="640" loading=lazy }
+  <figcaption><span class="slide-tag">Lecture slide</span> RoPE rotates each pair of query/key dimensions by an angle proportional to the position (figure from Su et al., 2021). <span class="slide-src">LCS2 Lecture 6.2, slide 37 (Tanmoy Chakraborty, ELL881/AIL821, IIT Delhi)</span></figcaption>
+</figure>
 
 !!! failure "Drawback"
     All of these still give the model only *where* words are. The Transformer still needs non-linearity, a way to stack layers stably, a decoder that cannot peek at the future, and a link between the encoder and the decoder.
