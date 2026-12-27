@@ -1,6 +1,7 @@
 ---
 title: "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct"
 status: deep
+description: "Advanced prompting techniques explained: few-shot, chain-of-thought, self-consistency, program-aided (PAL) and ReAct prompts, and when to use each."
 ---
 
 One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, logic, questions that need facts the model does not have) need the model to **work in steps**, to **try several times**, to **hand off computation**, or to **use tools**. This post follows the advanced techniques in the order they were invented, each with the paper's headline result and a small experiment that shows *why* it works:

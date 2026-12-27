@@ -1,6 +1,7 @@
 ---
 title: "Efficient Attention: KV Cache, MQA, GQA & FlashAttention"
 status: deep
+description: "Make long-context attention practical: KV cache, sliding-window attention, multi-query and grouped-query attention, and FlashAttention, with measurements."
 ---
 
 Self-attention costs time and memory that grow with the **square** of the sequence length, and at generation time a model must keep the keys and values of every past token. This post follows the tricks that made long-context LLMs practical, in the order they were developed, and measures each one on [our small GPT](gpt.md):

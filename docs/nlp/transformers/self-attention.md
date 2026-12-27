@@ -1,6 +1,7 @@
 ---
 title: "Self-Attention: Queries, Keys, Values & Scaled Dot-Product"
 status: deep
+description: "Self-attention explained step by step: static vs contextual embeddings, queries, keys and values, scaled dot-product attention and why we divide by √d."
 ---
 
 Word2Vec gives the word *apple* one vector, whether the sentence is about fruit or about phones. Self-attention fixes this. <span class="def">**Self-attention** is a mechanism that takes the **static embeddings** of a sentence as input and produces **contextual embeddings** as output: one new vector per token, built as a weighted mix of all the tokens in the same sentence.</span> So *apple* next to *phones* and *apple* next to *juice* come out different.

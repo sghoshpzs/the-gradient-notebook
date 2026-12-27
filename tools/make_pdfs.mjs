@@ -47,12 +47,11 @@ function serve(root) {
 }
 
 async function settle(page) {
-  // MathJax: wait for the first typeset to finish.
+  // MathJax: wait until every formula, including those in closed boxes, is typeset.
   await page.waitForFunction(() => window.MathJax && MathJax.startup && MathJax.startup.promise, null, { timeout: 30000 });
   await page.evaluate(() => MathJax.startup.promise);
-  // Open collapsed boxes and label code tabs, then re-typeset anything newly visible.
+  // Open collapsed boxes and label code tabs.
   await page.evaluate(() => window.gnPrepPrint && window.gnPrepPrint());
-  await page.evaluate(() => MathJax.typesetPromise());
   // Mermaid: Material swaps each <pre class="mermaid"> for a <div class="mermaid"> host
   // (closed shadow root) once the diagram is drawn.
   await page.waitForFunction(() => !document.querySelector("pre.mermaid") &&

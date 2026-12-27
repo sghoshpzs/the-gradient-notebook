@@ -1,6 +1,7 @@
 ---
 title: "Semantics & Word Sense Disambiguation"
 status: basic
+description: "Semantics and word sense disambiguation: how a program picks the right meaning of a word such as bank from its context, with a worked similarity example."
 ---
 
 ## Introduction

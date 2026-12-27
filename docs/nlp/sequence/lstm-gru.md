@@ -1,6 +1,7 @@
 ---
 title: "LSTM, GRU, Deep & Bidirectional RNNs"
 status: deep
+description: "LSTM and GRU explained: gates, cell state and why gradients stop vanishing, plus stacked and bidirectional RNNs and a next-word predictor."
 ---
 
 A vanilla RNN can in principle remember a whole sentence, but in practice training can't teach it to use words more than a few dozen steps back: the gradient [vanishes](rnn.md#vanishing-gradients). The **Long Short-Term Memory** (LSTM, Hochreiter & Schmidhuber, 1997) and the **Gated Recurrent Unit** (GRU, Cho et al., 2014) fix this with **gates** that decide what to keep, what to forget and what to write. This post builds:

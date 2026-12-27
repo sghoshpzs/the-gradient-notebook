@@ -1,6 +1,7 @@
 ---
 title: "What is NLP? Ambiguity, Layers & Tasks"
 status: deep
+description: "What natural language processing is and why it is hard: ambiguity at every level, the layers of language from words to discourse, and the main NLP tasks."
 ---
 
 <span class="def">**Natural Language Processing (NLP)** is the part of AI that lets computers read, understand and produce human language.</span> This first post of the NLP path explains **why** that is hard and **how** the field breaks the problem down, before later posts build the models. It covers:

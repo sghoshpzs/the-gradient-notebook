@@ -1,5 +1,19 @@
 {% extends "base.html" %}
 
+{#- SEO: page title, Open Graph / Twitter link previews and schema.org structured data -#}
+{% block htmltitle %}
+  {#- Search results show about 60 characters, so long titles go without the site name -#}
+  {% set t = page.meta.seo_title or page.meta.title if page and page.meta else None %}
+  {% set t = t or (page.title | striptags if page else "Page not found") %}
+  {% if page and page.is_homepage %}
+    <title>{{ config.site_name }}: {{ config.extra.seo_home_title }}</title>
+  {% elif (t ~ " | " ~ config.site_name) | length <= 65 %}
+    <title>{{ t }} | {{ config.site_name }}</title>
+  {% else %}
+    <title>{{ t }}</title>
+  {% endif %}
+{% endblock %}
+
 {#- Progressive web app: manifest, icons and the offline service worker (docs/sw.js). -#}
 {% block extrahead %}
   {{ super() }}
@@ -13,6 +27,54 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gradient Notebook">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  {% set seo_title = config.site_name ~ ": " ~ config.extra.subtitle if page.is_homepage
+       else (page.meta.seo_title or page.meta.title if page.meta and page.meta.title else page.title | striptags) %}
+  {% set seo_desc = page.meta.description if page.meta and page.meta.description else config.site_description %}
+  {% set seo_url = page.canonical_url or config.site_url %}
+  {% set seo_img = config.site_url ~ "assets/social-card.png" %}
+  {% set seo_kind = page.meta.kind if page.meta and page.meta.kind else "post" %}
+  {% set is_article = seo_kind == "post" and not page.is_homepage and page.meta and page.meta.status %}
+  {% if not page %}<meta name="robots" content="noindex">{% endif %}
+  {#- Ownership checks for Google Search Console and Bing Webmaster Tools (mkdocs.yml `extra`) -#}
+  {% set verify = config.extra.search_verification or {} %}
+  {% if verify.google %}<meta name="google-site-verification" content="{{ verify.google }}">{% endif %}
+  {% if verify.bing %}<meta name="msvalidate.01" content="{{ verify.bing }}">{% endif %}
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:type" content="{{ 'article' if is_article else 'website' }}">
+  <meta property="og:title" content="{{ seo_title | e }}">
+  <meta property="og:description" content="{{ seo_desc | e }}">
+  <meta property="og:url" content="{{ seo_url }}">
+  <meta property="og:image" content="{{ seo_img }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ config.site_name }}: {{ config.extra.subtitle }}">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo_title | e }}">
+  <meta name="twitter:description" content="{{ seo_desc | e }}">
+  <meta name="twitter:image" content="{{ seo_img }}">
+  {% if page.is_homepage %}
+    {% set ld = {"@context": "https://schema.org", "@type": "WebSite", "name": config.site_name,
+                 "alternateName": config.extra.subtitle, "url": config.site_url,
+                 "description": seo_desc, "inLanguage": "en"} %}
+  {% else %}
+    {% set crumbs = [{"@type": "ListItem", "position": 1, "name": config.site_name, "item": config.site_url}] %}
+    {% set pth = page.parent.parent if page.parent else None %}
+    {% if pth and pth.children and pth.children[0].canonical_url %}
+      {% set crumbs = crumbs + [{"@type": "ListItem", "position": 2, "name": pth.title, "item": pth.children[0].canonical_url}] %}
+    {% endif %}
+    {% set crumbs = crumbs + [{"@type": "ListItem", "position": crumbs | length + 1, "name": seo_title, "item": seo_url}] %}
+    {% set ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "TechArticle" if is_article else "WebPage", "headline": seo_title, "name": seo_title,
+         "description": seo_desc, "url": seo_url, "mainEntityOfPage": seo_url, "image": seo_img, "inLanguage": "en",
+         "author": {"@type": "Person", "name": config.site_author, "url": config.extra.social[0].link},
+         "publisher": {"@type": "Organization", "name": config.site_name,
+                       "logo": {"@type": "ImageObject", "url": config.site_url ~ "assets/logo.png"}},
+         "isPartOf": {"@type": "WebSite", "name": config.site_name, "url": config.site_url}},
+        {"@type": "BreadcrumbList", "itemListElement": crumbs}]} %}
+  {% endif %}
+  <script type="application/ld+json">{{ ld | tojson }}</script>
 {% endblock %}
 
 {% block scripts %}
@@ -97,6 +159,7 @@
         </ul>
       </nav>
     </details>
+    <script>if (matchMedia("(max-width: 44.9375em)").matches) document.querySelector(".post-toc").open = false;</script>
   {% endif %}
 
   <div class="post-content">

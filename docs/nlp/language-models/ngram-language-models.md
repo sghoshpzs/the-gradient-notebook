@@ -1,6 +1,7 @@
 ---
 title: "N-gram Language Models, Smoothing & Perplexity"
 status: deep
+description: "N-gram language models from scratch: the Markov assumption, maximum likelihood counts, smoothing, unknown words and perplexity, with worked numbers."
 ---
 
 <span class="def">A **language model** (LM) assigns a probability to a sequence of words, or equivalently predicts the **next word**.</span> Every modern LLM, from GPT to Llama, is a language model, but the idea started with simple **counting**. This post builds the classic **n-gram** language model step by step:

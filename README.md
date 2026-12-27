@@ -72,6 +72,30 @@ mkdocs build --strict
 
 If a style change doesn't show up, hard-refresh the page (Ctrl+F5, or Cmd+Shift+R on a Mac). The offline copy is turned off in local preview.
 
+## Install as an app
+
+The Gradient Notebook is a progressive web app: it can be installed, and pages you have opened can be read offline.
+
+| Device | How to install |
+|---|---|
+| Android (Chrome) | Menu → **Add to Home screen** or **Install app** |
+| iPhone / iPad (Safari) | Share → **Add to Home Screen** |
+| Computer (Chrome, Edge) | Install icon in the address bar |
+
+It's built from `docs/manifest.webmanifest`, `docs/sw.js` (offline copy), `docs/offline.html` and `docs/assets/pwa/` (icons). Local preview at `127.0.0.1` turns the offline copy off.
+
+## Search engines
+
+- Each post has a `description` (110–160 characters) at the top of its file. It's the text under the title in search results. `build_site.py` prints a note if one is missing.
+- Page titles, link previews, structured data and the sitemap are built automatically (`overrides/main.html`, `hooks/seo.py`).
+- Search titles and descriptions of the path pages are `seo_title` and `seo_desc` in `tools/build_site.py`.
+
+To register the site with Google:
+
+1. In [Search Console](https://search.google.com/search-console), add the **URL prefix** `https://sghoshpzs.github.io/the-gradient-notebook/` and choose **HTML tag**.
+2. Copy only the `content="..."` value into `extra.search_verification.google` in `mkdocs.yml`, then publish.
+3. Click **Verify**, then submit `sitemap.xml` under **Sitemaps**.
+
 ## Publish to GitHub Pages
 
 Every push to `main` runs `.github/workflows/deploy.yml`: `mkdocs build --strict`, then `tools/make_pdfs.mjs` (one PDF per post, rendered in headless Chromium), then `ghp-import` pushes `site/` to the `gh-pages` branch. GitHub Pages serves that branch (Settings → Pages → *Deploy from a branch*, `gh-pages` / root).
@@ -117,6 +141,7 @@ tools/make_pdfs.mjs                   # One PDF per post (run in CI)
 tools/claps-worker/                   # Clap counter (Cloudflare Worker) + setup steps
 docs/stylesheets/extra.css            # PaperMod-style look, status pills, path cards
 hooks/reading_time.py                 # "Estimated reading time"
+hooks/seo.py                          # Page descriptions, sitemap dates
 tools/build_site.py                   # PATHS + COURSES: single source of truth
 templates/post-template.md            # Start new posts from this
 ```

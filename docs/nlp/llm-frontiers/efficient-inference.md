@@ -1,6 +1,7 @@
 ---
 title: "Efficient LLM Inference: PagedAttention, Speculative Decoding & Batching"
 status: deep
+description: "What makes LLM serving fast: KV-cache memory, PagedAttention, speculative decoding, Medusa, lookahead decoding and continuous batching, explained in order."
 ---
 
 A trained LLM is expensive to **use**: every generated token needs a full forward pass, and a serving system must answer thousands of users at once. This post follows the ideas that made LLM serving fast and cheap, one by one, and measures what can be measured on a CPU with [our small GPT](../pretrained-lms/gpt.md):

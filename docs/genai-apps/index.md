@@ -1,6 +1,8 @@
 ---
 title: "GenAI Apps: Build & Deploy"
 kind: path
+seo_title: "Build GenAI Apps: Prompting, RAG, Agents & Evaluation"
+description: "How to use generative AI models in real products: a learning path through prompting, RAG, agents, evaluation and deployment."
 ---
 
 <p class="lead">Using generative models in real products: prompting, RAG, agents, evaluation and deployment.</p>

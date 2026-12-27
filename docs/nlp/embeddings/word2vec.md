@@ -1,6 +1,7 @@
 ---
 title: "Word2Vec: Skip-gram, CBOW & Negative Sampling"
 status: deep
+description: "Word2Vec explained step by step: CBOW, skip-gram, negative sampling and subsampling, with worked numbers, Python code and exam-style questions."
 ---
 
 **Word2Vec** (Mikolov et al., 2013) turns every word into a short list of numbers, about 100 of them, so that words with similar meanings get similar numbers. The trick: it never tries to learn *meaning* directly. It plays a guessing game, *"which words appear near this word?"*, and the meaning falls out as a side effect.

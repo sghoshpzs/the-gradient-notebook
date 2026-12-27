@@ -1,6 +1,7 @@
 ---
 title: "Sparse Word Vectors: One-hot, BoW, TF-IDF, PPMI & LSA"
 status: deep
+description: "Turn text into numbers by counting: one-hot encoding, bag of words, TF-IDF, PPMI and LSA, with worked examples and the limits of each method."
 ---
 
 Machine-learning models only understand **numbers**, so text must be turned into vectors before any model can use it. <span class="def">This step is called **text representation**, **feature extraction from text**, or **text vectorization**.</span> This post follows the first generation of techniques, all built by **counting**. Part 1 turns **documents** into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns **words** into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.

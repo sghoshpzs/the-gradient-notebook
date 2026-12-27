@@ -1,6 +1,7 @@
 ---
 title: "Model Compression: Quantization, Pruning & Distillation"
 status: deep
+description: "How to shrink an LLM: quantization to INT8 and below, pruning and knowledge distillation, with the maths and the loss each one costs on a small GPT."
 ---
 
 A model that is cheaper to store and run reaches more users. This post follows the three lossy ways to shrink an LLM, from the simplest to the most involved, and applies each to our text8 GPT, measuring the held-out loss it costs:

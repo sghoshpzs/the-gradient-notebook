@@ -101,9 +101,15 @@ plugins:
 hooks:
   - hooks/reading_time.py
   - hooks/pwa.py
+  - hooks/seo.py
 
 extra:
   subtitle: Machine Learning and Artificial Intelligence in-depth
+  seo_home_title: Machine Learning, NLP & LLM Notes
+  # Codes from Google Search Console / Bing Webmaster Tools ("HTML tag" method: only the content="..." value)
+  search_verification:
+    google: "i5dnlrzcl_5olosEi3aU5WX6oOEEeoWkcoyCQR1KD4Q"
+    bing: ""
   menu:
     - name: ML
       link: ml/

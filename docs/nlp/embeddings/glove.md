@@ -1,6 +1,7 @@
 ---
 title: "GloVe: Global Vectors from Co-occurrence Counts"
 status: deep
+description: "How GloVe learns word vectors from co-occurrence counts: probability ratios, the weighted least-squares loss, and how it compares with Word2Vec."
 ---
 
 **GloVe** (Global Vectors; Pennington, Socher & Manning, 2014) learns dense word vectors by fitting them to the **logarithm of a global co-occurrence matrix**. It came one year after [Word2Vec](word2vec.md) and tried to keep the best of both families that came before it: the **corpus-wide statistics** of count-based methods ([PPMI, LSA](sparse-vectors.md)) and the **linear vector structure** of prediction-based methods (king − man + woman ≈ queen). This post builds:

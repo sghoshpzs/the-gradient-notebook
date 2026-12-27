@@ -1,6 +1,7 @@
 ---
 title: "The Gradient Notebook"
 kind: home
+description: "In-depth machine learning, NLP, LLM and generative AI notes with maths, worked numbers, code and exam-style questions, ordered by how the ideas evolved."
 ---
 
 <p class="lead">In-depth notes for the M.Tech in Data Science & AI, organised into four learning paths. Topics are ordered by how the ideas evolved, and every post answers four questions: <b>why</b> it's needed, <b>how</b> it works, <b>where it fails</b>, and <b>what came next</b>.</p>

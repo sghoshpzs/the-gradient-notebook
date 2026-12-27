@@ -1,6 +1,7 @@
 ---
 title: "Neural Language Models: Fixed-Window, RNNs & BPTT"
 status: deep
+description: "Neural language models explained: the fixed-window model, recurrent neural networks, backpropagation through time (BPTT) and why gradients vanish."
 ---
 
 An n-gram model predicts the next word by **counting**, so it breaks on anything it has never seen. A **neural language model** predicts the next word with a **neural network over word embeddings**, so similar words share what they learn. This post follows that step through two designs:

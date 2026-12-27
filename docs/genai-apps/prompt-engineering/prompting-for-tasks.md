@@ -1,6 +1,7 @@
 ---
 title: "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play"
 status: deep
+description: "Prompt patterns for summarization, question answering, classification, code and role-play, with settings, common failures and ways to evaluate the output."
 ---
 
 [Prompt Basics](prompt-basics.md) gave the general recipe: building blocks, roles and model controls. Real applications need a specific task done well and a way to **prove** it was done well. This post goes task by task, giving the prompt pattern, the settings and the failure to watch for, and then shows how to evaluate the outputs with numbers:

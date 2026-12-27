@@ -1,6 +1,7 @@
 ---
 title: "Thesaurus-based Meaning: WordNet & Word Similarity"
 status: deep
+description: "How WordNet stores word senses, synonyms and hypernyms, and how thesaurus-based methods measure word similarity, with worked examples and limits."
 ---
 
 Before anyone learned word meaning from counts, people **wrote it down by hand**: in dictionaries, in thesauri, and finally in **WordNet**, a machine-readable network of word senses. This post covers that hand-built approach, the first answer to *"how similar are two words?"*, and the reason the field moved on to vectors learned from text. It builds:

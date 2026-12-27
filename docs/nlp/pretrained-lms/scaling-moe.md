@@ -1,6 +1,7 @@
 ---
 title: "Scaling Laws & Mixture of Experts"
 status: deep
+description: "Kaplan and Chinchilla scaling laws, and how mixture-of-experts models add parameters without adding compute per token, tested on a small GPT."
 ---
 
 Bigger language models are better, and the gain is **predictable**: loss falls as a power law in parameters, data and compute. This post asks how to spend a compute budget (scaling laws, Chinchilla) and how to add parameters **without** adding compute per token (mixture of experts), and tests both on our small text8 GPT:

@@ -1,6 +1,7 @@
 ---
 title: "Subword Tokenization: BPE, WordPiece & SentencePiece"
 status: deep
+description: "How LLM tokenizers work: byte-pair encoding (BPE), WordPiece, unigram and SentencePiece, built step by step and compared on the same text."
 ---
 
 Every modern language model reads text as **subword tokens**: frequent words stay whole, rare words are split into reusable pieces. This post builds the three algorithms that every LLM uses, in the order they are usually taught:

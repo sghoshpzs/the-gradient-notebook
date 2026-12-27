@@ -1,6 +1,7 @@
 ---
 title: "GPT: Causal LM Pre-training & In-Context Learning"
 status: deep
+description: "How GPT works: causal language model pre-training on a Transformer decoder, what changed from GPT-1 to GPT-3, and why in-context learning works."
 ---
 
 [BERT](bert.md) learns excellent representations, but it cannot write a sentence. <span class="def">**GPT** (Generative Pre-trained Transformer) keeps only the Transformer **decoder**, trains it to predict the next token on a very large amount of raw text, and gets a model you can **sample** text from.</span> Scaled up, the same model learns new tasks from a few examples in its prompt, with no weight updates: **in-context learning**. This post builds:

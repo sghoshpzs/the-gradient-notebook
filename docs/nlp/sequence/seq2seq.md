@@ -1,6 +1,7 @@
 ---
 title: "Seq2Seq: Encoder–Decoder, Teacher Forcing & Beam Search"
 status: deep
+description: "Sequence-to-sequence models explained: the RNN encoder-decoder, teacher forcing, greedy decoding, beam search and the one-vector bottleneck."
 ---
 
 Translation, summarisation and chatbots all map a **sequence to a sequence**: the input and the output are both sentences, of different and unknown lengths. <span class="def">A **sequence-to-sequence (seq2seq)** model is an **encoder–decoder** built from two RNNs: a special **many-to-many** RNN set-up designed for **machine translation**, where the input and the output are sentences of different, unrelated lengths.</span> It is one of the [types of RNN](rnn.md#4-types-of-rnn), the one where the network reads the whole input before it writes anything. The encoder–decoder (Sutskever, Vinyals & Le, 2014; Cho et al., 2014) was the first neural model to translate end to end. One LSTM, the **encoder**, reads the input into a single **context vector**; a second LSTM, the **decoder**, a language model conditioned on that vector, writes the output one word at a time.

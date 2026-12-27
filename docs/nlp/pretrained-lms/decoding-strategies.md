@@ -1,6 +1,7 @@
 ---
 title: "Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p"
 status: deep
+description: "How LLMs choose the next token: greedy decoding, beam search, temperature, top-k and top-p sampling, measured side by side, with settings for each task."
 ---
 
 A language model does not output text. <span class="def">At every step it outputs a **probability distribution over the vocabulary**, and a **decoding strategy** turns that distribution into one chosen token.</span> The same trained model can sound dull and repetitive, creative, or incoherent depending only on this choice. This post builds the strategies in the order they were invented:

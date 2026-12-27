@@ -1,6 +1,7 @@
 ---
 title: "Instruction Tuning: FLAN, Self-Instruct & LIMA"
 status: deep
+description: "Instruction tuning (SFT) explained: how FLAN, Self-Instruct, Evol-Instruct, Orca and LIMA built their data, with a small GPT tuned as an example."
 ---
 
 A pre-trained GPT continues text; a chat model **follows instructions**. Instruction tuning (supervised fine-tuning, SFT) bridges the two by fine-tuning on (instruction, answer) pairs from many tasks. This post follows how that data was obtained, from human templates to LLM-written data to a small curated set, and instruction-tunes our own small GPT:

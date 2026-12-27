@@ -1,6 +1,7 @@
 ---
 title: "Prompt Elements, Structure & Model Controls"
 status: deep
+description: "Prompt engineering basics: the building blocks of a good prompt, roles and chat templates, and how temperature, top-k and top-p change the output."
 ---
 
 <span class="def">A **prompt** is everything we send to a generative model to steer what it produces.</span> This post is the foundation of the prompt-engineering chapter: what a prompt is to the model, the building blocks of a good prompt, how chat models see roles and tokens, and the **model controls** (temperature, top-k, top-p, maximum tokens, stop sequences, seeds) that decide how the next token is picked.

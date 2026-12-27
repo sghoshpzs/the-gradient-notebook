@@ -1,6 +1,7 @@
 ---
 title: "PEFT: Prompt Tuning, Adapters, LoRA & QLoRA"
 status: deep
+description: "Parameter-efficient fine-tuning explained: prompt tuning, prefix tuning, adapters, LoRA and QLoRA, with the maths and a comparison on a small GPT."
 ---
 
 Fine-tuning every weight of an LLM needs many times the model's memory and a full copy per task. **Parameter-efficient fine-tuning (PEFT)** freezes the pre-trained model and trains a tiny number of new parameters instead. This post goes through the main families and compares them on one task with our small GPT:

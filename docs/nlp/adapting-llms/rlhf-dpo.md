@@ -1,6 +1,7 @@
 ---
 title: "Aligning LLMs: Reward Models, RLHF (PPO) & DPO"
 status: deep
+description: "How LLMs are aligned with human preferences: reward models, RLHF with PPO and Direct Preference Optimization (DPO), with derivations and a small GPT."
 ---
 
 <span class="def">Instruction tuning teaches a model what good answers look like; **alignment** teaches it which answers people **prefer**, and what not to say.</span> This post goes from the reward model to RLHF with PPO (how InstructGPT and ChatGPT were trained) to Direct Preference Optimization, and runs all three on our small GPT:

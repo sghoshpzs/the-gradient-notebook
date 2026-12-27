@@ -1,6 +1,7 @@
 ---
 title: "NLP Practice Questions"
 status: basic
+description: "NLP practice questions with full answers: tokens, types and lemmas, minimum edit distance, phrase structure trees, ambiguity and semantic similarity."
 ---
 
 Practice questions covering the Speech & NLP series. Try each question first, then open the answer.

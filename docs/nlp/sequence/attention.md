@@ -1,6 +1,7 @@
 ---
 title: "Attention: Bahdanau & Luong"
 status: deep
+description: "How attention fixed the seq2seq bottleneck: Bahdanau (additive) and Luong (multiplicative) attention, alignment, and queries, keys and values."
 ---
 
 The [encoder–decoder](seq2seq.md) squeezes a whole sentence into one vector, and its quality collapses once sentences get long. **Attention** (Bahdanau, Cho & Bengio, 2014) removes the squeeze. <span class="def">The decoder keeps access to **every** encoder state, and before writing each word it decides which source words to look at, building a fresh context vector for that word alone.</span>

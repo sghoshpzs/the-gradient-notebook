@@ -1,6 +1,7 @@
 ---
 title: "Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning"
 status: deep
+description: "From ELMo to BERT: contextual embeddings, masked language modelling, next sentence prediction and fine-tuning, with a small BERT trained as an example."
 ---
 
 [Word2Vec](../embeddings/word2vec.md) gives every word one vector, whatever the sentence. <span class="def">**Contextual embeddings** compute a word's vector from the sentence around it, using a language model trained on raw text.</span> This post follows that idea from **ELMo** (a biLSTM language model used as a feature extractor) to **BERT** (a Transformer encoder pre-trained with a masked language model and then fine-tuned), the model that started the "pre-train, then fine-tune" era of NLP. It builds:

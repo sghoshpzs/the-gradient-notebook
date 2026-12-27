@@ -1,6 +1,8 @@
 ---
 title: "NLP & Large Language Models"
 kind: path
+seo_title: "NLP & LLM Notes: Word2Vec, Transformers, BERT & GPT"
+description: "In-depth NLP and large language model notes with maths, code and exam questions: from tokens and n-grams to Transformers, BERT, GPT and RLHF."
 ---
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>

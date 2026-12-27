@@ -29,7 +29,7 @@
     </div>
   </div>
   {% if not pa_bottom %}
-    <a class="pa-btn pa-pdf" href="{{ (page.url ~ page.file.name ~ '.pdf') | url }}" download title="Download this post as a PDF" aria-label="Download this post as a PDF">
+    <a class="pa-btn pa-pdf" href="{{ (page.url ~ page.file.name ~ '.pdf') | url }}" rel="nofollow" download title="Download this post as a PDF" aria-label="Download this post as a PDF">
       <span class="pa-icon">{% include ".icons/material/tray-arrow-down.svg" %}</span>
     </a>
   {% endif %}

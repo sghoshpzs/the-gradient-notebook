@@ -1,6 +1,8 @@
 ---
 title: "ML Foundations"
 kind: path
+seo_title: "Machine Learning Foundations: Maths, Models & Training"
+description: "Machine learning foundations in order: the maths, models and training ideas that computer vision, NLP and generative AI all build on."
 ---
 
 <p class="lead">The maths, models and training ideas that every other path builds on.</p>

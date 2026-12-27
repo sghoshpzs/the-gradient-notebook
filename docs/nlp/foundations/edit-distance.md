@@ -1,6 +1,7 @@
 ---
 title: "Minimum Edit Distance"
 status: basic
+description: "Minimum edit distance explained: how dynamic programming counts the insertions, deletions and substitutions between two strings, with a worked example."
 ---
 
 ## Introduction

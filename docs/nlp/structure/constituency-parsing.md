@@ -1,6 +1,7 @@
 ---
 title: "Context-Free Grammars & Constituency Parsing (CKY)"
 status: basic
+description: "Context-free grammars and constituency parsing: phrase structure rules, parse trees, ambiguity and the CKY algorithm, with an example sentence."
 ---
 
 ## Introduction

@@ -1,6 +1,8 @@
 ---
 title: "Syllabus Map"
 kind: page
+seo_title: "ML, NLP & GenAI Syllabus Map for the M.Tech in Data Science & AI"
+description: "Find the post for each course topic: a syllabus map for M.Tech Data Science & AI subjects, from machine learning and deep learning to NLP and generative AI."
 ---
 
 <p class="lead">Where each course topic is covered. A topic shared by several courses is written once, in the path where it fits the evolution best.</p>

@@ -1,6 +1,7 @@
 ---
 title: "Prompt Injection, Leaking & Jailbreaking"
 status: deep
+description: "How prompt injection, prompt leaking and jailbreaking attacks work, why LLMs are open to them, and the defences that reduce the risk."
 ---
 
 Every technique in this chapter puts text into the model's context: instructions, examples, retrieved documents, tool results. The model reads all of it as one token sequence and has no hard boundary between **instructions** it should follow and **data** it should only process. This post covers the attacks that exploit that, and the defences that reduce (but do not remove) the risk:

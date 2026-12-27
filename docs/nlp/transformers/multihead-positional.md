@@ -1,6 +1,7 @@
 ---
 title: "Multi-Head Attention & Positional Encoding"
 status: deep
+description: "Why Transformers need multi-head attention and positional encoding: what each head can capture, and how sine and cosine encodings add word order."
 ---
 
 [Self-attention](self-attention.md) turns static word vectors into contextual ones, but it has two blind spots. It computes **one** attention pattern per sentence, so it can hold only one reading of an ambiguous sentence. And it treats a sentence as a **bag of words**: *"Nitish killed the lion"* and *"the lion killed Nitish"* look identical to it.

@@ -1,6 +1,8 @@
 ---
 title: "Computer Vision"
 kind: path
+seo_title: "Computer Vision Notes: CNNs, Detection & Vision Transformers"
+description: "A computer vision learning path, ordered by how the ideas evolved: from pixels and CNNs to detection, vision transformers and image generation."
 ---
 
 <p class="lead">From pixels and CNNs to detection, vision transformers and image generation.</p>

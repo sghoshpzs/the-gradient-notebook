@@ -1,6 +1,7 @@
 ---
 title: "Transformer Architecture: Encoder & Decoder"
 status: deep
+description: "The Transformer architecture explained: encoder and decoder blocks, residual connections, layer normalization, masked attention and cross-attention."
 ---
 
 The **Transformer** (Vaswani et al., 2017) is the first sequence-to-sequence model built from attention alone. It combines [self-attention](self-attention.md), [multi-head attention and positional encoding](multihead-positional.md) and the [encoder–decoder](../sequence/seq2seq.md) plan with a few new parts. This post is in two parts:

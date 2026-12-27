@@ -1,6 +1,7 @@
 ---
 title: "Text Normalization: Tokenization, Stemming & Lemmatization"
 status: deep
+description: "Text normalization in NLP: tokenization, case folding, stemming and lemmatization, how each step works, where it fails and what replaced it."
 ---
 
 Before any model can learn from text, we must decide **what the units are** (tokens and sentences) and **which strings count as the same word**. That decision is called *text normalization*. This post follows how it evolved: from splitting on spaces, to hand-written rules, to dictionaries and morphology, and finally to learned subwords. At each step we look at why it was needed and where it broke.

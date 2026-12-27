@@ -31,6 +31,8 @@ PATHS = [
     {
         "key": "ml", "title": "ML Foundations", "icon": "∑",
         "tagline": "The maths, models and training ideas that every other path builds on.",
+        "seo_title": "Machine Learning Foundations: Maths, Models & Training",
+        "seo_desc": "Machine learning foundations in order: the maths, models and training ideas that computer vision, NLP and generative AI all build on.",
         "chapters": [
             {"key": "math-toolkit", "title": "Maths Toolkit",
              "why": "Every model is linear algebra plus probability plus optimisation.",
@@ -88,6 +90,8 @@ PATHS = [
     {
         "key": "cv", "title": "Computer Vision", "icon": "◉",
         "tagline": "From pixels and CNNs to detection, vision transformers and image generation.",
+        "seo_title": "Computer Vision Notes: CNNs, Detection & Vision Transformers",
+        "seo_desc": "A computer vision learning path, ordered by how the ideas evolved: from pixels and CNNs to detection, vision transformers and image generation.",
         "chapters": [
             {"key": "image-basics", "title": "Images as Data",
              "why": "A picture is a grid of numbers. Classic vision hand-designed features from it.",
@@ -136,6 +140,8 @@ PATHS = [
     {
         "key": "nlp", "title": "NLP & Large Language Models", "icon": "¶",
         "tagline": "From tokens and n-grams to search engines, Transformers and LLMs.",
+        "seo_title": "NLP & LLM Notes: Word2Vec, Transformers, BERT & GPT",
+        "seo_desc": "In-depth NLP and large language model notes with maths, code and exam questions: from tokens and n-grams to Transformers, BERT, GPT and RLHF.",
         "chapters": [
             {"key": "foundations", "title": "Foundations: From Raw Text to Tokens",
              "why": "Models can't read characters. They need clean, consistent units (tokens) first.",
@@ -242,6 +248,8 @@ PATHS = [
     {
         "key": "genai-apps", "title": "GenAI Apps: Build & Deploy", "icon": "⚙",
         "tagline": "Using generative models in real products: prompting, RAG, agents, evaluation and deployment.",
+        "seo_title": "Build GenAI Apps: Prompting, RAG, Agents & Evaluation",
+        "seo_desc": "How to use generative AI models in real products: a learning path through prompting, RAG, agents, evaluation and deployment.",
         "chapters": [
             {"key": "genai-overview", "title": "The Generative AI Landscape",
              "why": "Know what generative models can do, and which tool fits which job, before building.",
@@ -583,7 +591,7 @@ def write_path_pages():
         topics = [t for ch in p["chapters"] for t in ch["topics"]]
         w, n = progress(topics)
         items = [(ch["key"], f'{ci}. {ch["title"].split(":")[0]}', True, None) for ci, ch in enumerate(p["chapters"], 1)]
-        out = [f'---\ntitle: "{p["title"]}"\nkind: path\n---\n',
+        out = [f'---\ntitle: "{p["title"]}"\nkind: path\nseo_title: "{p["seo_title"]}"\ndescription: "{p["seo_desc"]}"\n---\n',
                f'<p class="lead">{html.escape(p["tagline"])}</p>\n',
                f'<div class="path-progress"><div class="path-progress__bar" style="width:{100*w/n:.0f}%"></div></div>',
                f'<p class="path-progress__label">{w} of {n} posts written</p>\n',
@@ -597,7 +605,7 @@ def write_path_pages():
 
 
 def write_home():
-    out = ['---\ntitle: "The Gradient Notebook"\nkind: home\n---\n',
+    out = ['---\ntitle: "The Gradient Notebook"\nkind: home\ndescription: "In-depth machine learning, NLP, LLM and generative AI notes with maths, worked numbers, code and exam-style questions, ordered by how the ideas evolved."\n---\n',
            '<p class="lead">In-depth notes for the M.Tech in Data Science & AI, organised into four learning paths. '
            "Topics are ordered by how the ideas evolved, and every post answers four questions: "
            "<b>why</b> it's needed, <b>how</b> it works, <b>where it fails</b>, and <b>what came next</b>.</p>\n",
@@ -628,7 +636,7 @@ def write_home():
 
 def write_syllabus():
     idx = index()
-    out = ['---\ntitle: "Syllabus Map"\nkind: page\n---\n',
+    out = ['---\ntitle: "Syllabus Map"\nkind: page\nseo_title: "ML, NLP & GenAI Syllabus Map for the M.Tech in Data Science & AI"\ndescription: "Find the post for each course topic: a syllabus map for M.Tech Data Science & AI subjects, from machine learning and deep learning to NLP and generative AI."\n---\n',
            '<p class="lead">Where each course topic is covered. A topic shared by several courses is written once, '
            "in the path where it fits the evolution best.</p>\n"]
     for course, units in COURSES.items():
@@ -664,6 +672,8 @@ def update_posts():
         fm = re.match(r"\A---\n(.*?)\n---\n", s, flags=re.S)
         extra = "".join(l + "\n" for l in fm.group(1).splitlines()
                         if not l.startswith(("title:", "status:"))) if fm else ""
+        if "description:" not in extra:
+            print(f"Note: no description (search snippet) in {f.relative_to(ROOT)}")
         f.write_text(f'---\ntitle: "{title.replace(chr(34), chr(92) + chr(34))}"\nstatus: {status}\n{extra}---\n\n{body}', encoding="utf-8")
 
 
