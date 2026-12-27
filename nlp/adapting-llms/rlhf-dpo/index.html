@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2235,10 +2232,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2825,33 +2822,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3082,10 +3052,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3263,7 +3233,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3292,9 +3262,8 @@
 <li>an experiment: steer the text8 GPT to write positive text, with an SST-2 sentiment classifier playing the human labeller.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 4:</strong> alignment: reward models, RLHF with PPO, DPO (Lecture 14). <strong>Generative AI Applications, Module 1:</strong> SFT and RLHF (how ChatGPT was trained).</p>
-<p><strong>Prerequisites:</strong> <a href="../instruction-tuning/">Instruction Tuning</a> (the SFT stage that comes before), <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (sequence log-probabilities), <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a> (sampling), basic RL vocabulary (policy, reward).</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../instruction-tuning/">Instruction Tuning</a> (the SFT stage that comes before), <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (sequence log-probabilities), <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a> (sampling), basic RL vocabulary (policy, reward).</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4122,7 +4091,7 @@ r^*(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \bet
 </div>
 </div>
 <p>The from-scratch, TRL and TensorFlow tabs were run on CPU (the TRL tab on a tiny randomly initialised GPT-2 with a handful of pairs, to show the API and the loss falling). The PyTorch tab is the core of the script behind our experiment (sampling, sequence log-probabilities, PPO and DPO updates), shortened; the full script ran as described above, while this shortened tab was only syntax-checked.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Map the RL vocabulary (policy, state, action, transition, reward) onto an LLM generating an answer. Why is the reward sparse?</summary>
 <p>Policy = the LM <span class="arithmatex">\(\pi_\theta(a \mid s)\)</span>; state = prompt + tokens so far; action = next token; transition = deterministic append <span class="arithmatex">\(s_{t+1} = (s_t, a_t)\)</span>; reward = 0 at every step and one score from the reward model when <code>&lt;eos&gt;</code> is produced. It is sparse because humans (and the reward model) judge whole answers, not single tokens, which makes credit assignment hard and motivates value functions and advantages.</p>
@@ -4221,7 +4190,7 @@ r^*(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \bet
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 14: Alignment of Language Models</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Lecture slides: <em>Large Language Models, Lecture 14: Alignment of Language Models</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>R. A. Bradley, M. E. Terry (1952). <em>Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons.</em> Biometrika 39.</li>
 <li>N. Stiennon et al. (2020). <em>Learning to summarize from human feedback.</em> NeurIPS.</li>
 <li>L. Ouyang et al. (2022). <em>Training language models to follow instructions with human feedback.</em> NeurIPS (InstructGPT).</li>
@@ -4339,6 +4308,10 @@ r^*(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \bet
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

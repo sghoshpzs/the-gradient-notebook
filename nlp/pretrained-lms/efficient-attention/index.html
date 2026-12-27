@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2044,10 +2041,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2769,33 +2766,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2970,10 +2940,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3141,7 +3111,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3170,9 +3140,8 @@
 <li><strong>FlashAttention</strong>: exact attention that is fast because it respects the GPU memory hierarchy, built on the <strong>online softmax</strong>.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 3:</strong> advanced attention mechanisms: KV cache, sliding window attention, MQA, GQA, FlashAttention (Lecture 10). <strong>Generative AI Applications, Module 1:</strong> training and serving LLMs efficiently.</p>
-<p><strong>Prerequisites:</strong> <a href="../../transformers/self-attention/">Self-Attention</a>, <a href="../../transformers/multihead-positional/">Multi-Head Attention &amp; Positional Encoding</a>, <a href="../gpt/">GPT: Causal LM Pre-training</a> (the causal mask, generation), <a href="../decoding-strategies/">Decoding Strategies</a>.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../../transformers/self-attention/">Self-Attention</a>, <a href="../../transformers/multihead-positional/">Multi-Head Attention &amp; Positional Encoding</a>, <a href="../gpt/">GPT: Causal LM Pre-training</a> (the causal mask, generation), <a href="../decoding-strategies/">Decoding Strategies</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4054,7 +4023,7 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
 </div>
 </div>
 </div>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Give the time and memory of one causal attention head for N tokens of size d. Evaluate for N = 4,096, d = 4,096 in fp16.</summary>
 <p><span class="arithmatex">\(QK^\top\)</span>: <span class="arithmatex">\(N^2 d\)</span> multiply-adds; softmax <span class="arithmatex">\(O(N^2)\)</span>; <span class="arithmatex">\(PV\)</span>: <span class="arithmatex">\(N^2 d\)</span>. Time <span class="arithmatex">\(O(N^2 d)\)</span>. Memory: <span class="arithmatex">\(Q, K, V\)</span> are <span class="arithmatex">\(3Nd\)</span> numbers and the score matrix <span class="arithmatex">\(N^2\)</span>: <span class="arithmatex">\(O(3Nd + N^2)\)</span>.</p>
@@ -4193,7 +4162,7 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 10: Advanced Attention Mechanisms</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Lecture slides: <em>Large Language Models, Lecture 10: Advanced Attention Mechanisms</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>N. Shazeer (2019). <em>Fast Transformer Decoding: One Write-Head is All You Need.</em> arXiv:1911.02150 (MQA).</li>
 <li>J. Ainslie et al. (2023). <em>GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints.</em> EMNLP.</li>
 <li>I. Beltagy, M. E. Peters, A. Cohan (2020). <em>Longformer: The Long-Document Transformer.</em> arXiv:2004.05150.</li>
@@ -4310,6 +4279,10 @@ e^{m_t - m_{t+1}} \ell_t + e^{s_{t+1} - m_{t+1}} = \sum_{j \le t} e^{s_j - m_t +
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

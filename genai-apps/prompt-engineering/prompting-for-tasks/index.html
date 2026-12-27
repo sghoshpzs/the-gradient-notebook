@@ -182,9 +182,6 @@
           
           <li><a href="../../" class="is-active" aria-current="page">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2677,10 +2674,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2799,33 +2796,6 @@
           </ul>
         </nav>
       
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3038,10 +3008,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3106,7 +3076,7 @@
     <h1 class="post-title">Prompting for Tasks: Summarization, QA, Classification, Code & Role-play</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 22 min</span>
+        <span>Estimated reading time: 21 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3215,7 +3185,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3244,9 +3214,8 @@
 <li>an experiment: can a small model classify sentiment from a prompt alone?</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Prompt Engineering course, Module 3:</strong> summarisation and question answering, classification, reasoning and code generation, role-play and scenarios; settings per task; evaluating outputs. <strong>Generative AI Applications, Module 1:</strong> zero-shot and few-shot prompting.</p>
-<p><strong>Prerequisites:</strong> <a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a>, <a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (in-context learning), <a href="../../../nlp/pretrained-lms/decoding-strategies/">Decoding Strategies</a>.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a>, <a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (in-context learning), <a href="../../../nlp/pretrained-lms/decoding-strategies/">Decoding Strategies</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4237,7 +4206,7 @@ F_N = \frac{2 P_N R_N}{P_N + R_N},
 </div>
 </div>
 <p>The from-scratch, library and TensorFlow tabs were run. The PyTorch tab is a tidied version of the scoring functions behind §4 (few-shot demonstrations are passed as <code>demos</code>, a string of filled-in templates with their label words); the original script ran as reported there, this tidied tab was only syntax-checked.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Write a few-shot prompt to classify support tickets into P1/P2/P3 priority. Which examples would you include and why?</summary>
 <p>State the labels with definitions (P1 = service down or data loss for many users; P2 = a feature broken for some users with a workaround; P3 = questions, cosmetic issues), "Return only the label", then 3–6 examples: one clear case per label, plus the borderline cases the model gets wrong (e.g. "one VIP customer cannot log in": P2 by the rule, though it feels urgent). Keep the labels balanced and the order mixed, so neither the majority label nor the last example biases the answer. Temperature 0.</p>
@@ -4282,8 +4251,8 @@ F_N = \frac{2 P_N R_N}{P_N + R_N},
 </ul>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Prompting for Tasks</em> (Prompt Engineering course).</li>
-<li>Course slides: <em>Generative AI Applications, Module 1</em> (zero-shot and few-shot prompting).</li>
+<li>Lecture slides: <em>Prompt Engineering: Prompting for Tasks</em>.</li>
+<li>Lecture slides: <em>Generative AI Applications</em> (zero-shot and few-shot prompting).</li>
 <li>C.-Y. Lin (2004). <em>ROUGE: A Package for Automatic Evaluation of Summaries.</em> ACL Workshop on Text Summarization Branches Out.</li>
 <li>M. Chen et al. (2021). <em>Evaluating Large Language Models Trained on Code.</em> arXiv:2107.03374 (HumanEval, pass@k).</li>
 <li>T. Brown et al. (2020). <em>Language Models are Few-Shot Learners.</em> NeurIPS.</li>
@@ -4400,6 +4369,10 @@ F_N = \frac{2 P_N R_N}{P_N + R_N},
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

@@ -180,9 +180,6 @@
           
           <li><a href="../../" class="is-active" aria-current="page">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2699,10 +2696,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2786,33 +2783,6 @@
           </ul>
         </nav>
       
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3014,10 +2984,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3082,7 +3052,7 @@
     <h1 class="post-title">Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 18 min</span>
+        <span>Estimated reading time: 17 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3189,7 +3159,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3219,9 +3189,8 @@
 <li><strong>program-aided language models (PAL)</strong>, <strong>ReAct</strong>, <strong>ART</strong> and <strong>Reflexion</strong>: code, tools and feedback.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Prompt Engineering course, Module 4:</strong> zero-shot and few-shot prompting; chain-of-thought and knowledge-augmented prompting; self-consistency, PAL and ReAct frameworks. <strong>Generative AI Applications, Module 1:</strong> zero-shot, few-shot, chain-of-thought, zero-shot CoT, prompt chaining, meta prompting, self-consistency, ART, Reflexion, RAG.</p>
-<p><strong>Prerequisites:</strong> <a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a>, <a href="../prompting-for-tasks/">Prompting for Tasks</a> (evaluation, settings per task), <a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (in-context learning).</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a>, <a href="../prompting-for-tasks/">Prompting for Tasks</a> (evaluation, settings per task), <a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (in-context learning).</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -3793,7 +3762,7 @@ Executed: <code>50</code>. With big numbers (3 notebooks at ₹4,617,293, 2 pens
 </div>
 </div>
 <p>All four tabs were run on CPU. The PyTorch tab is the script behind the chain-of-thought experiment in §2 (about 3 minutes per run on one core). The ReAct tab uses a scripted stand-in for the model, so its thoughts are illustrative; the tools and the loop are real, and the comment shows where an LLM call goes.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. What do few-shot demonstrations actually teach a model, according to Min et al. (2022)? How should that change how you choose them?</summary>
 <p>Replacing demonstration labels with random labels hurt accuracy only a little; what mattered was the <strong>label space</strong>, the <strong>distribution of inputs</strong> and the <strong>format</strong>. So choose demonstrations that cover all labels and the real input style, in the exact output format, balanced and in mixed order. Spending effort on "perfect" labels matters less than showing the right kind of inputs and answers (for reasoning tasks, though, the demonstrated <strong>steps</strong> must be correct).</p>
@@ -3838,8 +3807,8 @@ Executed: <code>50</code>. With big numbers (3 notebooks at ₹4,617,293, 2 pens
 </ul>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Prompt Engineering, Course Introduction</em> (Module 4, Advanced Prompting Techniques).</li>
-<li>Course slides: <em>Generative AI Applications, Module 1</em> (zero-shot, few-shot, CoT, zero-shot CoT, prompt chaining, meta prompting, self-consistency, ART, Reflexion, RAG).</li>
+<li>Lecture slides: <em>Prompt Engineering: Advanced Prompting Techniques</em>.</li>
+<li>Lecture slides: <em>Generative AI Applications</em> (zero-shot, few-shot, CoT, zero-shot CoT, prompt chaining, meta prompting, self-consistency, ART, Reflexion, RAG).</li>
 <li>J. Wei et al. (2022). <em>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.</em> NeurIPS.</li>
 <li>T. Kojima, S. S. Gu, M. Reid, Y. Matsuo, Y. Iwasawa (2022). <em>Large Language Models are Zero-Shot Reasoners.</em> NeurIPS.</li>
 <li>X. Wang et al. (2023). <em>Self-Consistency Improves Chain of Thought Reasoning in Language Models.</em> ICLR.</li>
@@ -3958,6 +3927,10 @@ Executed: <code>50</code>. With big numbers (3 notebooks at ₹4,617,293, 2 pens
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

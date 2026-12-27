@@ -180,9 +180,6 @@
           
           <li><a href="../../" class="is-active" aria-current="page">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2618,10 +2615,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2775,33 +2772,6 @@
           </ul>
         </nav>
       
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2992,10 +2962,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3171,7 +3141,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3201,9 +3171,8 @@
 <li>prompt engineering as an iterative, measured process.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Prompt Engineering course, Modules 1–2:</strong> what prompt engineering is and why it matters; model control with temperature and top-p; instruction, context, input and output format; turning vague requests into clear instructions. <strong>Generative AI Applications, Module 1:</strong> prompts, prompt engineering, general tips for designing prompts.</p>
-<p><strong>Prerequisites:</strong> <a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (a model that predicts the next token, in-context learning), <a href="../../../nlp/pretrained-lms/decoding-strategies/">Decoding Strategies</a> (the full treatment of sampling), <a href="../../../nlp/foundations/subword-tokenization/">Subword Tokenization</a>.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../../../nlp/pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (a model that predicts the next token, in-context learning), <a href="../../../nlp/pretrained-lms/decoding-strategies/">Decoding Strategies</a> (the full treatment of sampling), <a href="../../../nlp/foundations/subword-tokenization/">Subword Tokenization</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -3924,7 +3893,7 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 </div>
 </div>
 <p>All four tabs were run on CPU. The PyTorch tab uses our text8 GPT, a 5.3M-parameter model that has never been instruction-tuned, so it shows what the settings do to a continuation, not how a chat model answers.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Name the four building blocks of a prompt and rewrite 'Summarize this article' to use all four.</summary>
 <p>Instruction, context, input data, output indicator. Example: "<strong>Context:</strong> The readers are first-year students who have not studied economics. <strong>Instruction:</strong> Summarize the article below, explaining any technical term you keep. <strong>Input:</strong> <code>&lt;article&gt; … &lt;/article&gt;</code> <strong>Output:</strong> 5 bullets, each under 25 words, then one sentence on why the article matters. Use only the article; if a figure is missing, write 'Not stated'."</p>
@@ -3959,14 +3928,14 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
 </details>
 <h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Prompt Engineering Guide (DAIR.AI), <a href="https://www.promptingguide.ai/">https://www.promptingguide.ai/</a>: the course's main reference; sections <em>Introduction</em>, <em>LLM Settings</em> and <em>Elements of a Prompt</em>.</li>
+<li>Prompt Engineering Guide (DAIR.AI), <a href="https://www.promptingguide.ai/">https://www.promptingguide.ai/</a>: sections <em>Introduction</em>, <em>LLM Settings</em> and <em>Elements of a Prompt</em>.</li>
 <li><a href="../../../nlp/pretrained-lms/decoding-strategies/">Decoding Strategies</a> on this site: greedy, beam, temperature, top-k and top-p measured on our GPT.</li>
 <li>Hugging Face blog, <em>How to generate text: using different decoding methods for language generation with Transformers</em> (P. von Platen).</li>
 </ul>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Prompt Engineering, Course Introduction</em> and <em>Prompting for Tasks</em> (Prompt Engineering course).</li>
-<li>Course slides: <em>Generative AI Applications, Module 1</em> (prompts, prompt engineering, tips for designing prompts).</li>
+<li>Lecture slides: <em>Prompt Engineering: Introduction</em> and <em>Prompting for Tasks</em>.</li>
+<li>Lecture slides: <em>Generative AI Applications</em> (prompts, prompt engineering, tips for designing prompts).</li>
 <li>T. Brown et al. (2020). <em>Language Models are Few-Shot Learners.</em> NeurIPS.</li>
 <li>L. Ouyang et al. (2022). <em>Training language models to follow instructions with human feedback.</em> NeurIPS.</li>
 <li>A. Holtzman, J. Buys, L. Du, M. Forbes, Y. Choi (2020). <em>The Curious Case of Neural Text Degeneration.</em> ICLR (top-p).</li>
@@ -4081,6 +4050,10 @@ p_i(T) = \frac{e^{z_i / T}}{\sum_{j \in V} e^{z_j / T}}
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

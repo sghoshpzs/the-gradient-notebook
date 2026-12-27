@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -1661,10 +1658,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2831,33 +2828,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3094,10 +3064,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3291,7 +3261,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3315,9 +3285,8 @@
     <p>Translation, summarisation and chatbots all map a <strong>sequence to a sequence</strong>: the input and the output are both sentences, of different and unknown lengths. <span class="def">A <strong>sequence-to-sequence (seq2seq)</strong> model is an <strong>encoder–decoder</strong> built from two RNNs: a special <strong>many-to-many</strong> RNN set-up designed for <strong>machine translation</strong>, where the input and the output are sentences of different, unrelated lengths.</span> It is one of the <a href="../rnn/#4-types-of-rnn">types of RNN</a>, the one where the network reads the whole input before it writes anything. The encoder–decoder (Sutskever, Vinyals &amp; Le, 2014; Cho et al., 2014) was the first neural model to translate end to end. One LSTM, the <strong>encoder</strong>, reads the input into a single <strong>context vector</strong>; a second LSTM, the <strong>decoder</strong>, a language model conditioned on that vector, writes the output one word at a time.</p>
 <p>This post builds the encoder–decoder step by step: the simplest version, how it is <strong>trained</strong> (teacher forcing), how it <strong>generates</strong> (greedy decoding and <strong>beam search</strong>), the three <strong>improvements</strong> of the original paper, and finally the problem that sank it: <strong>one vector cannot hold a long sentence</strong>. That problem is what <a href="../attention/">attention</a> fixes.</p>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Deep Learning:</strong> Seq2seq models. <strong>LLMs, Unit 1:</strong> Teacher forcing; encoder–decoder. <strong>LLMs, Unit 2:</strong> Decoding (greedy and beam search; sampling methods are in <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a>).</p>
-<p><strong>Prerequisites:</strong> <a href="../rnn/">RNN language models, teacher forcing and BPTT</a>, <a href="../lstm-gru/">LSTM &amp; GRU, deep and bidirectional RNNs</a>, softmax and cross-entropy, log-probabilities.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../rnn/">RNN language models, teacher forcing and BPTT</a>, <a href="../lstm-gru/">LSTM &amp; GRU, deep and bidirectional RNNs</a>, softmax and cross-entropy, log-probabilities.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -3823,7 +3792,7 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
 </div>
 </div>
 </div>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Why can't a single RNN that emits one output per input word do machine translation? List the three challenges of seq2seq data.</summary>
 <p>(1) Input length varies, (2) output length varies, (3) the two lengths are unrelated. A one-output-per-step RNN forces equal lengths and emits each word before seeing the rest of the sentence, but the first target word may depend on the last source word (word order differs between languages). The encoder–decoder reads everything first, then writes an output of its own length, stopping at <code>&lt;end&gt;</code>.</p>
@@ -3993,6 +3962,10 @@ J = -\frac{1}{T}\sum_{t=1}^{T}\log P(y_t^{*}\mid y_1^{*},\dots,y_{t-1}^{*},\ \ma
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

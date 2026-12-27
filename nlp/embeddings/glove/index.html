@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -1286,10 +1283,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2814,33 +2811,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3060,10 +3030,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3239,7 +3209,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3269,9 +3239,8 @@
 <li>a GloVe trained on text8 for this post, compared with word2vec, and the pre-trained GloVe vectors used to probe analogies, bias and meaning change.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 1 (Lecture 4.2):</strong> word representation: GloVe. <strong>Speech &amp; NLP, Unit 1:</strong> language modelling: N-grams, Word2Vec, GloVe. <strong>Information Retrieval, Module 5:</strong> word embeddings.</p>
-<p><strong>Prerequisites:</strong> <a href="../sparse-vectors/">Sparse Word Vectors</a> (co-occurrence matrix, PPMI, LSA), <a href="../word2vec/">Word2Vec</a> (skip-gram, negative sampling, analogies), least squares, gradient descent.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../sparse-vectors/">Sparse Word Vectors</a> (co-occurrence matrix, PPMI, LSA), <a href="../word2vec/">Word2Vec</a> (skip-gram, negative sampling, analogies), least squares, gradient descent.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4216,7 +4185,7 @@ J_{\text{SG}} = -\sum_{i}\sum_{j} X_{ij}\log Q_{ij} = \sum_i X_i\, H(P_i, Q_i)
 </div>
 </div>
 </div>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. List two advantages and two drawbacks each of count-based and prediction-based word vectors. Which advantages does GloVe try to combine?</summary>
 <p>Count-based: fast training (one counting pass) and efficient use of global statistics; but they mainly capture similarity and give frequent pairs disproportionate weight. Prediction-based: better downstream features and linear analogy structure; but cost grows with corpus size and global statistics are used only implicitly. GloVe keeps the <strong>global counts</strong> of the first and the <strong>linear vector structure</strong> of the second, by fitting vectors to <span class="arithmatex">\(\log X\)</span> with a weighted loss.</p>
@@ -4387,6 +4356,10 @@ J_{\text{SG}} = -\sum_{i}\sum_{j} X_{ij}\log Q_{ij} = \sum_i X_i\, H(P_i, Q_i)
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

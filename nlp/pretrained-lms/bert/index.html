@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -1893,10 +1890,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2758,33 +2755,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2948,10 +2918,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3016,7 +2986,7 @@
     <h1 class="post-title">Contextual Embeddings & BERT: ELMo, Masked LM & Fine-tuning</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 26 min</span>
+        <span>Estimated reading time: 25 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3114,7 +3084,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3143,9 +3113,8 @@
 <li>a small BERT trained on text8 for this post: what it predicts, whether its vectors really depend on context, and how much pre-training helps sentiment classification.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 2:</strong> BERT and its applications. <strong>Unit 3:</strong> pre-training strategies: ELMo, encoder, decoder and encoder–decoder pre-training (Lecture 9). <strong>Deep Learning:</strong> pre-trained Transformers (BERT).</p>
-<p><strong>Prerequisites:</strong> <a href="../../transformers/transformer/">Transformer Architecture</a> (self-attention, the encoder block), <a href="../../sequence/lstm-gru/">LSTM &amp; GRU</a> (for ELMo), <a href="../../embeddings/word2vec/">Word2Vec</a>, <a href="../../foundations/subword-tokenization/">Subword Tokenization</a>.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../../transformers/transformer/">Transformer Architecture</a> (self-attention, the encoder block), <a href="../../sequence/lstm-gru/">LSTM &amp; GRU</a> (for ELMo), <a href="../../embeddings/word2vec/">Word2Vec</a>, <a href="../../foundations/subword-tokenization/">Subword Tokenization</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4017,7 +3986,7 @@ P_{\text{start}}(i) = \frac{e^{S\cdot T_i}}{\sum_j e^{S\cdot T_j}},
 </div>
 </div>
 </div>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Why are Word2Vec/GloVe vectors called static? Give two sentences where this fails.</summary>
 <p>A static embedding is a lookup table: word <em>w</em> always maps to the same row of the matrix, whatever sentence it is in. <em>"He sat on the river <strong>bank</strong>"</em> and <em>"She robbed the <strong>bank</strong>"</em> get one vector, which ends up as an average of the "river" and "money" senses and represents neither well. Part-of-speech is lost too: <em>"I <strong>record</strong> the <strong>record</strong>"</em>. A contextual model computes the vector of <em>bank</em> from the whole sentence, so the two uses get different vectors (our small BERT separates the senses of <em>plant</em>, <em>bank</em> and <em>cell</em>, Section 4).</p>
@@ -4229,7 +4198,7 @@ P_{\text{start}}(i) = \frac{e^{S\cdot T_i}}{\sum_j e^{S\cdot T_j}},
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 9: Pre-training Strategies</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821 (lecture "Pre-training Strategies").</li>
+<li>Lecture slides: <em>Large Language Models, Lecture 9: Pre-training Strategies</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821 (lecture "Pre-training Strategies").</li>
 <li>D. Jurafsky &amp; J. H. Martin, <em>Speech and Language Processing</em> (3rd ed. draft), Ch. 11 "Masked Language Models".</li>
 <li>M. E. Peters et al. (2018). <em>Deep Contextualized Word Representations.</em> NAACL (ELMo).</li>
 <li>J. Devlin, M.-W. Chang, K. Lee, K. Toutanova (2019). <em>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.</em> NAACL.</li>
@@ -4347,6 +4316,10 @@ P_{\text{start}}(i) = \frac{e^{S\cdot T_i}}{\sum_j e^{S\cdot T_j}},
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

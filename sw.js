@@ -10,7 +10,7 @@
  * BUILD_ID is replaced at build time by hooks/pwa.py, so every deploy gets fresh
  * caches and the old ones are deleted on activation.
  */
-var BUILD_ID = "7efc32fe65d6";
+var BUILD_ID = "97fa9b88c20a";
 var PAGES = "gn-pages-" + BUILD_ID;
 var ASSETS = "gn-assets-" + BUILD_ID;
 var SCOPE = self.registration.scope;              // e.g. https://host/the-gradient-notebook/

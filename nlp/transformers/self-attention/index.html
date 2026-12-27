@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -1832,10 +1829,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2869,33 +2866,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3170,10 +3140,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3374,7 +3344,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3398,9 +3368,8 @@
     <p>Word2Vec gives the word <em>apple</em> one vector, whether the sentence is about fruit or about phones. Self-attention fixes this. <span class="def"><strong>Self-attention</strong> is a mechanism that takes the <strong>static embeddings</strong> of a sentence as input and produces <strong>contextual embeddings</strong> as output: one new vector per token, built as a weighted mix of all the tokens in the same sentence.</span> So <em>apple</em> next to <em>phones</em> and <em>apple</em> next to <em>juice</em> come out different.</p>
 <p>This post builds it in order: why static embeddings are not enough, the query–key–value computation step by step on a small example, why there are three separate vectors, and a derivation of the <span class="arithmatex">\(\sqrt{d_k}\)</span> in the famous formula. Self-attention is the core of the <a href="../transformer/">Transformer</a>, so this is the post to read slowly.</p>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>LLMs, Unit 1:</strong> Self-attention. <strong>Deep Learning:</strong> Attention, Transformers.</p>
-<p><strong>Prerequisites:</strong> <a href="../../sequence/attention/">Attention: Bahdanau &amp; Luong</a> (the query–key–value idea starts there), <a href="../../embeddings/word2vec/">Word2Vec</a> (static embeddings), dot product, softmax, matrix multiplication, variance of a sum.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../../sequence/attention/">Attention: Bahdanau &amp; Luong</a> (the query–key–value idea starts there), <a href="../../embeddings/word2vec/">Word2Vec</a> (static embeddings), dot product, softmax, matrix multiplication, variance of a sum.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4117,7 +4086,7 @@ E[X_i] = E[q_i]\,E[k_i] = 0 \cdot 0 = 0 .
 </div>
 </div>
 </div>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. What is the difference between a static and a contextual embedding? Give an example where a static embedding fails.</summary>
 <p>A static embedding (Word2Vec, GloVe) gives a word one vector, learned once and reused in every sentence. A contextual embedding is recomputed for each sentence from the surrounding words. In <em>"Apple launched a new phone while I was eating an orange"</em>, the static vector of <em>apple</em> mostly reflects the fruit sense (if the training data mentions the fruit more often), so a translator may mistranslate it. Self-attention mixes in <em>launched</em> and <em>phone</em> and moves it towards the company sense.</p>
@@ -4336,6 +4305,10 @@ E[X_i] = E[q_i]\,E[k_i] = 0 \cdot 0 = 0 .
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

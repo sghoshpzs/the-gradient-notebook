@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2189,10 +2186,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2814,33 +2811,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3060,10 +3030,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3251,7 +3221,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3281,9 +3251,8 @@
 <li>an experiment: does pre-training help a tiny model follow instructions phrased in ways it never saw?</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 4:</strong> instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 13). <strong>Generative AI Applications, Module 1:</strong> SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.</p>
-<p><strong>Prerequisites:</strong> <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model, causal LM loss, in-context learning), <a href="../../pretrained-lms/bert/">BERT</a> (pre-train then fine-tune), <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a>.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model, causal LM loss, in-context learning), <a href="../../pretrained-lms/bert/">BERT</a> (pre-train then fine-tune), <a href="../../pretrained-lms/decoding-strategies/">Decoding Strategies</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -4030,7 +3999,7 @@
 </div>
 </div>
 <p>The from-scratch, Hugging Face (a tiny randomly initialised GPT-2) and TensorFlow tabs were run on CPU. The PyTorch tab is the training loop of our experiment in §6, shortened; the full script ran as described there, while this shortened tab was only syntax-checked.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Write the SFT loss for a decoder-only model. Why are instruction tokens masked out, and why is the end-of-sequence token included?</summary>
 <p><span class="arithmatex">\(\mathcal{L} = -\sum_{j=0}^{n} \log p_\theta(o_{j+1} \mid o_{1:j}, i_{1:m})\)</span> over the output tokens <span class="arithmatex">\(o_1 \dots o_n\)</span> and <span class="arithmatex">\(o_{n+1} = \langle\text{eos}\rangle\)</span>. Instruction tokens are conditioning only: training on them would spend capacity on <strong>predicting user prompts</strong> instead of answering them, and for long prompts with short answers it would swamp the answer signal. The end token is trained so the model learns <strong>when to stop</strong>; a pre-trained model has no notion of an answer being complete and rambles on.</p>
@@ -4107,7 +4076,7 @@
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning &amp; Instruction Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Lecture slides: <em>Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning &amp; Instruction Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>J. Wei et al. (2022). <em>Finetuned Language Models Are Zero-Shot Learners.</em> ICLR (FLAN).</li>
 <li>V. Sanh et al. (2022). <em>Multitask Prompted Training Enables Zero-Shot Task Generalization.</em> ICLR (T0).</li>
 <li>Y. Wang et al. (2022). <em>Super-NaturalInstructions: Generalization via Declarative Instructions on 1600+ NLP Tasks.</em> EMNLP.</li>
@@ -4227,6 +4196,10 @@
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

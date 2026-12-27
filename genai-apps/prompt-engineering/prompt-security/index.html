@@ -18,8 +18,6 @@
         <link rel="prev" href="../advanced-prompting/">
       
       
-        <link rel="next" href="../../../syllabus/">
-      
       
         
       
@@ -179,9 +177,6 @@
         
           
           <li><a href="../../" class="is-active" aria-current="page">GenAI Apps</a></li>
-        
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
         
       </ul>
     
@@ -2717,10 +2712,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2769,33 +2764,6 @@
           </ul>
         </nav>
       
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2980,10 +2948,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3146,7 +3114,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3176,9 +3144,8 @@
 <li>two measurements: a keyword blocklist and a perplexity filter, and what each misses.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Prompt Engineering course, Module 5:</strong> prompt injection, prompt leaking and jailbreaking; risks and mitigation strategies; recent advances and research directions.</p>
-<p><strong>Prerequisites:</strong> <a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a> (system and user roles, delimiters), <a href="../advanced-prompting/">Advanced Prompting</a> (retrieval, ReAct and tool use, which create the indirect attack surface).</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../prompt-basics/">Prompt Elements, Structure &amp; Model Controls</a> (system and user roles, delimiters), <a href="../advanced-prompting/">Advanced Prompting</a> (retrieval, ReAct and tool use, which create the indirect attack surface).</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -3716,7 +3683,7 @@
 </div>
 </div>
 <p>All four tabs were run on CPU. The PyTorch tab is the perplexity-filter experiment above (it needs our text8 GPT and the SST-2 file); the TensorFlow tab applies the same windowed score to synthetic per-token losses, to show the computation on its own.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Why is prompt injection compared to SQL injection, and why is it harder to fix?</summary>
 <p>In both, attacker-controlled data is interpreted as instructions. SQL injection is solved by <strong>parameterised queries</strong>: the database parses the query before seeing the data, so data can never become code. An LLM has no such channel: system prompt, user text and retrieved documents are one token sequence, and the model decides from content alone what to obey. Delimiters and training reduce the risk but provide no guarantee.</p>
@@ -3757,7 +3724,7 @@
 </ul>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Prompt Engineering, Course Introduction</em> (Module 5, Safety, Risks &amp; What's Next).</li>
+<li>Lecture slides: <em>Prompt Engineering: Safety, Risks &amp; What's Next</em>.</li>
 <li>F. Perez, I. Ribeiro (2022). <em>Ignore Previous Prompt: Attack Techniques For Language Models.</em> NeurIPS ML Safety Workshop.</li>
 <li>K. Greshake et al. (2023). <em>Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection.</em> AISec Workshop.</li>
 <li>A. Wei, N. Haghtalab, J. Steinhardt (2023). <em>Jailbroken: How Does LLM Safety Training Fail?</em> NeurIPS.</li>
@@ -3855,28 +3822,16 @@
           </a>
         
         
-          
-          <a href="../../../syllabus/" class="md-footer__link md-footer__link--next" aria-label="Next: Syllabus Map">
-            <div class="md-footer__title">
-              <span class="md-footer__direction">
-                Next
-              </span>
-              <div class="md-ellipsis">
-                Syllabus Map
-              </div>
-            </div>
-            <div class="md-footer__button md-icon">
-              
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
-            </div>
-          </a>
-        
       </nav>
     
   
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

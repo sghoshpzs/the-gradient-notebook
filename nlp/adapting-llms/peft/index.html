@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -2181,10 +2178,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2736,33 +2733,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2904,10 +2874,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3069,7 +3039,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3099,9 +3069,8 @@
 <li>an experiment: all of them, plus full fine-tuning and a linear head, on SST-2 sentiment.</li>
 </ul>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 4:</strong> parameter-efficient fine-tuning: prompt tuning, prefix tuning, adapters, LoRA, QLoRA (Lecture 15). <strong>Generative AI Applications, Module 1:</strong> fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization.</p>
-<p><strong>Prerequisites:</strong> <a href="../instruction-tuning/">Instruction Tuning</a> (what fine-tuning is for), <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model), <a href="../../pretrained-lms/bert/">BERT</a> (pre-train then fine-tune), linear algebra: rank and SVD.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../instruction-tuning/">Instruction Tuning</a> (what fine-tuning is for), <a href="../../pretrained-lms/gpt/">GPT: Causal LM Pre-training</a> (the model), <a href="../../pretrained-lms/bert/">BERT</a> (pre-train then fine-tune), linear algebra: rank and SVD.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -3564,7 +3533,7 @@ h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{
 </div>
 </div>
 <p>The from-scratch, PEFT-library and TensorFlow tabs were run on CPU (the PEFT tab on a tiny randomly initialised GPT-2, checking that the merged LoRA model gives the same outputs). The PyTorch tab holds the LoRA, adapter and prompt modules from the script behind our comparison; the full script ran as described above, while this shortened tab was only syntax-checked.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Estimate the GPU memory to fully fine-tune a 13B model with Adam in mixed precision, and to LoRA-tune it with 0.1% trainable parameters.</summary>
 <p>Full: 16 bytes per parameter (fp16 weights 2 + fp16 gradients 2 + fp32 master copy 4 + Adam <span class="arithmatex">\(m, v\)</span> 8) × 13B = <strong>208 GB</strong> plus activations. LoRA: frozen fp16 weights 2 × 13B = 26 GB; the 13M trainable parameters need 16 bytes each = 0.21 GB; activations remain. About <strong>26–30 GB</strong>: one 40 GB GPU instead of three 80 GB GPUs.</p>
@@ -3612,7 +3581,7 @@ h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{
 </a></p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course slides: <em>Large Language Models, Lecture 15: Parameter-Efficient Fine-Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
+<li>Lecture slides: <em>Large Language Models, Lecture 15: Parameter-Efficient Fine-Tuning</em> (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.</li>
 <li>N. Houlsby et al. (2019). <em>Parameter-Efficient Transfer Learning for NLP.</em> ICML (adapters).</li>
 <li>B. Lester, R. Al-Rfou, N. Constant (2021). <em>The Power of Scale for Parameter-Efficient Prompt Tuning.</em> EMNLP.</li>
 <li>X. L. Li, P. Liang (2021). <em>Prefix-Tuning: Optimizing Continuous Prompts for Generation.</em> ACL.</li>
@@ -3728,6 +3697,10 @@ h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

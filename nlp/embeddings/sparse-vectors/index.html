@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -1216,10 +1213,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2814,33 +2811,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3060,10 +3030,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -3236,7 +3206,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3259,10 +3229,8 @@
   <div class="post-content">
     <p>Machine-learning models only understand <strong>numbers</strong>, so text must be turned into vectors before any model can use it. <span class="def">This step is called <strong>text representation</strong>, <strong>feature extraction from text</strong>, or <strong>text vectorization</strong>.</span> This post follows the first generation of techniques, all built by <strong>counting</strong>. Part 1 turns <strong>documents</strong> into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns <strong>words</strong> into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.</p>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Information Retrieval, Module 1:</strong> vector space model, TF-IDF and term weighting, cosine similarity.
-<strong>Speech &amp; NLP, Unit 1 / LLMs, Unit 1:</strong> word embeddings. Sparse vectors are the baseline that Word2Vec and GloVe improve on.</p>
-<p><strong>Prerequisites:</strong> <a href="../../foundations/text-normalization/">Text Normalization</a>, <a href="../thesaurus-wordnet/">Thesaurus-based Meaning: WordNet</a> (the hand-built approach this post replaces), dot product, basic probability.</p>
+<p class="admonition-title">Prerequisites</p>
+<p><a href="../../foundations/text-normalization/">Text Normalization</a>, <a href="../thesaurus-wordnet/">Thesaurus-based Meaning: WordNet</a> (the hand-built approach this post replaces), dot product, basic probability.</p>
 </div>
 <h2 id="why-turn-text-into-numbers">Why turn text into numbers?<a class="headerlink" href="#why-turn-text-into-numbers" title="Permanent link">&para;</a></h2>
 <p>Feature extraction is the step between cleaning the text and training a model:</p>
@@ -4325,7 +4293,7 @@ X \approx X_k = U_k\, \Sigma_k\, V_k^{T}, \qquad \text{word vectors} = U_k \Sigm
 </div>
 </div>
 </div>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Give four reasons one-hot encoding isn't used to represent documents today.</summary>
 <p>(1) <strong>Sparsity:</strong> <span class="arithmatex">\(\lvert V\rvert - 1\)</span> zeros per word. (2) <strong>No fixed size:</strong> a document's matrix grows with its length. (3) <strong>OOV:</strong> unseen words can't be encoded. (4) <strong>No meaning:</strong> every pair of words is equidistant (√2).</p>
@@ -4501,6 +4469,10 @@ By Eckart–Young, the error is <span class="arithmatex">\(\sqrt{1^2 + 0.5^2} = 
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

@@ -182,9 +182,6 @@
           
           <li><a href="../../../genai-apps/">GenAI Apps</a></li>
         
-          
-          <li><a href="../../../syllabus/">Syllabus</a></li>
-        
       </ul>
     
     
@@ -1935,10 +1932,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2730,33 +2727,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../syllabus/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Syllabus Map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2892,10 +2862,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exam-style-questions" class="md-nav__link">
+  <a href="#practice-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exam-style questions
+        Practice questions
       
     </span>
   </a>
@@ -2960,7 +2930,7 @@
     <h1 class="post-title">Decoding: Greedy, Beam Search, Temperature, Top-k & Top-p</h1>
     
       <div class="post-meta">
-        <span>Estimated reading time: 20 min</span>
+        <span>Estimated reading time: 19 min</span>
         
           <span class="badge badge--deep">In-depth</span>
         
@@ -3059,7 +3029,7 @@
             </li>
           
             <li>
-              <a href="#exam-style-questions">Exam-style questions</a>
+              <a href="#practice-questions">Practice questions</a>
               
             </li>
           
@@ -3085,13 +3055,12 @@
 <li><strong>search</strong> for the most likely text: greedy decoding and beam search;</li>
 <li><strong>sample</strong> from the distribution, reshaped by <strong>temperature</strong>;</li>
 <li><strong>truncate</strong> the unreliable tail first: <strong>top-k</strong>, then <strong>top-p (nucleus) sampling</strong>;</li>
-<li>and how to pick settings per task, as the Prompt Engineering course teaches.</li>
+<li>and how to pick settings per task.</li>
 </ul>
 <p>It follows <a href="../gpt/">GPT: Causal LM Pre-training</a> (which produces the distributions) and extends the greedy and beam search of <a href="../../sequence/seq2seq/#3-inference-greedy-decoding">Seq2Seq</a>.</p>
 <div class="admonition abstract">
-<p class="admonition-title">Syllabus</p>
-<p><strong>Large Language Models, Unit 2:</strong> Decoding: greedy, beam, top-k, top-p. <strong>Prompt Engineering, Modules 1–3:</strong> language model control (temperature, top-k, top-p); which settings suit summarisation, QA, classification, code and reasoning.</p>
-<p><strong>Prerequisites:</strong> softmax and logits, <a href="../../language-models/ngram-language-models/">N-gram Language Models</a> (perplexity), <a href="../../sequence/seq2seq/">Seq2Seq</a> (greedy and beam search), <a href="../../foundations/subword-tokenization/">Subword Tokenization</a>.</p>
+<p class="admonition-title">Prerequisites</p>
+<p>Softmax and logits, <a href="../../language-models/ngram-language-models/">N-gram Language Models</a> (perplexity), <a href="../../sequence/seq2seq/">Seq2Seq</a> (greedy and beam search), <a href="../../foundations/subword-tokenization/">Subword Tokenization</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">The experiments on this page</p>
@@ -3554,7 +3523,7 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 <h2 id="7-choosing-settings-for-a-task">7. Choosing settings for a task<a class="headerlink" href="#7-choosing-settings-for-a-task" title="Permanent link">&para;</a></h2>
 <div class="admonition question">
 <p class="admonition-title">Why needed?</p>
-<p>The Prompt Engineering course frames decoding as a <strong>randomness budget</strong>: spend it only where many different answers are acceptable.</p>
+<p>Think of decoding as a <strong>randomness budget</strong>: spend it only where many different answers are acceptable.</p>
 </div>
 <p>A useful guiding question: <strong>how many different answers would I accept?</strong> If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.</p>
 <table>
@@ -3773,7 +3742,7 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 </div>
 </div>
 <p>All four tabs were run (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlow 2.22, CPU); the outputs shown are real. The PyTorch functions produced every number and sample in this post.</p>
-<h2 id="exam-style-questions">Exam-style questions<a class="headerlink" href="#exam-style-questions" title="Permanent link">&para;</a></h2>
+<h2 id="practice-questions">Practice questions<a class="headerlink" href="#practice-questions" title="Permanent link">&para;</a></h2>
 <details class="question">
 <summary>Q1. Logits for four tokens are (2.0, 1.0, 0.5, −1.0). Give the probabilities at T = 1 and T = 0.5.</summary>
 <p><span class="arithmatex">\(T = 1\)</span>: <span class="arithmatex">\(e^{2} = 7.389\)</span>, <span class="arithmatex">\(e^{1} = 2.718\)</span>, <span class="arithmatex">\(e^{0.5} = 1.649\)</span>, <span class="arithmatex">\(e^{-1} = 0.368\)</span>; total 12.124 → (0.609, 0.224, 0.136, 0.030). <span class="arithmatex">\(T = 0.5\)</span>: logits double to (4, 2, 1, −2): <span class="arithmatex">\(54.598, 7.389, 2.718, 0.135\)</span>; total 64.840 → (0.842, 0.114, 0.042, 0.002). Lower temperature sharpens; the order is unchanged.</p>
@@ -3815,10 +3784,10 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
 <p><span class="arithmatex">\(H = -\sum p\log_2 p\)</span>. Original: <span class="arithmatex">\(0.5(1) + 0.3(1.737) + 0.15(2.737) + 0.05(4.322) = 0.5 + 0.521 + 0.411 + 0.216 = 1.65\)</span> bits. At <span class="arithmatex">\(T = 0.5\)</span>: <span class="arithmatex">\(0.685(0.546) + 0.247(2.017) + 0.062(4.012) + 0.007(7.16) = 0.374 + 0.498 + 0.249 + 0.050 = 1.17\)</span> bits. Lower temperature, lower entropy, less randomness.</p>
 </details>
 <h2 id="further-learning">Further learning<a class="headerlink" href="#further-learning" title="Permanent link">&para;</a></h2>
-<p>There is no single lecture video for this topic in the course; the Prompt Engineering course points to the Hugging Face blog post <em>How to generate text: using different decoding methods for language generation with Transformers</em> (von Platen, 2020), which walks through greedy, beam, top-k and top-p with GPT-2 examples. For the theory of degeneration, read the first four pages of Holtzman et al. (2020).</p>
+<p>A good starting point is the Hugging Face blog post <em>How to generate text: using different decoding methods for language generation with Transformers</em> (von Platen, 2020), which walks through greedy, beam, top-k and top-p with GPT-2 examples. For the theory of degeneration, read the first four pages of Holtzman et al. (2020).</p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Course material: <em>Prompt Engineering, Course Introduction</em> (language model control: temperature, top-k, top-p) and <em>Prompting for Tasks</em> (settings per task, randomness budget, evaluation).</li>
+<li>Lecture slides: <em>Prompt Engineering: Introduction</em> (language model control: temperature, top-k, top-p) and <em>Prompting for Tasks</em> (settings per task, randomness budget, evaluation).</li>
 <li>D. Jurafsky &amp; J. H. Martin, <em>Speech and Language Processing</em> (3rd ed. draft), Ch. 10 "Large Language Models", §10.2 "Sampling for LLM generation" (top-k, top-p, temperature).</li>
 <li>A. Holtzman, J. Buys, L. Du, M. Forbes, Y. Choi (2020). <em>The Curious Case of Neural Text Degeneration.</em> ICLR.</li>
 <li>A. Fan, M. Lewis, Y. Dauphin (2018). <em>Hierarchical Neural Story Generation.</em> ACL (top-k sampling).</li>
@@ -3936,6 +3905,10 @@ V^{(p)} = \text{smallest } V' \subseteq V \text{ such that } \sum_{w \in V'} P(w
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Sourav Ghosh · Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
+    </div>
   
   
 </div>

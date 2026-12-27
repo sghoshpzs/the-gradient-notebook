@@ -444,7 +444,7 @@ html.zoomable-open { overflow: hidden; }
 .md-typeset :is(.admonition, details:not(.post-toc)) > :is(.admonition-title, summary)::before { opacity: .9; }
 .md-typeset details:not(.post-toc)[open] > summary { margin-bottom: 0; }
 /* Tint each box with a light shade of its own bar colour (same colours as Material's bars).
-   "Exam-style questions" have no tint and stay grey (rule after the colours). */
+   "Practice questions" have no tint and stay grey (rule after the colours). */
 .md-typeset { --box-tint: 10%; }
 [data-md-color-scheme="slate"] .md-typeset { --box-tint: 15%; }
 .md-typeset :is(.admonition, details):is(.note, .abstract, .info, .tip, .success, .question, .warning, .failure, .danger, .bug, .example, .quote) {
@@ -462,7 +462,7 @@ html.zoomable-open { overflow: hidden; }
 .md-typeset .bug { --box: #f50057; }
 .md-typeset .example { --box: #7c4dff; }
 .md-typeset .quote { --box: #9e9e9e; }
-.md-typeset h2[id^="exam-style"] ~ details.question { background: var(--pm-code-bg) !important; }
+.md-typeset h2[id^="practice-questions"] ~ details.question { background: var(--pm-code-bg) !important; }
 
 /* Code blocks: a small "window" with traffic-light dots and the language name */
 .md-typeset div.highlight { position: relative; border: 1px solid var(--pm-border); border-radius: var(--pm-radius);
