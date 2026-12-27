@@ -9,21 +9,9 @@
   <section class="post-comments" id="comments">
     <h2 class="post-comments__title">Comments</h2>
     <p class="post-comments__note">Comments are stored in this site's GitHub Discussions. Sign in with GitHub to post.</p>
-    <div class="giscus"></div>
-    <script src="https://giscus.app/client.js"
-            data-repo="{{ g.repo }}"
-            data-repo-id="{{ g.repo_id }}"
-            data-category="{{ g.category }}"
-            data-category-id="{{ g.category_id }}"
-            data-mapping="pathname"
-            data-strict="1"
-            data-reactions-enabled="1"
-            data-emit-metadata="0"
-            data-input-position="top"
-            data-theme="preferred_color_scheme"
-            data-lang="en"
-            data-loading="lazy"
-            crossorigin="anonymous"
-            async></script>
+    {#- docs/javascripts/post-actions.js loads the widget into this element -#}
+    <div class="giscus" data-repo="{{ g.repo }}" data-repo-id="{{ g.repo_id }}"
+         data-category="{{ g.category }}" data-category-id="{{ g.category_id }}" data-mapping="pathname"></div>
+    <noscript>Comments need JavaScript.</noscript>
   </section>
 {% endif %}

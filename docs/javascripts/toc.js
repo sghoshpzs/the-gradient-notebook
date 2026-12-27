@@ -37,13 +37,13 @@
 
     // Wide screens show the left TOC, so collapse the top box there.
     var box = document.querySelector(".post-toc");
-    if (box && window.matchMedia("(min-width: 1340px)").matches) box.removeAttribute("open");
+    if (box && window.matchMedia("(min-width: 1400px)").matches) box.removeAttribute("open");
 
     var current = -1;
     function update() {
       var idx = 0;
       for (var i = 0; i < heads.length; i++) {
-        if (heads[i].getBoundingClientRect().top < 140) idx = i; else break;
+        if (heads[i].getBoundingClientRect().top < 212) idx = i; else break;
       }
       if (idx === current) return;
       current = idx;

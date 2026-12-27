@@ -10,8 +10,8 @@ theme:
   name: material
   custom_dir: overrides
   font: false
-  icon:
-    logo: material/book-open-variant
+  logo: assets/logo-header.png
+  favicon: assets/favicon.png
   features:
     - navigation.footer
     - navigation.top
@@ -103,6 +103,7 @@ hooks:
   - hooks/pwa.py
 
 extra:
+  subtitle: Machine Learning and Artificial Intelligence in-depth
   menu:
     - name: ML
       link: ml/
@@ -128,8 +129,8 @@ extra:
   giscus:
     repo: sghoshpzs/the-gradient-notebook
     repo_id: R_kgDOWMT_Ng
-    category: Comments
-    category_id: ""
+    category: Announcements
+    category_id: "DIC_kwDOWMT_Ns4DOdo9"
 
 markdown_extensions:
   - admonition
@@ -145,6 +146,7 @@ markdown_extensions:
       generic: true
   - pymdownx.highlight:
       anchor_linenums: true
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.tabbed:
       alternate_style: true
@@ -159,6 +161,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
   - javascripts/toc.js
   - javascripts/video-row.js
+  - javascripts/zoom.js
   - javascripts/post-actions.js
 
 extra_css:

@@ -1,17 +1,76 @@
 # The Gradient Notebook
 
-In-depth notes for the M.Tech in Data Science & AI, organised into **four learning paths**: ML Foundations, Computer Vision, NLP & LLMs, and GenAI Apps (build & deploy). Topics are ordered by **how the ideas evolved**. Each topic is written once, even if several courses list it, and every post answers four questions: why it's needed, how it works, where it fails, and what came next.
+**[Read the blog](https://sghoshpzs.github.io/the-gradient-notebook/)** · [Contribute](#contributing) · [Test locally](#test-locally)
 
-Built with MkDocs Material, restyled after Hugo PaperMod (the theme behind lilianweng.github.io): one centred column, a Table of Contents box at the top, a sticky contents list on the left, and a dash "progress rail" on the right.
+## About this blog
 
-Live site: <https://sghoshpzs.github.io/the-gradient-notebook/>
+The Gradient Notebook is a free learning blog for the M.Tech in Data Science & AI, useful for exams and interviews. It goes to M.Tech depth: definitions, derivations, worked numbers, code and exam-style questions with full answers.
 
-## Run locally
+| Path | What it covers |
+|---|---|
+| **ML Foundations** | The machine learning basics the other paths build on |
+| **Computer Vision** | Models that work with images |
+| **NLP & LLMs** | From text processing and n-grams to Transformers and large language models |
+| **GenAI Apps** | Building and deploying applications on top of LLMs |
+
+Topics are ordered by **how the ideas evolved**. Each one is written once, even if several courses list it, and every post answers four questions: **why** it's needed, **how** it works, **where it fails**, and **what came next**.
+
+The blog is still growing. Topics marked *Planned* on the site haven't been written yet.
+
+## Contributing
+
+Corrections, clearer explanations, better diagrams and new posts are all welcome.
+
+| You want to | Do this |
+|---|---|
+| Ask a question about a post | Comment at the end of that post |
+| Report a mistake or a broken link | [Open an issue](https://github.com/sghoshpzs/the-gradient-notebook/issues) with the post's link, what's wrong and, if you can, a source |
+| Fix something small | Open a pull request |
+| Write or rewrite a post | Open an issue first, so we can agree the topic and where it fits |
+
+To open a pull request:
+
+1. Fork the repo and create a branch: `git checkout -b fix-softmax-example`
+2. Make your change. Posts are Markdown files in `docs/<path>/<chapter>/`. For a new post, follow [Adding or upgrading a post](#adding-or-upgrading-a-post).
+3. [Test it locally](#test-locally). The strict build must pass.
+4. Open a pull request against `main` that says what changed and why.
+
+Before you open it, check that:
+
+- [ ] numbers come from code you ran, and calculations show their working
+- [ ] papers, books and docs you used are listed under *References*
+- [ ] text and diagrams are your own, or their licence allows reuse and you credit the source
+- [ ] maths renders, and diagrams are readable in light and dark mode
+
+[CLAUDE.md](CLAUDE.md) has the full writing guide: post structure, style, maths and figure rules.
+
+**Don't edit generated content by hand**, because the script overwrites it: `docs/index.md`, `docs/<path>/index.md`, `docs/syllabus.md`, the `nav:` block in `mkdocs.yml`, and the `title` and `status` lines at the top of posts.
+
+## Test locally
+
+You need Git and Python 3.10 or newer.
 
 ```bash
+git clone https://github.com/sghoshpzs/the-gradient-notebook.git
+cd the-gradient-notebook
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-mkdocs serve          # open http://127.0.0.1:8000
+mkdocs serve
 ```
+
+Open <http://127.0.0.1:8000/the-gradient-notebook/>. The page reloads when you save a post. After changing `overrides/` or `hooks/`, stop the server with Ctrl+C and start it again.
+
+Then run the same check as the live site. It must finish without errors or warnings:
+
+```bash
+mkdocs build --strict
+```
+
+> [!NOTE]
+> In local preview, claps aren't sent to the counter, but **comments are real**: anything you post appears publicly in this repo's Discussions.
+
+If a style change doesn't show up, hard-refresh the page (Ctrl+F5, or Cmd+Shift+R on a Mac). The offline copy is turned off in local preview.
 
 ## Publish to GitHub Pages
 
@@ -25,8 +84,8 @@ Every post (not index pages) gets a toolbar under the title and again at the end
 |---|---|---|
 | Clap | Anonymous counter in a free Cloudflare Worker (`tools/claps-worker/`); up to 10 claps per reader per post; no cookies | `claps.api` (empty = hidden) |
 | Share | Phone share sheet; on desktop a menu: copy link, X, LinkedIn, WhatsApp, email. No third-party scripts | none |
-| PDF | Links to `<slug>.pdf` made in CI; falls back to the browser's print dialog (print stylesheet opens collapsed boxes and shows every code tab) | none |
-| Comments | [giscus](https://giscus.app): GitHub Discussions, readers sign in with GitHub | `giscus.category_id` (empty = hidden) |
+| PDF | Links to `<slug>.pdf` made in CI; falls back to the browser's print dialog. Both use the "PDF / print" styles in `extra.css`: linked header, open contents box, every code tab shown, diagrams kept on one page | none |
+| Comments | [giscus](https://giscus.app): GitHub Discussions (Announcements category), readers sign in with GitHub. The icon in the toolbar shows the number of comments | `giscus.category_id` (empty = hidden) |
 
 Make PDFs locally: `mkdocs build && node tools/make_pdfs.mjs site` (needs Playwright with Chromium).
 
@@ -52,7 +111,8 @@ docs/
 paths: ml/  cv/  nlp/  genai-apps/
 overrides/                            # Layout (post header, TOC box, header menu, toolbar, comments)
 docs/javascripts/toc.js               # Left sticky TOC + right dash rail
-docs/javascripts/post-actions.js      # Clap, share, PDF buttons; giscus theme
+docs/javascripts/post-actions.js      # Clap, comments, share, PDF buttons
+docs/javascripts/zoom.js              # Enlarge / zoom button on diagrams and figures
 tools/make_pdfs.mjs                   # One PDF per post (run in CI)
 tools/claps-worker/                   # Clap counter (Cloudflare Worker) + setup steps
 docs/stylesheets/extra.css            # PaperMod-style look, status pills, path cards
@@ -60,6 +120,8 @@ hooks/reading_time.py                 # "Estimated reading time"
 tools/build_site.py                   # PATHS + COURSES: single source of truth
 templates/post-template.md            # Start new posts from this
 ```
+
+Built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/), restyled after Hugo PaperMod (the theme behind lilianweng.github.io).
 
 ## Adding or upgrading a post
 

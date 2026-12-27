@@ -3,16 +3,29 @@
 (function () {
   "use strict";
 
+  var IS_PREVIEW = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);  // mkdocs serve
   var MAX_CLAPS = 10;  // per reader per post, as on Medium (which allows 50)
 
   /* ---------- Print / PDF preparation ------------------------------------ */
-  // Collapsed boxes and inactive code tabs would be missing from a printout,
-  // so open every <details> and label every tab block before printing.
-  var reopened = [];
+  // Styles are in the "PDF / print" section of extra.css. Runs for the browser's print dialog
+  // and tools/make_pdfs.mjs; everything is put back afterwards.
+  var PRINT_W = 688;       // px: A4 width minus the side margins (182mm)
+  var PRINT_MAX_H = 718;   // px: tallest diagram, 190mm, so it always fits on one page
+  var undo = [];
+  function undoPrint() {
+    while (undo.length) undo.pop()();
+  }
   function prepPrint() {
-    reopened = [];
-    document.querySelectorAll(".post-content details:not([open])").forEach(function (d) {
-      d.setAttribute("open", ""); reopened.push(d);
+    undoPrint();
+    var body = document.body, scheme = body.getAttribute("data-md-color-scheme");
+    if (scheme && scheme !== "default") {
+      body.setAttribute("data-md-color-scheme", "default");
+      undo.push(function () { body.setAttribute("data-md-color-scheme", scheme); });
+    }
+    // Collapsed boxes and inactive code tabs would be missing from a printout.
+    document.querySelectorAll(".md-typeset details:not([open])").forEach(function (d) {
+      d.setAttribute("open", "");
+      undo.push(function () { d.removeAttribute("open"); });
     });
     document.querySelectorAll(".post-content .tabbed-set").forEach(function (set) {
       var labels = set.querySelectorAll(":scope > .tabbed-labels > label");
@@ -21,10 +34,22 @@
         if (labels[i]) b.setAttribute("data-tab-label", labels[i].textContent.trim());
       });
     });
-  }
-  function undoPrint() {
-    reopened.forEach(function (d) { d.removeAttribute("open"); });
-    reopened = [];
+    // Mermaid draws inside a closed shadow root, so CSS can't cap its height: measure and scale it.
+    document.querySelectorAll(".md-typeset div.mermaid").forEach(function (m) {
+      var old = m.getAttribute("style");
+      m.style.boxSizing = "border-box";
+      m.style.width = PRINT_W + "px";
+      var scale = Math.min(1, PRINT_MAX_H / m.offsetHeight);
+      m.style.width = "";
+      if (scale < 1) {
+        m.style.zoom = scale;
+        // keep the panel full width but the drawing at the size just measured
+        m.style.paddingInline = Math.max(16, (PRINT_W / scale - PRINT_W) / 2 + 16) + "px";
+      }
+      undo.push(function () {
+        if (old === null) m.removeAttribute("style"); else m.setAttribute("style", old);
+      });
+    });
   }
   window.gnPrepPrint = prepPrint;  // used by tools/make_pdfs.mjs
   window.addEventListener("beforeprint", prepPrint);
@@ -116,7 +141,7 @@
       });
     }
     function flush() {
-      if (!pending) return;
+      if (!pending || IS_PREVIEW) return;  // local preview shows totals but never sends claps
       var add = pending; pending = 0;
       fetch(api + "/claps", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -155,14 +180,38 @@
       f.contentWindow.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, "https://giscus.app");
     }
   }
+  // Loads the widget in the background once the page is done; it also reports the comment
+  // count for the icon in the top toolbar. Skipped while make_pdfs.mjs drives the browser.
   function initGiscus() {
-    var s = document.querySelector('script[src^="https://giscus.app"]');
-    if (!s) return;
+    var holder = document.querySelector(".post-comments .giscus");
+    var icon = document.querySelector(".pa-comments");
+    if (!holder || !icon || navigator.webdriver) return;
     window.addEventListener("message", function (e) {
-      if (e.origin === "https://giscus.app" && e.data && e.data.giscus) sendGiscusTheme();
+      var d = e.origin === "https://giscus.app" && e.data && e.data.giscus;
+      if (!d || !d.discussion) return;
+      var n = (d.discussion.totalCommentCount || 0) + (d.discussion.totalReplyCount || 0);
+      var label = n > 0 ? n + (n === 1 ? " comment" : " comments") : "Go to comments";
+      icon.querySelector(".pa-comments__count").textContent = n > 0 ? n : "";
+      icon.title = label;
+      icon.setAttribute("aria-label", label);
     });
-    new MutationObserver(sendGiscusTheme)
-      .observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    function load() {
+      var s = document.createElement("script");
+      var data = {
+        reactionsEnabled: "1", emitMetadata: "1", inputPosition: "top", strict: "1",
+        lang: "en", loading: "eager", theme: giscusTheme()
+      };
+      Object.keys(data).forEach(function (k) { s.dataset[k] = data[k]; });
+      Object.keys(holder.dataset).forEach(function (k) { s.dataset[k] = holder.dataset[k]; });
+      s.src = "https://giscus.app/client.js";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      document.body.appendChild(s);
+      new MutationObserver(sendGiscusTheme)
+        .observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    }
+    if (document.readyState === "complete") load();
+    else window.addEventListener("load", load);
   }
 
   function init() {

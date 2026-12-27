@@ -66,9 +66,6 @@ async function settle(page) {
   });
 }
 
-const footer = `<div style="font-size:7.5px;color:#888;width:100%;padding:0 14mm;display:flex;justify-content:space-between;font-family:sans-serif">
-  <span class="url"></span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
-
 async function main() {
   const posts = findPosts(SITE);
   if (!posts.length) { console.log("No posts with a PDF button found in", SITE); return; }
@@ -98,14 +95,10 @@ async function main() {
       try {
         await page.goto(url, { waitUntil: "load", timeout: 60000 });
         await settle(page);
-        const title = await page.evaluate(() => document.querySelector(".post-title")?.textContent.trim() || document.title);
-        const siteUrl = (await page.evaluate(() => document.querySelector(".post-actions")?.dataset.url)) || url;
-        await page.pdf({
-          path: path.join(post.dir, post.pdf), format: "A4", printBackground: true,
-          margin: { top: "16mm", bottom: "16mm", left: "14mm", right: "14mm" },
-          displayHeaderFooter: true, headerTemplate: "<span></span>",
-          footerTemplate: footer.replace('<span class="url"></span>', `<span>${title.replace(/</g, "&lt;")} · ${siteUrl}</span>`),
-        });
+        // Again, now that the diagrams are drawn: scales tall ones to fit a page.
+        await page.evaluate(() => window.gnPrepPrint && window.gnPrepPrint());
+        // Page size, margins, running header and page numbers come from the @page rules in extra.css.
+        await page.pdf({ path: path.join(post.dir, post.pdf), printBackground: true, preferCSSPageSize: true });
         done++;
         console.log(`PDF ${rel}/${post.pdf}`);
       } catch (e) {

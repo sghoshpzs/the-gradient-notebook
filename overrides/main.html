@@ -3,6 +3,7 @@
 {#- Progressive web app: manifest, icons and the offline service worker (docs/sw.js). -#}
 {% block extrahead %}
   {{ super() }}
+  <meta name="giscus:backlink" content="{{ page.canonical_url or config.site_url }}">
   <link rel="manifest" href="{{ 'manifest.webmanifest' | url }}">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1e20">
@@ -17,7 +18,17 @@
 {% block scripts %}
   {{ super() }}
   <script>
-    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    if ("serviceWorker" in navigator && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      // Local preview: no offline copy, so edits always show. Remove one saved earlier.
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (!reg) return;
+        var controlled = !!navigator.serviceWorker.controller;
+        return reg.unregister().then(function () { return caches.keys(); }).then(function (keys) {
+          return Promise.all(keys.filter(function (k) { return k.indexOf("gn-") === 0; })
+                                 .map(function (k) { return caches.delete(k); }));
+        }).then(function () { if (controlled) location.reload(); });
+      }).catch(function () {});
+    } else if ("serviceWorker" in navigator && location.protocol !== "file:") {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("{{ 'sw.js' | url }}").catch(function () {});
       });
@@ -32,6 +43,17 @@
   {% set kind = page.meta.kind if page.meta and page.meta.kind else "post" %}
   {% set status = page.meta.status if page.meta else None %}
   {% set giscus_on = config.extra.giscus and config.extra.giscus.category_id %}
+
+  {#- Shown only in the PDF / print version -#}
+  {% set site_label = config.site_url | replace("https://", "") | trim("/") %}
+  <style>@media print { @page { @top-right { content: "{{ site_label }}"; } } }</style>
+  <div class="print-header">
+    <a class="print-header__brand" href="{{ config.site_url }}">
+      <img src="{{ config.theme.logo | url }}" alt="" width="47" height="44">
+      <span><span class="print-header__name">{{ config.site_name }}</span><span class="print-header__sub">{{ config.extra.subtitle }}</span></span>
+    </a>
+    <a class="print-header__url" href="{{ config.site_url }}">{{ site_label }}</a>
+  </div>
 
   <header class="post-header">
     {% if kind == "post" and page.parent %}
@@ -50,9 +72,9 @@
         {% elif status == "basic" %}
           <span class="badge badge--basic">Early version · being rewritten</span>
         {% endif %}
+        {% include "partials/post-actions.html" %}
       </div>
     {% endif %}
-    {% if kind == "post" %}{% include "partials/post-actions.html" %}{% endif %}
   </header>
 
   {% if kind == "post" and page.toc | length %}

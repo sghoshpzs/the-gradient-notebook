@@ -10,9 +10,15 @@
       <span class="pa-clap__count" aria-live="polite"></span>
     </button>
   {% endif %}
+  {% if giscus_on and not pa_bottom %}
+    <a class="pa-btn pa-comments" href="#comments" title="Go to comments" aria-label="Go to comments">
+      <span class="pa-icon"><svg class="icon-bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 15.6A9 9 0 1 0 16.2 19L21.2 20.2Z"/></svg></span>
+      <span class="pa-comments__count"></span>
+    </a>
+  {% endif %}
   <div class="pa-share">
-    <button type="button" class="pa-btn pa-share__btn" aria-haspopup="true" aria-expanded="false" title="Share this post">
-      <span class="pa-icon">{% include ".icons/material/share-variant-outline.svg" %}</span><span>Share</span>
+    <button type="button" class="pa-btn pa-share__btn" aria-haspopup="true" aria-expanded="false" title="Share this post" aria-label="Share this post">
+      <span class="pa-icon">{% include ".icons/material/share-variant-outline.svg" %}</span><span class="pa-label">Share</span>
     </button>
     <div class="pa-share__menu" hidden>
       <button type="button" class="pa-share__item" data-share="copy"><span class="pa-icon">{% include ".icons/material/link-variant.svg" %}</span><span class="pa-share__label">Copy link</span></button>
@@ -23,13 +29,8 @@
     </div>
   </div>
   {% if not pa_bottom %}
-    <a class="pa-btn pa-pdf" href="{{ (page.url ~ page.file.name ~ '.pdf') | url }}" download title="Download this post as a PDF">
-      <span class="pa-icon">{% include ".icons/material/file-pdf-box.svg" %}</span><span>PDF</span>
+    <a class="pa-btn pa-pdf" href="{{ (page.url ~ page.file.name ~ '.pdf') | url }}" download title="Download this post as a PDF" aria-label="Download this post as a PDF">
+      <span class="pa-icon">{% include ".icons/material/tray-arrow-down.svg" %}</span>
     </a>
-    {% if giscus_on %}
-      <a class="pa-btn pa-comments" href="#comments" title="Jump to comments">
-        <span class="pa-icon">{% include ".icons/material/comment-text-multiple-outline.svg" %}</span><span>Comments</span>
-      </a>
-    {% endif %}
   {% endif %}
 </div>
