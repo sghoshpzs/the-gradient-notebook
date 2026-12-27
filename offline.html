@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Offline · The Gradient Notebook</title>
 <style>
   :root { color-scheme: light dark; }
@@ -35,7 +36,7 @@
           li.appendChild(a); ul.appendChild(li);
           caches.match(r).then(function (res) { return res && res.text(); }).then(function (html) {
             var m = html && html.match(/<title>([^<]*)<\/title>/);
-            if (m) a.innerHTML = m[1].replace(/ - The Gradient Notebook$/, "");
+            if (m) a.innerHTML = m[1].replace(/ \| The Gradient Notebook$/, "");
           });
         });
         if (ul.children.length) ul.insertAdjacentHTML("beforebegin", "<p><strong>Saved on this device:</strong></p>");

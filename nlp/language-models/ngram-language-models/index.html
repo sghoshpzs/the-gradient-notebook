@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="In-depth notes on ML, Computer Vision, NLP & LLMs and GenAI applications, ordered by how the ideas evolved.">
+        <meta name="description" content="N-gram language models from scratch: the Markov assumption, maximum likelihood counts, smoothing, unknown words and perplexity, with worked numbers.">
       
       
         <meta name="author" content="Sourav Ghosh">
@@ -28,10 +28,11 @@
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
-      
-        <title>N-gram Language Models, Smoothing & Perplexity - The Gradient Notebook</title>
-      
-    
+  
+  
+    <title>N-gram Language Models, Smoothing & Perplexity</title>
+  
+
     
       <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
@@ -68,6 +69,40 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Gradient Notebook">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  
+  
+  
+  
+  
+  
+  
+  <meta name="google-site-verification" content="i5dnlrzcl_5olosEi3aU5WX6oOEEeoWkcoyCQR1KD4Q">
+  
+  <meta property="og:site_name" content="The Gradient Notebook">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="N-gram Language Models, Smoothing &amp; Perplexity">
+  <meta property="og:description" content="N-gram language models from scratch: the Markov assumption, maximum likelihood counts, smoothing, unknown words and perplexity, with worked numbers.">
+  <meta property="og:url" content="https://sghoshpzs.github.io/the-gradient-notebook/nlp/language-models/ngram-language-models/">
+  <meta property="og:image" content="https://sghoshpzs.github.io/the-gradient-notebook/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Gradient Notebook: Machine Learning and Artificial Intelligence in-depth">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="N-gram Language Models, Smoothing &amp; Perplexity">
+  <meta name="twitter:description" content="N-gram language models from scratch: the Markov assumption, maximum likelihood counts, smoothing, unknown words and perplexity, with worked numbers.">
+  <meta name="twitter:image" content="https://sghoshpzs.github.io/the-gradient-notebook/assets/social-card.png">
+  
+    
+    
+    
+      
+    
+    
+    
+  
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "author": {"@type": "Person", "name": "Sourav Ghosh", "url": "https://github.com/sghoshpzs"}, "description": "N-gram language models from scratch: the Markov assumption, maximum likelihood counts, smoothing, unknown words and perplexity, with worked numbers.", "headline": "N-gram Language Models, Smoothing \u0026 Perplexity", "image": "https://sghoshpzs.github.io/the-gradient-notebook/assets/social-card.png", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "The Gradient Notebook", "url": "https://sghoshpzs.github.io/the-gradient-notebook/"}, "mainEntityOfPage": "https://sghoshpzs.github.io/the-gradient-notebook/nlp/language-models/ngram-language-models/", "name": "N-gram Language Models, Smoothing \u0026 Perplexity", "publisher": {"@type": "Organization", "logo": {"@type": "ImageObject", "url": "https://sghoshpzs.github.io/the-gradient-notebook/assets/logo.png"}, "name": "The Gradient Notebook"}, "url": "https://sghoshpzs.github.io/the-gradient-notebook/nlp/language-models/ngram-language-models/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://sghoshpzs.github.io/the-gradient-notebook/", "name": "The Gradient Notebook", "position": 1}, {"@type": "ListItem", "item": "https://sghoshpzs.github.io/the-gradient-notebook/nlp/", "name": "NLP \u0026 Large Language Models", "position": 2}, {"@type": "ListItem", "item": "https://sghoshpzs.github.io/the-gradient-notebook/nlp/language-models/ngram-language-models/", "name": "N-gram Language Models, Smoothing \u0026 Perplexity", "position": 3}]}]}</script>
 
   </head>
   
@@ -3202,7 +3237,7 @@
     </div>
   </div>
   
-    <a class="pa-btn pa-pdf" href="ngram-language-models.pdf" download title="Download this post as a PDF" aria-label="Download this post as a PDF">
+    <a class="pa-btn pa-pdf" href="ngram-language-models.pdf" rel="nofollow" download title="Download this post as a PDF" aria-label="Download this post as a PDF">
       <span class="pa-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 12h2v5h16v-5h2v5c0 1.11-.89 2-2 2H4a2 2 0 0 1-2-2zm10 3 5.55-5.46-1.42-1.41L13 11.25V2h-2v9.25L7.88 8.13 6.46 9.55z"/></svg></span>
     </a>
   
@@ -3322,6 +3357,7 @@
         </ul>
       </nav>
     </details>
+    <script>if (matchMedia("(max-width: 44.9375em)").matches) document.querySelector(".post-toc").open = false;</script>
   
 
   <div class="post-content">
