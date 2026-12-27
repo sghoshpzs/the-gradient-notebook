@@ -12,10 +12,8 @@ One prompt, one answer works for easy tasks. Hard tasks (multi-step arithmetic, 
 - **knowledge-augmented** prompting: generated knowledge and retrieval;
 - **program-aided language models (PAL)**, **ReAct**, **ART** and **Reflexion**: code, tools and feedback.
 
-!!! abstract "Syllabus"
-    **Prompt Engineering course, Module 4:** zero-shot and few-shot prompting; chain-of-thought and knowledge-augmented prompting; self-consistency, PAL and ReAct frameworks. **Generative AI Applications, Module 1:** zero-shot, few-shot, chain-of-thought, zero-shot CoT, prompt chaining, meta prompting, self-consistency, ART, Reflexion, RAG.
-
-    **Prerequisites:** [Prompt Elements, Structure & Model Controls](prompt-basics.md), [Prompting for Tasks](prompting-for-tasks.md) (evaluation, settings per task), [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (in-context learning).
+!!! abstract "Prerequisites"
+    [Prompt Elements, Structure & Model Controls](prompt-basics.md), [Prompting for Tasks](prompting-for-tasks.md) (evaluation, settings per task), [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (in-context learning).
 
 !!! info "The experiments on this page"
     No commercial LLM is reachable from this site's build sandbox, so model **prompts and answers are illustrative** (from the papers or written for this post) and labelled as such. Three things were run: a tiny Transformer trained to answer the "odd numbers" question below **directly** or **step by step** (why chain-of-thought helps); a simulation of **self-consistency** voting; and a **PAL** program and a **ReAct** loop whose tools really execute.
@@ -457,7 +455,7 @@ The loop is attempt → evaluate → reflect → retry. With unit tests as the e
 
 All four tabs were run on CPU. The PyTorch tab is the script behind the chain-of-thought experiment in §2 (about 3 minutes per run on one core). The ReAct tab uses a scripted stand-in for the model, so its thoughts are illustrative; the tools and the loop are real, and the comment shows where an LLM call goes.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. What do few-shot demonstrations actually teach a model, according to Min et al. (2022)? How should that change how you choose them?"
     Replacing demonstration labels with random labels hurt accuracy only a little; what mattered was the **label space**, the **distribution of inputs** and the **format**. So choose demonstrations that cover all labels and the real input style, in the exact output format, balanced and in mixed order. Spending effort on "perfect" labels matters less than showing the right kind of inputs and answers (for reasoning tasks, though, the demonstrated **steps** must be correct).
@@ -494,8 +492,8 @@ All four tabs were run on CPU. The PyTorch tab is the script behind the chain-of
 
 ## References
 
-1. Course slides: *Prompt Engineering, Course Introduction* (Module 4, Advanced Prompting Techniques).
-2. Course slides: *Generative AI Applications, Module 1* (zero-shot, few-shot, CoT, zero-shot CoT, prompt chaining, meta prompting, self-consistency, ART, Reflexion, RAG).
+1. Lecture slides: *Prompt Engineering: Advanced Prompting Techniques*.
+2. Lecture slides: *Generative AI Applications* (zero-shot, few-shot, CoT, zero-shot CoT, prompt chaining, meta prompting, self-consistency, ART, Reflexion, RAG).
 3. J. Wei et al. (2022). *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.* NeurIPS.
 4. T. Kojima, S. S. Gu, M. Reid, Y. Matsuo, Y. Iwasawa (2022). *Large Language Models are Zero-Shot Reasoners.* NeurIPS.
 5. X. Wang et al. (2023). *Self-Consistency Improves Chain of Thought Reasoning in Language Models.* ICLR.

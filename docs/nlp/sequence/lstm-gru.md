@@ -12,10 +12,8 @@ A vanilla RNN can in principle remember a whole sentence, but in practice traini
 - two ways to arrange any of these cells: **deep (stacked)** and **bidirectional** RNNs
 - a **next-word predictor** and a **BiLSTM POS tagger** as applications
 
-!!! abstract "Syllabus"
-    **Deep Learning, Sequence models:** RNN, LSTM, GRU. **Deep Computer Vision, RNNs for Vision:** RNN, LSTM.
-
-    **Prerequisites:** [Neural language models, RNNs and BPTT](rnn.md) (vanishing gradients in particular), sigmoid and tanh, element-wise (Hadamard) products.
+!!! abstract "Prerequisites"
+    [Neural language models, RNNs and BPTT](rnn.md) (vanishing gradients in particular), sigmoid and tanh, element-wise (Hadamard) products.
 
 !!! info "The experiments on this page"
     Same setup as the [RNN post](rnn.md): word-level language models on **Penn Treebank** (930k training words, \(V = 10{,}000\)), 128-d embeddings, 256 hidden units, dropout 0.3, Adam, truncated BPTT over 35 words, trained on 4 CPU cores. Only the recurrent cell changes. The tagging experiments use the 3,914-sentence Penn Treebank sample that ships with NLTK.
@@ -200,7 +198,7 @@ The counts, checked in each framework:
 | LSTM, \(d = 128\), \(H = 256\) (our PTB model) | \(4(256 \cdot 128 + 256^2 + 2 \cdot 256)\) | 395,264 | PyTorch |
 
 !!! warning "Keras vs PyTorch count"
-    PyTorch keeps **two** bias vectors per block (`bias_ih` and `bias_hh`), so it reports \(4H\) more parameters than Keras for the same layer. The two biases are always added, so they behave like one. Exam answers use the one-bias formula.
+    PyTorch keeps **two** bias vectors per block (`bias_ih` and `bias_hh`), so it reports \(4H\) more parameters than Keras for the same layer. The two biases are always added, so they behave like one. Hand calculations usually use the one-bias formula.
 
 ## 3. Why the gradient doesn't vanish
 
@@ -323,7 +321,7 @@ The additive path is still there: \(\partial \mathbf{h}_t / \partial \mathbf{h}_
     *Tragedy* is kept almost unchanged (\(z = 0.05\)), *revenge* is almost fully replaced by the new content (\(z = 0.95\)), and *conflict* moves part of the way. In a murder mystery, the update gate is what lets the state jump when the twist arrives and stay put through the filler.
 
 !!! warning "Which side gets \(z\)? Check the convention"
-    Cho et al. (2014), PyTorch, Keras and d2l.ai write \(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\): there \(z\) is the fraction **kept**. Many course notes (some call the gate \(\mathbf{u}_t\)), Olah's blog and this post put \(z\) on the **new** content. Both are the same model with \(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\). State your convention in an exam.
+    Cho et al. (2014), PyTorch, Keras and d2l.ai write \(\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1-\mathbf{z}_t) \odot \tilde{\mathbf{h}}_t\): there \(z\) is the fraction **kept**. Many course notes (some call the gate \(\mathbf{u}_t\)), Olah's blog and this post put \(z\) on the **new** content. Both are the same model with \(\mathbf{z} \leftrightarrow 1 - \mathbf{z}\). Always say which convention you use.
 
 ### The GRU as pseudocode
 
@@ -884,7 +882,7 @@ From about 2013 to 2016, LSTMs were the state of the art for speech recognition,
 
     Validation loss rises after epoch 5 (overfitting); add `EarlyStopping(patience=2, restore_best_weights=True)` for real use. A BiLSTM over the **prefix** is allowed here, because the word to predict is not part of the input.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Count the parameters of `LSTM(64)`, `GRU(64)` and `Bidirectional(LSTM(64))` on 100-d word embeddings (Keras)."
     LSTM: \(4(Hd + H^2 + H) = 4(64 \cdot 100 + 64^2 + 64) = 4 \times 10{,}560 = \mathbf{42{,}240}\).

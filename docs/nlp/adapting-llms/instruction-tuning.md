@@ -12,10 +12,8 @@ A pre-trained GPT continues text; a chat model **follows instructions**. Instruc
 - **LIMA** and the superficial alignment hypothesis;
 - an experiment: does pre-training help a tiny model follow instructions phrased in ways it never saw?
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** instruction tuning: FLAN, Super-NaturalInstructions, Self-Instruct, Evol-Instruct, Orca, instruction back-translation, LIMA (Lecture 13). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained); training LLMs: instruction and task fine-tuning.
-
-    **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model, causal LM loss, in-context learning), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), [Decoding Strategies](../pretrained-lms/decoding-strategies.md).
+!!! abstract "Prerequisites"
+    [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model, causal LM loss, in-context learning), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), [Decoding Strategies](../pretrained-lms/decoding-strategies.md).
 
 !!! info "The experiments on this page"
     Our text8 GPT (4 layers, \(d = 256\), 5.3M parameters, SentencePiece BPE 8k) is fine-tuned on six synthetic word tasks (reverse, first word, last word, count, repeat twice, copy), each asked in 3 **training** phrasings; it is tested on the training phrasings and on 2 **unseen** phrasings per task, with 60, 600 or 6,000 training examples, against the same network trained from random initialisation. Exact-match accuracy with greedy decoding, 300 test prompts each, 1 seed. All on 4 CPU cores.
@@ -465,7 +463,7 @@ So 1,000 good examples beat 52,000 generated ones (Alpaca), and came close to RL
 
 The from-scratch, Hugging Face (a tiny randomly initialised GPT-2) and TensorFlow tabs were run on CPU. The PyTorch tab is the training loop of our experiment in §6, shortened; the full script ran as described there, while this shortened tab was only syntax-checked.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Write the SFT loss for a decoder-only model. Why are instruction tokens masked out, and why is the end-of-sequence token included?"
     \(\mathcal{L} = -\sum_{j=0}^{n} \log p_\theta(o_{j+1} \mid o_{1:j}, i_{1:m})\) over the output tokens \(o_1 \dots o_n\) and \(o_{n+1} = \langle\text{eos}\rangle\). Instruction tokens are conditioning only: training on them would spend capacity on **predicting user prompts** instead of answering them, and for long prompts with short answers it would swamp the answer signal. The end token is trained so the model learns **when to stop**; a pre-trained model has no notion of an answer being complete and rambles on.
@@ -511,7 +509,7 @@ The from-scratch, Hugging Face (a tiny randomly initialised GPT-2) and TensorFlo
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning & Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning & Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. J. Wei et al. (2022). *Finetuned Language Models Are Zero-Shot Learners.* ICLR (FLAN).
 3. V. Sanh et al. (2022). *Multitask Prompted Training Enables Zero-Shot Task Generalization.* ICLR (T0).
 4. Y. Wang et al. (2022). *Super-NaturalInstructions: Generalization via Declarative Instructions on 1600+ NLP Tasks.* EMNLP.

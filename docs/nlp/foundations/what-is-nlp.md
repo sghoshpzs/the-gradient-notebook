@@ -10,10 +10,8 @@ description: "What natural language processing is and why it is hard: ambiguity 
 - the **layers** of NLP, from word structure to dialogue
 - the standard **tasks** used to build and evaluate NLP systems, LLMs included
 
-!!! abstract "Syllabus"
-    **Speech & NLP, Unit 1 — Lexical Processing:** What is NLP. **LLMs, Unit 1:** introduction to NLP (lecture 2 of the LCS2 course).
-
-    **Prerequisites:** none. Familiarity with trees and basic probability helps for the parsing and tagging examples.
+!!! abstract "Prerequisites"
+    None. Familiarity with trees and basic probability helps for the parsing and tagging examples.
 
 !!! info "The experiments on this page"
     Part-of-speech statistics come from the **Brown corpus** (1.16 million tagged words, via NLTK). Parse counts come from a small context-free grammar run through NLTK's chart parser and a from-scratch CKY counter. The neural taggers in the Code section were trained on 10,000 Brown sentences and tested on 2,000 others.
@@ -550,7 +548,7 @@ These are the hardest layers. Even chat LLMs show it: switch topic abruptly insi
 
 The neural taggers reach **94.0%** (PyTorch) and **94.6%** (TensorFlow) on 2,000 held-out Brown sentences. A trivial baseline that gives each word its most frequent training tag already scores **92.4%**, because most tokens are easy. The hard cases are exactly the 55.7% of ambiguous tokens and the unknown words.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Distinguish natural and formal languages, and NLU and NLG, with an example of each."
     Natural languages (Hindi, English) evolved first and were described by grammar later, so they are ambiguous and change over time. Formal languages (Python, SQL) are defined by their grammar first, and every valid program has one meaning. NLU maps text to structure or meaning (sentiment analysis, parsing). NLG maps meaning or data to text (summarization, chatbot replies). LLMs do both.

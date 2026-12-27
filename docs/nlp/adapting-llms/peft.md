@@ -12,10 +12,8 @@ Fine-tuning every weight of an LLM needs many times the model's memory and a ful
 - **intrinsic dimension** and **LoRA**: a low-rank weight update that merges away at inference; **QLoRA** on a 4-bit base;
 - an experiment: all of them, plus full fine-tuning and a linear head, on SST-2 sentiment.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** parameter-efficient fine-tuning: prompt tuning, prefix tuning, adapters, LoRA, QLoRA (Lecture 15). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization.
-
-    **Prerequisites:** [Instruction Tuning](instruction-tuning.md) (what fine-tuning is for), [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), linear algebra: rank and SVD.
+!!! abstract "Prerequisites"
+    [Instruction Tuning](instruction-tuning.md) (what fine-tuning is for), [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model), [BERT](../pretrained-lms/bert.md) (pre-train then fine-tune), linear algebra: rank and SVD.
 
 !!! info "The experiments on this page"
     Our text8 GPT (4 layers, \(d = 256\), 5.3M parameters) is adapted to **SST-2** sentence sentiment (6,920 training and 1,821 test sentences) with each method: a linear head on the frozen model, LoRA of rank 1 and 8, adapters, soft prompts, prefix tuning, and full fine-tuning. We report trainable parameters, test accuracy and training time, all on 4 CPU cores with one seed (so differences under about 1 point are noise).
@@ -382,7 +380,7 @@ The LoRA counts check out: each layer adds \(r(256 + 768) = 1{,}024\,r\) numbers
 
 The from-scratch, PEFT-library and TensorFlow tabs were run on CPU (the PEFT tab on a tiny randomly initialised GPT-2, checking that the merged LoRA model gives the same outputs). The PyTorch tab holds the LoRA, adapter and prompt modules from the script behind our comparison; the full script ran as described above, while this shortened tab was only syntax-checked.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Estimate the GPU memory to fully fine-tune a 13B model with Adam in mixed precision, and to LoRA-tune it with 0.1% trainable parameters."
     Full: 16 bytes per parameter (fp16 weights 2 + fp16 gradients 2 + fp32 master copy 4 + Adam \(m, v\) 8) × 13B = **208 GB** plus activations. LoRA: frozen fp16 weights 2 × 13B = 26 GB; the 13M trainable parameters need 16 bytes each = 0.21 GB; activations remain. About **26–30 GB**: one 40 GB GPU instead of three 80 GB GPUs.
@@ -424,7 +422,7 @@ The from-scratch, PEFT-library and TensorFlow tabs were run on CPU (the PEFT tab
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 15: Parameter-Efficient Fine-Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 15: Parameter-Efficient Fine-Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. N. Houlsby et al. (2019). *Parameter-Efficient Transfer Learning for NLP.* ICML (adapters).
 3. B. Lester, R. Al-Rfou, N. Constant (2021). *The Power of Scale for Parameter-Efficient Prompt Tuning.* EMNLP.
 4. X. L. Li, P. Liang (2021). *Prefix-Tuning: Optimizing Continuous Prompts for Generation.* ACL.

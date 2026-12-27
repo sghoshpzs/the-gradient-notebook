@@ -33,6 +33,28 @@
   ],
   "shortcuts": [
     {
+      "name": "ML Foundations",
+      "url": "ml/",
+      "icons": [
+        {
+          "src": "assets/pwa/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Computer Vision",
+      "url": "cv/",
+      "icons": [
+        {
+          "src": "assets/pwa/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "NLP & LLMs",
       "url": "nlp/",
       "icons": [
@@ -46,17 +68,6 @@
     {
       "name": "GenAI Apps",
       "url": "genai-apps/",
-      "icons": [
-        {
-          "src": "assets/pwa/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Syllabus map",
-      "url": "syllabus/",
       "icons": [
         {
           "src": "assets/pwa/icon-192.png",

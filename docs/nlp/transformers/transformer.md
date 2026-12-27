@@ -11,10 +11,8 @@ The **Transformer** (Vaswani et al., 2017) is the first sequence-to-sequence mod
 
 Every claim we could test, we tested on a Transformer written from scratch and trained for this post.
 
-!!! abstract "Syllabus"
-    **LLMs, Unit 1:** Encoder–decoder; encoder stack; batch & layer normalisation; teacher forcing; masked attention. **Deep Learning:** Transformers.
-
-    **Prerequisites:** [Self-Attention](self-attention.md), [Multi-Head Attention & Positional Encoding](multihead-positional.md), [Seq2Seq](../sequence/seq2seq.md) (teacher forcing, autoregressive decoding), [Attention](../sequence/attention.md) (cross-attention is Bahdanau/Luong attention), mean and standard deviation, softmax and cross-entropy, backpropagation.
+!!! abstract "Prerequisites"
+    [Self-Attention](self-attention.md), [Multi-Head Attention & Positional Encoding](multihead-positional.md), [Seq2Seq](../sequence/seq2seq.md) (teacher forcing, autoregressive decoding), [Attention](../sequence/attention.md) (cross-attention is Bahdanau/Luong attention), mean and standard deviation, softmax and cross-entropy, backpropagation.
 
 !!! info "The experiments on this page"
     - **Model:** our from-scratch Transformer (the PyTorch tab in [Code](#code)), post-LN as in the paper, \(d_{\text{model}} = 64\), 4 heads, \(d_{ff} = 256\), dropout 0.1, trained with Adam (\(\beta_2 = 0.98\)), 500 warm-up steps and cosine decay, on 4 CPU cores.
@@ -653,7 +651,7 @@ All tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, CPU).
     print(float(tf.reduce_max(tf.abs(dec(tgt2, memory)[:, :4] - out[:, :4]))))   # 0.0
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Draw (or list) one encoder block and one decoder block of the Transformer, with every sub-layer in order."
     Encoder block: multi-head self-attention → add & norm → position-wise FFN → add & norm. Decoder block: masked multi-head self-attention → add & norm → cross-attention (Q from the decoder, K and V from the final encoder output) → add & norm → FFN → add & norm. Both are repeated \(N = 6\) times with separate parameters; the decoder ends with a linear layer and softmax over the target vocabulary.

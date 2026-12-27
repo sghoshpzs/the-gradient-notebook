@@ -12,10 +12,8 @@ A trained LLM is expensive to **use**: every generated token needs a full forwar
 - **speculative decoding**, **Medusa** and **lookahead decoding**: several tokens per large-model step, with no loss of quality;
 - **continuous batching**: let requests join and leave the batch at every step.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 5:** efficient LLM decoding: PagedAttention, speculative decoding, Medusa, lookahead decoding, continuous batching (Lecture 16). **Generative AI Applications, Module 1:** serving LLMs.
-
-    **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md), [Decoding Strategies](../pretrained-lms/decoding-strategies.md) (sampling, temperature), [Efficient Attention](../pretrained-lms/efficient-attention.md) (KV cache, FlashAttention, online softmax).
+!!! abstract "Prerequisites"
+    [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md), [Decoding Strategies](../pretrained-lms/decoding-strategies.md) (sampling, temperature), [Efficient Attention](../pretrained-lms/efficient-attention.md) (KV cache, FlashAttention, online softmax).
 
 !!! info "The experiments on this page"
     All on 4 CPU cores. **Target:** our text8 GPT (4 layers, \(d = 256\), 5.3M parameters, held-out loss 4.696). **Drafts:** two smaller GPTs from the [scaling-law runs](../pretrained-lms/scaling-moe.md) (\(d = 64\) and \(d = 128\)) that share its tokenizer. We measure speculative sampling (acceptance rate, tokens per target pass, time), train two Medusa heads on the frozen target, and simulate PagedAttention memory use and continuous batching with realistic request lengths.
@@ -410,7 +408,7 @@ Speed-ups of about 2.2–2.8× on Vicuna 7B–33B (other reports: about 1.9–2�
 
 All four tabs were run on CPU. The Hugging Face tab uses two tiny randomly initialised GPT-2s, so it only checks that assisted generation returns the same greedy output; an untrained draft is accepted rarely and makes generation slower. Our measured speed-ups with trained drafts are in §4.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why is the decode stage memory-bound but the prefill stage compute-bound? Use a 13B fp16 model and a batch of 1."
     **Prefill** processes all \(n\) prompt tokens in one pass: each weight loaded from memory is used in \(n\) multiply-adds, so the arithmetic per byte grows with \(n\) and the GPU's compute units are the limit.
@@ -472,7 +470,7 @@ All four tabs were run on CPU. The Hugging Face tab uses two tiny randomly initi
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 16: Efficient LLM Decoding* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 16: Efficient LLM Decoding* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. W. Kwon et al. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention.* SOSP (vLLM).
 3. T. Dao, D. Haziza, F. Massa, G. Sizov (2023). *Flash-Decoding for long-context inference.* PyTorch / Stanford CRFM blog.
 4. Y. Leviathan, M. Kalman, Y. Matias (2023). *Fast Inference from Transformers via Speculative Decoding.* ICML.

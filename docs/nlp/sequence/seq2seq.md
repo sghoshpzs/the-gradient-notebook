@@ -8,10 +8,8 @@ Translation, summarisation and chatbots all map a **sequence to a sequence**: th
 
 This post builds the encoder–decoder step by step: the simplest version, how it is **trained** (teacher forcing), how it **generates** (greedy decoding and **beam search**), the three **improvements** of the original paper, and finally the problem that sank it: **one vector cannot hold a long sentence**. That problem is what [attention](attention.md) fixes.
 
-!!! abstract "Syllabus"
-    **Deep Learning:** Seq2seq models. **LLMs, Unit 1:** Teacher forcing; encoder–decoder. **LLMs, Unit 2:** Decoding (greedy and beam search; sampling methods are in [Decoding Strategies](../pretrained-lms/decoding-strategies.md)).
-
-    **Prerequisites:** [RNN language models, teacher forcing and BPTT](rnn.md), [LSTM & GRU, deep and bidirectional RNNs](lstm-gru.md), softmax and cross-entropy, log-probabilities.
+!!! abstract "Prerequisites"
+    [RNN language models, teacher forcing and BPTT](rnn.md), [LSTM & GRU, deep and bidirectional RNNs](lstm-gru.md), softmax and cross-entropy, log-probabilities.
 
 !!! info "The experiments on this page"
     All models were **trained for this post** on a **copy task**: the input is a random sequence of 5–40 symbols from an alphabet of 20, and the correct output is the same sequence. Copying is trivial for a human but is a pure test of **memory**: the decoder must reproduce, from one vector, every symbol in order. Because the task has no ambiguity, every error is a memory error. Each model has 32-d embeddings and a 256-unit GRU encoder and decoder (453k parameters), was trained for 4,000 steps of 64 sequences with Adam (learning rate \(10^{-3}\)) on one CPU core, and was tested on 200 fresh sequences per length with greedy decoding. We used a small synthetic task instead of WMT translation data so that every run fits on a laptop; the trends, not the absolute numbers, carry over to translation.
@@ -423,7 +421,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, 
     # 'think about it'   -> 'soch lo'  ... all four pairs reproduced (memorised: 4 training pairs only)
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why can't a single RNN that emits one output per input word do machine translation? List the three challenges of seq2seq data."
     (1) Input length varies, (2) output length varies, (3) the two lengths are unrelated. A one-output-per-step RNN forces equal lengths and emits each word before seeing the rest of the sentence, but the first target word may depend on the last source word (word order differs between languages). The encoder–decoder reads everything first, then writes an output of its own length, stopping at `<end>`.

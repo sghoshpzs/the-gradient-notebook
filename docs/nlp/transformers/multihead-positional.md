@@ -8,10 +8,8 @@ description: "Why Transformers need multi-head attention and positional encoding
 
 This post fixes both, in two parts. <span class="def">**Multi-head attention** runs several smaller attentions side by side, each free to look for something different.</span> <span class="def">**Positional encoding** adds a position signal to every word vector</span>, and we see what such a signal must satisfy, why the famous sine–cosine formula satisfies it, then go beyond it to the relative and rotary encodings used by modern LLMs.
 
-!!! abstract "Syllabus"
-    **LLMs, Unit 1:** Position encoding; multi-head attention. **Deep Learning:** Transformers.
-
-    **Prerequisites:** [Self-Attention](self-attention.md) (Q, K, V and scaled dot-product attention), sine and cosine, rotation matrices, complex numbers in polar form (only for the RoPE box).
+!!! abstract "Prerequisites"
+    [Self-Attention](self-attention.md) (Q, K, V and scaled dot-product attention), sine and cosine, rotation matrices, complex numbers in polar form (only for the RoPE box).
 
 !!! info "The experiments on this page"
     - The positional-encoding plots, the collision test and the rotation checks are computed exactly in NumPy.
@@ -452,7 +450,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
     print(np.round(positional_encoding(2, 6).numpy(), 5))   # same as the NumPy tab
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why is one attention head not enough? Use an ambiguous sentence."
     One head has one \(W_Q, W_K\) and so produces one weight table per sentence. In *"The man saw the astronomer with a telescope"*, *telescope* should relate to *saw* under one reading and to *astronomer* under the other; one pattern must choose. Several heads, each with its own projections, can capture different relations (or readings) at the same time, and \(W_O\) combines them.

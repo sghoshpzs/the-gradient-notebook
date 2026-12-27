@@ -5,6 +5,9 @@ site_url: https://sghoshpzs.github.io/the-gradient-notebook/
 repo_url: https://github.com/sghoshpzs/the-gradient-notebook
 repo_name: sghoshpzs/the-gradient-notebook
 edit_uri: ""
+copyright: >-
+  © 2026 Sourav Ghosh ·
+  Posts licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">CC BY-NC 4.0</a>
 
 theme:
   name: material
@@ -92,7 +95,6 @@ nav:
           - "Prompting for Tasks: Summarization, QA, Classification, Code & Role-play": genai-apps/prompt-engineering/prompting-for-tasks.md
           - "Few-shot, Chain-of-Thought, Self-Consistency, PAL & ReAct": genai-apps/prompt-engineering/advanced-prompting.md
           - "Prompt Injection, Leaking & Jailbreaking": genai-apps/prompt-engineering/prompt-security.md
-  - Syllabus Map: syllabus.md
 # <<< nav
 
 plugins:
@@ -119,8 +121,6 @@ extra:
       link: nlp/
     - name: GenAI Apps
       link: genai-apps/
-    - name: Syllabus
-      link: syllabus/
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/sghoshpzs

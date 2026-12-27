@@ -11,10 +11,8 @@ Before anyone learned word meaning from counts, people **wrote it down by hand**
 - **thesaurus-based similarity**: path length, Wu–Palmer, Resnik, Lin and Jiang–Conrath
 - an honest test against human judgements, and against word2vec
 
-!!! abstract "Syllabus"
-    **LLMs, Unit 1:** word representations (the three views of semantics before word embeddings). **Speech & NLP, Unit 3:** semantic processing; WordNet is the sense inventory used for [word sense disambiguation](../meaning/word-sense-disambiguation.md).
-
-    **Prerequisites:** [What is NLP?](../foundations/what-is-nlp.md) (the semantics layer), trees and graphs, logarithms and probability.
+!!! abstract "Prerequisites"
+    [What is NLP?](../foundations/what-is-nlp.md) (the semantics layer), trees and graphs, logarithms and probability.
 
 !!! info "The experiments on this page"
     WordNet 3.0 through NLTK. Information content is estimated from the Brown corpus (`ic-brown.dat`). Similarity scores are compared with four human-rated benchmarks: **RG-65** (65 pairs), **WordSim-353** split into a *similarity* part (203 pairs) and a *relatedness* part (252 pairs), and **SimLex-999** (999 pairs). For comparison, a skip-gram word2vec model (100 dimensions, window 5, 5 epochs) was trained on the 17M-word *text8* corpus.
@@ -510,7 +508,7 @@ Three honest lessons:
     # car bicycle -0.128 -> -0.245
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Name the three views of word meaning and give one weakness of each."
     **Decompositional** (features such as ±human, ±adult): no finite feature set covers a language. **Ontological / thesaurus-based** (WordNet relations): hand-built, incomplete, misses new words and relatedness. **Distributional** (context counts): needs large corpora, mixes all senses of a word in one vector, and treats antonyms (*hot / cold*) as similar because they share contexts.

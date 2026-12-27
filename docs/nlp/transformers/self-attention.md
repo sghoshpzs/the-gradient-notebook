@@ -8,10 +8,8 @@ Word2Vec gives the word *apple* one vector, whether the sentence is about fruit 
 
 This post builds it in order: why static embeddings are not enough, the query–key–value computation step by step on a small example, why there are three separate vectors, and a derivation of the \(\sqrt{d_k}\) in the famous formula. Self-attention is the core of the [Transformer](transformer.md), so this is the post to read slowly.
 
-!!! abstract "Syllabus"
-    **LLMs, Unit 1:** Self-attention. **Deep Learning:** Attention, Transformers.
-
-    **Prerequisites:** [Attention: Bahdanau & Luong](../sequence/attention.md) (the query–key–value idea starts there), [Word2Vec](../embeddings/word2vec.md) (static embeddings), dot product, softmax, matrix multiplication, variance of a sum.
+!!! abstract "Prerequisites"
+    [Attention: Bahdanau & Luong](../sequence/attention.md) (the query–key–value idea starts there), [Word2Vec](../embeddings/word2vec.md) (static embeddings), dot product, softmax, matrix multiplication, variance of a sum.
 
 !!! info "The experiments on this page"
     Every number and plot here comes from code run for this post: the variance histograms use 1,000 random vector pairs per dimension, the saturation curves average 200 random queries against 10 keys, and the worked examples are printed by the code in the [Code](#code) section. The small vectors and projection matrices in the worked examples are **set by hand** for illustration (real embeddings have hundreds of dimensions), so only the procedure carries over, not the values.
@@ -513,7 +511,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22 o
     print(np.allclose(Y, Y2, atol=1e-6))   # True
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. What is the difference between a static and a contextual embedding? Give an example where a static embedding fails."
     A static embedding (Word2Vec, GloVe) gives a word one vector, learned once and reused in every sentence. A contextual embedding is recomputed for each sentence from the surrounding words. In *"Apple launched a new phone while I was eating an orange"*, the static vector of *apple* mostly reflects the fruit sense (if the training data mentions the fruit more often), so a translator may mistranslate it. Self-attention mixes in *launched* and *phone* and moves it towards the company sense.

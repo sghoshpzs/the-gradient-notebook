@@ -1,17 +1,15 @@
 ---
 title: "Word2Vec: Skip-gram, CBOW & Negative Sampling"
 status: deep
-description: "Word2Vec explained step by step: CBOW, skip-gram, negative sampling and subsampling, with worked numbers, Python code and exam-style questions."
+description: "Word2Vec explained step by step: CBOW, skip-gram, negative sampling and subsampling, with worked numbers, Python code and practice questions."
 ---
 
 **Word2Vec** (Mikolov et al., 2013) turns every word into a short list of numbers, about 100 of them, so that words with similar meanings get similar numbers. The trick: it never tries to learn *meaning* directly. It plays a guessing game, *"which words appear near this word?"*, and the meaning falls out as a side effect.
 
 We start with **what** an embedding is and **what it can do**, then build up **how** it is trained, one step at a time. The maths is kept in collapsible boxes so the main story stays easy to follow.
 
-!!! abstract "Syllabus"
-    **Speech & NLP, Unit 1:** Word2Vec. **LLMs, Unit 1:** Word embeddings. **Information Retrieval, Module 5:** Word embeddings in IR. **Deep Learning:** shallow neural networks.
-
-    **Prerequisites:** [Sparse Word Vectors](sparse-vectors.md), dot product, softmax, sigmoid.
+!!! abstract "Prerequisites"
+    [Sparse Word Vectors](sparse-vectors.md), dot product, softmax, sigmoid.
 
 !!! info "All examples are real"
     Every neighbour, similarity, analogy and plot on this page comes from a skip-gram model **trained for this post** on *text8*, the first 17 million words of English Wikipedia (100 dimensions, window 5, 5 epochs). Section 8 shows how to train it yourself.
@@ -519,7 +517,7 @@ Next: [GloVe](glove.md), which fits word vectors directly to the global co-occur
     embeddings = model.v.get_weights()[0]
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Explain in two lines why Word2Vec's training task is called a 'fake task'."
     The model is trained to predict nearby words, but we never use those predictions. We keep only the learned weight matrix \(W\), because predicting neighbours well forces similar words to get similar vectors.

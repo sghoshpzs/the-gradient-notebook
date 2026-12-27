@@ -9,14 +9,12 @@ A language model does not output text. <span class="def">At every step it output
 - **search** for the most likely text: greedy decoding and beam search;
 - **sample** from the distribution, reshaped by **temperature**;
 - **truncate** the unreliable tail first: **top-k**, then **top-p (nucleus) sampling**;
-- and how to pick settings per task, as the Prompt Engineering course teaches.
+- and how to pick settings per task.
 
 It follows [GPT: Causal LM Pre-training](gpt.md) (which produces the distributions) and extends the greedy and beam search of [Seq2Seq](../sequence/seq2seq.md#3-inference-greedy-decoding).
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 2:** Decoding: greedy, beam, top-k, top-p. **Prompt Engineering, Modules 1–3:** language model control (temperature, top-k, top-p); which settings suit summarisation, QA, classification, code and reasoning.
-
-    **Prerequisites:** softmax and logits, [N-gram Language Models](../language-models/ngram-language-models.md) (perplexity), [Seq2Seq](../sequence/seq2seq.md) (greedy and beam search), [Subword Tokenization](../foundations/subword-tokenization.md).
+!!! abstract "Prerequisites"
+    Softmax and logits, [N-gram Language Models](../language-models/ngram-language-models.md) (perplexity), [Seq2Seq](../sequence/seq2seq.md) (greedy and beam search), [Subword Tokenization](../foundations/subword-tokenization.md).
 
 !!! info "The experiments on this page"
     - **Model:** a small GPT trained for this series on text8 (100M characters of Wikipedia, lower-case, numbers spelled out as words): SentencePiece BPE with 8,000 tokens, 4 Transformer decoder layers, \(d = 256\), 4 heads, 128-token context, 5.2M parameters, about 24M training tokens on 4 CPU cores. Its held-out perplexity is 110 per token (406 per word). It is a weak model by modern standards, which makes the failure modes of each decoding method easy to see.
@@ -272,7 +270,7 @@ Same prompt, *"the river flows through the old town and"*, 35 tokens:
 ## 7. Choosing settings for a task
 
 !!! question "Why needed?"
-    The Prompt Engineering course frames decoding as a **randomness budget**: spend it only where many different answers are acceptable.
+    Think of decoding as a **randomness budget**: spend it only where many different answers are acceptable.
 
 A useful guiding question: **how many different answers would I accept?** If one (a label, a fact, a working program), use no randomness. If many (a slogan, a story), spend more. The subject does not decide it.
 
@@ -441,7 +439,7 @@ Some newer hosted reasoning models fix or ignore these parameters; then the prom
 
 All four tabs were run (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlow 2.22, CPU); the outputs shown are real. The PyTorch functions produced every number and sample in this post.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Logits for four tokens are (2.0, 1.0, 0.5, −1.0). Give the probabilities at T = 1 and T = 0.5."
     \(T = 1\): \(e^{2} = 7.389\), \(e^{1} = 2.718\), \(e^{0.5} = 1.649\), \(e^{-1} = 0.368\); total 12.124 → (0.609, 0.224, 0.136, 0.030). \(T = 0.5\): logits double to (4, 2, 1, −2): \(54.598, 7.389, 2.718, 0.135\); total 64.840 → (0.842, 0.114, 0.042, 0.002). Lower temperature sharpens; the order is unchanged.
@@ -475,11 +473,11 @@ All four tabs were run (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlow 2.22,
 
 ## Further learning
 
-There is no single lecture video for this topic in the course; the Prompt Engineering course points to the Hugging Face blog post *How to generate text: using different decoding methods for language generation with Transformers* (von Platen, 2020), which walks through greedy, beam, top-k and top-p with GPT-2 examples. For the theory of degeneration, read the first four pages of Holtzman et al. (2020).
+A good starting point is the Hugging Face blog post *How to generate text: using different decoding methods for language generation with Transformers* (von Platen, 2020), which walks through greedy, beam, top-k and top-p with GPT-2 examples. For the theory of degeneration, read the first four pages of Holtzman et al. (2020).
 
 ## References
 
-1. Course material: *Prompt Engineering, Course Introduction* (language model control: temperature, top-k, top-p) and *Prompting for Tasks* (settings per task, randomness budget, evaluation).
+1. Lecture slides: *Prompt Engineering: Introduction* (language model control: temperature, top-k, top-p) and *Prompting for Tasks* (settings per task, randomness budget, evaluation).
 2. D. Jurafsky & J. H. Martin, *Speech and Language Processing* (3rd ed. draft), Ch. 10 "Large Language Models", §10.2 "Sampling for LLM generation" (top-k, top-p, temperature).
 3. A. Holtzman, J. Buys, L. Du, M. Forbes, Y. Choi (2020). *The Curious Case of Neural Text Degeneration.* ICLR.
 4. A. Fan, M. Lewis, Y. Dauphin (2018). *Hierarchical Neural Story Generation.* ACL (top-k sampling).

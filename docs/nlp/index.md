@@ -2,7 +2,7 @@
 title: "NLP & Large Language Models"
 kind: path
 seo_title: "NLP & LLM Notes: Word2Vec, Transformers, BERT & GPT"
-description: "In-depth NLP and large language model notes with maths, code and exam questions: from tokens and n-grams to Transformers, BERT, GPT and RLHF."
+description: "In-depth NLP and large language model notes with maths, code and practice questions: from tokens and n-grams to Transformers, BERT, GPT and RLHF."
 ---
 
 <p class="lead">From tokens and n-grams to search engines, Transformers and LLMs.</p>
@@ -141,7 +141,7 @@ Powerful models can be biased, wrong or unsafe, and are hard to understand.
 
 ## 12. Practice {#practice}
 
-Exam-style questions across the NLP path.
+Practice questions across the NLP path.
 
 <div class="post-list">
 <a class="post-item" href="practice/practice-questions/"><span class="post-item__title">NLP Practice Questions</span><span class="pill pill--basic">Draft</span></a>

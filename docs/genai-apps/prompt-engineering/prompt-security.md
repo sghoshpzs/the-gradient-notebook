@@ -12,10 +12,8 @@ Every technique in this chapter puts text into the model's context: instructions
 - defences in layers: prompt design, input and output filters, privilege limits, monitoring, and models trained with an instruction hierarchy;
 - two measurements: a keyword blocklist and a perplexity filter, and what each misses.
 
-!!! abstract "Syllabus"
-    **Prompt Engineering course, Module 5:** prompt injection, prompt leaking and jailbreaking; risks and mitigation strategies; recent advances and research directions.
-
-    **Prerequisites:** [Prompt Elements, Structure & Model Controls](prompt-basics.md) (system and user roles, delimiters), [Advanced Prompting](advanced-prompting.md) (retrieval, ReAct and tool use, which create the indirect attack surface).
+!!! abstract "Prerequisites"
+    [Prompt Elements, Structure & Model Controls](prompt-basics.md) (system and user roles, delimiters), [Advanced Prompting](advanced-prompting.md) (retrieval, ReAct and tool use, which create the indirect attack surface).
 
 !!! info "The experiments on this page"
     No commercial LLM is reachable from this site's build sandbox, so example attacks and model replies are **illustrative** (from published papers and the Prompt Engineering Guide, or written for this post). Two defences were **run**: a regular-expression blocklist on a small hand-made set of attacks and benign requests, and a **perplexity filter** built on our text8 GPT, tested on 500 benign SST-2 sentences, 100 prompts with a natural-language injection appended and 200 prompts with a 20-token random suffix (a stand-in for optimised adversarial suffixes).
@@ -370,7 +368,7 @@ None of these is complete: models trained this way are still jailbroken by new m
 
 All four tabs were run on CPU. The PyTorch tab is the perplexity-filter experiment above (it needs our text8 GPT and the SST-2 file); the TensorFlow tab applies the same windowed score to synthetic per-token losses, to show the computation on its own.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why is prompt injection compared to SQL injection, and why is it harder to fix?"
     In both, attacker-controlled data is interpreted as instructions. SQL injection is solved by **parameterised queries**: the database parses the query before seeing the data, so data can never become code. An LLM has no such channel: system prompt, user text and retrieved documents are one token sequence, and the model decides from content alone what to obey. Delimiters and training reduce the risk but provide no guarantee.
@@ -404,7 +402,7 @@ All four tabs were run on CPU. The PyTorch tab is the perplexity-filter experime
 
 ## References
 
-1. Course slides: *Prompt Engineering, Course Introduction* (Module 5, Safety, Risks & What's Next).
+1. Lecture slides: *Prompt Engineering: Safety, Risks & What's Next*.
 2. F. Perez, I. Ribeiro (2022). *Ignore Previous Prompt: Attack Techniques For Language Models.* NeurIPS ML Safety Workshop.
 3. K. Greshake et al. (2023). *Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection.* AISec Workshop.
 4. A. Wei, N. Haghtalab, J. Steinhardt (2023). *Jailbroken: How Does LLM Safety Training Fail?* NeurIPS.

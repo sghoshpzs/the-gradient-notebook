@@ -14,10 +14,8 @@ description: "N-gram language models from scratch: the Markov assumption, maximu
 
 Every number comes from models trained for this post on real text.
 
-!!! abstract "Syllabus"
-    **Speech & NLP, Unit 1:** Language modelling: N-grams. **LLMs, Unit 1:** History and evolution of language models.
-
-    **Prerequisites:** conditional probability, the chain rule of probability, logarithms.
+!!! abstract "Prerequisites"
+    Conditional probability, the chain rule of probability, logarithms.
 
 !!! info "The experiments on this page"
     Trained on 5 million words of English Wikipedia (*text8*) and tested on a separate 500,000 words. Words seen fewer than 5 times are mapped to `<unk>`, giving a vocabulary of \(V = 36{,}281\).
@@ -665,7 +663,7 @@ So **perplexity = 2^(cross-entropy)**. Entropy counts the bits needed per word; 
     print("perplexity", tf.exp(-tf.reduce_mean(tf.math.log(probs))).numpy())
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Write P(the monsoon season has begun) with the chain rule, then under the bigram assumption."
     Chain rule: \(P(\text{the})P(\text{monsoon}\mid\text{the})P(\text{season}\mid\text{the monsoon})P(\text{has}\mid\text{the monsoon season})P(\text{begun}\mid\text{the monsoon season has})\).

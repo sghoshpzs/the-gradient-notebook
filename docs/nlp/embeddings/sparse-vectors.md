@@ -6,11 +6,8 @@ description: "Turn text into numbers by counting: one-hot encoding, bag of words
 
 Machine-learning models only understand **numbers**, so text must be turned into vectors before any model can use it. <span class="def">This step is called **text representation**, **feature extraction from text**, or **text vectorization**.</span> This post follows the first generation of techniques, all built by **counting**. Part 1 turns **documents** into vectors: one-hot, Bag-of-Words, n-grams, TF-IDF and hand-crafted features. Part 2 turns **words** into vectors: co-occurrence, PPMI and LSA. For each technique you'll see why it was needed, a worked example, where it fails, and what fixed it.
 
-!!! abstract "Syllabus"
-    **Information Retrieval, Module 1:** vector space model, TF-IDF and term weighting, cosine similarity.
-    **Speech & NLP, Unit 1 / LLMs, Unit 1:** word embeddings. Sparse vectors are the baseline that Word2Vec and GloVe improve on.
-
-    **Prerequisites:** [Text Normalization](../foundations/text-normalization.md), [Thesaurus-based Meaning: WordNet](thesaurus-wordnet.md) (the hand-built approach this post replaces), dot product, basic probability.
+!!! abstract "Prerequisites"
+    [Text Normalization](../foundations/text-normalization.md), [Thesaurus-based Meaning: WordNet](thesaurus-wordnet.md) (the hand-built approach this post replaces), dot product, basic probability.
 
 ## Why turn text into numbers?
 
@@ -566,7 +563,7 @@ flowchart LR
     word_vecs = u[:, :2] * s[:2]
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Give four reasons one-hot encoding isn't used to represent documents today."
     (1) **Sparsity:** \(\lvert V\rvert - 1\) zeros per word. (2) **No fixed size:** a document's matrix grows with its length. (3) **OOV:** unseen words can't be encoded. (4) **No meaning:** every pair of words is equidistant (√2).

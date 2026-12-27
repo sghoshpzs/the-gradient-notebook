@@ -12,10 +12,8 @@ description: "Prompt engineering basics: the building blocks of a good prompt, r
 - temperature, top-k and top-p with worked numbers checked, and why "temperature 0" is not always repeatable;
 - prompt engineering as an iterative, measured process.
 
-!!! abstract "Syllabus"
-    **Prompt Engineering course, Modules 1–2:** what prompt engineering is and why it matters; model control with temperature and top-p; instruction, context, input and output format; turning vague requests into clear instructions. **Generative AI Applications, Module 1:** prompts, prompt engineering, general tips for designing prompts.
-
-    **Prerequisites:** [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (a model that predicts the next token, in-context learning), [Decoding Strategies](../../nlp/pretrained-lms/decoding-strategies.md) (the full treatment of sampling), [Subword Tokenization](../../nlp/foundations/subword-tokenization.md).
+!!! abstract "Prerequisites"
+    [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (a model that predicts the next token, in-context learning), [Decoding Strategies](../../nlp/pretrained-lms/decoding-strategies.md) (the full treatment of sampling), [Subword Tokenization](../../nlp/foundations/subword-tokenization.md).
 
 !!! info "The experiments on this page"
     No commercial LLM can be called from the sandbox that builds this site, so **every printed model answer below is labelled**: either it is from our own small model (the text8 GPT of the [GPT post](../../nlp/pretrained-lms/gpt.md), 5.3M parameters), or it is an *illustrative* answer of the kind a chat model gives, written for this post. All numbers (probabilities, token counts, flip rates, accuracies) come from code that was run.
@@ -429,7 +427,7 @@ Good practice that follows:
 
 All four tabs were run on CPU. The PyTorch tab uses our text8 GPT, a 5.3M-parameter model that has never been instruction-tuned, so it shows what the settings do to a continuation, not how a chat model answers.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Name the four building blocks of a prompt and rewrite 'Summarize this article' to use all four."
     Instruction, context, input data, output indicator. Example: "**Context:** The readers are first-year students who have not studied economics. **Instruction:** Summarize the article below, explaining any technical term you keep. **Input:** `<article> … </article>` **Output:** 5 bullets, each under 25 words, then one sentence on why the article matters. Use only the article; if a figure is missing, write 'Not stated'."
@@ -457,14 +455,14 @@ All four tabs were run on CPU. The PyTorch tab uses our text8 GPT, a 5.3M-parame
 
 ## Further learning
 
-- Prompt Engineering Guide (DAIR.AI), <https://www.promptingguide.ai/>: the course's main reference; sections *Introduction*, *LLM Settings* and *Elements of a Prompt*.
+- Prompt Engineering Guide (DAIR.AI), <https://www.promptingguide.ai/>: sections *Introduction*, *LLM Settings* and *Elements of a Prompt*.
 - [Decoding Strategies](../../nlp/pretrained-lms/decoding-strategies.md) on this site: greedy, beam, temperature, top-k and top-p measured on our GPT.
 - Hugging Face blog, *How to generate text: using different decoding methods for language generation with Transformers* (P. von Platen).
 
 ## References
 
-1. Course slides: *Prompt Engineering, Course Introduction* and *Prompting for Tasks* (Prompt Engineering course).
-2. Course slides: *Generative AI Applications, Module 1* (prompts, prompt engineering, tips for designing prompts).
+1. Lecture slides: *Prompt Engineering: Introduction* and *Prompting for Tasks*.
+2. Lecture slides: *Generative AI Applications* (prompts, prompt engineering, tips for designing prompts).
 3. T. Brown et al. (2020). *Language Models are Few-Shot Learners.* NeurIPS.
 4. L. Ouyang et al. (2022). *Training language models to follow instructions with human feedback.* NeurIPS.
 5. A. Holtzman, J. Buys, L. Du, M. Forbes, Y. Choi (2020). *The Curious Case of Neural Text Degeneration.* ICLR (top-p).

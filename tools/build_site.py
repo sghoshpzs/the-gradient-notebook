@@ -1,17 +1,16 @@
 """Single source of truth for the four learning paths.
 
-Edit PATHS / COURSES below, then run:   python tools/build_site.py
+Edit PATHS below, then run:   python tools/build_site.py
 
 Regenerates:
   * the `nav:` block in mkdocs.yml (between "# >>> nav" and "# <<< nav")
   * docs/index.md                         home: the four paths
   * docs/<path>/index.md                  path page: chapters and posts
-  * docs/syllabus.md                      course syllabus -> post map
   * `title` / `status` front matter of every written post
 
 Rules
   * Topics are ordered by how the ideas EVOLVED.
-  * Every topic is written ONCE. If several courses list it, the syllabus map points them all to it.
+  * Every topic is written ONCE. Other posts link to it.
   * status: "deep" = in-depth · "basic" = early version · None = planned (no file yet)
   * limit: the drawback of this topic that the NEXT topic fixes (labels the arrows).
 """
@@ -141,7 +140,7 @@ PATHS = [
         "key": "nlp", "title": "NLP & Large Language Models", "icon": "¶",
         "tagline": "From tokens and n-grams to search engines, Transformers and LLMs.",
         "seo_title": "NLP & LLM Notes: Word2Vec, Transformers, BERT & GPT",
-        "seo_desc": "In-depth NLP and large language model notes with maths, code and exam questions: from tokens and n-grams to Transformers, BERT, GPT and RLHF.",
+        "seo_desc": "In-depth NLP and large language model notes with maths, code and practice questions: from tokens and n-grams to Transformers, BERT, GPT and RLHF.",
         "chapters": [
             {"key": "foundations", "title": "Foundations: From Raw Text to Tokens",
              "why": "Models can't read characters. They need clean, consistent units (tokens) first.",
@@ -239,7 +238,7 @@ PATHS = [
                  T("ethics-future", "Ethics & the Future of LLMs"),
              ]},
             {"key": "practice", "title": "Practice",
-             "why": "Exam-style questions across the NLP path.",
+             "why": "Practice questions across the NLP path.",
              "topics": [
                  T("practice-questions", "NLP Practice Questions", "basic"),
              ]},
@@ -301,212 +300,6 @@ PATHS = [
     },
 ]
 
-# course -> list of (unit, [(syllabus item, [path/chapter/slug, ...]), ...]).  Empty list = syllabus not provided.
-COURSES = {
-    "Machine Learning Paradigms": [],
-    "Introduction to Generative AI": [
-        ("Unit 1 — Overview of AI and Generative AI", [
-            ("AI, ML, DL; supervised, unsupervised & reinforcement learning", ["ml/ml-basics/ml-paradigms"]),
-            ("Neural network as an AI model", ["ml/neural-networks/perceptron-mlp"]),
-            ("Why GenAI; capabilities; how it differs; evolution", ["genai-apps/genai-overview/what-is-genai"]),
-        ]),
-        ("Unit 2 — Tools and Models", [
-            ("GANs, VAEs, diffusion models", ["cv/generative-models/gan", "cv/generative-models/vae", "cv/generative-models/diffusion-models"]),
-            ("Introduction to LLMs", ["nlp/pretrained-lms/gpt"]),
-            ("Tools for text, image, audio, video & code", ["genai-apps/genai-overview/genai-tools"]),
-            ("Basics of prompt engineering", ["genai-apps/prompt-engineering/prompt-basics"]),
-        ]),
-        ("Unit 3 — Applications", [
-            ("Real-world applications; conversational AI & chatbots", ["genai-apps/projects/case-studies"]),
-            ("Creativity: image, music & video", ["genai-apps/multimedia-apps/multimedia-generation"]),
-            ("Code generation & automation", ["genai-apps/genai-overview/genai-tools"]),
-        ]),
-    ],
-    "Deep Learning": [
-        ("Neural networks", [
-            ("Neurons, learning laws, feedforward/feedback nets, backpropagation", ["ml/neural-networks/perceptron-mlp", "ml/neural-networks/backpropagation"]),
-            ("Deep feedforward nets, greedy layer-wise training", ["ml/neural-networks/training-deep-networks"]),
-        ]),
-        ("CNNs", [
-            ("CNN modules, training, feature extractor & classifier", ["cv/cnn/cnn-basics", "cv/cnn/cnn-architectures"]),
-        ]),
-        ("Sequence models", [
-            ("RNN, LSTM, GRU", ["nlp/sequence/rnn", "nlp/sequence/lstm-gru"]),
-            ("Seq2seq, attention, Transformers", ["nlp/sequence/seq2seq", "nlp/sequence/attention", "nlp/transformers/transformer"]),
-        ]),
-        ("Generative models", [
-            ("Generative vs discriminative; VAE; GAN", ["cv/generative-models/generative-foundations", "cv/generative-models/vae", "cv/generative-models/gan"]),
-            ("Generative pre-trained transformer (GPT)", ["nlp/pretrained-lms/gpt"]),
-        ]),
-    ],
-    "Reinforcement Learning": [
-        ("1 — Introduction", [
-            ("RL vs supervised/unsupervised; agent, environment, reward; MDPs", ["ml/reinforcement-learning/rl-mdp"]),
-        ]),
-        ("2 — Classical RL", [
-            ("Dynamic programming, value iteration, Monte Carlo", ["ml/reinforcement-learning/dp-monte-carlo"]),
-            ("TD learning: SARSA, Q-learning; ε-greedy & softmax exploration", ["ml/reinforcement-learning/td-learning"]),
-        ]),
-        ("3 — Deep RL", [
-            ("Deep Q-Networks; exploration; stability & sample efficiency", ["ml/reinforcement-learning/dqn"]),
-        ]),
-    ],
-    "Introduction to Speech and NLP (text units)": [
-        ("Unit 1 — Lexical Processing", [
-            ("What is NLP", ["nlp/foundations/what-is-nlp"]),
-            ("Tokenization, stemming, lemmatization", ["nlp/foundations/text-normalization"]),
-            ("N-grams, Word2Vec, GloVe", ["nlp/language-models/ngram-language-models", "nlp/embeddings/word2vec", "nlp/embeddings/glove"]),
-        ]),
-        ("Unit 2 — Syntactic Processing", [
-            ("POS tagging and NER", ["nlp/structure/pos-tagging", "nlp/structure/named-entity-recognition"]),
-            ("CFGs and constituency parsing", ["nlp/structure/constituency-parsing"]),
-            ("Dependency parsing", ["nlp/structure/dependency-parsing"]),
-        ]),
-        ("Unit 3 — Semantic Processing", [
-            ("Word sense disambiguation", ["nlp/meaning/word-sense-disambiguation", "nlp/embeddings/thesaurus-wordnet"]),
-            ("Semantic role labeling", ["nlp/meaning/semantic-role-labeling"]),
-            ("Coreference resolution", ["nlp/meaning/coreference-resolution"]),
-        ]),
-    ],
-    "Information Retrieval": [
-        ("Module 1 — Classical IR", [
-            ("IR components; Boolean model; inverted index", ["nlp/information-retrieval/ir-boolean-index"]),
-            ("Vector space model, TF-IDF, cosine ranking", ["nlp/information-retrieval/vector-space-ranking", "nlp/embeddings/sparse-vectors"]),
-            ("Evaluation of IR systems", ["nlp/information-retrieval/ir-evaluation"]),
-        ]),
-        ("Module 2 — Probabilistic IR", [("BM25, language models, query likelihood", ["nlp/information-retrieval/bm25-language-models"])]),
-        ("Module 3 — Web Search", [("Crawling, indexing, PageRank, HITS", ["nlp/information-retrieval/pagerank-hits"])]),
-        ("Module 4 — Query Expansion", [("Rocchio, pseudo-relevance feedback", ["nlp/information-retrieval/relevance-feedback"])]),
-        ("Module 5 — Neural IR", [("Embeddings in IR; DSSM, ColBERT, BERT retrieval", ["nlp/information-retrieval/neural-ir"])]),
-        ("Module 6 — Trends", [("Cross-lingual, personalized, legal/medical/scholarly IR", ["nlp/information-retrieval/ir-applications"])]),
-    ],
-    "Large Language Models": [
-        ("Unit 1 — Foundations", [
-            ("History & evolution of LMs", ["nlp/pretrained-lms/evolution-of-language-models", "nlp/language-models/ngram-language-models"]),
-            ("Word embeddings; neural LMs", ["nlp/embeddings/thesaurus-wordnet", "nlp/embeddings/word2vec", "nlp/sequence/rnn"]),
-            ("Self-attention; encoder-decoder; encoder stack", ["nlp/transformers/self-attention", "nlp/transformers/transformer"]),
-            ("Position encoding; batch & layer normalization", ["nlp/transformers/multihead-positional", "nlp/transformers/transformer", "ml/neural-networks/normalization-layers"]),
-            ("Teacher forcing; masked attention", ["nlp/sequence/seq2seq", "nlp/transformers/transformer"]),
-        ]),
-        ("Unit 2 — Architectures", [
-            ("GPT; pre-training vs fine-tuning", ["nlp/pretrained-lms/gpt", "nlp/pretrained-lms/pretraining-finetuning"]),
-            ("Decoding: greedy, beam, top-k, top-p", ["nlp/pretrained-lms/decoding-strategies"]),
-            ("BERT and its applications", ["nlp/pretrained-lms/bert"]),
-            ("BPE, WordPiece, SentencePiece", ["nlp/foundations/subword-tokenization"]),
-            ("Small language models", ["nlp/pretrained-lms/small-language-models"]),
-        ]),
-        ("Unit 3 — Advanced Architectures & Adaptation", [
-            ("BART, T5, text-to-text, zero-shot", ["nlp/pretrained-lms/bart-t5"]),
-            ("Pre-training strategies: ELMo, encoder/decoder/encoder-decoder pre-training", ["nlp/pretrained-lms/bert", "nlp/pretrained-lms/gpt", "nlp/pretrained-lms/bart-t5"]),
-            ("Advanced attention: KV cache, sliding window, MQA, GQA, FlashAttention", ["nlp/pretrained-lms/efficient-attention"]),
-            ("Mixture of Experts; scaling laws", ["nlp/pretrained-lms/scaling-moe"]),
-            ("Pre-training causal LMs; in-context learning", ["nlp/pretrained-lms/gpt"]),
-            ("Instruction tuning: Self-Instruct, Evol-Instruct, LIMA", ["nlp/adapting-llms/instruction-tuning"]),
-            ("Alignment: reward models, RLHF with PPO, DPO", ["nlp/adapting-llms/rlhf-dpo"]),
-            ("PEFT: prompt/prefix tuning, adapters, LoRA, QLoRA", ["nlp/adapting-llms/peft"]),
-            ("Quantization, pruning & distillation", ["nlp/adapting-llms/model-compression"]),
-            ("Retrieval & tool augmentation", ["genai-apps/rag/rag-pipeline", "genai-apps/rag/tool-augmentation"]),
-            ("Prompt engineering, chains, memory, agents", ["genai-apps/prompt-engineering/prompt-basics", "genai-apps/orchestration-agents/langchain-langgraph", "genai-apps/orchestration-agents/ai-agents"]),
-        ]),
-        ("Unit 4 — Practice & Future", [
-            ("Bias, toxicity, hallucination, alignment", ["nlp/llm-frontiers/alignment-safety", "nlp/adapting-llms/rlhf-dpo"]),
-            ("Interpreting LLMs", ["nlp/llm-frontiers/interpretability"]),
-            ("Multimodal, vision-language, long-context", ["nlp/llm-frontiers/multimodal-long-context", "cv/self-supervised-vlm/clip-vlm"]),
-            ("Model editing, self-evolving LLMs", ["nlp/llm-frontiers/editing-self-evolving"]),
-            ("Efficient decoding: PagedAttention, speculative decoding, Medusa, continuous batching", ["nlp/llm-frontiers/efficient-inference"]),
-            ("Ethics & future", ["nlp/llm-frontiers/ethics-future"]),
-        ]),
-    ],
-    "Prompt Engineering": [
-        ("1–2 — Introduction, Elements & Structure", [
-            ("Motivation; temperature & top-p; instruction, context, input, output format", ["genai-apps/prompt-engineering/prompt-basics", "nlp/pretrained-lms/decoding-strategies"]),
-        ]),
-        ("3 — Prompting for Tasks", [
-            ("Summarization, QA, classification, code, reasoning, role-play", ["genai-apps/prompt-engineering/prompting-for-tasks"]),
-            ("Settings per task (temperature, top-p, top-k); evaluating outputs (F1, pass@k, LLM-as-judge)", ["genai-apps/prompt-engineering/prompting-for-tasks", "nlp/pretrained-lms/decoding-strategies"]),
-        ]),
-        ("4 — Advanced Techniques", [("Zero/few-shot, CoT, knowledge-augmented, self-consistency, PAL, ReAct", ["genai-apps/prompt-engineering/advanced-prompting"])]),
-        ("5 — Safety and Risks", [("Prompt injection, leaking, jailbreaking, mitigation", ["genai-apps/prompt-engineering/prompt-security"])]),
-    ],
-    "Generative AI Applications": [
-        ("1 — Advanced Text Generation", [
-            ("Language models, attention, Transformers; GPT-1/2/3", ["nlp/pretrained-lms/gpt", "nlp/transformers/transformer"]),
-            ("SFT and RLHF (how ChatGPT was trained)", ["nlp/adapting-llms/instruction-tuning", "nlp/adapting-llms/rlhf-dpo"]),
-            ("Prompting: zero/few-shot, CoT, meta prompting, self-consistency, ART, Reflexion", ["genai-apps/prompt-engineering/prompt-basics", "genai-apps/prompt-engineering/advanced-prompting"]),
-            ("Retrieval-augmented generation", ["genai-apps/rag/rag-pipeline"]),
-            ("Training LLMs: pre-training, continued pre-training, instruction & task fine-tuning", ["nlp/pretrained-lms/gpt", "nlp/adapting-llms/instruction-tuning", "nlp/adapting-llms/peft"]),
-            ("Fine-tuning LLMs for domains: LoRA, QLoRA, 4-bit quantization", ["nlp/adapting-llms/peft", "nlp/adapting-llms/model-compression"]),
-            ("Prompt chaining for complex tasks", ["genai-apps/orchestration-agents/langchain-langgraph"]),
-            ("Case studies: reports, creative writing, summarization; LLM-corrected medical transcripts, explainable stock forecasting", ["genai-apps/projects/case-studies"]),
-        ]),
-        ("2 — Image & Multimedia Synthesis", [
-            ("GANs and diffusion for image creation & editing", ["cv/generative-models/diffusion-models", "genai-apps/multimedia-apps/multimedia-generation"]),
-            ("Style transfer; audio, video & cross-modal generation", ["genai-apps/multimedia-apps/multimedia-generation"]),
-        ]),
-        ("3 — Deployment and Integration", [
-            ("Web & mobile integration; scalability & performance", ["genai-apps/evaluation-deployment/deployment-scaling"]),
-            ("Ethics, safety & bias in deployment", ["genai-apps/evaluation-deployment/responsible-genai"]),
-        ]),
-        ("4 — Labs & Project", [("Content assistant, image generator, creative app", ["genai-apps/projects/case-studies"])]),
-    ],
-    "Agentic AI": [
-        ("Units I–II — LangChain / LangGraph", [
-            ("Chains, tools, agents, memory", ["genai-apps/orchestration-agents/langchain-langgraph"]),
-            ("External APIs; retrieval chains", ["genai-apps/rag/tool-augmentation"]),
-        ]),
-        ("Unit III — RAG", [
-            ("Vector stores (FAISS, Chroma); embedding models", ["genai-apps/rag/embeddings-vector-stores"]),
-            ("Chunking, indexing, re-ranking", ["genai-apps/rag/rag-pipeline"]),
-        ]),
-        ("Unit IV — Agents", [
-            ("Agent roles, planning", ["genai-apps/orchestration-agents/ai-agents"]),
-            ("Multi-agent collaboration: CrewAI, MCP", ["genai-apps/orchestration-agents/multi-agent-systems"]),
-        ]),
-        ("Unit V — Evaluation & Guardrails", [
-            ("Fluency, relevance, hallucination metrics", ["genai-apps/evaluation-deployment/llm-app-evaluation"]),
-            ("Guardrails, structured outputs", ["genai-apps/evaluation-deployment/guardrails-structured-outputs"]),
-        ]),
-    ],
-    "Introduction to Computer Vision": [
-        ("Foundations of Neural Networks", [
-            ("FFNs, activations, cost functions, backprop, SGD variants, regularization", ["ml/neural-networks/perceptron-mlp", "ml/neural-networks/backpropagation", "ml/neural-networks/training-deep-networks", "ml/math-toolkit/gradient-descent"]),
-        ]),
-        ("CNNs for Classification", [
-            ("Convolution, pooling, backprop in CNNs", ["cv/cnn/cnn-basics"]),
-            ("VGG, Inception-V3, ResNet-50, MobileNet", ["cv/cnn/cnn-architectures"]),
-            ("Augmentation, transfer learning, fine-tuning", ["cv/cnn/transfer-learning"]),
-        ]),
-        ("CNNs for Detection & Segmentation", [
-            ("IoU, mAP; sliding windows; Fast/Faster R-CNN", ["cv/detection-segmentation/object-detection"]),
-            ("YOLO, SSD", ["cv/detection-segmentation/single-stage-detectors"]),
-            ("FCN, SegNet, dilated conv, U-Net, Mask R-CNN", ["cv/detection-segmentation/segmentation"]),
-        ]),
-        ("RNNs for Vision", [("RNN, LSTM; video understanding", ["cv/video/video-understanding", "nlp/sequence/lstm-gru"])]),
-    ],
-    "Deep Computer Vision": [
-        ("CNNs & Transformers for Detection/Segmentation", [
-            ("Detection & segmentation models", ["cv/detection-segmentation/object-detection", "cv/detection-segmentation/segmentation"]),
-            ("Segment Anything, prompt-based & zero-shot segmentation", ["cv/detection-segmentation/vision-transformers-sam"]),
-            ("Image captioning", ["cv/self-supervised-vlm/clip-vlm"]),
-        ]),
-        ("Diffusion Models", [("DDPM, classifier & classifier-free guidance, text-conditioned diffusion", ["cv/generative-models/diffusion-models"])]),
-        ("Vision-Language Models", [
-            ("SimCLR, contrastive learning", ["cv/self-supervised-vlm/contrastive-learning"]),
-            ("CLIP", ["cv/self-supervised-vlm/clip-vlm"]),
-        ]),
-    ],
-    "Generative Modelling": [
-        ("Module 1 — Foundations", [("Explicit vs implicit models; MLE; KL divergence", ["cv/generative-models/generative-foundations", "ml/math-toolkit/probability-mle"])]),
-        ("Module 2 — Latent & Autoregressive", [("EM, Gaussian mixtures, PixelRNN, MADE", ["cv/generative-models/autoregressive-models", "ml/unsupervised/clustering"])]),
-        ("Modules 3–4 — VAEs", [("Variational inference, ELBO, reparameterization; β-VAE, conditional VAE", ["cv/generative-models/vae"])]),
-        ("Module 5 — GANs", [("DCGAN, WGAN, WGAN-GP, StyleGAN", ["cv/generative-models/gan"])]),
-        ("Module 6 — Flows, Diffusion & Evaluation", [
-            ("RealNVP, Glow", ["cv/generative-models/normalizing-flows"]),
-            ("DDPM, denoising score matching", ["cv/generative-models/diffusion-models"]),
-            ("FID, IS, likelihood", ["cv/generative-models/generative-evaluation"]),
-        ]),
-    ],
-}
 
 STATUS_LABEL = {"deep": "In-depth", "basic": "Draft", None: "Planned"}
 
@@ -517,11 +310,6 @@ def all_topics():
         for ci, ch in enumerate(p["chapters"], 1):
             for slug, title, status, limit in ch["topics"]:
                 yield p, pi, ch, ci, slug, title, status, limit
-
-
-def index():
-    return {f"{p['key']}/{ch['key']}/{slug}": (title, status, p, ch, ci)
-            for p, pi, ch, ci, slug, title, status, limit in all_topics()}
 
 
 def pill(status):
@@ -605,8 +393,8 @@ def write_path_pages():
 
 
 def write_home():
-    out = ['---\ntitle: "The Gradient Notebook"\nkind: home\ndescription: "In-depth machine learning, NLP, LLM and generative AI notes with maths, worked numbers, code and exam-style questions, ordered by how the ideas evolved."\n---\n',
-           '<p class="lead">In-depth notes for the M.Tech in Data Science & AI, organised into four learning paths. '
+    out = ['---\ntitle: "The Gradient Notebook"\nkind: home\ndescription: "In-depth machine learning, NLP, LLM and generative AI notes with maths, worked numbers, code and practice questions, ordered by how the ideas evolved."\n---\n',
+           '<p class="lead">In-depth notes on machine learning, computer vision, NLP and generative AI, organised into four learning paths. '
            "Topics are ordered by how the ideas evolved, and every post answers four questions: "
            "<b>why</b> it's needed, <b>how</b> it works, <b>where it fails</b>, and <b>what came next</b>.</p>\n",
            '<div class="path-grid">']
@@ -629,35 +417,8 @@ def write_home():
             '    APP["4. GenAI Apps<br/>prompting · RAG · agents · deployment"]',
             "    ML --> CV", "    ML --> NLP", "    CV --> APP", "    NLP --> APP",
             '    click ML "ml/"', '    click CV "cv/"', '    click NLP "nlp/"', '    click APP "genai-apps/"',
-            "```", "",
-            "Following a course? The [syllabus map](syllabus.md) shows where each syllabus item is covered.", ""]
+            "```", ""]
     (DOCS / "index.md").write_text("\n".join(out), encoding="utf-8")
-
-
-def write_syllabus():
-    idx = index()
-    out = ['---\ntitle: "Syllabus Map"\nkind: page\nseo_title: "ML, NLP & GenAI Syllabus Map for the M.Tech in Data Science & AI"\ndescription: "Find the post for each course topic: a syllabus map for M.Tech Data Science & AI subjects, from machine learning and deep learning to NLP and generative AI."\n---\n',
-           '<p class="lead">Where each course topic is covered. A topic shared by several courses is written once, '
-           "in the path where it fits the evolution best.</p>\n"]
-    for course, units in COURSES.items():
-        out.append(f"## {course}\n")
-        if not units:
-            out.append("!!! info \"Syllabus not provided yet\"\n    Its topics are covered by the [ML Foundations](ml/index.md) path. "
-                       "The detailed mapping will be added once the syllabus is available.\n")
-            continue
-        for unit, items in units:
-            out += [f"### {unit}\n", "| Syllabus item | Covered in |", "|---|---|"]
-            for item, refs in items:
-                cells = []
-                for r in refs:
-                    if r not in idx:
-                        raise SystemExit(f"Unknown topic in COURSES: {r}")
-                    title, status, p, ch, ci = idx[r]
-                    name = f"[{title}]({r}.md)" if status else title
-                    cells.append(f'{name} {pill(status)}<br><small>{p["title"]} › {ch["title"].split(":")[0]}</small>')
-                out.append(f"| {item} | {'<br>'.join(cells)} |")
-            out.append("")
-    (DOCS / "syllabus.md").write_text("\n".join(out), encoding="utf-8")
 
 
 def update_posts():
@@ -689,7 +450,6 @@ def write_nav():
             lines.append(f'      - "{ci}. {ch["title"].split(":")[0]}":')
             for slug, title in written:
                 lines.append(f'          - "{title}": {p["key"]}/{ch["key"]}/{slug}.md')
-    lines.append("  - Syllabus Map: syllabus.md")
     cfg = ROOT / "mkdocs.yml"
     s = cfg.read_text(encoding="utf-8")
     s = re.sub(r"# >>> nav\n.*?# <<< nav\n", "# >>> nav\n" + "\n".join(lines) + "\n# <<< nav\n", s, flags=re.S)
@@ -700,7 +460,6 @@ if __name__ == "__main__":
     update_posts()
     write_path_pages()
     write_home()
-    write_syllabus()
     write_nav()
     tops = list(all_topics())
     print(f"{len(PATHS)} paths, {sum(len(p['chapters']) for p in PATHS)} chapters, "

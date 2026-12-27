@@ -11,10 +11,8 @@ description: "From ELMo to BERT: contextual embeddings, masked language modellin
 - BERT in detail: masked LM with the 80/10/10 rule, next sentence prediction, the input embeddings, pre-training and fine-tuning recipes;
 - a small BERT trained on text8 for this post: what it predicts, whether its vectors really depend on context, and how much pre-training helps sentiment classification.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 2:** BERT and its applications. **Unit 3:** pre-training strategies: ELMo, encoder, decoder and encoder–decoder pre-training (Lecture 9). **Deep Learning:** pre-trained Transformers (BERT).
-
-    **Prerequisites:** [Transformer Architecture](../transformers/transformer.md) (self-attention, the encoder block), [LSTM & GRU](../sequence/lstm-gru.md) (for ELMo), [Word2Vec](../embeddings/word2vec.md), [Subword Tokenization](../foundations/subword-tokenization.md).
+!!! abstract "Prerequisites"
+    [Transformer Architecture](../transformers/transformer.md) (self-attention, the encoder block), [LSTM & GRU](../sequence/lstm-gru.md) (for ELMo), [Word2Vec](../embeddings/word2vec.md), [Subword Tokenization](../foundations/subword-tokenization.md).
 
 !!! info "The experiments on this page"
     - **Our small BERT:** 4 encoder blocks, \(d = 256\), 4 heads, pre-LN, the 8,000-piece SentencePiece BPE vocabulary of the [tokenization post](../foundations/subword-tokenization.md) plus `[MASK]`, `[CLS]`, `[PAD]`: **5,315,907 parameters**, the same shape as [our GPT](gpt.md). Pre-trained with masked LM only (no NSP) on the same 95% of text8, 3,000 steps of 32 sequences × 128 tokens (12.3M tokens, about 0.6 epochs), on 4 CPU cores.
@@ -549,7 +547,7 @@ What we found, honestly:
     # 0 6.933 | 100 3.206 | 200 1.056 | 300 0.205   (ln V = 6.908)
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why are Word2Vec/GloVe vectors called static? Give two sentences where this fails."
     A static embedding is a lookup table: word *w* always maps to the same row of the matrix, whatever sentence it is in. *"He sat on the river **bank**"* and *"She robbed the **bank**"* get one vector, which ends up as an average of the "river" and "money" senses and represents neither well. Part-of-speech is lost too: *"I **record** the **record**"*. A contextual model computes the vector of *bank* from the whole sentence, so the two uses get different vectors (our small BERT separates the senses of *plant*, *bank* and *cell*, Section 4).
@@ -634,7 +632,7 @@ What we found, honestly:
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 9: Pre-training Strategies* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821 (lecture "Pre-training Strategies").
+1. Lecture slides: *Large Language Models, Lecture 9: Pre-training Strategies* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821 (lecture "Pre-training Strategies").
 2. D. Jurafsky & J. H. Martin, *Speech and Language Processing* (3rd ed. draft), Ch. 11 "Masked Language Models".
 3. M. E. Peters et al. (2018). *Deep Contextualized Word Representations.* NAACL (ELMo).
 4. J. Devlin, M.-W. Chang, K. Lee, K. Toutanova (2019). *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.* NAACL.

@@ -11,10 +11,8 @@ description: "Prompt patterns for summarization, question answering, classificat
 - **evaluation**: accuracy, precision, recall and F1, exact match, ROUGE (and why it misses wrong facts), pass@k, LLM-as-a-judge and inter-rater agreement;
 - an experiment: can a small model classify sentiment from a prompt alone?
 
-!!! abstract "Syllabus"
-    **Prompt Engineering course, Module 3:** summarisation and question answering, classification, reasoning and code generation, role-play and scenarios; settings per task; evaluating outputs. **Generative AI Applications, Module 1:** zero-shot and few-shot prompting.
-
-    **Prerequisites:** [Prompt Elements, Structure & Model Controls](prompt-basics.md), [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (in-context learning), [Decoding Strategies](../../nlp/pretrained-lms/decoding-strategies.md).
+!!! abstract "Prerequisites"
+    [Prompt Elements, Structure & Model Controls](prompt-basics.md), [GPT: Causal LM Pre-training](../../nlp/pretrained-lms/gpt.md) (in-context learning), [Decoding Strategies](../../nlp/pretrained-lms/decoding-strategies.md).
 
 !!! info "The experiments on this page"
     As in Prompt Basics, no commercial LLM can be called from this site's build sandbox, so example **model answers are illustrative** (written for this post and labelled). The numbers come from code that was run: every metric on its worked example, the pass@k estimator checked by simulation, and **prompted sentiment classification** with our text8 GPT (5.3M parameters) on the 1,821 SST-2 test sentences, with four templates, zero-shot, few-shot and calibrated.
@@ -540,7 +538,7 @@ where \(p_o\) is the observed share of items on which the two raters agree and \
 
 The from-scratch, library and TensorFlow tabs were run. The PyTorch tab is a tidied version of the scoring functions behind §4 (few-shot demonstrations are passed as `demos`, a string of filled-in templates with their label words); the original script ran as reported there, this tidied tab was only syntax-checked.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Write a few-shot prompt to classify support tickets into P1/P2/P3 priority. Which examples would you include and why?"
     State the labels with definitions (P1 = service down or data loss for many users; P2 = a feature broken for some users with a workaround; P3 = questions, cosmetic issues), "Return only the label", then 3–6 examples: one clear case per label, plus the borderline cases the model gets wrong (e.g. "one VIP customer cannot log in": P2 by the rule, though it feels urgent). Keep the labels balanced and the order mixed, so neither the majority label nor the last example biases the answer. Temperature 0.
@@ -577,8 +575,8 @@ The from-scratch, library and TensorFlow tabs were run. The PyTorch tab is a tid
 
 ## References
 
-1. Course slides: *Prompting for Tasks* (Prompt Engineering course).
-2. Course slides: *Generative AI Applications, Module 1* (zero-shot and few-shot prompting).
+1. Lecture slides: *Prompt Engineering: Prompting for Tasks*.
+2. Lecture slides: *Generative AI Applications* (zero-shot and few-shot prompting).
 3. C.-Y. Lin (2004). *ROUGE: A Package for Automatic Evaluation of Summaries.* ACL Workshop on Text Summarization Branches Out.
 4. M. Chen et al. (2021). *Evaluating Large Language Models Trained on Code.* arXiv:2107.03374 (HumanEval, pass@k).
 5. T. Brown et al. (2020). *Language Models are Few-Shot Learners.* NeurIPS.

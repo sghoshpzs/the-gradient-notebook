@@ -8,10 +8,8 @@ The [encoder–decoder](seq2seq.md) squeezes a whole sentence into one vector, a
 
 This post covers the idea and its notation, **Bahdanau (additive)** attention with every matrix shape worked out, **Luong (multiplicative)** attention and how it differs, then the general query–key–value view that leads straight to the Transformer. Every claim about what attention does is checked on models trained for this post.
 
-!!! abstract "Syllabus"
-    **Deep Learning:** Attention mechanism. **LLMs, Unit 1:** Encoder–decoder with attention (the bridge to self-attention).
-
-    **Prerequisites:** [Seq2Seq: encoder–decoder, teacher forcing & beam search](seq2seq.md), [LSTM & GRU, bidirectional RNNs](lstm-gru.md), dot product, softmax, a one-hidden-layer neural network.
+!!! abstract "Prerequisites"
+    [Seq2Seq: encoder–decoder, teacher forcing & beam search](seq2seq.md), [LSTM & GRU, bidirectional RNNs](lstm-gru.md), dot product, softmax, a one-hidden-layer neural network.
 
 !!! info "The experiments on this page"
     Two tasks, both with models **trained for this post** on CPU:
@@ -357,7 +355,7 @@ All four tabs were run for this post (NumPy 2.5, PyTorch 2.15, TensorFlow 2.22, 
     # Bahdanau (2, 1, 8) [0.657 0.193 0.15  0.    0.   ]
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. State the two problems of the plain encoder–decoder that attention solves, one on each side."
     Encoder side: the whole input is compressed into one fixed-size vector, which cannot hold long sentences (quality drops past ~30 words). Decoder side: every decoding step receives the same static context, though each output word depends on only a few input words. Attention gives each step \(i\) its own context \(\mathbf{c}_i = \sum_j\alpha_{ij}\mathbf{h}_j\) built from all encoder states.

@@ -10,10 +10,8 @@ Bigger language models are better, and the gain is **predictable**: loss falls a
 - **emergent abilities**, and why the choice of metric can create them;
 - **sparse mixture of experts**: noisy top-\(k\) gating, load balancing, the **Switch Transformer** and **Mixtral**, with dense vs MoE runs measured on text8.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 3:** Mixture of Experts (Lecture 9); scaling laws and emergent abilities (Lecture 11). **Generative AI Applications, Module 1:** why model size matters.
-
-    **Prerequisites:** [GPT: Causal LM Pre-training](gpt.md) (the model and the text8 setup used here), [The Transformer](../transformers/transformer.md) (the FFN sub-layer that MoE replaces).
+!!! abstract "Prerequisites"
+    [GPT: Causal LM Pre-training](gpt.md) (the model and the text8 setup used here), [The Transformer](../transformers/transformer.md) (the FFN sub-layer that MoE replaces).
 
 !!! info "The experiments on this page"
     All on 4 CPU cores, text8 with the SentencePiece BPE tokenizer (8k vocabulary) from the [GPT post](gpt.md), 128-token contexts. **Scaling:** four GPTs with 4 layers and widths \(d = 32, 64, 128, 256\), each trained for 2,000 steps. **MoE:** 4-layer, \(d = 128\) models trained for 2,000 steps, comparing a dense FFN, a dense FFN 2× wider, top-2 MoE with and without the balance loss, and a top-1 Switch layer with capacity factor 1.25.
@@ -556,7 +554,7 @@ What we found, honestly:
 
 All four tabs were run on CPU (NumPy, Transformers, PyTorch, TensorFlow). The PyTorch tab is the MoE layer used in our text8 runs; the Hugging Face tab builds a tiny randomly initialised Mixtral (8.61M parameters, 3.89M active per token) to show the router outputs and auxiliary loss.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. A model has α_N = 0.076. By what factor does the loss change when N grows 100×? How much bigger must N be to cut the loss by 25%?"
     \(L \propto N^{-0.076}\): \(100^{-0.076} = 10^{-0.152} = 0.705\), a 29.5% drop. For \(L_2/L_1 = 0.75\): \(N_2/N_1 = 0.75^{-1/0.076} = e^{0.2877/0.076} = e^{3.785} \approx 44\times\).
@@ -616,7 +614,7 @@ All four tabs were run on CPU (NumPy, Transformers, PyTorch, TensorFlow). The Py
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 9: Mixture of Experts* and *Lecture 11: Scaling Laws* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 9: Mixture of Experts* and *Lecture 11: Scaling Laws* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. J. Kaplan et al. (2020). *Scaling Laws for Neural Language Models.* arXiv:2001.08361.
 3. J. Hoffmann et al. (2022). *Training Compute-Optimal Large Language Models.* NeurIPS (Chinchilla).
 4. T. Besiroglu, E. Erdil, M. Barnett, J. You (2024). *Chinchilla Scaling: A replication attempt.* arXiv:2404.10102.

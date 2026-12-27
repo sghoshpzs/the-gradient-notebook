@@ -11,10 +11,8 @@ Self-attention costs time and memory that grow with the **square** of the sequen
 - **multi-query** and **grouped-query attention**: share keys and values across heads, and convert an existing model by **uptraining**;
 - **FlashAttention**: exact attention that is fast because it respects the GPU memory hierarchy, built on the **online softmax**.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 3:** advanced attention mechanisms: KV cache, sliding window attention, MQA, GQA, FlashAttention (Lecture 10). **Generative AI Applications, Module 1:** training and serving LLMs efficiently.
-
-    **Prerequisites:** [Self-Attention](../transformers/self-attention.md), [Multi-Head Attention & Positional Encoding](../transformers/multihead-positional.md), [GPT: Causal LM Pre-training](gpt.md) (the causal mask, generation), [Decoding Strategies](decoding-strategies.md).
+!!! abstract "Prerequisites"
+    [Self-Attention](../transformers/self-attention.md), [Multi-Head Attention & Positional Encoding](../transformers/multihead-positional.md), [GPT: Causal LM Pre-training](gpt.md) (the causal mask, generation), [Decoding Strategies](decoding-strategies.md).
 
 !!! info "The experiments on this page"
     All on 4 CPU cores with our text8 GPT (4 layers, \(d = 256\), 4 heads of size 64, 128-token context, held-out loss 4.696 nats per token): generation speed with and without a KV cache; held-out loss when the attention window is cut; converting the model to GQA and MQA by mean-pooling key/value heads, then uptraining for 300 steps; and a NumPy FlashAttention checked against exact attention.
@@ -532,7 +530,7 @@ For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less th
     print("windowed output", tuple(y.shape))
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Give the time and memory of one causal attention head for N tokens of size d. Evaluate for N = 4,096, d = 4,096 in fp16."
     \(QK^\top\): \(N^2 d\) multiply-adds; softmax \(O(N^2)\); \(PV\): \(N^2 d\). Time \(O(N^2 d)\). Memory: \(Q, K, V\) are \(3Nd\) numbers and the score matrix \(N^2\): \(O(3Nd + N^2)\).
@@ -613,7 +611,7 @@ For typical \(d = 64\)–128 and \(M \approx 100\) KB, \(d^2/M\) is much less th
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 10: Advanced Attention Mechanisms* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 10: Advanced Attention Mechanisms* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. N. Shazeer (2019). *Fast Transformer Decoding: One Write-Head is All You Need.* arXiv:1911.02150 (MQA).
 3. J. Ainslie et al. (2023). *GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints.* EMNLP.
 4. I. Beltagy, M. E. Peters, A. Cohan (2020). *Longformer: The Long-Document Transformer.* arXiv:2004.05150.

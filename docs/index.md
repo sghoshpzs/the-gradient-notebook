@@ -1,10 +1,10 @@
 ---
 title: "The Gradient Notebook"
 kind: home
-description: "In-depth machine learning, NLP, LLM and generative AI notes with maths, worked numbers, code and exam-style questions, ordered by how the ideas evolved."
+description: "In-depth machine learning, NLP, LLM and generative AI notes with maths, worked numbers, code and practice questions, ordered by how the ideas evolved."
 ---
 
-<p class="lead">In-depth notes for the M.Tech in Data Science & AI, organised into four learning paths. Topics are ordered by how the ideas evolved, and every post answers four questions: <b>why</b> it's needed, <b>how</b> it works, <b>where it fails</b>, and <b>what came next</b>.</p>
+<p class="lead">In-depth notes on machine learning, computer vision, NLP and generative AI, organised into four learning paths. Topics are ordered by how the ideas evolved, and every post answers four questions: <b>why</b> it's needed, <b>how</b> it works, <b>where it fails</b>, and <b>what came next</b>.</p>
 
 <div class="path-grid">
 <a class="path-card" href="ml/"><span class="path-card__num">Path 1</span><span class="path-card__title">ML Foundations</span><span class="path-card__text">The maths, models and training ideas that every other path builds on.</span><span class="path-card__meta">7 chapters · 0/23 posts written</span><span class="path-progress"><span class="path-progress__bar" style="width:0%"></span></span></a>
@@ -30,5 +30,3 @@ flowchart LR
     click NLP "nlp/"
     click APP "genai-apps/"
 ```
-
-Following a course? The [syllabus map](syllabus.md) shows where each syllabus item is covered.

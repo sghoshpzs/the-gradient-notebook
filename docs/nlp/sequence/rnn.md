@@ -11,10 +11,8 @@ An n-gram model predicts the next word by **counting**, so it breaks on anything
 
 It then covers how an RNN is trained (**cross-entropy**, **teacher forcing**, **backpropagation through time**), and why it **forgets** long-range context (**vanishing and exploding gradients**). That forgetting is what the LSTM fixes.
 
-!!! abstract "Syllabus"
-    **LLMs, Unit 1:** Neural LMs; teacher forcing. **Speech & NLP, Unit 1:** Language modelling.
-
-    **Prerequisites:** [n-gram language models and perplexity](../language-models/ngram-language-models.md), [word embeddings](../embeddings/word2vec.md), softmax and cross-entropy, backpropagation and the chain rule.
+!!! abstract "Prerequisites"
+    [n-gram language models and perplexity](../language-models/ngram-language-models.md), [word embeddings](../embeddings/word2vec.md), softmax and cross-entropy, backpropagation and the chain rule.
 
 !!! info "The experiments on this page"
     All language models were trained for this post on the **Penn Treebank** (PTB) in Mikolov's standard version: 930k training words, 74k validation, 82k test, vocabulary \(V = 10{,}000\) (rarer words are already `<unk>`). It is the classic benchmark for RNN language models, so our numbers can be checked against published ones. (The [n-gram post](../language-models/ngram-language-models.md) used text8, so its perplexities are not comparable; we re-ran the n-gram baselines on PTB below.) Every neural model has 128-d embeddings and 256 hidden units and trained on 4 CPU cores.
@@ -788,7 +786,7 @@ Both are covered in depth, with parameter counts and a POS-tagging experiment, i
 
     Output: the model has 20,000 + 1,120 + 33 = 21,153 parameters, as counted in Q3. Validation accuracy reaches 79–81% within 5 epochs, about 80%, while training accuracy climbs to 89%, so it starts to overfit. Only the first 50 words of each review are used.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Give three reasons why a feed-forward ANN on concatenated one-hot words is a poor model for text."
     (1) Sentences have **different lengths** but the input layer is fixed. Zero padding wastes computation (with \(|V| = 10{,}000\) and 100 words that is 1M inputs, mostly zeros) and still fails on a longer input at prediction time. (2) **No weight sharing:** a word in slot 3 and the same word in slot 7 meet different weights. (3) **Order and memory are lost:** all words enter at once, so the network has no notion of what came before.

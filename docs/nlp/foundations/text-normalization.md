@@ -6,10 +6,8 @@ description: "Text normalization in NLP: tokenization, case folding, stemming an
 
 Before any model can learn from text, we must decide **what the units are** (tokens and sentences) and **which strings count as the same word**. That decision is called *text normalization*. This post follows how it evolved: from splitting on spaces, to hand-written rules, to dictionaries and morphology, and finally to learned subwords. At each step we look at why it was needed and where it broke.
 
-!!! abstract "Syllabus"
-    **Speech & NLP, Unit 1 — Lexical Processing:** Text Normalization: Tokenization, Stemming, Lemmatization.
-
-    **Prerequisites:** regular expressions, basic probability, finite automata.
+!!! abstract "Prerequisites"
+    Regular expressions, basic probability, finite automata.
 
 ## The problem: why normalize at all?
 
@@ -504,7 +502,7 @@ Full treatment, with BPE, WordPiece and Unigram worked by hand and compared on t
     print(vec(corpus))
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Compute Porter's measure \(m\) for *troubles*, *oaten*, *ivy*, *by*."
     Map letters to C/V and collapse runs: *troubles* `CCVVCCVC` → `CVCVC` → **2**. *oaten* `VVCVC` → `VCVC` → **2**. *ivy* `VCV` (y after a consonant is a vowel) → **1**. *by* `CV` → **0**.

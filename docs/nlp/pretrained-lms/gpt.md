@@ -11,10 +11,8 @@ description: "How GPT works: causal language model pre-training on a Transformer
 - what goes into pre-training: data curation, the token stream, the hyper-parameters, with a small GPT trained on text8 for this series;
 - in-context learning: what it is, how to make it work better, and two explanations of **why** it works, one of them tested in code.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 2:** GPT; pre-training vs fine-tuning. **Unit 3:** pre-training of causal LMs and in-context learning (Lecture 13, part 1). **Generative AI Applications, Module 1:** language models, GPT-1/2/3, training types. **Deep Learning:** generative pre-trained transformer. **Introduction to Generative AI, Unit 2:** introduction to LLMs.
-
-    **Prerequisites:** [Transformer Architecture](../transformers/transformer.md) (masked self-attention, the decoder block), [N-gram Language Models](../language-models/ngram-language-models.md) (chain rule, perplexity), [Subword Tokenization](../foundations/subword-tokenization.md), [Contextual Embeddings & BERT](bert.md).
+!!! abstract "Prerequisites"
+    [Transformer Architecture](../transformers/transformer.md) (masked self-attention, the decoder block), [N-gram Language Models](../language-models/ngram-language-models.md) (chain rule, perplexity), [Subword Tokenization](../foundations/subword-tokenization.md), [Contextual Embeddings & BERT](bert.md).
 
 !!! info "The experiments on this page"
     - **Our GPT:** 4 decoder blocks, \(d = 256\), 4 heads, 128-token context, SentencePiece BPE vocabulary of 8,000 (from the [tokenization post](../foundations/subword-tokenization.md)), tied input/output embeddings: **5,240,320 parameters**, the same count as a Hugging Face `GPT2LMHeadModel` of that shape. Trained on text8 (95% of its 21.7M tokens for training, the last 5% held out) for 6,000 steps of 32 × 128 tokens (24.6M tokens, about 1.2 epochs) with AdamW, peak learning rate \(1.5\times10^{-3}\), warm-up and cosine decay, on 4 CPU cores. The same model is used in [Decoding Strategies](decoding-strategies.md).
@@ -488,7 +486,7 @@ Gradient training of the attention weights found (almost exactly) the gradient-d
 
 All four tabs were run on CPU (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlow 2.22). The PyTorch tab is the code that trained the model on this page; the TensorFlow model is larger (7.3M parameters) only because it does not tie the input and output embeddings, and was trained for two quick epochs on 256 windows as a smoke test.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why can't BERT be used to generate text, and what makes GPT a generative model?"
     BERT is trained to fill masked positions using context on both sides; it never defines \(p(t_{j+1}\mid t_1..t_j)\), so there is no left-to-right distribution to sample from. GPT factorises \(p(s) = \prod_j p(t_{j+1}\mid t_{\le j})\) with a causal mask, so every conditional is a softmax over the vocabulary and sentences can be sampled one token at a time.
@@ -542,8 +540,8 @@ All four tabs were run on CPU (NumPy, Transformers 5.27, PyTorch 2.15, TensorFlo
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning & Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
-2. Course slides: *Generative AI Applications, Module 1* (N. K. S.): language models, GPT-1/2/3, training types.
+1. Lecture slides: *Large Language Models, Lecture 13: Pre-training of Causal LMs, In-context Learning & Instruction Tuning* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+2. Lecture slides: *Generative AI Applications* (N. K. S.): language models, GPT-1/2/3, training types.
 3. D. Jurafsky & J. H. Martin, *Speech and Language Processing* (3rd ed. draft), Ch. 9 "The Transformer" and Ch. 10 "Large Language Models".
 4. A. Radford, K. Narasimhan, T. Salimans, I. Sutskever (2018). *Improving Language Understanding by Generative Pre-Training* (GPT-1).
 5. A. Radford et al. (2019). *Language Models are Unsupervised Multitask Learners* (GPT-2).

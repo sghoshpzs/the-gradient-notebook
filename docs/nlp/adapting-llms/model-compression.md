@@ -10,10 +10,8 @@ A model that is cheaper to store and run reaches more users. This post follows t
 - **pruning**: magnitude pruning vs **Wanda**, unstructured vs 2:4 structured sparsity;
 - **distillation**: word-level knowledge distillation and sequence-level KD, with a student half the width of our GPT.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** quantization, pruning and distillation (Lecture 15). **Generative AI Applications, Module 1:** fine-tuning LLMs for domains with 4-bit quantization (QLoRA).
-
-    **Prerequisites:** [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model and its loss), [PEFT](peft.md) (LoRA, used by QLoRA), [Scaling Laws & MoE](../pretrained-lms/scaling-moe.md) (why models are big).
+!!! abstract "Prerequisites"
+    [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (the model and its loss), [PEFT](peft.md) (LoRA, used by QLoRA), [Scaling Laws & MoE](../pretrained-lms/scaling-moe.md) (why models are big).
 
 !!! info "The experiments on this page"
     **Model:** our text8 GPT (4 layers, \(d = 256\), 5.24M parameters, held-out loss 4.696 nats per token in FP32). Every compressed version is scored on the same 200 held-out windows of 128 tokens. **Quantization:** weights of all linear layers round-tripped through INT8, INT4 and INT3 with absmax or zero-point scales, per tensor, per row, in blocks of 64, and NF4. **Pruning:** magnitude vs Wanda at 30%, 50%, 70% and 2:4. **Distillation:** a \(d = 128\) student trained for 2,000 steps on hard next tokens vs on the teacher's softened distribution (\(\tau = 2\)). All on 4 CPU cores.
@@ -429,7 +427,7 @@ where \(q\) is the teacher's distribution (often softened with a temperature \(\
 
 The from-scratch, PyTorch and TensorFlow tabs were run on CPU. The **bitsandbytes tab was not run**: 4-bit loading needs a CUDA GPU, which this sandbox does not have; it follows the Hugging Face documentation.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Quantize x = (0.9, −2.4, 1.6, 0.1) to INT8 with absmax, then dequantize. What is the largest error, and the bound?"
     \(\max|x| = 2.4\), \(s = 127/2.4 = 52.92\). \(sx = (47.6, -127, 84.7, 5.3)\) → \(X_q = (48, -127, 85, 5)\). \(\hat x = X_q/s = (0.907, -2.4, 1.606, 0.094)\). Errors \((0.007, 0, 0.006, -0.006)\): largest 0.007, within the bound \(1/(2s) = 0.0094\).
@@ -475,7 +473,7 @@ The from-scratch, PyTorch and TensorFlow tabs were run on CPU. The **bitsandbyte
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 15: Quantization, Pruning & Distillation* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 15: Quantization, Pruning & Distillation* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer (2022). *LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.* NeurIPS.
 3. T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer (2023). *QLoRA: Efficient Finetuning of Quantized LLMs.* NeurIPS.
 4. S. Han, J. Pool, J. Tran, W. Dally (2015). *Learning both Weights and Connections for Efficient Neural Networks.* NeurIPS.

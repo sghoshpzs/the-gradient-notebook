@@ -12,10 +12,8 @@ description: "How GloVe learns word vectors from co-occurrence counts: probabili
 - the weighted least-squares loss and its weighting function \(f(x)\);
 - a GloVe trained on text8 for this post, compared with word2vec, and the pre-trained GloVe vectors used to probe analogies, bias and meaning change.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 1 (Lecture 4.2):** word representation: GloVe. **Speech & NLP, Unit 1:** language modelling: N-grams, Word2Vec, GloVe. **Information Retrieval, Module 5:** word embeddings.
-
-    **Prerequisites:** [Sparse Word Vectors](sparse-vectors.md) (co-occurrence matrix, PPMI, LSA), [Word2Vec](word2vec.md) (skip-gram, negative sampling, analogies), least squares, gradient descent.
+!!! abstract "Prerequisites"
+    [Sparse Word Vectors](sparse-vectors.md) (co-occurrence matrix, PPMI, LSA), [Word2Vec](word2vec.md) (skip-gram, negative sampling, analogies), least squares, gradient descent.
 
 !!! info "The experiments on this page"
     - **Corpus:** *text8*, the first 17,005,207 words of English Wikipedia. Words seen fewer than 5 times are dropped, leaving **71,290** words and 16,718,844 tokens: the same vocabulary as the [Word2Vec post](word2vec.md).
@@ -593,7 +591,7 @@ A trained model is a snapshot of its corpus. In GloVe 6B (2014 text), *broadcast
 
     Run on the same matrix for 10 epochs (J per cell 0.089): *france* → leader, paris, spain, …; *three* → four, five, two. It converges more slowly than the PyTorch version; give it the full 25 epochs.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. List two advantages and two drawbacks each of count-based and prediction-based word vectors. Which advantages does GloVe try to combine?"
     Count-based: fast training (one counting pass) and efficient use of global statistics; but they mainly capture similarity and give frequent pairs disproportionate weight. Prediction-based: better downstream features and linear analogy structure; but cost grows with corpus size and global statistics are used only implicitly. GloVe keeps the **global counts** of the first and the **linear vector structure** of the second, by fitting vectors to \(\log X\) with a weighted loss.

@@ -11,10 +11,8 @@ description: "How LLMs are aligned with human preferences: reward models, RLHF w
 - the closed-form optimal policy and the derivation of **DPO**, its bias, and online DPO;
 - an experiment: steer the text8 GPT to write positive text, with an SST-2 sentiment classifier playing the human labeller.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 4:** alignment: reward models, RLHF with PPO, DPO (Lecture 14). **Generative AI Applications, Module 1:** SFT and RLHF (how ChatGPT was trained).
-
-    **Prerequisites:** [Instruction Tuning](instruction-tuning.md) (the SFT stage that comes before), [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (sequence log-probabilities), [Decoding Strategies](../pretrained-lms/decoding-strategies.md) (sampling), basic RL vocabulary (policy, reward).
+!!! abstract "Prerequisites"
+    [Instruction Tuning](instruction-tuning.md) (the SFT stage that comes before), [GPT: Causal LM Pre-training](../pretrained-lms/gpt.md) (sequence log-probabilities), [Decoding Strategies](../pretrained-lms/decoding-strategies.md) (sampling), basic RL vocabulary (policy, reward).
 
 !!! info "The experiments on this page"
     **Policy:** our text8 GPT (5.24M parameters). **Prompts:** the first three words of SST-2 movie-review sentences. **"Human" labeller:** our [MiniBERT](../pretrained-lms/bert.md) fine-tuned on SST-2 (the judge); it scores two sampled 16-token continuations, and a Bradley–Terry coin flip on the scores picks \(y_+\), so the labels are noisy like real ones. We train a Bradley–Terry reward model on these pairs, run PPO against it (\(\beta = 0.05\)), and run DPO on the same pairs (\(\beta = 0.1\)). Success is measured by the **judge** on held-out prompts, with diversity (distinct bigrams) and KL to the reference as checks. All on 4 CPU cores.
@@ -520,7 +518,7 @@ Training the policy with this loss is the same as fitting a reward model, and th
 
 The from-scratch, TRL and TensorFlow tabs were run on CPU (the TRL tab on a tiny randomly initialised GPT-2 with a handful of pairs, to show the API and the loss falling). The PyTorch tab is the core of the script behind our experiment (sampling, sequence log-probabilities, PPO and DPO updates), shortened; the full script ran as described above, while this shortened tab was only syntax-checked.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Map the RL vocabulary (policy, state, action, transition, reward) onto an LLM generating an answer. Why is the reward sparse?"
     Policy = the LM \(\pi_\theta(a \mid s)\); state = prompt + tokens so far; action = next token; transition = deterministic append \(s_{t+1} = (s_t, a_t)\); reward = 0 at every step and one score from the reward model when `<eos>` is produced. It is sparse because humans (and the reward model) judge whole answers, not single tokens, which makes credit assignment hard and motivates value functions and advantages.
@@ -586,7 +584,7 @@ The from-scratch, TRL and TensorFlow tabs were run on CPU (the TRL tab on a tiny
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 14: Alignment of Language Models* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
+1. Lecture slides: *Large Language Models, Lecture 14: Alignment of Language Models* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821.
 2. R. A. Bradley, M. E. Terry (1952). *Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons.* Biometrika 39.
 3. N. Stiennon et al. (2020). *Learning to summarize from human feedback.* NeurIPS.
 4. L. Ouyang et al. (2022). *Training language models to follow instructions with human feedback.* NeurIPS (InstructGPT).

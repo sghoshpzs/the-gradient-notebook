@@ -12,10 +12,8 @@ Every modern language model reads text as **subword tokens**: frequent words sta
 
 It continues [Text Normalization](text-normalization.md), which ended with the closed-vocabulary problem, and feeds every later post on [BERT](../pretrained-lms/bert.md) and the GPT family.
 
-!!! abstract "Syllabus"
-    **Large Language Models, Unit 2:** BPE, WordPiece, SentencePiece (Lecture 11, *Tokenization Strategies*).
-
-    **Prerequisites:** [Text Normalization](text-normalization.md) (word tokens, Zipf and Heaps' laws), [N-gram Language Models](../language-models/ngram-language-models.md) (unigram probabilities, maximum-likelihood estimates), the idea of dynamic programming (Viterbi).
+!!! abstract "Prerequisites"
+    [Text Normalization](text-normalization.md) (word tokens, Zipf and Heaps' laws), [N-gram Language Models](../language-models/ngram-language-models.md) (unigram probabilities, maximum-likelihood estimates), the idea of dynamic programming (Viterbi).
 
 !!! info "The experiments on this page"
     - **Corpus:** text8 (100M characters of cleaned English Wikipedia: lower-case letters and spaces only). **Train** on the first 5M words, **test** on the last 500k words: the same split as the [n-gram post](../language-models/ngram-language-models.md).
@@ -565,7 +563,7 @@ SentencePiece (Kudo & Richardson, 2018) is a **library**, not a new merge rule. 
 
 All five tabs were run (PyTorch 2.15, TensorFlow 2.22, CPU). The outputs in the comments are the real outputs.
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. Why do LLMs use subword tokens instead of words or characters? Give one number for each failure."
     Words: a closed vocabulary. On text8, a word-level vocabulary from 5M training words (count ≥ 5, 36,280 types) leaves 4.77% of test tokens out-of-vocabulary, and 57,182 of the 125,354 training types occur only once. Characters: no OOV, but 5.86 symbols per word instead of 1, and attention cost grows quadratically with length. Subwords (BPE 8k): no OOV and only 1.25 tokens per word, with frequent words kept whole.
@@ -610,7 +608,7 @@ All five tabs were run (PyTorch 2.15, TensorFlow 2.22, CPU). The outputs in the 
 
 ## References
 
-1. Course slides: *Large Language Models, Lecture 11: Tokenization Strategies* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821, <https://lcs2-iitd.github.io/ELL881-AIL821-2401/lectures/>.
+1. Lecture slides: *Large Language Models, Lecture 11: Tokenization Strategies* (K. Ghosh), adapted from LCS2, IIT Delhi, ELL881/AIL821, <https://lcs2-iitd.github.io/ELL881-AIL821-2401/lectures/>.
 2. D. Jurafsky & J. H. Martin, *Speech and Language Processing* (3rd ed. draft), Ch. 2.5 "Word and Subword Tokenization" (BPE token learner and segmenter).
 3. R. Sennrich, B. Haddow, A. Birch (2016). *Neural Machine Translation of Rare Words with Subword Units.* ACL.
 4. P. Gage (1994). *A New Algorithm for Data Compression.* C Users Journal.

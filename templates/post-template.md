@@ -6,10 +6,8 @@ description: "What the reader will learn, in 110-160 characters, starting with t
 
 One or two sentences: what this is, and where it sits in the evolution (what it replaced, what replaced it).
 
-!!! abstract "Syllabus"
-    **Course, Unit N:** syllabus item.
-
-    **Prerequisites:** …
+!!! abstract "Prerequisites"
+    [Earlier post](../chapter/slug.md) (what is needed from it), …
 
 ## The problem: why is this needed?
 
@@ -67,7 +65,7 @@ y = f(x)
     ```python
     ```
 
-## Exam-style questions
+## Practice questions
 
 ??? question "Q1. …"
     Answer.
